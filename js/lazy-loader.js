@@ -65,8 +65,8 @@
     },
     blokLysis: {
       appendEnd: true,
-      styles: ['css/blok-lysis.css?v=3'],
-      scripts: ['js/blok-lysis.js?v=3']
+      styles: ['css/blok-lysis.css?v=4'],
+      scripts: ['js/blok-lysis.js?v=4']
     },
     cbtTryout: {
       appendEnd: true,

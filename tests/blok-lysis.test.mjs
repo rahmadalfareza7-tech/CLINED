@@ -307,8 +307,8 @@ test('Full CLINED app & server wiring for Blok Lysis + synced leaderboard', () =
   assert.match(newFeatJs, /\/api\/minigames\/blok-lysis\/score/);
   assert.match(newFeatJs, /tab === 'blok_lysis'/);
   assert.match(lazyJs, /blokLysis:\s*\{/);
-  assert.match(lazyJs, /css\/blok-lysis\.css\?v=3/);
-  assert.match(lazyJs, /js\/blok-lysis\.js\?v=3/);
+  assert.match(lazyJs, /css\/blok-lysis\.css\?v=\d+/);
+  assert.match(lazyJs, /js\/blok-lysis\.js\?v=\d+/);
   assert.match(lazyJs, /window\.CLINED_BLOK_LYSIS/);
   assert.match(lazyJs, /data-open-blok-lysis/);
   assert.match(lazyJs, /clined:sync-applied/);

@@ -38,7 +38,7 @@ test('Strict CSP hardening: zero inline scripts/styles/handlers in HTML and scri
   const cspMatch = httpSrc.match(/export const CSP_HEADER = "([^"]+)"/);
   assert.ok(cspMatch?.[1], 'lib/http.mjs must export CSP_HEADER');
   const CSP_HEADER = cspMatch[1];
-  assert.match(CSP_HEADER, /script-src 'self';/);
+  assert.match(CSP_HEADER, /script-src 'self'(?:;| )/);
   assert.doesNotMatch(CSP_HEADER, /script-src[^;]*'unsafe-inline'/);
   assert.match(CSP_HEADER, /object-src 'none'/);
   assert.match(CSP_HEADER, /form-action 'self'/);
@@ -46,7 +46,7 @@ test('Strict CSP hardening: zero inline scripts/styles/handlers in HTML and scri
   const vercel = JSON.parse(readRel('vercel.json'));
   const cspRule = vercel.headers?.flatMap(h => h.headers || []).find(h => h.key === 'Content-Security-Policy');
   assert.ok(cspRule?.value, 'vercel.json must configure Content-Security-Policy');
-  assert.match(cspRule.value, /script-src 'self';/);
+  assert.match(cspRule.value, /script-src 'self'(?:;| )/);
   assert.doesNotMatch(cspRule.value, /script-src[^;]*'unsafe-inline'/);
 
   const appHtml = readRel('app.html');

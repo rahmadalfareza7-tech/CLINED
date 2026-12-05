@@ -508,6 +508,7 @@
           combo: Math.max(0, Math.floor(Number(sess.combo) || 0)),
           msc: Math.max(0, Math.floor(Number(sess.msc) || 0)),
           moves: Math.max(0, Math.floor(Number(sess.moves) || 0)),
+          revived: Boolean(sess.revived),
           over: false,
           startedAt: Math.max(0, Math.floor(Number(sess.startedAt) || Date.now())),
           updated: Date.now()
@@ -604,6 +605,8 @@
     <div class="bl-big" id="bl-overScore">0</div>
     <div class="bl-best" id="bl-overBest">Terbaik 0</div>
     <div id="bl-overXp"></div>
+    <button type="button" class="bl-btn revive" id="bl-reviveBtn" hidden>🎬 Coba Lagi · Tonton Iklan</button>
+    <p class="bl-revive-note" id="bl-reviveNote" hidden></p>
     <button type="button" class="bl-btn" id="bl-againBtn">Main lagi</button>
     <button type="button" class="bl-btn gold" id="bl-overLbBtn">🏆 Lihat Leaderboard</button>
     <button type="button" class="bl-btn alt" id="bl-overLobbyBtn">Ke lobi</button>
@@ -636,7 +639,7 @@
     let board = Array.from({ length: N }, () => Array(N).fill(-1));
     let tray = [null, null, null];
     let score = 0, best = stats.best || 0, combo = 0, msc = 0, moves = 0, over = false;
-    let bestBrokenThisRun = false;
+    let bestBrokenThisRun = false, revivedThisRun = false, runFinalized = false;
     let gid = newGid(), startedAt = Date.now();
     let drag = null, sel = -1, hover = null, kcur = { r: 3, c: 3 };
     let pop = [], parts = [], clearing = [], shake = 0, scoreShown = 0;
@@ -670,6 +673,7 @@
         combo,
         msc,
         moves,
+        revived: revivedThisRun,
         startedAt
       });
     }
@@ -678,6 +682,7 @@
       if (writeTombstone && gid) Storage.clearSession(gid);
       board = Array.from({ length: N }, () => Array(N).fill(-1));
       score = 0; combo = 0; msc = 0; moves = 0; over = false; bestBrokenThisRun = false;
+      revivedThisRun = false; runFinalized = false;
       gid = newGid(); startedAt = Date.now();
       tray = [null, null, null];
       drag = null; sel = -1; praise = null; comboFx = null; comboLost = null;
@@ -699,6 +704,8 @@
       combo = Math.max(0, Math.floor(Number(d.combo) || 0));
       msc = Math.max(0, Math.floor(Number(d.msc) || 0));
       moves = Math.max(0, Math.floor(Number(d.moves) || 0));
+      revivedThisRun = Boolean(d.revived);
+      runFinalized = false;
       over = false;
       tray = Array.isArray(d.tray) && d.tray.length === 3
         ? d.tray.map(p => (p && SHAPES[p.s] ? { s: p.s, col: Math.max(0, Math.min(COLORS.length - 1, Number(p.col) || 0)), ...SHAPES[p.s] } : null))
@@ -1163,20 +1170,82 @@
       if (!tray.some(t => t && anyFit(t))) {
         over = true;
         SFX.gameOver();
-        const finishedGid = gid;
+        const canOfferRevive = !revivedThisRun && Boolean(window.CLINED_ADS?.requestRewardedAd);
         const finalScore = score;
-        endGameStats();
-        Storage.clearSession(finishedGid);
-        pushBest(true);
-        const xpGained = awardXP(finalScore, finishedGid);
+        let xpGained = 0;
+        if (!canOfferRevive) {
+          xpGained = finalizeRunOnce();
+        } else {
+          // Simpan rekor tertinggi tetap aman meski pemain memilih lanjut lewat iklan
+          saveStatsNow();
+          pushBest(true);
+        }
         setTimeout(() => {
           if (!isOpen() || !over) return;
           q('bl-overScore').textContent = fmt(finalScore);
           q('bl-overBest').textContent = (finalScore >= best && finalScore > 0 ? '🎉 Rekor baru! ' : 'Terbaik ') + fmt(best);
           q('bl-overXp').innerHTML = xpGained > 0 ? `<span class="bl-xp-pill">+${xpGained} XP CLINED</span>` : '';
+          const reviveBtn = q('bl-reviveBtn');
+          const reviveNote = q('bl-reviveNote');
+          if (reviveBtn) {
+            reviveBtn.hidden = !canOfferRevive;
+            reviveBtn.disabled = false;
+            reviveBtn.textContent = '🎬 Coba Lagi · Tonton Iklan';
+          }
+          if (reviveNote) {
+            reviveNote.hidden = true;
+            reviveNote.textContent = '';
+          }
           openOv('bl-overOv');
         }, 850);
       }
+    }
+
+    function finalizeRunOnce() {
+      if (runFinalized) return 0;
+      runFinalized = true;
+      const finishedGid = gid;
+      const finalScore = score;
+      endGameStats();
+      Storage.clearSession(finishedGid);
+      pushBest(true);
+      return awardXP(finalScore, finishedGid);
+    }
+
+    function performEmergencyLysisRevive() {
+      const now = performance.now();
+      const cleared = [];
+      for (let R = 2; R <= 5; R++) {
+        for (let C = 2; C <= 5; C++) {
+          if (board[R][C] >= 0) cleared.push([R, C, board[R][C]]);
+        }
+      }
+      if (cleared.length < 10) {
+        for (const R of [1, 6]) {
+          for (let C = 1; C <= 6; C++) {
+            if (board[R][C] >= 0) cleared.push([R, C, board[R][C]]);
+          }
+        }
+      }
+      for (const [R, C, col] of cleared) {
+        clearing.push({ R, C, col, t0: now + ((R + C) % 6) * 20 });
+        board[R][C] = -1;
+        parts.push({ ring: true, x: L.bx + (C + .5) * L.cell, y: L.by + (R + .5) * L.cell, col, t0: now });
+        for (let j = 0; j < 4; j++) {
+          parts.push({ x: L.bx + (C + .5) * L.cell, y: L.by + (R + .5) * L.cell, vx: (Math.random() - .5) * 7, vy: -Math.random() * 7 - 2, s: L.cell * (.18 + Math.random() * .16), col, t0: now, a: Math.random() * 6 });
+        }
+      }
+      revivedThisRun = true;
+      runFinalized = false;
+      over = false;
+      sel = -1;
+      drag = null;
+      praise = { w: 'LYSIS DARURAT!', sub: 'Kesempatan ulang aktif', col: '#ffd23f', glow: 'rgba(255,210,63,.55)', t0: now + 40 };
+      shake = 10;
+      SFX.clear(4, 2, false);
+      dealTray(true);
+      saveSessionNow();
+      closeAll();
     }
 
     /* ---------- pointer & keyboard interaction ---------- */
@@ -1532,14 +1601,45 @@
     host.addEventListener('pointerdown', () => SFX.unlock(), { capture: true, passive: true });
     host.addEventListener('touchstart', () => SFX.unlock(), { capture: true, passive: true });
 
-    q('bl-playBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); if (over) { freshGame({ writeTombstone: true }); saveSessionNow(); } hideLobby(); scoreShown = score; };
+    q('bl-playBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); if (over) { finalizeRunOnce(); freshGame({ writeTombstone: true }); saveSessionNow(); } hideLobby(); scoreShown = score; };
     q('bl-newBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); endGameStats(); freshGame({ writeTombstone: true }); saveSessionNow(); hideLobby(); scoreShown = 0; };
-    q('bl-againBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); closeAll(); freshGame({ writeTombstone: true }); saveSessionNow(); scoreShown = 0; };
+    const reviveBtn = q('bl-reviveBtn');
+    const reviveNote = q('bl-reviveNote');
+    if (reviveBtn) {
+      reviveBtn.onclick = async () => {
+        if (!over || revivedThisRun || reviveBtn.disabled) return;
+        SFX.unlock();
+        SFX.uiTap();
+        reviveBtn.disabled = true;
+        reviveBtn.textContent = 'Memuat iklan…';
+        if (reviveNote) { reviveNote.hidden = true; reviveNote.textContent = ''; }
+        const wasMuted = SFX.isMuted();
+        const res = await window.CLINED_ADS.requestRewardedAd({
+          name: 'blok_lysis_revive',
+          onMute: () => { if (!wasMuted && !SFX.isMuted()) SFX.toggleMute(); },
+          onUnmute: () => { if (!wasMuted && SFX.isMuted()) SFX.toggleMute(); }
+        });
+        if (!isOpen() || !over) return;
+        if (res?.status === 'viewed') {
+          performEmergencyLysisRevive();
+          return;
+        }
+        reviveBtn.disabled = false;
+        reviveBtn.textContent = '🎬 Coba Lagi · Tonton Iklan';
+        if (reviveNote) {
+          reviveNote.hidden = false;
+          reviveNote.textContent = res?.status === 'dismissed'
+            ? 'Tonton iklan sampai selesai untuk membuka kesempatan ulang.'
+            : 'Iklan sedang belum tersedia saat ini. Coba lagi nanti atau mulai ronde baru.';
+        }
+      };
+    }
+    q('bl-againBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); if (over) finalizeRunOnce(); closeAll(); freshGame({ writeTombstone: true }); saveSessionNow(); scoreShown = 0; };
     q('bl-homeBtn').onclick = () => { SFX.uiTap(); saveSessionNow(); saveStatsNow(); showLobby(); };
-    q('bl-overLobbyBtn').onclick = () => { SFX.uiTap(); freshGame({ writeTombstone: true }); showLobby(); };
-    q('bl-restartBtn').onclick = () => { SFX.unlock(); if (over || score === 0 || confirmRestart()) { SFX.uiTap(); if (!over) endGameStats(); closeAll(); freshGame({ writeTombstone: true }); saveSessionNow(); scoreShown = 0; } else SFX.invalid(); };
+    q('bl-overLobbyBtn').onclick = () => { SFX.uiTap(); if (over) finalizeRunOnce(); freshGame({ writeTombstone: true }); showLobby(); };
+    q('bl-restartBtn').onclick = () => { SFX.unlock(); if (over || score === 0 || confirmRestart()) { SFX.uiTap(); if (over) finalizeRunOnce(); else endGameStats(); closeAll(); freshGame({ writeTombstone: true }); saveSessionNow(); scoreShown = 0; } else SFX.invalid(); };
     q('bl-lbBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); openOv('bl-lbOv'); fetchLeaderboard(true); };
-    q('bl-overLbBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); closeAll(); openOv('bl-lbOv'); fetchLeaderboard(true); };
+    q('bl-overLbBtn').onclick = () => { SFX.unlock(); SFX.uiTap(); if (over) finalizeRunOnce(); closeAll(); openOv('bl-lbOv'); fetchLeaderboard(true); };
     q('bl-lbRefreshBtn').onclick = () => { SFX.uiTap(); fetchLeaderboard(true); };
     const adminShowBtn = q('bl-adminShowBtn');
     if (adminShowBtn) {
