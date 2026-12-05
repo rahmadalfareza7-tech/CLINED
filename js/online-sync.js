@@ -8,7 +8,7 @@
   const LEGACY_CURSORS = ['clined_sync_cursor_v1', 'clined_sync_cursor_v2', 'clined_sync_cursor_v3'];
 
   const ALLOWED_PREFIX_RE = /^(gaster_|clined_|medicalRpg|medical_rpg|current_block|last_worked|dashboard_block|alpha5_)/;
-  const EXCLUDED_KEY_RE = /^(?:clined_(?:account_profile|google_form_url|schema_version|migrated_at|menu|member_sidebar|active_user_id|sync_cursor|sync_meta|online_sync_queue|xp_queue|glossary_v1|resep_overrides_v1|materi_packs_cache|materi_resume$|last_view|upd_at|sw_version|push_dismiss|active_duel_id|usage_off)|gaster_v22_question_ability_map$)/;
+  const EXCLUDED_KEY_RE = /^(?:clined_(?:account_profile|google_form_url|schema_version|migrated_at|menu|member_sidebar|active_user_id|sync_cursor|sync_meta|online_sync_queue|xp_queue|xp_daily_flushed|glossary_v1|resep_overrides_v1|materi_packs_cache|materi_resume$|last_view|upd_at|sw_version|push_dismiss|active_duel_id|usage_off)|gaster_v22_question_ability_map$)/;
   const EXCLUDED_CACHE_RE = /(?:_ability_map|_packs_cache)$/i;
   const BLOCKED_AUTH_RE = /(?:^|[_-])(?:auth|password|passwd|secret|cookie|credential|jwt|bearer|apikey|api_key)(?:$|[_-])|(?:auth|login|user|account)[_-]?session|session[_-]?(?:token|id|key|secret|cookie)|(?:auth|access|refresh|csrf|id|api|reset|session)[_-]?token|^token$|sync_queue|sync_cursor|last_activity|xp_queue/i;
 
@@ -174,7 +174,9 @@
     suppress = true;
     try {
       for (const k of learningKeys()) localStorage.removeItem(k);
-      try { localStorage.removeItem('gaster_v22_question_ability_map'); } catch {}
+      for (const extra of ['gaster_v22_question_ability_map', 'clined_xp_queue_v1', 'clined_xp_daily_flushed_v1', 'clined_xp', 'xp', 'gaster_v10_xp', 'gaster_v9_xp', 'gaster_v8_xp', 'medical_rpg_xp']) {
+        try { localStorage.removeItem(extra); } catch {}
+      }
       memQueue = [];
       clearTimeout(queueFlushTimer);
       nativeRemove(QUEUE);
@@ -1708,6 +1710,11 @@
     isSafeKey: safe,
     reconcileLocal: reconcileLocalCrossState,
     markDirty: () => scheduleDirtySync(true),
+    pushXp: xpVal => {
+      const n = Math.round(Number(xpVal) || 0);
+      if (n <= 0) return;
+      markSet('gaster_v11_xp', String(n), true);
+    },
   };
 
   if (document.readyState === 'complete') {
