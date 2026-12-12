@@ -79,6 +79,13 @@
     return `<span class="aff-thumb" aria-hidden="true">${esc(p.icon || '🩺')}</span>`;
   }
 
+  function mediaHtml(p, pm) {
+    const inner = p.imageUrl
+      ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy">`
+      : `<span class="aff-media-emoji" aria-hidden="true">${esc(p.icon || '🩺')}</span>`;
+    return `<div class="aff-media ${pm.cls}${p.imageUrl ? ' has-img' : ''}">${inner}<span class="aff-plat ${pm.cls}">${esc(pm.label)}</span>${p.badge ? `<span class="aff-ribbon">${esc(p.badge)}</span>` : ''}</div>`;
+  }
+
   function renderHomeStrip() {
     const card = document.getElementById('homeAffiliateCard');
     const listEl = document.getElementById('homeAffiliateList');
@@ -109,15 +116,12 @@
     listEl.innerHTML = preview.map(p => {
       const pm = platformInfo(p.platform);
       return `<a class="aff-mini-card" href="${esc(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-click="${esc(p.id)}">
-        <div class="aff-mini-top">
-          ${thumbHtml(p)}
-          <span class="aff-plat ${pm.cls}">${esc(pm.label)}</span>
-        </div>
-        <b class="aff-mini-title">${esc(p.title)}</b>
-        ${p.subtitle ? `<small class="aff-mini-sub">${esc(p.subtitle)}</small>` : ''}
-        <div class="aff-mini-foot">
+        ${mediaHtml(p, pm)}
+        <div class="aff-mini-body">
+          <b class="aff-mini-title">${esc(p.title)}</b>
+          ${p.subtitle ? `<small class="aff-mini-sub">${esc(p.subtitle)}</small>` : ''}
           <span class="aff-price">${esc(p.priceLabel || catLabel(p.category))}</span>
-          <span class="aff-go">Lihat ↗</span>
+          <span class="aff-cta ${pm.cls}">${esc(pm.cta)}</span>
         </div>
       </a>`;
     }).join('');
@@ -183,19 +187,13 @@
       gridEl.innerHTML = filtered.map(p => {
         const pm = platformInfo(p.platform);
         return `<article class="aff-full-card">
-          <div class="aff-full-top">
-            ${thumbHtml(p)}
-            <div class="aff-full-meta">
-              <div class="aff-full-badges">
-                <span class="aff-plat ${pm.cls}">${esc(pm.label)}</span>
-                ${p.badge ? `<span class="aff-tag">${esc(p.badge)}</span>` : ''}
-              </div>
-              <h4>${esc(p.title)}</h4>
-              ${p.priceLabel ? `<div class="aff-price">${esc(p.priceLabel)}</div>` : ''}
-            </div>
+          ${mediaHtml(p, pm)}
+          <div class="aff-mini-body">
+            <h4>${esc(p.title)}</h4>
+            ${p.subtitle ? `<p class="aff-full-desc">${esc(p.subtitle)}</p>` : ''}
+            ${p.priceLabel ? `<div class="aff-price">${esc(p.priceLabel)}</div>` : ''}
+            <a class="aff-buy-btn ${pm.cls}" href="${esc(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-click="${esc(p.id)}">${esc(pm.cta)}</a>
           </div>
-          ${p.subtitle ? `<p class="aff-full-desc">${esc(p.subtitle)}</p>` : ''}
-          <a class="aff-buy-btn ${pm.cls}" href="${esc(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-click="${esc(p.id)}">${esc(pm.cta)}</a>
         </article>`;
       }).join('');
     };

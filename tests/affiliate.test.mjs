@@ -58,7 +58,7 @@ test('Affiliate catalog is wired in app.html, lib/app.mjs, legal.html, and DB mi
   const legal = readRel('legal.html');
 
   assert.match(appHtml, /id="homeAffiliateCard"/);
-  assert.match(appHtml, /js\/affiliate\.js\?v=1/);
+  assert.match(appHtml, /js\/affiliate\.js\?v=\d+/);
   assert.match(appMjs, /\/api\/affiliate\/products/);
   assert.match(appMjs, /\/api\/affiliate\/click/);
   assert.match(appMjs, /\/api\/admin\/affiliate/);
