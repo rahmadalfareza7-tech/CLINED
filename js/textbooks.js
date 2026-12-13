@@ -548,13 +548,13 @@
     });
   }
 
-  // ── Full-Screen Watermarked PDF Reader (Mozilla PDF.js self-hosted) ──────
+  // ── Full-Screen Clean PDF Reader (Mozilla PDF.js self-hosted) ────────────
 
   async function loadPdfJs() {
     if (!S.pdfJsPromise) {
-      S.pdfJsPromise = import('/vendor/pdfjs/pdf.min.mjs?v=4.8.69').then(mod => {
+      S.pdfJsPromise = import('/vendor/pdfjs/pdf.min.mjs?v=4.8.69-iosfix1').then(mod => {
         if (mod?.GlobalWorkerOptions) {
-          mod.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs?v=4.8.69';
+          mod.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs?v=4.8.69-iosfix1';
         }
         return mod;
       }).catch(err => {
@@ -821,14 +821,25 @@
       slot.style.height = `${Math.floor(dim.h * scale)}px`;
     }
 
+    const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const maxRenderedPages = isAppleTouch ? 6 : 12;
+
+    function releaseSlotCanvas(slot) {
+      if (!slot) return;
+      const oldCanvas = slot.querySelector('canvas');
+      if (oldCanvas) { oldCanvas.width = 0; oldCanvas.height = 0; }
+    }
+
     function evictFarPages() {
-      if (renderedPages.size <= 14) return;
+      if (renderedPages.size <= maxRenderedPages + 2) return;
       const sorted = [...renderedPages].sort((a, b) => Math.abs(b - curPage) - Math.abs(a - curPage));
       for (const p of sorted) {
-        if (renderedPages.size <= 12) break;
-        if (Math.abs(p - curPage) <= 5) break;
+        if (renderedPages.size <= maxRenderedPages) break;
+        if (Math.abs(p - curPage) <= (isAppleTouch ? 2 : 5)) break;
         const slot = slots[p - 1];
         if (slot) {
+          releaseSlotCanvas(slot);
           slot.innerHTML = `<div class="tb-page-ph">Halaman ${p}…</div>`;
         }
         renderedPages.delete(p);
@@ -864,7 +875,12 @@
             slot.style.width = `${Math.floor(cssVp.width)}px`;
             slot.style.height = `${Math.floor(cssVp.height)}px`;
 
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const baseDpr = Math.min(window.devicePixelRatio || 1, 2);
+            const maxPixels = isAppleTouch ? 6_000_000 : 16_000_000;
+            const cssArea = Math.max(1, cssVp.width * cssVp.height);
+            const dpr = cssArea * baseDpr * baseDpr > maxPixels
+              ? Math.max(1, Math.sqrt(maxPixels / cssArea))
+              : baseDpr;
             const renderVp = page.getViewport({ scale: scale * dpr });
             const canvas = document.createElement('canvas');
             canvas.className = 'tb-pdf-canvas';
@@ -873,15 +889,21 @@
             canvas.style.width = `${Math.floor(cssVp.width)}px`;
             canvas.style.height = `${Math.floor(cssVp.height)}px`;
 
-            const ctx = canvas.getContext('2d', { alpha: false });
+            // Keep alpha enabled (default) so WebKit/Safari soft-mask compositing never turns transparent pixels black
+            const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            activeRenderTask = page.render({ canvasContext: ctx, viewport: renderVp });
+            activeRenderTask = page.render({ canvasContext: ctx, viewport: renderVp, background: '#ffffff' });
             await activeRenderTask.promise;
             activeRenderTask = null;
-            if (destroyed || myGen !== renderGen) break;
+            if (destroyed || myGen !== renderGen) {
+              canvas.width = 0;
+              canvas.height = 0;
+              break;
+            }
 
+            releaseSlotCanvas(slot);
             slot.innerHTML = '';
             slot.appendChild(canvas);
             renderedPages.add(num);
@@ -958,6 +980,7 @@
       renderedPages.clear();
       if (zoomMode === 'fit') scale = computeFitScale();
       for (let i = 0; i < slots.length; i++) {
+        releaseSlotCanvas(slots[i]);
         sizeSlot(slots[i], i + 1);
         slots[i].innerHTML = `<div class="tb-page-ph">Halaman ${i + 1}…</div>`;
       }
@@ -991,6 +1014,7 @@
       clearTimeout(shieldTimer);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
       try { io?.disconnect(); } catch {}
+      slots.forEach(releaseSlotCanvas);
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('blur', onBlur);

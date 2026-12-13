@@ -451,6 +451,14 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.match(tbCss, /\.tb-pages-col/);
   assert.match(tbCss, /\.tb-page-slot/);
   assert.match(tbCss, /touch-action:\s*pan-x pan-y pinch-zoom/);
+  assert.match(tbCss, /env\(safe-area-inset-top/);
+  assert.match(tbCss, /env\(safe-area-inset-bottom/);
+
+  // Safari/iOS WebKit Luminosity SMask CPU fallback & alpha-enabled 2D canvas
+  const pdfJsMin = fs.readFileSync(path.join(ROOT, 'vendor/pdfjs/pdf.min.mjs'), 'utf8');
+  assert.match(pdfJsMin, /_clinedPdfSvgFilterOk/);
+  assert.match(pdfJsMin, /maskFallback/);
+  assert.doesNotMatch(tbJs, /getContext\('2d',\s*\{\s*alpha:\s*false\s*\}\)/);
 });
 
 test('BLOK Ebook Catatan integration: blockCode normalization, catatan_blok category, migration 056, and frontend wiring', () => {
