@@ -222,7 +222,7 @@
         subText = `${b.title} · ${b.hasPdf ? 'Ketuk untuk baca langsung' : 'PDF segera tersedia'}`;
         pillText = 'BACA ✓';
       } else {
-        subText = `${b.title} · Beli akses baca di web`;
+        subText = `${b.title} · ${b.hasPreview ? 'Bisa preview dulu sebelum beli' : 'Beli akses baca di web'}`;
         pillText = b.priceIdr > 0 ? fmtRp(b.priceIdr) : 'BELI';
       }
     } else if (list.length > 1) {
@@ -232,7 +232,8 @@
         pillText = 'BACA ✓';
       } else {
         const minPrice = Math.min(...lockedList.map(b => b.priceIdr).filter(p => p > 0));
-        subText = `${list.length} Ebook Catatan tersedia${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
+        const anyPreview = lockedList.some(b => b.hasPreview);
+        subText = `${list.length} Ebook Catatan${anyPreview ? ' · Bisa preview' : ''}${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
         pillText = unlockedList.length ? `${unlockedList.length}/${list.length} BUKA` : 'BELI';
       }
     } else if (isAdmin()) {
@@ -540,9 +541,15 @@
     ctx.restore();
   }
 
-  async function openReaderModal(book) {
+  async function openReaderModal(book, { preview = false } = {}) {
     if (!book || !book.id) return;
-    if (!book.hasPdf) {
+    const isPreview = Boolean(preview);
+    if (isPreview) {
+      if (!book.hasPreview) {
+        toast('Preview belum tersedia untuk ebook ini.', true);
+        return;
+      }
+    } else if (!book.hasPdf) {
       toast('File PDF untuk textbook ini belum diunggah.', true);
       return;
     }
@@ -556,26 +563,32 @@
         return new Date().toISOString().slice(0, 10);
       }
     })();
-    const wmText = `@${u.username || 'clined'} · ${u.name || 'Pengguna'} · ${todayTag} · CLINED`;
+    const wmText = `@${u.username || 'clined'} · ${u.name || 'Pengguna'} · ${todayTag} · CLINED${isPreview ? ' PREVIEW' : ''}`;
     const storageKey = `clined_tb_page_${book.id}`;
     let savedPage = 1;
-    try {
-      const n = Number(localStorage.getItem(storageKey));
-      if (Number.isFinite(n) && n >= 1) savedPage = Math.trunc(n);
-    } catch {}
+    if (!isPreview) {
+      try {
+        const n = Number(localStorage.getItem(storageKey));
+        if (Number.isFinite(n) && n >= 1) savedPage = Math.trunc(n);
+      } catch {}
+    }
+
+    const canBuyFromPreview = isPreview && !book.unlocked && book.priceIdr > 0;
 
     const layer = document.createElement('div');
     layer.className = 'tb-reader-layer';
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
-    layer.setAttribute('aria-label', `Baca ${book.title}`);
+    layer.setAttribute('aria-label', `${isPreview ? 'Preview' : 'Baca'} ${book.title}`);
     layer.innerHTML = `
       <div class="tb-reader-bar">
         <div class="tb-reader-title-wrap">
           <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">← Tutup</span></button>
+          ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
           <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
         </div>
         <div class="tb-reader-controls">
+          ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli Full ${esc(fmtRp(book.priceIdr))}</span></button>` : ''}
           <button type="button" class="tb-r-btn" data-tbr-prev aria-label="Halaman sebelumnya">‹</button>
           <label class="tb-r-page-box">
             <input type="number" min="1" value="${savedPage}" class="tb-r-page-in" data-tbr-page-in aria-label="Nomor halaman">
@@ -592,7 +605,7 @@
       <div class="tb-reader-stage" data-tbr-stage>
         <div class="tb-reader-loading" data-tbr-loading>
           <div class="tb-spinner" aria-hidden="true"></div>
-          <div>Memuat textbook…</div>
+          <div>${isPreview ? 'Memuat preview…' : 'Memuat textbook…'}</div>
           <small>Halaman pertama dimuat streaming agar hemat kuota</small>
         </div>
         <div class="tb-canvas-wrap" data-tbr-wrap hidden>
@@ -603,6 +616,16 @@
             <span>${esc(wmText)}</span>
           </div>
         </div>
+        ${canBuyFromPreview ? `
+          <div class="tb-preview-end-cta" data-tbr-end-cta hidden>
+            <strong>🔒 Akhir Halaman Preview</strong>
+            <p>Suka dengan isi <b>${esc(book.title)}</b>? Beli akses full sekarang untuk membuka seluruh halaman tanpa batas.</p>
+            <div class="tb-preview-end-acts">
+              <button type="button" class="tb-act tb-main tb-sm" data-tbr-buy><span class="tb-nowrap">🔓 Beli Full ${esc(fmtRp(book.priceIdr))}</span></button>
+              <button type="button" class="tb-r-btn" data-tbr-see-plans><span class="tb-nowrap">✨ Paket Semua Textbook</span></button>
+            </div>
+          </div>
+        ` : ''}
       </div>
       <div class="tb-privacy-shield" data-tbr-shield hidden>
         <div class="tb-privacy-box">
@@ -613,7 +636,7 @@
         </div>
       </div>
       <div class="tb-reader-foot">
-        <span>🔒 Mode baca khusus akun <b>@${esc(u.username || 'clined')}</b> · Dilarang screenshot &amp; menyebarluaskan</span>
+        <span>${isPreview ? `👀 Mode Preview · Beli untuk membuka seluruh halaman` : `🔒 Mode baca khusus akun <b>@${esc(u.username || 'clined')}</b> · Dilarang screenshot &amp; menyebarluaskan`}</span>
         <div class="tb-reader-mobile-nav">
           <button type="button" class="tb-r-btn" data-tbr-prev><span class="tb-nowrap">‹ Sebelumnya</span></button>
           <button type="button" class="tb-r-btn" data-tbr-next><span class="tb-nowrap">Berikutnya ›</span></button>
@@ -627,6 +650,7 @@
     const stageEl = layer.querySelector('[data-tbr-stage]');
     const loadingEl = layer.querySelector('[data-tbr-loading]');
     const wrapEl = layer.querySelector('[data-tbr-wrap]');
+    const endCtaEl = layer.querySelector('[data-tbr-end-cta]');
     const canvasEl = layer.querySelector('[data-tbr-canvas]');
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
@@ -830,9 +854,12 @@
         drawCanvasWatermark(canvasEl, wmText);
         loadingEl.hidden = true;
         wrapEl.hidden = false;
+        if (endCtaEl) endCtaEl.hidden = !(isPreview && pdfDoc && num >= pdfDoc.numPages);
         pageIn.value = String(num);
         stageEl.scrollTop = 0;
-        try { localStorage.setItem(storageKey, String(num)); } catch {}
+        if (!isPreview) {
+          try { localStorage.setItem(storageKey, String(num)); } catch {}
+        }
       } catch (err) {
         if (err?.name !== 'RenderingCancelledException' && !destroyed) {
           toast('Gagal merender halaman PDF.', true);
@@ -861,8 +888,19 @@
       renderPage(curPage);
     }
 
-    layer.addEventListener('click', e => {
+    layer.addEventListener('click', async e => {
       if (e.target.closest('[data-tbr-close]')) { doClose(); return; }
+      const buyBtn = e.target.closest('[data-tbr-buy]');
+      if (buyBtn) {
+        doClose();
+        await startCheckout({ itemType: 'book', textbookId: book.id });
+        return;
+      }
+      if (e.target.closest('[data-tbr-see-plans]')) {
+        doClose();
+        openLibraryModal('books');
+        return;
+      }
       if (e.target.closest('[data-tbr-prev]')) { goPage(curPage - 1); return; }
       if (e.target.closest('[data-tbr-next]')) { goPage(curPage + 1); return; }
       if (e.target.closest('[data-tbr-fit]')) { zoomMode = 'fit'; renderPage(curPage); return; }
@@ -881,7 +919,7 @@
     try {
       const pdfjsLib = await loadPdfJs();
       if (destroyed) return;
-      const fileUrl = `/api/textbooks/${encodeURIComponent(book.id)}/file`;
+      const fileUrl = `/api/textbooks/${encodeURIComponent(book.id)}/${isPreview ? 'preview' : 'file'}`;
       const loadingTask = pdfjsLib.getDocument({
         url: fileUrl,
         withCredentials: true,
@@ -897,8 +935,8 @@
     } catch (err) {
       if (destroyed) return;
       loadingEl.innerHTML = `<div class="tb-reader-err">
-        <b>Gagal membuka textbook</b>
-        <p>${esc(err?.message || 'Pastikan akses aktif dan file PDF valid.')}</p>
+        <b>Gagal membuka ${isPreview ? 'preview' : 'textbook'}</b>
+        <p>${esc(err?.message || 'Pastikan file PDF valid dan tersedia.')}</p>
         <button type="button" class="tb-act tb-main" data-tbr-close>Kembali</button>
       </div>`;
     }
@@ -1013,13 +1051,21 @@
                 ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka'}</span>`
                 : `<span class="tb-book-pill locked">${esc(fmtRp(b.priceIdr))}</span>`;
               const metaBits = [b.blockCode ? `BLOK ${b.blockCode}` : '', b.author, b.edition].filter(Boolean);
+              const coverActionAttr = b.unlocked
+                ? (b.hasPdf ? ` data-tb-read="${esc(b.id)}"` : '')
+                : (b.hasPreview ? ` data-tb-preview="${esc(b.id)}"` : '');
               const cta = b.unlocked
                 ? (b.hasPdf
                     ? `<button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca</span></button>`
                     : `<button type="button" class="tb-act" disabled><span class="tb-nowrap">PDF segera</span></button>`)
-                : `<button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>`;
+                : (b.hasPreview
+                    ? `<div class="tb-book-cta-row">
+                        <button type="button" class="tb-act" data-tb-preview="${esc(b.id)}"><span class="tb-nowrap">👀 Preview</span></button>
+                        <button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>
+                      </div>`
+                    : `<button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>`);
               return `<article class="tb-book-card">
-                <div class="tb-book-cover">
+                <div class="tb-book-cover${coverActionAttr ? ' is-clickable' : ''}"${coverActionAttr}>
                   ${cover}
                   ${statusPill}
                   ${b.badge ? `<span class="tb-book-ribbon">${esc(b.badge)}</span>` : ''}
@@ -1130,6 +1176,12 @@
         renderBooksView();
         return;
       }
+      const previewBtn = e.target.closest('[data-tb-preview]');
+      if (previewBtn) {
+        const book = S.textbooks.find(x => x.id === previewBtn.dataset.tbPreview);
+        if (book) openReaderModal(book, { preview: true });
+        return;
+      }
       const readBtn = e.target.closest('[data-tb-read]');
       if (readBtn) {
         const book = S.textbooks.find(x => x.id === readBtn.dataset.tbRead);
@@ -1217,6 +1269,7 @@
           <div class="tb-loading-box">Memuat data admin…</div>
         </div>
         <input type="file" accept="application/pdf,.pdf" data-tba-pdf-input hidden>
+        <input type="file" accept="application/pdf,.pdf" data-tba-preview-input hidden>
         <input type="file" accept="image/jpeg,image/png,image/webp" data-tba-cover-input hidden>
       </div>
     `;
@@ -1226,6 +1279,7 @@
 
     const bodyEl = layer.querySelector('[data-tba-body]');
     const pdfInput = layer.querySelector('[data-tba-pdf-input]');
+    const previewInput = layer.querySelector('[data-tba-preview-input]');
     const coverInput = layer.querySelector('[data-tba-cover-input]');
     let uploadTargetBookId = null;
 
@@ -1327,11 +1381,12 @@
               </div>
               <div class="tb-admin-info">
                 <b>${esc(b.title)} ${b.blockCode ? `<span class="tb-block-tag">BLOK ${esc(b.blockCode)}</span>` : ''}</b>
-                <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasPdf ? `✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : '⚠️ Belum ada PDF'} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
+                <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasPdf ? `✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : '⚠️ Belum ada PDF'}${b.hasPreview ? ` · 👀 Preview ${esc(fmtBytes(b.previewSizeBytes))}` : ''} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
                 <div class="tb-upload-prog" data-tba-prog="${esc(b.id)}" hidden></div>
               </div>
               <div class="tb-admin-acts">
                 <button type="button" class="tb-act tb-main tb-sm" data-tba-up-pdf="${esc(b.id)}"><span class="tb-nowrap">📄 ${b.hasPdf ? 'PDF' : 'Upload'}</span></button>
+                <button type="button" class="tb-act tb-sm" data-tba-up-preview="${esc(b.id)}"><span class="tb-nowrap">👀 ${b.hasPreview ? 'Preview' : '+ Preview'}</span></button>
                 <button type="button" class="tb-act tb-sm" data-tba-up-cover="${esc(b.id)}"><span class="tb-nowrap">🖼️ Sampul</span></button>
                 ${b.hasPdf ? `<button type="button" class="tb-act tb-sm" data-tba-read-book="${esc(b.id)}"><span class="tb-nowrap">Baca</span></button>` : ''}
                 <button type="button" class="tb-act tb-sm" data-tba-edit-book="${esc(b.id)}" aria-label="Edit">✏️</button>
@@ -1576,6 +1631,29 @@
       }
     });
 
+    previewInput.addEventListener('change', async () => {
+      const file = previewInput.files?.[0];
+      const bid = uploadTargetBookId;
+      previewInput.value = '';
+      if (!file || !bid) return;
+      if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        toast('Pilih file preview berformat .pdf (mis. 3 halaman sampel)', true);
+        return;
+      }
+      const progEl = layer.querySelector(`[data-tba-prog="${CSS.escape(bid)}"]`);
+      if (progEl) { progEl.hidden = false; progEl.textContent = 'Mengunggah Preview 0%…'; }
+      try {
+        await uploadBinaryWithProgress(`/api/admin/textbooks/${encodeURIComponent(bid)}/preview`, file, pct => {
+          if (progEl) progEl.textContent = `Mengunggah Preview ${pct}%…`;
+        });
+        toast('PDF Preview berhasil diunggah!');
+        await refreshAdmin();
+      } catch (err) {
+        toast(err.message, true);
+        if (progEl) progEl.hidden = true;
+      }
+    });
+
     coverInput.addEventListener('change', async () => {
       const file = coverInput.files?.[0];
       const bid = uploadTargetBookId;
@@ -1712,6 +1790,8 @@
 
       const upPdf = e.target.closest('[data-tba-up-pdf]');
       if (upPdf) { uploadTargetBookId = upPdf.dataset.tbaUpPdf; pdfInput.click(); return; }
+      const upPrev = e.target.closest('[data-tba-up-preview]');
+      if (upPrev) { uploadTargetBookId = upPrev.dataset.tbaUpPreview; previewInput.click(); return; }
       const upCov = e.target.closest('[data-tba-up-cover]');
       if (upCov) { uploadTargetBookId = upCov.dataset.tbaUpCover; coverInput.click(); return; }
       const readB = e.target.closest('[data-tba-read-book]');

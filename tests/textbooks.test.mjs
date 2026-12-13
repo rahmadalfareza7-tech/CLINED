@@ -474,3 +474,70 @@ test('BLOK Ebook Catatan integration: blockCode normalization, catatan_blok cate
   assert.match(tbCss, /\.block-ebook-banner/);
   assert.match(tbCss, /\.tb-block-filter-bar/);
 });
+
+test('Separate Preview PDF: unpaid user can stream preview via 206 Range while full PDF stays 403 paywalled', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-tb-prev-'));
+  const prevDir = path.join(tmpDir, 'previews');
+  fs.mkdirSync(prevDir, { recursive: true });
+  const fullPdf = Buffer.from('%PDF-1.7\n%FULL PAID TEXTBOOK SECRET CONTENT 0123456789ABCDEF\n%%EOF\n');
+  const prevPdf = Buffer.from('%PDF-1.7\n%SAMPLE 3-PAGE PREVIEW CONTENT 0123456789\n%%EOF\n');
+  fs.writeFileSync(path.join(tmpDir, 'tb_prev_full.pdf'), fullPdf);
+  fs.writeFileSync(path.join(prevDir, 'prev_tb_prev_sample.pdf'), prevPdf);
+
+  const bookRow = {
+    id: 'tb_prev',
+    title: 'Catatan Blok Kardiologi',
+    price_idr: 25000,
+    active: true,
+    pdf_storage_key: 'tb_prev_full.pdf',
+    preview_storage_key: 'prev_tb_prev_sample.pdf'
+  };
+
+  try {
+    const mod = createTextbooks({
+      getPool: () => ({
+        async query(sql) {
+          if (sql.includes('CREATE TABLE') || sql.includes('ALTER TABLE')) return { rows: [] };
+          if (sql.includes('FROM textbooks WHERE id')) return { rows: [bookRow] };
+          if (sql.includes('FROM textbook_entitlements')) return { rows: [] };
+          return { rows: [] };
+        }
+      }),
+      body: async () => ({}),
+      json: (res, code, data) => { res.statusCode = code; res.jsonBody = data; },
+      fail: (res, code, msg) => { res.statusCode = code; res.jsonBody = { error: msg }; },
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir }
+    });
+
+    // Unpaid user gets 403 on full PDF
+    const resFull = {};
+    await mod.serveFile({ method: 'GET', headers: {} }, resFull, { id: 'u-unpaid', role: 'student' }, 'tb_prev');
+    assert.equal(resFull.statusCode, 403);
+
+    // Same unpaid user CAN stream separate 3-page preview PDF via 206 Range
+    const chunks = [];
+    const resPrev = new Writable({ write(c, _enc, cb) { chunks.push(c); cb(); } });
+    resPrev.writeHead = (code, hdrs) => { resPrev.statusCode = code; resPrev.headers = hdrs; };
+    await new Promise(resolve => {
+      resPrev.on('finish', resolve);
+      mod.servePreview({ method: 'GET', headers: { range: 'bytes=0-19' } }, resPrev, { id: 'u-unpaid', role: 'student' }, 'tb_prev');
+    });
+    assert.equal(resPrev.statusCode, 206);
+    assert.equal(resPrev.headers['Content-Type'], 'application/pdf');
+    assert.equal(resPrev.headers['Content-Range'], `bytes 0-19/${prevPdf.length}`);
+    assert.deepEqual(Buffer.concat(chunks), prevPdf.subarray(0, 20));
+
+    // Migration 057, route, and UI wiring exist
+    const mig57 = fs.readFileSync(path.join(ROOT, 'db/migrations/057_textbooks_preview_pdf.sql'), 'utf8');
+    const appMjs = fs.readFileSync(path.join(ROOT, 'lib/app.mjs'), 'utf8');
+    const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+    assert.match(mig57, /preview_storage_key/);
+    assert.match(appMjs, /servePreview/);
+    assert.match(tbJs, /data-tb-preview/);
+    assert.match(tbJs, /data-tba-up-preview/);
+    assert.match(tbJs, /tb-preview-end-cta/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
