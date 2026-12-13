@@ -1584,3 +1584,22 @@ html body #resepPage #resepHost {
 .aff-full-card h4 { margin: 0; font-size: 13.5px; line-height: 1.3; }
 .aff-full-desc { font-size: 11.5px; line-height: 1.35; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .aff-buy-btn { margin-top: 6px; }
+
+/* === Etalase v3: bersih ala banner "Add to cart now" (tanpa kotak/tabel) === */
+.home-aff-card { background: transparent; border: 0; box-shadow: none; padding: 4px 0; }
+.home-aff-title { font-size: 19px; font-weight: 800; }
+.home-aff-badge { background: transparent; color: inherit; opacity: 0.55; padding: 0; text-transform: none; font-weight: 600; }
+.home-aff-list { gap: 14px; padding: 2px 16px 8px 0; }
+.home-aff-list .aff-mini-card {
+  flex: 0 0 min(78%, 280px); background: transparent; border: 0; box-shadow: none; border-radius: 0;
+}
+.home-aff-list .aff-mini-card:hover { transform: none; box-shadow: none; }
+.home-aff-list .aff-media { aspect-ratio: 16 / 10; border-radius: 14px; }
+.home-aff-list .aff-media .aff-plat, .home-aff-list .aff-ribbon { display: none; }
+.home-aff-list .aff-media-emoji { font-size: 72px; }
+.home-aff-list .aff-mini-body { padding: 9px 0 0; gap: 2px; }
+.home-aff-list .aff-mini-title { font-size: 15px; font-weight: 800; min-height: 0; -webkit-line-clamp: 1; }
+.aff-mini-meta { font-size: 13px; opacity: 0.75; }
+.home-aff-list .aff-price { font-size: 13px; font-weight: 700; color: inherit; }
+.home-aff-link-btn { border: 0; background: transparent; font-size: 13px; font-weight: 700; padding: 2px 4px; opacity: 0.7; }
+.home-aff-list .aff-cta { display: none; }

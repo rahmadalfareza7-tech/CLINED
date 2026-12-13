@@ -119,9 +119,7 @@
         ${mediaHtml(p, pm)}
         <div class="aff-mini-body">
           <b class="aff-mini-title">${esc(p.title)}</b>
-          ${p.subtitle ? `<small class="aff-mini-sub">${esc(p.subtitle)}</small>` : ''}
-          <span class="aff-price">${esc(p.priceLabel || catLabel(p.category))}</span>
-          <span class="aff-cta ${pm.cls}">${esc(pm.cta)}</span>
+          <span class="aff-mini-meta">${esc(pm.label)} · <span class="aff-price">${esc(p.priceLabel || catLabel(p.category))}</span></span>
         </div>
       </a>`;
     }).join('');
