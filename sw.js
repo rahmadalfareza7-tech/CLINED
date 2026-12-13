@@ -1,4 +1,4 @@
-const SW_VERSION = 'v263-affiliate-slide';
+const SW_VERSION = 'v264-paid-textbooks';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

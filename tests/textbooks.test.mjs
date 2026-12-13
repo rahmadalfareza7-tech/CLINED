@@ -1,0 +1,250 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Readable, Writable } from 'node:stream';
+import {
+  computeMidtransSignature,
+  createSnapTransaction,
+  fetchMidtransStatus,
+  getMidtransConfig,
+  mapMidtransStatus,
+  verifyMidtransSignature
+} from '../lib/midtrans.mjs';
+import {
+  createTextbooks,
+  detectCoverImage,
+  isPdfHeader,
+  parseByteRange,
+  sanitizePlan,
+  sanitizeTextbook,
+  summarizeEntitlements
+} from '../lib/textbooks.mjs';
+
+const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
+
+test('Midtrans config detects unconfigured, sandbox, and production modes', () => {
+  assert.equal(getMidtransConfig({}).configured, false);
+  assert.equal(getMidtransConfig({}).mode, 'unconfigured');
+
+  const sb = getMidtransConfig({ MIDTRANS_SERVER_KEY: 'SB-Mid-server-123456', MIDTRANS_IS_PRODUCTION: 'false' });
+  assert.equal(sb.configured, true);
+  assert.equal(sb.mode, 'sandbox');
+  assert.match(sb.snapBaseUrl, /app\.sandbox\.midtrans\.com/);
+
+  const prod = getMidtransConfig({ MIDTRANS_SERVER_KEY: 'Mid-server-abcdef12', MIDTRANS_IS_PRODUCTION: 'true' });
+  assert.equal(prod.configured, true);
+  assert.equal(prod.mode, 'production');
+  assert.match(prod.snapBaseUrl, /https:\/\/app\.midtrans\.com$/);
+});
+
+test('Midtrans SHA-512 webhook signature verification blocks tampering', () => {
+  const key = 'SB-Mid-server-secret-test-key';
+  const payload = { order_id: 'CLTB-001', status_code: '200', gross_amount: '39000.00' };
+  const sig = computeMidtransSignature(payload, key);
+  assert.equal(sig.length, 128);
+  assert.equal(verifyMidtransSignature({ ...payload, signature_key: sig }, key), true);
+  assert.equal(verifyMidtransSignature({ ...payload, gross_amount: '1000.00', signature_key: sig }, key), false);
+  assert.equal(verifyMidtransSignature({ ...payload, signature_key: sig }, 'wrong-key'), false);
+  assert.equal(verifyMidtransSignature({ ...payload, signature_key: 'not-hex' }, key), false);
+});
+
+test('Midtrans transaction status mapping covers settlement, capture, pending, expire, refund', () => {
+  assert.equal(mapMidtransStatus('settlement'), 'paid');
+  assert.equal(mapMidtransStatus('capture', 'accept'), 'paid');
+  assert.equal(mapMidtransStatus('capture', 'challenge'), 'pending');
+  assert.equal(mapMidtransStatus('capture', 'deny'), 'failed');
+  assert.equal(mapMidtransStatus('pending'), 'pending');
+  assert.equal(mapMidtransStatus('expire'), 'expired');
+  assert.equal(mapMidtransStatus('cancel'), 'cancelled');
+  assert.equal(mapMidtransStatus('deny'), 'failed');
+  assert.equal(mapMidtransStatus('refund'), 'refunded');
+  assert.equal(mapMidtransStatus('chargeback'), 'refunded');
+});
+
+test('createSnapTransaction sends proper Basic Auth & truncates long item names to 50 chars', async () => {
+  let seen = null;
+  const mockFetch = async (url, init) => {
+    seen = { url, init, body: JSON.parse(init.body) };
+    return {
+      ok: true,
+      status: 201,
+      async json() {
+        return { token: 'snap-tok-1', redirect_url: 'https://app.sandbox.midtrans.com/snap/v4/redirection/snap-tok-1' };
+      }
+    };
+  };
+  const res = await createSnapTransaction({
+    orderId: 'CLTB-TEST-1',
+    grossAmount: 149000,
+    itemId: 'plan_6m',
+    itemName: 'A'.repeat(90),
+    customer: { name: 'Rahmad', email: 'rahmad@example.com' },
+    finishUrl: 'https://www.clined.web.id/app.html?tb_order=CLTB-TEST-1',
+    env: { MIDTRANS_SERVER_KEY: 'SB-Mid-server-xyz123', MIDTRANS_IS_PRODUCTION: 'false' },
+    fetchImpl: mockFetch
+  });
+  assert.equal(res.token, 'snap-tok-1');
+  assert.match(seen.url, /app\.sandbox\.midtrans\.com\/snap\/v1\/transactions/);
+  assert.match(seen.init.headers.Authorization, /^Basic /);
+  assert.equal(seen.body.item_details[0].name.length, 50);
+  assert.equal(seen.body.transaction_details.gross_amount, 149000);
+});
+
+test('fetchMidtransStatus parses settlement response cleanly', async () => {
+  const res = await fetchMidtransStatus('CLTB-TEST-2', {
+    env: { MIDTRANS_SERVER_KEY: 'SB-Mid-server-xyz123', MIDTRANS_IS_PRODUCTION: 'false' },
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          status_code: '200',
+          transaction_status: 'settlement',
+          fraud_status: 'accept',
+          payment_type: 'qris',
+          transaction_id: 'tx-999',
+          gross_amount: '39000.00'
+        };
+      }
+    })
+  });
+  assert.equal(res.notFound, false);
+  assert.equal(res.mappedStatus, 'paid');
+  assert.equal(res.paymentType, 'qris');
+  assert.equal(res.grossAmount, 39000);
+});
+
+test('Textbook & Plan sanitization and binary header validators work accurately', () => {
+  assert.ok(sanitizeTextbook({ title: 'A' }).error);
+  assert.ok(sanitizeTextbook({ title: 'Guyton', priceIdr: 500 }).error);
+  const okBook = sanitizeTextbook({ title: 'Guyton & Hall', author: 'John Hall', priceIdr: 25000, category: 'klinik' });
+  assert.equal(okBook.data.title, 'Guyton & Hall');
+  assert.equal(okBook.data.priceIdr, 25000);
+  assert.equal(okBook.data.category, 'klinik');
+
+  assert.ok(sanitizePlan({ name: 'P', priceIdr: 10000 }).error);
+  assert.ok(sanitizePlan({ name: 'Bulanan', priceIdr: 500 }).error);
+  const okPlan = sanitizePlan({ name: 'Akses 1 Bulan', priceIdr: 39000, durationDays: 30 });
+  assert.equal(okPlan.data.durationDays, 30);
+
+  assert.equal(isPdfHeader(Buffer.from('%PDF-1.7\n')), true);
+  assert.equal(isPdfHeader(Buffer.from('<html>not pdf</html>')), false);
+
+  assert.deepEqual(detectCoverImage(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])), { ext: 'jpg', mime: 'image/jpeg' });
+  assert.deepEqual(detectCoverImage(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])), { ext: 'png', mime: 'image/png' });
+  assert.deepEqual(detectCoverImage(Buffer.from('RIFF1234WEBP')), { ext: 'webp', mime: 'image/webp' });
+  assert.equal(detectCoverImage(Buffer.from('plain text buffer')), null);
+
+  assert.deepEqual(parseByteRange('bytes=0-99', 500), { start: 0, end: 99, invalid: false });
+  assert.deepEqual(parseByteRange('bytes=400-', 500), { start: 400, end: 499, invalid: false });
+  assert.deepEqual(parseByteRange('bytes=-50', 500), { start: 450, end: 499, invalid: false });
+  assert.equal(parseByteRange('bytes=600-700', 500).invalid, true);
+});
+
+test('summarizeEntitlements handles lifetime, active expiry, expired, revoked, and book unlocks', () => {
+  const now = Date.parse('2026-12-13T00:00:00Z');
+  const sum = summarizeEntitlements([
+    { scope: 'all', expires_at: '2026-12-01T00:00:00Z', revoked_at: null }, // expired
+    { scope: 'all', expires_at: '2027-01-15T00:00:00Z', revoked_at: '2026-12-10T00:00:00Z' }, // revoked
+    { scope: 'book', textbook_id: 'tb_1', expires_at: null, revoked_at: null }
+  ], now, false);
+  assert.equal(sum.hasAllAccess, false);
+  assert.deepEqual(sum.unlockedBookIds, ['tb_1']);
+
+  const activePass = summarizeEntitlements([
+    { scope: 'all', expires_at: '2027-02-01T00:00:00Z', revoked_at: null }
+  ], now, false);
+  assert.equal(activePass.hasAllAccess, true);
+  assert.equal(activePass.isLifetime, false);
+  assert.equal(activePass.expiresAt, '2027-02-01T00:00:00.000Z');
+
+  const lifePass = summarizeEntitlements([
+    { scope: 'all', expires_at: null, revoked_at: null }
+  ], now, false);
+  assert.equal(lifePass.hasAllAccess, true);
+  assert.equal(lifePass.isLifetime, true);
+});
+
+test('serveFile enforces paywall (403 for unpaid) and supports 206 Range streaming for paid users', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-tb-test-'));
+  try {
+    const samplePdf = Buffer.from('%PDF-1.7\n1 0 obj <<>> endobj\n% Sample textbook bytes for range streaming test');
+    fs.writeFileSync(path.join(tmpDir, 'tb_demo.pdf'), samplePdf);
+
+    let entitlements = [];
+    const bookRow = {
+      id: 'tb_demo',
+      title: 'Guyton Demo',
+      price_idr: 25000,
+      pdf_storage_key: 'tb_demo.pdf',
+      pdf_size_bytes: samplePdf.length,
+      active: true
+    };
+    const fakePool = {
+      async query(sql) {
+        if (/CREATE TABLE/i.test(sql)) return { rows: [] };
+        if (/FROM textbooks WHERE id/i.test(sql)) return { rows: [bookRow] };
+        if (/FROM textbook_entitlements/i.test(sql)) return { rows: entitlements };
+        return { rows: [] };
+      }
+    };
+    const json = (res, status, data) => { res.statusCode = status; res.jsonBody = data; };
+    const fail = (res, status, error) => json(res, status, { error });
+    const mod = createTextbooks({
+      getPool: () => fakePool,
+      body: async () => ({}),
+      json,
+      fail,
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir }
+    });
+
+    // 1. Unpaid student -> 403
+    const res403 = {};
+    await mod.serveFile({ method: 'GET', headers: {} }, res403, { id: 'u-1', role: 'student' }, 'tb_demo');
+    assert.equal(res403.statusCode, 403);
+    assert.equal(res403.jsonBody.needsPayment, true);
+
+    // 2. Paid student -> 206 Partial Content on Range request
+    entitlements = [{ id: 'tbe_1', scope: 'book', textbook_id: 'tb_demo', expires_at: null, revoked_at: null }];
+    const chunks = [];
+    const res206 = new Writable({
+      write(c, _enc, cb) { chunks.push(c); cb(); }
+    });
+    res206.writeHead = (code, hdrs) => { res206.statusCode = code; res206.headers = hdrs; };
+    await new Promise(resolve => {
+      res206.on('finish', resolve);
+      mod.serveFile({ method: 'GET', headers: { range: 'bytes=0-15' } }, res206, { id: 'u-1', role: 'student' }, 'tb_demo');
+    });
+    assert.equal(res206.statusCode, 206);
+    assert.equal(res206.headers['Content-Type'], 'application/pdf');
+    assert.equal(res206.headers['Content-Range'], `bytes 0-15/${samplePdf.length}`);
+    assert.deepEqual(Buffer.concat(chunks), samplePdf.subarray(0, 16));
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, vendor/pdfjs, and migration 053', () => {
+  const appHtml = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
+  const appMjs = fs.readFileSync(path.join(ROOT, 'lib/app.mjs'), 'utf8');
+  const localSrv = fs.readFileSync(path.join(ROOT, 'local-server.mjs'), 'utf8');
+  const mig = fs.readFileSync(path.join(ROOT, 'db/migrations/053_textbooks_payments.sql'), 'utf8');
+
+  assert.match(appHtml, /id="homeTextbookBanner"/);
+  assert.match(appHtml, /id="textbooksMenuBtn"/);
+  assert.match(appHtml, /css\/textbooks\.css\?v=\d+/);
+  assert.match(appHtml, /js\/textbooks\.js\?v=\d+/);
+  assert.match(appMjs, /\/api\/textbooks\/catalog/);
+  assert.match(appMjs, /\/api\/textbooks\/midtrans\/webhook/);
+  assert.match(appMjs, /\/api\/admin\/textbooks/);
+  assert.match(localSrv, /rel\.startsWith\('storage\/'\)/);
+  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbooks/);
+  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbook_plans/);
+  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbook_orders/);
+  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbook_entitlements/);
+  assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.min.mjs')), true);
+  assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.worker.min.mjs')), true);
+});

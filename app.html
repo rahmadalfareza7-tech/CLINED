@@ -39,6 +39,7 @@
 <link rel="stylesheet" href="css/social.css?v=17">
 <link rel="stylesheet" href="css/desktop.css?v=10">
 <link rel="stylesheet" href="css/home-ergonomic.css?v=34">
+<link rel="stylesheet" href="css/textbooks.css?v=1">
 <link rel="stylesheet" href="css/top-notify.css?v=7">
 <link id="clinedDesignSystemCss" rel="stylesheet" href="css/design-system.css?v=28">
 <link rel="stylesheet" href="css/duel-native.css?v=8">
@@ -222,6 +223,17 @@
     </button>
   </div>
 
+  <button type="button" class="home-tb-banner" id="homeTextbookBanner" data-open-textbooks aria-label="Buka Perpustakaan Textbook">
+    <span class="home-tb-lead">
+      <span class="home-tb-ico" aria-hidden="true">📖</span>
+      <span class="home-tb-txt">
+        <b>Perpustakaan Textbook</b>
+        <small id="homeTextbookSub">Koleksi textbook PDF kedokteran · Baca langsung di web</small>
+      </span>
+    </span>
+    <span class="home-tb-pill" id="homeTextbookPill">PRO</span>
+  </button>
+
   <!-- Leaderboard teaser -->
 <div class="card leaderboard-teaser-card" id="leaderboardTeaserCard">
   <div class="leaderboard-teaser-head">
@@ -264,6 +276,7 @@
     </button>
     <div class="menu-grid menu-section-content" id="menuSectionContent">
       <button class="secondary menu-item" id="cbtMenuBtn" type="button" data-open-cbt-tryout><span class="menu-icon">🩺</span><span>Simulasi CBT Tryout</span></button>
+      <button class="secondary menu-item" id="textbooksMenuBtn" type="button" data-open-textbooks><span class="menu-icon">📖</span><span>Perpustakaan Textbook</span></button>
       <button class="secondary menu-item" id="bookmarksBtn"><span class="menu-icon">🔖</span><span>Soal Bookmark</span></button>
       <button class="secondary menu-item" id="historyBtn"><span class="menu-icon">📊</span><span>Riwayat Skor</span></button>
       <button class="secondary menu-item" id="wrongBtn"><span class="menu-icon">❌</span><span>Soal yang Sering Salah</span></button>
@@ -1484,6 +1497,7 @@
 <script src="js/pwa-install.js?v=2"></script>
 <script src="js/adsense.js?v=1"></script>
 <script src="js/affiliate.js?v=6"></script>
+<script src="js/textbooks.js?v=1"></script>
 </body>
 </html>
 
