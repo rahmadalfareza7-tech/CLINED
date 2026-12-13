@@ -4,6 +4,7 @@
 
   const CATS = [
     { id: 'all', label: 'Semua', ico: '✨' },
+    { id: 'catatan_blok', label: 'Catatan Blok', ico: '📝' },
     { id: 'kedokteran_dasar', label: 'Kedokteran Dasar', ico: '🧬' },
     { id: 'klinik', label: 'Klinik', ico: '🩺' },
     { id: 'osce_ukmppd', label: 'OSCE & UKMPPD', ico: '📋' },
@@ -11,6 +12,30 @@
     { id: 'farmakologi', label: 'Farmakologi', ico: '💊' },
     { id: 'lainnya', label: 'Lainnya', ico: '📚' }
   ];
+
+  const BLOCK_PAGE_MAP = {
+    blokBm1Page: 'BM1',
+    blokBm2Page: 'BM2',
+    blokHncPage: 'HNC',
+    blokMp1Page: 'MP1',
+    blokMp2Page: 'MP2',
+    blokMptPage: 'MPT',
+    blokMuskuloskeletalPage: 'MUSKULOSKELETAL',
+    blokRespiratoryPage: 'RESPIRATORY',
+    blokKardiologiPage: 'KARDIOLOGI',
+    blokHematologiPage: 'HEMATOLOGI',
+    blokGitPage: 'GIT',
+    blokGinjalPage: 'GINJAL',
+    blokSspPage: 'SSP',
+    blokPancaIndraPage: 'PANCA INDRA',
+    blokEndokrinePage: 'ENDOKRINE',
+    blokReproduksiPage: 'REPRODUKSI',
+    blokForensikPage: 'FORENSIK',
+    blokKedkomPage: 'KEDKOM',
+    blokKedkelPage: 'KEDKEL',
+    blokMulsisPage: 'MULSIS'
+  };
+  const BLOCK_CODES = Object.values(BLOCK_PAGE_MAP);
 
   const S = {
     catalogLoaded: false,
@@ -20,14 +45,17 @@
     payment: { provider: 'qris_manual', providerLabel: 'QRIS CLINED', configured: true, mode: 'manual' },
     orders: [],
     activeCat: 'all',
+    activeBlock: '',
     searchQuery: '',
     libView: 'books',
     modalEl: null,
     readerEl: null,
+    readerCleanup: null,
     adminData: null,
     adminTab: 'books',
     editingBookId: null,
     editingPlanId: null,
+    prefillBlockCode: '',
     showBookForm: false,
     showPlanForm: false,
     showGrantForm: false,
@@ -149,6 +177,107 @@
           : 'Koleksi textbook PDF kedokteran · Baca di web';
       }
     }
+    refreshActiveBlockBanner();
+  }
+
+  function booksForBlock(blockCode) {
+    const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (!norm) return [];
+    return S.textbooks.filter(b => String(b.blockCode || '').trim().toUpperCase() === norm);
+  }
+
+  function renderBlockEbookBanner(pageId) {
+    const blockCode = BLOCK_PAGE_MAP[pageId];
+    if (!blockCode) return;
+    const page = document.getElementById(pageId);
+    if (!page) return;
+
+    let host = page.querySelector('[data-block-ebook-host]');
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'block-ebook-section';
+      host.setAttribute('data-block-ebook-host', blockCode);
+      const bankCard = page.querySelector('.bank-card, .card.nested-card');
+      if (bankCard && bankCard.parentElement === page) {
+        page.insertBefore(host, bankCard);
+      } else {
+        const materiSections = page.querySelectorAll(':scope > .materi-section');
+        const anchor = materiSections[materiSections.length - 1] || page.querySelector('.exam-page-header');
+        if (anchor && anchor.nextSibling) page.insertBefore(host, anchor.nextSibling);
+        else page.appendChild(host);
+      }
+    }
+
+    const list = booksForBlock(blockCode);
+    const unlockedList = list.filter(b => b.unlocked);
+    const lockedList = list.filter(b => !b.unlocked);
+    let subText = 'Lihat koleksi Ebook & Textbook Kedokteran';
+    let pillText = 'LIHAT';
+    let isUnlocked = false;
+
+    if (list.length === 1) {
+      const b = list[0];
+      if (b.unlocked) {
+        isUnlocked = true;
+        subText = `${b.title} · ${b.hasPdf ? 'Ketuk untuk baca langsung' : 'PDF segera tersedia'}`;
+        pillText = 'BACA ✓';
+      } else {
+        subText = `${b.title} · Beli akses baca di web`;
+        pillText = b.priceIdr > 0 ? fmtRp(b.priceIdr) : 'BELI';
+      }
+    } else if (list.length > 1) {
+      if (lockedList.length === 0) {
+        isUnlocked = true;
+        subText = `${list.length} Ebook Catatan Blok terbuka · Ketuk untuk baca`;
+        pillText = 'BACA ✓';
+      } else {
+        const minPrice = Math.min(...lockedList.map(b => b.priceIdr).filter(p => p > 0));
+        subText = `${list.length} Ebook Catatan tersedia${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
+        pillText = unlockedList.length ? `${unlockedList.length}/${list.length} BUKA` : 'BELI';
+      }
+    } else if (isAdmin()) {
+      subText = 'Belum ada catatan blok ini · Ketuk untuk tambah & jual';
+      pillText = '+ TAMBAH';
+    }
+
+    host.innerHTML = `
+      <button type="button" class="block-ebook-banner ${isUnlocked ? 'is-unlocked' : ''}" data-open-block-ebook="${esc(blockCode)}" aria-label="Buka Ebook Catatan Blok ${esc(blockCode)}">
+        <span class="home-tb-lead">
+          <span class="home-tb-ico" aria-hidden="true">📘</span>
+          <span class="home-tb-txt">
+            <b>EBOOK CATATAN BLOK ${esc(blockCode)}</b>
+            <small>${esc(subText)}</small>
+          </span>
+        </span>
+        <span class="home-tb-pill ${isUnlocked ? 'is-active' : ''}">${esc(pillText)}</span>
+      </button>
+    `;
+  }
+
+  function refreshActiveBlockBanner() {
+    const active = document.querySelector('.view.active');
+    if (active && BLOCK_PAGE_MAP[active.id]) {
+      renderBlockEbookBanner(active.id);
+    }
+  }
+
+  async function openForBlock(blockCode) {
+    const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (!currentUser()) {
+      toast('Silakan masuk terlebih dahulu untuk mengakses Ebook Catatan Blok.', true);
+      return;
+    }
+    if (!S.catalogLoaded) await loadCatalog(true);
+    const list = booksForBlock(norm);
+    if (list.length === 1 && list[0].unlocked && list[0].hasPdf) {
+      openReaderModal(list[0]);
+      return;
+    }
+    if (list.length === 0 && isAdmin()) {
+      openAdminModal('books', { prefillBlockCode: norm });
+      return;
+    }
+    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '' });
   }
 
   async function loadCatalog(force = false) {
@@ -777,13 +906,18 @@
 
   // ── Library Modal (Editorial Clean Catalog + Compact Plans + Orders) ─────
 
-  async function openLibraryModal(initialView = 'books') {
+  async function openLibraryModal(initialView = 'books', opts = {}) {
     if (!currentUser()) {
       toast('Silakan masuk terlebih dahulu untuk membuka Perpustakaan Textbook.', true);
       return;
     }
     closeModal();
     S.libView = initialView;
+    S.activeBlock = String(opts.blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (S.activeBlock) {
+      S.activeCat = 'all';
+      S.searchQuery = '';
+    }
 
     const layer = document.createElement('div');
     layer.className = 'tb-modal-layer';
@@ -791,7 +925,7 @@
       <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Perpustakaan Textbook">
         <div class="tb-modal-head">
           <div class="tb-modal-head-title">
-            <h3>Textbook</h3>
+            <h3 data-tb-modal-title>${S.activeBlock ? `Ebook · BLOK ${esc(S.activeBlock)}` : 'Textbook'}</h3>
           </div>
           <div class="tb-head-acts">
             <button type="button" class="tb-head-btn" data-tb-toggle-view><span class="tb-nowrap">🧾 Riwayat</span></button>
@@ -809,10 +943,12 @@
     S.modalEl = layer;
 
     const bodyEl = layer.querySelector('[data-tb-body]');
+    const titleEl = layer.querySelector('[data-tb-modal-title]');
     const toggleViewBtn = layer.querySelector('[data-tb-toggle-view]');
 
     function renderBooksView() {
       toggleViewBtn.innerHTML = '<span class="tb-nowrap">🧾 Riwayat</span>';
+      if (titleEl) titleEl.textContent = S.activeBlock ? `Ebook · BLOK ${S.activeBlock}` : 'Textbook';
       const acc = S.access;
       const accessHtml = acc.hasAllAccess
         ? `<div class="tb-access-strip">
@@ -846,11 +982,22 @@
               </section>`
             : '');
 
+      const blockFilterHtml = S.activeBlock
+        ? `<div class="tb-block-filter-bar">
+            <div>
+              <strong>📘 Ebook Catatan · BLOK ${esc(S.activeBlock)}</strong>
+              <small>Beli satuan catatan blok ini atau buka semua lewat paket langganan</small>
+            </div>
+            <button type="button" class="tb-act tb-sm" data-tb-clear-block><span class="tb-nowrap">Lihat Semua Textbook</span></button>
+          </div>`
+        : '';
+
       const q = S.searchQuery.trim().toLowerCase();
       const filtered = S.textbooks.filter(b => {
-        if (S.activeCat !== 'all' && b.category !== S.activeCat) return false;
+        if (S.activeBlock && String(b.blockCode || '').trim().toUpperCase() !== S.activeBlock) return false;
+        if (!S.activeBlock && S.activeCat !== 'all' && b.category !== S.activeCat) return false;
         if (q) {
-          const hay = `${b.title} ${b.author} ${b.edition} ${b.description}`.toLowerCase();
+          const hay = `${b.title} ${b.author} ${b.edition} ${b.description} ${b.blockCode || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -861,11 +1008,11 @@
             ${filtered.map(b => {
               const cover = b.coverUrl
                 ? `<img src="${esc(b.coverUrl)}" alt="" loading="lazy">`
-                : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>📖</span><small>${esc(catLabel(b.category))}</small></div>`;
+                : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>📖</span><small>${esc(b.blockCode ? `BLOK ${b.blockCode}` : catLabel(b.category))}</small></div>`;
               const statusPill = b.unlocked
                 ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka'}</span>`
                 : `<span class="tb-book-pill locked">${esc(fmtRp(b.priceIdr))}</span>`;
-              const metaBits = [b.author, b.edition].filter(Boolean);
+              const metaBits = [b.blockCode ? `BLOK ${b.blockCode}` : '', b.author, b.edition].filter(Boolean);
               const cta = b.unlocked
                 ? (b.hasPdf
                     ? `<button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca</span></button>`
@@ -890,22 +1037,26 @@
               ? (isAdmin()
                   ? 'Belum ada textbook. Klik <b>⚙️ Kelola</b> di pojok kanan atas untuk menambahkan buku &amp; upload PDF.'
                   : 'Koleksi textbook sedang disiapkan. Nantikan segera!')
-              : 'Tidak ada textbook yang cocok dengan pencarian.'}
+              : (S.activeBlock
+                  ? `Belum ada ebook khusus BLOK ${esc(S.activeBlock)}. Klik <b>Lihat Semua Textbook</b> untuk menjelajah koleksi lainnya.`
+                  : 'Tidak ada textbook yang cocok dengan pencarian.')}
           </div>`;
 
-      bodyEl.innerHTML = `
-        ${accessHtml}
-        <div class="tb-toolbar">
-          <div class="tb-search-wrap">
-            <span class="tb-search-ico" aria-hidden="true">⌕</span>
-            <input type="search" class="tb-search" data-tb-search placeholder="Cari judul atau penulis…" value="${esc(S.searchQuery)}">
-          </div>
-          <div class="tb-cats">
-            ${CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
-          </div>
-        </div>
-        ${booksHtml}
-      `;
+      const toolbarHtml = S.activeBlock
+        ? ''
+        : `<div class="tb-toolbar">
+            <div class="tb-search-wrap">
+              <span class="tb-search-ico" aria-hidden="true">⌕</span>
+              <input type="search" class="tb-search" data-tb-search placeholder="Cari judul, blok, atau penulis…" value="${esc(S.searchQuery)}">
+            </div>
+            <div class="tb-cats">
+              ${CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
+            </div>
+          </div>`;
+
+      bodyEl.innerHTML = S.activeBlock
+        ? `${blockFilterHtml}${booksHtml}${accessHtml}`
+        : `${accessHtml}${toolbarHtml}${booksHtml}`;
     }
 
     async function renderOrdersView() {
@@ -953,7 +1104,15 @@
 
     layer.addEventListener('click', async e => {
       if (e.target === layer || e.target.closest('[data-tb-close]')) { closeModal(); return; }
-      if (e.target.closest('[data-tb-open-admin]')) { openAdminModal(); return; }
+      if (e.target.closest('[data-tb-open-admin]')) {
+        openAdminModal('books', S.activeBlock ? { prefillBlockCode: S.activeBlock } : {});
+        return;
+      }
+      if (e.target.closest('[data-tb-clear-block]')) {
+        S.activeBlock = '';
+        renderBooksView();
+        return;
+      }
       if (e.target.closest('[data-tb-toggle-view]')) {
         S.libView = S.libView === 'orders' ? 'books' : 'orders';
         await renderCurrentView();
@@ -1025,13 +1184,14 @@
 
   // ── Admin CMS Modal (Clean Workspace with Collapsible Forms) ─────────────
 
-  async function openAdminModal(initialTab = 'books') {
+  async function openAdminModal(initialTab = 'books', opts = {}) {
     if (!isAdmin()) { toast('Khusus Admin.', true); return; }
     closeModal();
     S.adminTab = initialTab;
     S.editingBookId = null;
     S.editingPlanId = null;
-    S.showBookForm = false;
+    S.prefillBlockCode = String(opts.prefillBlockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    S.showBookForm = Boolean(S.prefillBlockCode);
     S.showPlanForm = false;
     S.showGrantForm = false;
 
@@ -1085,35 +1245,47 @@
       const books = S.adminData?.textbooks || [];
       const editing = S.editingBookId ? books.find(b => b.id === S.editingBookId) : null;
       const formOpen = S.showBookForm || Boolean(editing) || books.length === 0;
+      const selectedBlock = editing ? (editing.blockCode || '') : (S.prefillBlockCode || '');
+      const selectedCat = editing ? editing.category : (S.prefillBlockCode ? 'catatan_blok' : 'catatan_blok');
+      const titlePlaceholder = selectedBlock
+        ? `Contoh: Ebook Catatan Blok ${selectedBlock}`
+        : 'Contoh: Catatan Blok Kardiologi / Guyton Fisiologi';
 
       const formHtml = formOpen ? `
         <form class="tb-form" data-tba-book-form>
           <div class="tb-form-head">
-            <div class="tb-form-title">${editing ? 'Edit Textbook' : 'Tambah Textbook Baru'}</div>
+            <div class="tb-form-title">${editing ? 'Edit Textbook / Ebook' : (selectedBlock ? `Tambah Ebook BLOK ${esc(selectedBlock)}` : 'Tambah Textbook / Ebook Baru')}</div>
             ${books.length > 0 ? '<button type="button" class="tb-act tb-sm" data-tba-close-book-form><span class="tb-nowrap">Tutup</span></button>' : ''}
           </div>
           <div class="tb-form-grid">
             <label class="tb-field full">
-              <span>Judul Textbook *</span>
-              <input name="title" required maxlength="140" placeholder="Contoh: Guyton & Hall Fisiologi Kedokteran" value="${esc(editing?.title || '')}">
+              <span>Judul Textbook / Ebook *</span>
+              <input name="title" required maxlength="140" placeholder="${esc(titlePlaceholder)}" value="${esc(editing?.title || '')}">
             </label>
             <label class="tb-field">
-              <span>Penulis / Penerbit</span>
-              <input name="author" maxlength="120" placeholder="John E. Hall" value="${esc(editing?.author || '')}">
-            </label>
-            <label class="tb-field">
-              <span>Edisi / Tahun</span>
-              <input name="edition" maxlength="40" placeholder="Edisi 14" value="${esc(editing?.edition || '')}">
+              <span>Tautkan ke Halaman BLOK (opsional)</span>
+              <select name="blockCode">
+                <option value="">— Textbook Umum (semua blok) —</option>
+                ${BLOCK_CODES.map(bc => `<option value="${esc(bc)}" ${selectedBlock === bc ? 'selected' : ''}>📘 BLOK ${esc(bc)}</option>`).join('')}
+              </select>
             </label>
             <label class="tb-field">
               <span>Kategori</span>
               <select name="category">
-                ${CATS.filter(c => c.id !== 'all').map(c => `<option value="${c.id}" ${(editing?.category || 'kedokteran_dasar') === c.id ? 'selected' : ''}>${c.ico} ${esc(c.label)}</option>`).join('')}
+                ${CATS.filter(c => c.id !== 'all').map(c => `<option value="${c.id}" ${selectedCat === c.id ? 'selected' : ''}>${c.ico} ${esc(c.label)}</option>`).join('')}
               </select>
             </label>
             <label class="tb-field">
               <span>Harga Satuan (Rp · 0 = Gratis)</span>
               <input name="priceIdr" type="number" min="0" step="1000" value="${esc(editing ? editing.priceIdr : 25000)}">
+            </label>
+            <label class="tb-field">
+              <span>Penulis / Penyusun</span>
+              <input name="author" maxlength="120" placeholder="Tim CLINED / John E. Hall" value="${esc(editing?.author || '')}">
+            </label>
+            <label class="tb-field">
+              <span>Edisi / Tahun</span>
+              <input name="edition" maxlength="40" placeholder="Edisi 2026" value="${esc(editing?.edition || '')}">
             </label>
             <label class="tb-field">
               <span>Badge (opsional)</span>
@@ -1125,15 +1297,15 @@
             </label>
             <label class="tb-field full">
               <span>Deskripsi Singkat</span>
-              <textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi textbook…">${esc(editing?.description || '')}</textarea>
+              <textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi catatan / textbook…">${esc(editing?.description || '')}</textarea>
             </label>
             <label class="tb-check-row full">
               <input type="checkbox" name="active" ${editing ? (editing.active ? 'checked' : '') : 'checked'}>
-              <span>Tampilkan di katalog mahasiswa</span>
+              <span>Tampilkan di katalog mahasiswa &amp; halaman BLOK</span>
             </label>
           </div>
           <div class="tb-form-acts">
-            <button type="submit" class="tb-act tb-main tb-sm"><span class="tb-nowrap">💾 ${editing ? 'Simpan Perubahan' : 'Simpan Textbook'}</span></button>
+            <button type="submit" class="tb-act tb-main tb-sm"><span class="tb-nowrap">💾 ${editing ? 'Simpan Perubahan' : 'Simpan Ebook'}</span></button>
           </div>
         </form>
       ` : '';
@@ -1141,8 +1313,8 @@
       bodyEl.innerHTML = `
         <div class="tb-section-bar">
           <div>
-            <b>Daftar Textbook (${books.length})</b>
-            <small>Tambah buku dulu, lalu klik Upload PDF &amp; Sampul di baris buku</small>
+            <b>Daftar Textbook &amp; Ebook (${books.length})</b>
+            <small>Tautkan ke BLOK agar tombol EBOOK CATATAN BLOK otomatis muncul di dalam blok</small>
           </div>
           ${!formOpen ? '<button type="button" class="tb-act tb-main tb-sm" data-tba-new-book><span class="tb-nowrap">＋ Tambah Buku</span></button>' : ''}
         </div>
@@ -1154,7 +1326,7 @@
                 ${b.coverUrl ? `<img src="${esc(b.coverUrl)}" alt="">` : '<span>📖</span>'}
               </div>
               <div class="tb-admin-info">
-                <b>${esc(b.title)}</b>
+                <b>${esc(b.title)} ${b.blockCode ? `<span class="tb-block-tag">BLOK ${esc(b.blockCode)}</span>` : ''}</b>
                 <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasPdf ? `✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : '⚠️ Belum ada PDF'} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
                 <div class="tb-upload-prog" data-tba-prog="${esc(b.id)}" hidden></div>
               </div>
@@ -1464,6 +1636,7 @@
             author: fd.get('author'),
             edition: fd.get('edition'),
             category: fd.get('category'),
+            blockCode: fd.get('blockCode') || '',
             priceIdr: Number(fd.get('priceIdr') || 0),
             pageCount: 0,
             badge: fd.get('badge'),
@@ -1477,8 +1650,9 @@
             S.editingBookId = null;
           } else {
             await api('/api/admin/textbooks', { method: 'POST', body: payload });
-            toast('Textbook ditambahkan! Sekarang klik Upload PDF.');
+            toast('Ebook ditambahkan! Sekarang klik 📄 Upload untuk unggah PDF.');
           }
+          S.prefillBlockCode = '';
           S.showBookForm = false;
           await refreshAdmin();
         } else if (form.matches('[data-tba-plan-form]')) {
@@ -1679,6 +1853,11 @@
   // ── Global Event Wiring ───────────────────────────────────────────────────
 
   document.addEventListener('click', e => {
+    const blkBtn = e.target.closest('[data-open-block-ebook]');
+    if (blkBtn) {
+      openForBlock(blkBtn.dataset.openBlockEbook);
+      return;
+    }
     if (e.target.closest('#homeTextbookBanner, #textbooksMenuBtn, [data-open-textbooks]')) {
       openLibraryModal('books');
     }
@@ -1688,8 +1867,19 @@
     if (e.key === 'Escape' && !S.readerEl && S.modalEl) closeModal();
   });
 
+  window.addEventListener('clined:view-change', e => {
+    const pageId = e?.detail;
+    if (pageId && BLOCK_PAGE_MAP[pageId]) {
+      renderBlockEbookBanner(pageId);
+      if (!S.catalogLoaded && currentUser()) loadCatalog(false);
+    }
+  });
+
   window.addEventListener('clined:auth-ready', () => {
-    loadCatalog(true).then(() => handleGatewayReturn());
+    loadCatalog(true).then(() => {
+      refreshActiveBlockBanner();
+      handleGatewayReturn();
+    });
   });
 
   window.addEventListener('clined:auth-logout', () => {
@@ -1703,13 +1893,18 @@
   });
 
   if (document.readyState === 'complete') {
+    refreshActiveBlockBanner();
     setTimeout(() => loadCatalog(false).then(() => handleGatewayReturn()), 600);
   } else {
-    window.addEventListener('load', () => setTimeout(() => loadCatalog(false).then(() => handleGatewayReturn()), 600), { once: true });
+    window.addEventListener('load', () => {
+      refreshActiveBlockBanner();
+      setTimeout(() => loadCatalog(false).then(() => handleGatewayReturn()), 600);
+    }, { once: true });
   }
 
   window.CLINED_TEXTBOOKS = {
     openLibrary: openLibraryModal,
+    openForBlock,
     openAdmin: openAdminModal,
     reload: () => loadCatalog(true)
   };

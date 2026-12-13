@@ -78,6 +78,84 @@
   background: #16a34a;
 }
 
+/* ── Banner Ebook Catatan di dalam halaman BLOK ─────────────────────────── */
+.block-ebook-section {
+  margin: 10px 0 12px;
+}
+.block-ebook-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: 18px;
+  border: 2px solid rgba(13, 148, 136, 0.36);
+  border-bottom-width: 4px;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(2, 132, 199, 0.08));
+  color: var(--text, #1c282e);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.block-ebook-banner:hover {
+  border-color: #0d9488;
+}
+.block-ebook-banner:active {
+  transform: translateY(2px);
+}
+:root.dark .block-ebook-banner {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.2), rgba(2, 132, 199, 0.14));
+  border-color: rgba(45, 212, 191, 0.34);
+  color: #f1f5f9;
+}
+.block-ebook-banner.is-unlocked {
+  border-color: rgba(22, 163, 74, 0.42);
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.1), rgba(13, 148, 136, 0.08));
+}
+:root.dark .block-ebook-banner.is-unlocked {
+  border-color: rgba(74, 222, 128, 0.35);
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.2), rgba(13, 148, 136, 0.14));
+}
+.tb-block-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(13, 148, 136, 0.09);
+  border: 1px solid rgba(13, 148, 136, 0.3);
+}
+.tb-block-filter-bar strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+}
+.tb-block-filter-bar small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.72;
+  margin-top: 1px;
+}
+.tb-block-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(13, 148, 136, 0.14);
+  color: #0f766e;
+  vertical-align: middle;
+}
+:root.dark .tb-block-tag {
+  background: rgba(45, 212, 191, 0.18);
+  color: #5eead4;
+}
+
 /* ── Shared Modal Shell ─────────────────────────────────────────────────── */
 .tb-modal-layer {
   position: fixed;
@@ -496,6 +574,7 @@
   box-sizing: border-box;
   text-align: center;
 }
+.tb-cover-fallback.cat-catatan_blok { background: linear-gradient(155deg, #0d9488, #2563eb); }
 .tb-cover-fallback.cat-klinik { background: linear-gradient(155deg, #0284c7, #1d4ed8); }
 .tb-cover-fallback.cat-osce_ukmppd { background: linear-gradient(155deg, #6d28d9, #be185d); }
 .tb-cover-fallback.cat-atlas { background: linear-gradient(155deg, #b45309, #b91c1c); }

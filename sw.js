@@ -1,4 +1,4 @@
-const SW_VERSION = 'v272-reader-privacy-shield';
+const SW_VERSION = 'v273-block-ebook-notes';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

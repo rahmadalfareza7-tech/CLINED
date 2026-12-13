@@ -24,10 +24,12 @@ import {
   detectCoverImage,
   getActivePaymentInfo,
   isPdfHeader,
+  normalizeBlockCode,
   parseByteRange,
   sanitizePlan,
   sanitizeTextbook,
-  summarizeEntitlements
+  summarizeEntitlements,
+  TEXTBOOK_BLOCK_CODES
 } from '../lib/textbooks.mjs';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
@@ -438,4 +440,37 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.match(tbJs, /beforeprint/);
   assert.match(tbCss, /\.tb-privacy-shield/);
   assert.match(tbCss, /background: #000000/);
+});
+
+test('BLOK Ebook Catatan integration: blockCode normalization, catatan_blok category, migration 056, and frontend wiring', () => {
+  assert.equal(TEXTBOOK_BLOCK_CODES.length, 20);
+  assert.equal(normalizeBlockCode('kardiologi'), 'KARDIOLOGI');
+  assert.equal(normalizeBlockCode('  panca   indra '), 'PANCA INDRA');
+  assert.equal(normalizeBlockCode('bm1'), 'BM1');
+  assert.equal(normalizeBlockCode('unknown_block'), '');
+  assert.equal(normalizeBlockCode(''), '');
+
+  const ok = sanitizeTextbook({
+    title: 'Ebook Catatan Blok Kardiologi',
+    category: 'catatan_blok',
+    blockCode: 'kardiologi',
+    priceIdr: 25000
+  });
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.data.category, 'catatan_blok');
+  assert.equal(ok.data.blockCode, 'KARDIOLOGI');
+
+  const mig56 = fs.readFileSync(path.join(ROOT, 'db/migrations/056_textbooks_block_code.sql'), 'utf8');
+  assert.match(mig56, /ADD COLUMN IF NOT EXISTS block_code/);
+
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+  assert.match(tbJs, /BLOCK_PAGE_MAP/);
+  assert.match(tbJs, /renderBlockEbookBanner/);
+  assert.match(tbJs, /EBOOK CATATAN BLOK/);
+  assert.match(tbJs, /data-open-block-ebook/);
+  assert.match(tbJs, /openForBlock/);
+  assert.match(tbJs, /name="blockCode"/);
+  assert.match(tbCss, /\.block-ebook-banner/);
+  assert.match(tbCss, /\.tb-block-filter-bar/);
 });
