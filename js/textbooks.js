@@ -177,6 +177,11 @@
   }
 
   function closeReader(cleanup) {
+    if (typeof S.readerCleanup === 'function') {
+      const fn = S.readerCleanup;
+      S.readerCleanup = null;
+      try { fn(); } catch {}
+    }
     if (typeof cleanup === 'function') {
       try { cleanup(); } catch {}
     }
@@ -387,18 +392,20 @@
     ctx.save();
     const w = canvas.width;
     const h = canvas.height;
-    const fontSize = Math.max(14, Math.round(Math.min(w, h) * 0.026));
+    const fontSize = Math.max(13, Math.round(Math.min(w, h) * 0.024));
     ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
-    ctx.fillStyle = 'rgba(100, 116, 139, 0.14)';
+    ctx.fillStyle = 'rgba(71, 85, 105, 0.135)';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const stepX = Math.max(240, fontSize * 16);
-    const stepY = Math.max(150, fontSize * 9);
+    const stepX = Math.max(230, fontSize * 16.5);
+    const stepY = Math.max(125, fontSize * 7.5);
     ctx.translate(w / 2, h / 2);
     ctx.rotate(-Math.PI / 6);
-    for (let y = -h; y <= h; y += stepY) {
-      for (let x = -w; x <= w; x += stepX) {
-        ctx.fillText(text, x, y);
+    let row = 0;
+    for (let y = -h; y <= h; y += stepY, row++) {
+      const offsetX = row % 2 === 0 ? 0 : stepX * 0.5;
+      for (let x = -w - stepX; x <= w + stepX; x += stepX) {
+        ctx.fillText(text, x + offsetX, y);
       }
     }
     ctx.restore();
@@ -410,10 +417,17 @@
       toast('File PDF untuk textbook ini belum diunggah.', true);
       return;
     }
-    if (S.readerEl) S.readerEl.remove();
+    if (S.readerEl) closeReader();
 
     const u = currentUser() || {};
-    const wmText = `${u.name || 'Pengguna'} (@${u.username || 'clined'}) · CLINED`;
+    const todayTag = (() => {
+      try {
+        return new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      } catch {
+        return new Date().toISOString().slice(0, 10);
+      }
+    })();
+    const wmText = `@${u.username || 'clined'} · ${u.name || 'Pengguna'} · ${todayTag} · CLINED`;
     const storageKey = `clined_tb_page_${book.id}`;
     let savedPage = 1;
     try {
@@ -454,11 +468,23 @@
         </div>
         <div class="tb-canvas-wrap" data-tbr-wrap hidden>
           <canvas class="tb-pdf-canvas" data-tbr-canvas></canvas>
-          <div class="tb-wm-overlay" aria-hidden="true"><span>${esc(wmText)}</span></div>
+          <div class="tb-wm-overlay" aria-hidden="true">
+            <span>${esc(wmText)}</span>
+            <span>${esc(wmText)}</span>
+            <span>${esc(wmText)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="tb-privacy-shield" data-tbr-shield hidden>
+        <div class="tb-privacy-box">
+          <span class="tb-privacy-ico" aria-hidden="true">🔒</span>
+          <strong data-tbr-shield-title>Layar Dilindungi</strong>
+          <p data-tbr-shield-msg>Textbook ini dilindungi khusus akun @${esc(u.username || 'clined')}. Kembali ke halaman ini untuk melanjutkan membaca.</p>
+          <button type="button" class="tb-act tb-main tb-sm" data-tbr-resume hidden><span class="tb-nowrap">Lanjutkan Membaca</span></button>
         </div>
       </div>
       <div class="tb-reader-foot">
-        <span>🔒 Mode baca khusus akun <b>@${esc(u.username || 'clined')}</b> · Dilarang menyebarluaskan</span>
+        <span>🔒 Mode baca khusus akun <b>@${esc(u.username || 'clined')}</b> · Dilarang screenshot &amp; menyebarluaskan</span>
         <div class="tb-reader-mobile-nav">
           <button type="button" class="tb-r-btn" data-tbr-prev><span class="tb-nowrap">‹ Sebelumnya</span></button>
           <button type="button" class="tb-r-btn" data-tbr-next><span class="tb-nowrap">Berikutnya ›</span></button>
@@ -476,6 +502,10 @@
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
     const themeBtn = layer.querySelector('[data-tbr-theme]');
+    const shieldEl = layer.querySelector('[data-tbr-shield]');
+    const shieldTitleEl = layer.querySelector('[data-tbr-shield-title]');
+    const shieldMsgEl = layer.querySelector('[data-tbr-shield-msg]');
+    const resumeBtn = layer.querySelector('[data-tbr-resume]');
 
     let pdfDoc = null;
     let curPage = savedPage;
@@ -486,18 +516,77 @@
     let renderTask = null;
     let destroyed = false;
     let themeIdx = 0;
+    let shieldLockedUntil = 0;
+    let shieldManualLock = false;
+    let shieldTimer = null;
     const themes = [
       { cls: '', ico: '☀️' },
       { cls: 'theme-sepia', ico: '📜' },
       { cls: 'theme-night', ico: '🌙' }
     ];
 
-    const blockContext = e => e.preventDefault();
-    const onKey = e => {
+    function showPrivacyShield({ locked = false, title = 'Layar Dilindungi', message = '' } = {}) {
+      if (destroyed) return;
+      layer.classList.add('is-shielded');
+      shieldEl.hidden = false;
+      shieldTitleEl.textContent = title;
+      shieldMsgEl.textContent = message || `Textbook ini dilindungi khusus akun @${u.username || 'clined'}. Kembali ke halaman ini untuk melanjutkan membaca.`;
+      if (locked) {
+        shieldManualLock = true;
+        shieldLockedUntil = Date.now() + 1500;
+        resumeBtn.hidden = false;
+        resumeBtn.disabled = true;
+        clearTimeout(shieldTimer);
+        shieldTimer = setTimeout(() => {
+          if (!destroyed) resumeBtn.disabled = false;
+        }, 1500);
+      } else if (!shieldManualLock) {
+        resumeBtn.hidden = true;
+      }
+    }
+
+    function hidePrivacyShield(force = false) {
+      if (destroyed) return;
+      if (!force && shieldManualLock) return;
+      if (force && Date.now() < shieldLockedUntil) return;
+      shieldManualLock = false;
+      layer.classList.remove('is-shielded');
+      shieldEl.hidden = true;
+      resumeBtn.hidden = true;
+    }
+
+    function isScreenshotShortcut(e) {
+      const k = String(e.key || '').toLowerCase();
+      const code = String(e.code || '');
+      if (k === 'printscreen' || code === 'PrintScreen' || e.keyCode === 44) return 'printscreen';
+      if (e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(k)) return 'mac_capture';
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && k === 's') return 'snip';
+      if ((e.ctrlKey || e.metaKey) && ['p', 's', 'u'].includes(k)) return 'save_print';
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(k)) return 'devtools';
+      if (k === 'f12') return 'devtools';
+      return '';
+    }
+
+    function triggerCaptureGuard(kind) {
+      if (kind === 'printscreen') {
+        try { navigator.clipboard?.writeText?.('').catch(() => {}); } catch {}
+      }
+      showPrivacyShield({
+        locked: true,
+        title: 'Tangkapan Layar Diblokir',
+        message: `Screenshot, simpan, dan cetak tidak diizinkan pada textbook berbayar (@${u.username || 'clined'}).`
+      });
+      toast('⚠️ Screenshot, simpan & cetak dinonaktifkan pada textbook berbayar.', true);
+    }
+
+    const blockEvent = e => e.preventDefault();
+    const onKeyDown = e => {
       if (!S.readerEl) return;
-      if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(String(e.key || '').toLowerCase())) {
+      const cap = isScreenshotShortcut(e);
+      if (cap) {
         e.preventDefault();
-        toast('Mode baca saja — simpan & cetak dinonaktifkan.', true);
+        e.stopPropagation();
+        triggerCaptureGuard(cap);
         return;
       }
       if (e.key === 'Escape') { e.preventDefault(); doClose(); return; }
@@ -507,6 +596,27 @@
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustZoom(0.2); }
       else if (e.key === '-') { e.preventDefault(); adjustZoom(-0.2); }
     };
+    const onKeyUp = e => {
+      if (!S.readerEl) return;
+      const cap = isScreenshotShortcut(e);
+      if (cap === 'printscreen' || cap === 'mac_capture' || cap === 'snip') {
+        e.preventDefault();
+        triggerCaptureGuard(cap);
+      }
+    };
+    const onBlur = () => showPrivacyShield({ locked: false });
+    const onVisibility = () => {
+      if (document.visibilityState !== 'visible') showPrivacyShield({ locked: false });
+      else if (document.hasFocus()) hidePrivacyShield(false);
+    };
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') hidePrivacyShield(false);
+    };
+    const onBeforePrint = () => showPrivacyShield({
+      locked: true,
+      title: 'Cetak Diblokir',
+      message: 'Textbook ini hanya dapat dibaca langsung di web CLINED.'
+    });
 
     let touchX = 0, touchY = 0;
     const onTouchStart = e => {
@@ -524,16 +634,35 @@
       }
     };
 
-    layer.addEventListener('contextmenu', blockContext);
-    window.addEventListener('keydown', onKey);
+    layer.addEventListener('contextmenu', blockEvent);
+    layer.addEventListener('dragstart', blockEvent);
+    layer.addEventListener('copy', blockEvent);
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('beforeprint', onBeforePrint);
+    document.addEventListener('visibilitychange', onVisibility);
     stageEl.addEventListener('touchstart', onTouchStart, { passive: true });
     stageEl.addEventListener('touchend', onTouchEnd, { passive: true });
+    resumeBtn.addEventListener('click', () => hidePrivacyShield(true));
+    shieldEl.addEventListener('click', () => { if (!shieldManualLock) hidePrivacyShield(false); });
 
-    function doClose() {
+    function cleanupReader() {
       destroyed = true;
-      window.removeEventListener('keydown', onKey);
+      clearTimeout(shieldTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('beforeprint', onBeforePrint);
+      document.removeEventListener('visibilitychange', onVisibility);
       try { renderTask?.cancel(); } catch {}
       try { pdfDoc?.destroy(); } catch {}
+    }
+    S.readerCleanup = cleanupReader;
+
+    function doClose() {
       closeReader();
     }
 

@@ -428,4 +428,14 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.equal(fs.existsSync(path.join(ROOT, 'assets/qris-clined.png')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.min.mjs')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.worker.min.mjs')), true);
+
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+  assert.match(tbJs, /tb-privacy-shield/);
+  assert.match(tbJs, /isScreenshotShortcut/);
+  assert.match(tbJs, /PrintScreen/);
+  assert.match(tbJs, /visibilitychange/);
+  assert.match(tbJs, /beforeprint/);
+  assert.match(tbCss, /\.tb-privacy-shield/);
+  assert.match(tbCss, /background: #000000/);
 });

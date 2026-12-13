@@ -1144,17 +1144,62 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
   overflow: hidden;
+  padding: 24px 0;
+  box-sizing: border-box;
 }
 .tb-wm-overlay span {
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  color: rgba(15, 23, 42, 0.1);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: rgba(15, 23, 42, 0.075);
   transform: rotate(-28deg);
   white-space: nowrap;
+}
+.tb-reader-layer.is-shielded .tb-canvas-wrap,
+.tb-reader-layer.is-shielded .tb-reader-stage {
+  visibility: hidden;
+}
+.tb-privacy-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #000000;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.tb-privacy-shield[hidden] {
+  display: none;
+}
+.tb-privacy-box {
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.tb-privacy-ico {
+  font-size: 36px;
+  line-height: 1;
+}
+.tb-privacy-box strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+.tb-privacy-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(248, 250, 252, 0.72);
 }
 .tb-reader-foot {
   flex: none;
