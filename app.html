@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="css/onboarding.css?v=4">
 <link rel="stylesheet" href="css/social.css?v=17">
 <link rel="stylesheet" href="css/desktop.css?v=10">
-<link rel="stylesheet" href="css/home-ergonomic.css?v=31">
+<link rel="stylesheet" href="css/home-ergonomic.css?v=32">
 <link rel="stylesheet" href="css/top-notify.css?v=7">
 <link id="clinedDesignSystemCss" rel="stylesheet" href="css/design-system.css?v=28">
 <link rel="stylesheet" href="css/duel-native.css?v=8">
@@ -167,19 +167,12 @@
     </div>
   </section>
 
-<!-- Katalog Rekomendasi Perlengkapan FK & Koas (Affiliate Shopee/Tokopedia) -->
-<section class="home-aff-card" id="homeAffiliateCard" aria-label="Rekomendasi Perlengkapan FK" hidden>
-  <div class="home-aff-head">
-    <div class="home-aff-title">
-      <span><b>Affiliate</b></span>
-    </div>
-    <div class="home-aff-head-acts">
-      <button type="button" class="home-aff-link-btn" id="homeAffiliateAdminBtn" hidden>⚙️ Kelola</button>
-      <button type="button" class="home-aff-link-btn" id="homeAffiliateAllBtn">Lihat semua ›</button>
-    </div>
+<div class="stats">
+    <div class="stat"><b id="totalStat">0</b><span>Total soal</span></div>
+    <div class="stat"><b id="bookmarkStat">0</b><span>Bookmark</span></div>
+    <div class="stat"><b id="historyStat">0</b><span>Riwayat</span></div>
+    <div class="stat"><b id="bestStat">0%</b><span>Nilai terbaik</span></div>
   </div>
-  <div class="home-aff-list" id="homeAffiliateList"></div>
-</section>
 
 <div class="home-question-search" role="search">
   <span aria-hidden="true">⌕</span>
@@ -249,12 +242,21 @@
   <div class="home-ad-slot-host" id="homeAdSlotHost"></div>
 </aside>
 
-<div class="stats">
-    <div class="stat"><b id="totalStat">0</b><span>Total soal</span></div>
-    <div class="stat"><b id="bookmarkStat">0</b><span>Bookmark</span></div>
-    <div class="stat"><b id="historyStat">0</b><span>Riwayat</span></div>
-    <div class="stat"><b id="bestStat">0%</b><span>Nilai terbaik</span></div>
+<!-- Katalog Rekomendasi Perlengkapan FK & Koas (Affiliate Shopee/Tokopedia) -->
+<section class="home-aff-card" id="homeAffiliateCard" aria-label="Rekomendasi Perlengkapan FK" hidden>
+  <div class="home-aff-head">
+    <div class="home-aff-title">
+      <span><b>Affiliate</b></span>
+    </div>
+    <div class="home-aff-head-acts">
+      <button type="button" class="home-aff-link-btn" id="homeAffiliateAdminBtn" hidden>⚙️ Kelola</button>
+      <button type="button" class="home-aff-link-btn" id="homeAffiliateAllBtn">Lihat semua ›</button>
+    </div>
   </div>
+  <div class="home-aff-list" id="homeAffiliateList"></div>
+</section>
+
+
 <div class="card menu-card menu-collapsible" id="menuSection">
     <button type="button" class="menu-section-toggle" id="menuSectionToggle" aria-expanded="true" aria-controls="menuSectionContent">
       <span class="section-title">Menu</span>
