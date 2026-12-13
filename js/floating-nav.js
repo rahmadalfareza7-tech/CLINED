@@ -87,6 +87,48 @@
       };
       if (map[e.detail]) setActive(map[e.detail]);
     });
+    // Automatically hide the floating dashboard nav whenever a popup/modal feature is open
+    // (works together with CSS :has() in style.css and serves as a fallback for older browsers).
+    const OVERLAY_SEL = [
+      '.tb-modal-layer',
+      '.tb-reader-layer',
+      '.aff-modal-layer',
+      '.cdlg-layer',
+      '.ms-pop-layer',
+      '.medcalc-modal.open',
+      '.card-shop-modal.open',
+      '.cbt-modal-backdrop',
+      '.modal-backdrop:not([hidden])',
+      '.account-modal:not([hidden])'
+    ].join(',');
+    let syncQueued = false;
+    function syncOverlayVisibility() {
+      syncQueued = false;
+      const hasOpenOverlay = Boolean(document.querySelector(OVERLAY_SEL));
+      nav.classList.toggle('modal-overlay-open', hasOpenOverlay);
+    }
+    function scheduleOverlaySync() {
+      if (syncQueued) return;
+      syncQueued = true;
+      queueMicrotask(syncOverlayVisibility);
+    }
+    if (typeof MutationObserver === 'function' && document.body) {
+      const obs = new MutationObserver(muts => {
+        for (const m of muts) {
+          if (m.type === 'childList') { scheduleOverlaySync(); return; }
+          if (m.type === 'attributes' && m.target instanceof Element) {
+            const cl = m.target.classList;
+            if (cl.contains('modal-backdrop') || cl.contains('account-modal') || cl.contains('medcalc-modal') || cl.contains('card-shop-modal')) {
+              scheduleOverlaySync();
+              return;
+            }
+          }
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
+    syncOverlayVisibility();
+
     setActive('home');
   }
 

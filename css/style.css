@@ -2179,7 +2179,7 @@ textarea{line-height:1.4}
 .admin-announce-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .admin-announce-actions .danger { color: #ef4444 !important; border-color: rgba(239,68,68,.35) !important; }
 
-#floatingDashboardNav.gacha-shop-open{display:none!important;}
+#floatingDashboardNav.gacha-shop-open,#floatingDashboardNav.modal-overlay-open,body:has(.tb-modal-layer,.tb-reader-layer,.aff-modal-layer,.cdlg-layer,.ms-pop-layer,.medcalc-modal.open,.card-shop-modal.open,.cbt-modal-backdrop,.modal-backdrop:not([hidden]),.account-modal:not([hidden])) #floatingDashboardNav{display:none!important;}
 
 .clinical-bank-row {
   display: grid;

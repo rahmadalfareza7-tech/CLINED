@@ -50,7 +50,7 @@ test('Strict CSP hardening: zero inline scripts/styles/handlers in HTML and scri
   assert.doesNotMatch(cspRule.value, /script-src[^;]*'unsafe-inline'/);
 
   const appHtml = readRel('app.html');
-  assert.match(appHtml, /js\/floating-nav\.js\?v=1/);
+  assert.match(appHtml, /js\/floating-nav\.js\?v=\d+/);
   assert.match(appHtml, /js\/error-monitor\.js\?v=1/);
 });
 
