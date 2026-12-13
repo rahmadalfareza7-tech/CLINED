@@ -565,31 +565,6 @@
     return S.pdfJsPromise;
   }
 
-  function drawCanvasWatermark(canvas, text) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.save();
-    const w = canvas.width;
-    const h = canvas.height;
-    const fontSize = Math.max(13, Math.round(Math.min(w, h) * 0.024));
-    ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
-    ctx.fillStyle = 'rgba(71, 85, 105, 0.135)';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const stepX = Math.max(230, fontSize * 16.5);
-    const stepY = Math.max(125, fontSize * 7.5);
-    ctx.translate(w / 2, h / 2);
-    ctx.rotate(-Math.PI / 6);
-    let row = 0;
-    for (let y = -h; y <= h; y += stepY, row++) {
-      const offsetX = row % 2 === 0 ? 0 : stepX * 0.5;
-      for (let x = -w - stepX; x <= w + stepX; x += stepX) {
-        ctx.fillText(text, x + offsetX, y);
-      }
-    }
-    ctx.restore();
-  }
-
   async function openReaderModal(book, { preview = false } = {}) {
     if (!book || !book.id) return;
     const isPreview = Boolean(preview);
@@ -605,14 +580,6 @@
     if (S.readerEl) closeReader();
 
     const u = currentUser() || {};
-    const todayTag = (() => {
-      try {
-        return new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      } catch {
-        return new Date().toISOString().slice(0, 10);
-      }
-    })();
-    const wmText = `@${u.username || 'clined'} · ${u.name || 'Pengguna'} · ${todayTag} · CLINED${isPreview ? ' PREVIEW' : ''}`;
     const storageKey = `clined_tb_page_${book.id}`;
     let savedPage = 1;
     if (!isPreview) {
@@ -655,26 +622,9 @@
         <div class="tb-reader-loading" data-tbr-loading>
           <div class="tb-spinner" aria-hidden="true"></div>
           <div>${isPreview ? 'Memuat preview…' : 'Memuat textbook…'}</div>
-          <small>Halaman pertama dimuat streaming agar hemat kuota</small>
+          <small>Scroll atas/bawah untuk berpindah halaman · Zoom untuk menggeser bebas</small>
         </div>
-        <div class="tb-canvas-wrap" data-tbr-wrap hidden>
-          <canvas class="tb-pdf-canvas" data-tbr-canvas></canvas>
-          <div class="tb-wm-overlay" aria-hidden="true">
-            <span>${esc(wmText)}</span>
-            <span>${esc(wmText)}</span>
-            <span>${esc(wmText)}</span>
-          </div>
-        </div>
-        ${canBuyFromPreview ? `
-          <div class="tb-preview-end-cta" data-tbr-end-cta hidden>
-            <strong>🔒 Akhir Halaman Preview</strong>
-            <p>Suka dengan isi <b>${esc(book.title)}</b>? Beli akses full sekarang untuk membuka seluruh halaman tanpa batas.</p>
-            <div class="tb-preview-end-acts">
-              <button type="button" class="tb-act tb-main tb-sm" data-tbr-buy><span class="tb-nowrap">🔓 Beli Full ${esc(fmtRp(book.priceIdr))}</span></button>
-              <button type="button" class="tb-r-btn" data-tbr-see-plans><span class="tb-nowrap">✨ Paket Semua Textbook</span></button>
-            </div>
-          </div>
-        ` : ''}
+        <div class="tb-pages-col" data-tbr-pages hidden></div>
       </div>
       <div class="tb-privacy-shield" data-tbr-shield hidden>
         <div class="tb-privacy-box">
@@ -685,7 +635,7 @@
         </div>
       </div>
       <div class="tb-reader-foot">
-        <span>${isPreview ? `👀 Mode Preview · Beli untuk membuka seluruh halaman` : `🔒 Mode baca khusus akun <b>@${esc(u.username || 'clined')}</b> · Dilarang screenshot &amp; menyebarluaskan`}</span>
+        <span>${isPreview ? '👀 Mode Preview · Scroll ke bawah untuk melihat semua contoh halaman' : `📖 Scroll bebas atas &amp; bawah · Zoom lalu geser untuk detail`}</span>
         <div class="tb-reader-mobile-nav">
           <button type="button" class="tb-r-btn" data-tbr-prev><span class="tb-nowrap">‹ Sebelumnya</span></button>
           <button type="button" class="tb-r-btn" data-tbr-next><span class="tb-nowrap">Berikutnya ›</span></button>
@@ -698,9 +648,7 @@
 
     const stageEl = layer.querySelector('[data-tbr-stage]');
     const loadingEl = layer.querySelector('[data-tbr-loading]');
-    const wrapEl = layer.querySelector('[data-tbr-wrap]');
-    const endCtaEl = layer.querySelector('[data-tbr-end-cta]');
-    const canvasEl = layer.querySelector('[data-tbr-canvas]');
+    const pagesCol = layer.querySelector('[data-tbr-pages]');
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
     const themeBtn = layer.querySelector('[data-tbr-theme]');
@@ -713,14 +661,25 @@
     let curPage = savedPage;
     let zoomMode = 'fit';
     let scale = 1.0;
-    let rendering = false;
-    let pendingPage = null;
-    let renderTask = null;
+    let baseW = 612;
+    let baseH = 792;
+    let renderGen = 0;
+    let activeRenderTask = null;
+    let queueRunning = false;
     let destroyed = false;
     let themeIdx = 0;
     let shieldLockedUntil = 0;
     let shieldManualLock = false;
     let shieldTimer = null;
+    let io = null;
+    let scrollRaf = 0;
+    const slots = [];
+    const pageDims = new Map();
+    const renderedPages = new Set();
+    const renderQueue = [];
+    const queuedSet = new Set();
+    const isDesktopPointer = Boolean(window.matchMedia?.('(pointer: fine)')?.matches);
+
     const themes = [
       { cls: '', ico: '☀️' },
       { cls: 'theme-sepia', ico: '📜' },
@@ -793,10 +752,10 @@
       }
       if (e.key === 'Escape') { e.preventDefault(); doClose(); return; }
       if (document.activeElement === pageIn) return;
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goPage(curPage + 1); }
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goPage(curPage - 1); }
-      else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustZoom(0.2); }
-      else if (e.key === '-') { e.preventDefault(); adjustZoom(-0.2); }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); scrollToPage(curPage + 1, true); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); scrollToPage(curPage - 1, true); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustZoom(0.25); }
+      else if (e.key === '-') { e.preventDefault(); adjustZoom(-0.25); }
     };
     const onKeyUp = e => {
       if (!S.readerEl) return;
@@ -806,10 +765,12 @@
         triggerCaptureGuard(cap);
       }
     };
-    const onBlur = () => showPrivacyShield({ locked: false });
+    const onBlur = () => {
+      if (isDesktopPointer) showPrivacyShield({ locked: false });
+    };
     const onVisibility = () => {
       if (document.visibilityState !== 'visible') showPrivacyShield({ locked: false });
-      else if (document.hasFocus()) hidePrivacyShield(false);
+      else if (!isDesktopPointer || document.hasFocus()) hidePrivacyShield(false);
     };
     const onFocus = () => {
       if (document.visibilityState === 'visible') hidePrivacyShield(false);
@@ -820,21 +781,197 @@
       message: 'Textbook ini hanya dapat dibaca langsung di web CLINED.'
     });
 
-    let touchX = 0, touchY = 0;
-    const onTouchStart = e => {
-      if (e.touches.length !== 1) return;
-      touchX = e.touches[0].clientX;
-      touchY = e.touches[0].clientY;
+    // Smooth mouse click-and-drag panning in all 4 directions (touch uses native momentum scroll!)
+    let panActive = false, panStartX = 0, panStartY = 0, panScrollL = 0, panScrollT = 0;
+    const onPointerDown = e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.target.closest('button, a, input, select, textarea')) return;
+      panActive = true;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panScrollL = stageEl.scrollLeft;
+      panScrollT = stageEl.scrollTop;
+      stageEl.classList.add('is-grabbing');
+      try { stageEl.setPointerCapture(e.pointerId); } catch {}
     };
-    const onTouchEnd = e => {
-      if (zoomMode !== 'fit' || e.changedTouches.length !== 1) return;
-      const dx = e.changedTouches[0].clientX - touchX;
-      const dy = e.changedTouches[0].clientY - touchY;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-        if (dx < 0) goPage(curPage + 1);
-        else goPage(curPage - 1);
+    const onPointerMove = e => {
+      if (!panActive) return;
+      stageEl.scrollLeft = panScrollL - (e.clientX - panStartX);
+      stageEl.scrollTop = panScrollT - (e.clientY - panStartY);
+    };
+    const endPan = () => {
+      if (!panActive) return;
+      panActive = false;
+      stageEl.classList.remove('is-grabbing');
+    };
+
+    stageEl.addEventListener('pointerdown', onPointerDown);
+    stageEl.addEventListener('pointermove', onPointerMove);
+    stageEl.addEventListener('pointerup', endPan);
+    stageEl.addEventListener('pointercancel', endPan);
+
+    function computeFitScale() {
+      const availW = Math.max(260, Math.min(stageEl.clientWidth - 24, 920));
+      return availW / Math.max(1, baseW);
+    }
+
+    function sizeSlot(slot, num) {
+      const dim = pageDims.get(num) || { w: baseW, h: baseH };
+      slot.style.width = `${Math.floor(dim.w * scale)}px`;
+      slot.style.height = `${Math.floor(dim.h * scale)}px`;
+    }
+
+    function evictFarPages() {
+      if (renderedPages.size <= 14) return;
+      const sorted = [...renderedPages].sort((a, b) => Math.abs(b - curPage) - Math.abs(a - curPage));
+      for (const p of sorted) {
+        if (renderedPages.size <= 12) break;
+        if (Math.abs(p - curPage) <= 5) break;
+        const slot = slots[p - 1];
+        if (slot) {
+          slot.innerHTML = `<div class="tb-page-ph">Halaman ${p}…</div>`;
+        }
+        renderedPages.delete(p);
       }
+    }
+
+    function enqueuePage(num, priority = false) {
+      if (!pdfDoc || destroyed || num < 1 || num > pdfDoc.numPages) return;
+      if (renderedPages.has(num) || queuedSet.has(num)) return;
+      queuedSet.add(num);
+      if (priority) renderQueue.unshift(num);
+      else renderQueue.push(num);
+      processRenderQueue();
+    }
+
+    async function processRenderQueue() {
+      if (queueRunning || destroyed || !pdfDoc) return;
+      queueRunning = true;
+      const myGen = renderGen;
+      try {
+        while (renderQueue.length && !destroyed && myGen === renderGen) {
+          const num = renderQueue.shift();
+          queuedSet.delete(num);
+          if (renderedPages.has(num)) continue;
+          const slot = slots[num - 1];
+          if (!slot) continue;
+          try {
+            const page = await pdfDoc.getPage(num);
+            if (destroyed || myGen !== renderGen) break;
+            const vp1 = page.getViewport({ scale: 1 });
+            pageDims.set(num, { w: vp1.width, h: vp1.height });
+            const cssVp = page.getViewport({ scale });
+            slot.style.width = `${Math.floor(cssVp.width)}px`;
+            slot.style.height = `${Math.floor(cssVp.height)}px`;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const renderVp = page.getViewport({ scale: scale * dpr });
+            const canvas = document.createElement('canvas');
+            canvas.className = 'tb-pdf-canvas';
+            canvas.width = Math.floor(renderVp.width);
+            canvas.height = Math.floor(renderVp.height);
+            canvas.style.width = `${Math.floor(cssVp.width)}px`;
+            canvas.style.height = `${Math.floor(cssVp.height)}px`;
+
+            const ctx = canvas.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            activeRenderTask = page.render({ canvasContext: ctx, viewport: renderVp });
+            await activeRenderTask.promise;
+            activeRenderTask = null;
+            if (destroyed || myGen !== renderGen) break;
+
+            slot.innerHTML = '';
+            slot.appendChild(canvas);
+            renderedPages.add(num);
+            evictFarPages();
+          } catch (err) {
+            activeRenderTask = null;
+            if (err?.name !== 'RenderingCancelledException' && !destroyed && myGen === renderGen) {
+              slot.innerHTML = `<div class="tb-page-ph">Gagal memuat halaman ${num}</div>`;
+            }
+          }
+        }
+      } finally {
+        queueRunning = false;
+        if (renderQueue.length && !destroyed) processRenderQueue();
+      }
+    }
+
+    function updateVisiblePageFromScroll() {
+      scrollRaf = 0;
+      if (!slots.length || destroyed) return;
+      const mid = stageEl.scrollTop + stageEl.clientHeight * 0.35;
+      let best = curPage;
+      let bestDist = Infinity;
+      for (let i = 0; i < slots.length; i++) {
+        const s = slots[i];
+        const top = s.offsetTop;
+        const bottom = top + s.offsetHeight;
+        if (mid >= top && mid <= bottom) { best = i + 1; break; }
+        const dist = Math.abs((top + bottom) / 2 - mid);
+        if (dist < bestDist) { bestDist = dist; best = i + 1; }
+      }
+      if (best !== curPage) {
+        curPage = best;
+        if (document.activeElement !== pageIn) pageIn.value = String(curPage);
+        if (!isPreview) {
+          try { localStorage.setItem(storageKey, String(curPage)); } catch {}
+        }
+      }
+      // Ensure current and neighbor pages are queued even if IntersectionObserver lags on fast scroll
+      enqueuePage(curPage, true);
+      if (curPage + 1 <= slots.length) enqueuePage(curPage + 1);
+      if (curPage - 1 >= 1) enqueuePage(curPage - 1);
+    }
+
+    const onStageScroll = () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateVisiblePageFromScroll);
     };
+    stageEl.addEventListener('scroll', onStageScroll, { passive: true });
+
+    function scrollToPage(n, smooth = true) {
+      if (!pdfDoc || !slots.length) return;
+      const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(n) || 1)));
+      curPage = target;
+      pageIn.value = String(target);
+      if (!isPreview) {
+        try { localStorage.setItem(storageKey, String(target)); } catch {}
+      }
+      const slot = slots[target - 1];
+      if (slot) {
+        stageEl.scrollTo({ top: Math.max(0, slot.offsetTop - 12), behavior: smooth ? 'smooth' : 'auto' });
+        enqueuePage(target, true);
+        if (target + 1 <= slots.length) enqueuePage(target + 1);
+      }
+    }
+
+    function rebuildScale() {
+      if (!pdfDoc || !slots.length) return;
+      const keepPage = curPage;
+      renderGen++;
+      try { activeRenderTask?.cancel(); } catch {}
+      activeRenderTask = null;
+      renderQueue.length = 0;
+      queuedSet.clear();
+      renderedPages.clear();
+      if (zoomMode === 'fit') scale = computeFitScale();
+      for (let i = 0; i < slots.length; i++) {
+        sizeSlot(slots[i], i + 1);
+        slots[i].innerHTML = `<div class="tb-page-ph">Halaman ${i + 1}…</div>`;
+      }
+      scrollToPage(keepPage, false);
+      enqueuePage(keepPage, true);
+      if (keepPage + 1 <= slots.length) enqueuePage(keepPage + 1);
+      if (keepPage - 1 >= 1) enqueuePage(keepPage - 1);
+    }
+
+    function adjustZoom(delta) {
+      zoomMode = 'manual';
+      scale = Math.max(0.5, Math.min(3.0, Number((scale + delta).toFixed(2))));
+      rebuildScale();
+    }
 
     layer.addEventListener('contextmenu', blockEvent);
     layer.addEventListener('dragstart', blockEvent);
@@ -845,96 +982,28 @@
     window.addEventListener('focus', onFocus);
     window.addEventListener('beforeprint', onBeforePrint);
     document.addEventListener('visibilitychange', onVisibility);
-    stageEl.addEventListener('touchstart', onTouchStart, { passive: true });
-    stageEl.addEventListener('touchend', onTouchEnd, { passive: true });
     resumeBtn.addEventListener('click', () => hidePrivacyShield(true));
     shieldEl.addEventListener('click', () => { if (!shieldManualLock) hidePrivacyShield(false); });
 
     function cleanupReader() {
       destroyed = true;
+      renderGen++;
       clearTimeout(shieldTimer);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      try { io?.disconnect(); } catch {}
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('keyup', onKeyUp, true);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('beforeprint', onBeforePrint);
       document.removeEventListener('visibilitychange', onVisibility);
-      try { renderTask?.cancel(); } catch {}
+      try { activeRenderTask?.cancel(); } catch {}
       try { pdfDoc?.destroy(); } catch {}
     }
     S.readerCleanup = cleanupReader;
 
     function doClose() {
       closeReader();
-    }
-
-    async function renderPage(num) {
-      if (!pdfDoc || destroyed) return;
-      if (rendering) {
-        pendingPage = num;
-        return;
-      }
-      rendering = true;
-      try {
-        const page = await pdfDoc.getPage(num);
-        if (destroyed) return;
-        const baseViewport = page.getViewport({ scale: 1 });
-        if (zoomMode === 'fit') {
-          const availW = Math.max(280, Math.min(stageEl.clientWidth - 24, 960));
-          scale = availW / baseViewport.width;
-        }
-        const cssViewport = page.getViewport({ scale });
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
-        const renderViewport = page.getViewport({ scale: scale * dpr });
-
-        canvasEl.width = Math.floor(renderViewport.width);
-        canvasEl.height = Math.floor(renderViewport.height);
-        canvasEl.style.width = `${Math.floor(cssViewport.width)}px`;
-        canvasEl.style.height = `${Math.floor(cssViewport.height)}px`;
-
-        const ctx = canvasEl.getContext('2d', { alpha: false });
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
-
-        renderTask = page.render({ canvasContext: ctx, viewport: renderViewport });
-        await renderTask.promise;
-        if (destroyed) return;
-
-        drawCanvasWatermark(canvasEl, wmText);
-        loadingEl.hidden = true;
-        wrapEl.hidden = false;
-        if (endCtaEl) endCtaEl.hidden = !(isPreview && pdfDoc && num >= pdfDoc.numPages);
-        pageIn.value = String(num);
-        stageEl.scrollTop = 0;
-        if (!isPreview) {
-          try { localStorage.setItem(storageKey, String(num)); } catch {}
-        }
-      } catch (err) {
-        if (err?.name !== 'RenderingCancelledException' && !destroyed) {
-          toast('Gagal merender halaman PDF.', true);
-        }
-      } finally {
-        rendering = false;
-        renderTask = null;
-        if (pendingPage !== null && !destroyed) {
-          const next = pendingPage;
-          pendingPage = null;
-          renderPage(next);
-        }
-      }
-    }
-
-    function goPage(n) {
-      if (!pdfDoc) return;
-      const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(n) || 1)));
-      curPage = target;
-      renderPage(curPage);
-    }
-
-    function adjustZoom(delta) {
-      zoomMode = 'manual';
-      scale = Math.max(0.5, Math.min(3.0, Number((scale + delta).toFixed(2))));
-      renderPage(curPage);
     }
 
     layer.addEventListener('click', async e => {
@@ -950,9 +1019,9 @@
         openLibraryModal('books');
         return;
       }
-      if (e.target.closest('[data-tbr-prev]')) { goPage(curPage - 1); return; }
-      if (e.target.closest('[data-tbr-next]')) { goPage(curPage + 1); return; }
-      if (e.target.closest('[data-tbr-fit]')) { zoomMode = 'fit'; renderPage(curPage); return; }
+      if (e.target.closest('[data-tbr-prev]')) { scrollToPage(curPage - 1, true); return; }
+      if (e.target.closest('[data-tbr-next]')) { scrollToPage(curPage + 1, true); return; }
+      if (e.target.closest('[data-tbr-fit]')) { zoomMode = 'fit'; rebuildScale(); return; }
       const zBtn = e.target.closest('[data-tbr-zoom]');
       if (zBtn) { adjustZoom(Number(zBtn.dataset.tbrZoom || 0)); return; }
       if (e.target.closest('[data-tbr-theme]')) {
@@ -963,7 +1032,7 @@
       }
     });
 
-    pageIn.addEventListener('change', () => goPage(pageIn.value));
+    pageIn.addEventListener('change', () => scrollToPage(pageIn.value, true));
 
     try {
       const pdfjsLib = await loadPdfJs();
@@ -977,10 +1046,65 @@
       });
       pdfDoc = await loadingTask.promise;
       if (destroyed) { try { pdfDoc.destroy(); } catch {} return; }
+
+      const firstPage = await pdfDoc.getPage(1);
+      if (destroyed) return;
+      const vp1 = firstPage.getViewport({ scale: 1 });
+      baseW = vp1.width || 612;
+      baseH = vp1.height || 792;
+      pageDims.set(1, { w: baseW, h: baseH });
+      scale = computeFitScale();
+
       totalEl.textContent = `/ ${pdfDoc.numPages}`;
       pageIn.max = String(pdfDoc.numPages);
       curPage = Math.max(1, Math.min(pdfDoc.numPages, savedPage));
-      await renderPage(curPage);
+
+      const frag = document.createDocumentFragment();
+      for (let i = 1; i <= pdfDoc.numPages; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'tb-page-slot';
+        slot.dataset.page = String(i);
+        sizeSlot(slot, i);
+        slot.innerHTML = `<div class="tb-page-ph">Halaman ${i}…</div>`;
+        slots.push(slot);
+        frag.appendChild(slot);
+      }
+
+      if (canBuyFromPreview) {
+        const endCta = document.createElement('div');
+        endCta.className = 'tb-preview-end-cta';
+        endCta.innerHTML = `
+          <strong>🔒 Akhir Halaman Preview</strong>
+          <p>Suka dengan isi <b>${esc(book.title)}</b>? Beli akses full sekarang untuk membuka seluruh halaman.</p>
+          <div class="tb-preview-end-acts">
+            <button type="button" class="tb-act tb-main tb-sm" data-tbr-buy><span class="tb-nowrap">🔓 Beli Full ${esc(fmtRp(book.priceIdr))}</span></button>
+            <button type="button" class="tb-r-btn" data-tbr-see-plans><span class="tb-nowrap">✨ Paket Semua Textbook</span></button>
+          </div>
+        `;
+        frag.appendChild(endCta);
+      }
+
+      pagesCol.innerHTML = '';
+      pagesCol.appendChild(frag);
+      loadingEl.hidden = true;
+      pagesCol.hidden = false;
+
+      if (typeof IntersectionObserver === 'function') {
+        io = new IntersectionObserver(entries => {
+          for (const ent of entries) {
+            if (ent.isIntersecting) {
+              const p = Number(ent.target.dataset.page || 0);
+              if (p) enqueuePage(p);
+            }
+          }
+        }, { root: stageEl, rootMargin: '700px 0px' });
+        slots.forEach(s => io.observe(s));
+      }
+
+      scrollToPage(curPage, false);
+      enqueuePage(curPage, true);
+      if (curPage + 1 <= pdfDoc.numPages) enqueuePage(curPage + 1);
+      if (curPage - 1 >= 1) enqueuePage(curPage - 1);
     } catch (err) {
       if (destroyed) return;
       loadingEl.innerHTML = `<div class="tb-reader-err">
