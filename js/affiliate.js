@@ -154,11 +154,10 @@
     const layer = document.createElement('div');
     layer.className = 'aff-modal-layer';
     layer.innerHTML = `
-      <div class="aff-modal-card" role="dialog" aria-modal="true" aria-label="Katalog Perlengkapan FK">
+      <div class="aff-modal-card" role="dialog" aria-modal="true" aria-label="Katalog Affiliate">
         <div class="aff-modal-head">
           <div>
-            <h3>🩺 Perlengkapan FK &amp; Koas</h3>
-            <small>Rekomendasi alat medis, buku, scrubs &amp; gadget belajar mahasiswa kedokteran</small>
+            <h3>Affiliate</h3>
           </div>
           <div class="aff-modal-head-acts">
             ${isAdmin() ? '<button type="button" class="aff-head-btn" data-aff-switch-admin>⚙️ Kelola</button>' : ''}
