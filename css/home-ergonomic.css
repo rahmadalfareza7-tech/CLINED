@@ -1616,3 +1616,4 @@ section.card.home-aff-card { background: transparent; border: 0; box-shadow: non
 .home-aff-list .aff-price { font-size: 14px; font-weight: 800; color: #ee4d2d; }
 :root.dark .home-aff-list .aff-price { color: #ff7a5c; }
 .home-aff-list .aff-mini-meta { display: flex; flex-direction: column; gap: 1px; }
+.home-aff-card { margin: 4px 0 14px; background: transparent; border: 0; box-shadow: none; padding: 0 2px; }
