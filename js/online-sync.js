@@ -82,8 +82,8 @@
   const MAX_BATCH_BYTES = 420_000;
   const MAX_BATCH_OPS = 50;
   const MAX_BEACON_BYTES = 58_000;
-  const PERIODIC_PULL_MS = 25_000;
-  const FULL_RECONCILE_MS = 180_000;
+  const PERIODIC_PULL_MS = 120_000;
+  const FULL_RECONCILE_MS = 1_800_000;
 
   const learningKeys = () => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(k => k && safe(k));
   const uuid = () => (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -1592,7 +1592,8 @@
   }
 
   async function sync({ force = false, full = false } = {}) {
-    if (full) pendingFullPull = true;
+    const now0 = Date.now();
+    if (full && (!lastFullPullAt || now0 - lastFullPullAt >= 10_000)) pendingFullPull = true;
     if (!navigator.onLine) return;
     const id = localStorage.getItem(ACTIVE_USER);
     if (!id) return;
@@ -1670,7 +1671,7 @@
   }
 
   function onStreamOpen() {
-    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 45_000);
+    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 900_000);
     return sync({ force: true, full: sleptLong });
   }
 
@@ -1686,11 +1687,11 @@
     } else {
       const sleptMs = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
       hiddenAt = 0;
-      sync({ force: true, full: sleptMs >= 60_000 });
+      sync({ force: true, full: sleptMs >= 900_000 });
     }
   });
   window.addEventListener('focus', () => {
-    if (Date.now() - lastPullAt >= 2000 || dirty || getQueue().length) {
+    if (Date.now() - lastPullAt >= 15_000 || dirty || getQueue().length) {
       sync({ force: true });
     }
   });
