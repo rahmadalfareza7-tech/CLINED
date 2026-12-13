@@ -3,7 +3,7 @@
   'use strict';
   if (!('serviceWorker' in navigator)) return;
 
-  const APP_SW_VERSION = 'v265-mayar-textbooks';
+  const APP_SW_VERSION = 'v266-no-update-loop';
   const BUSY_VIEWS = new Set(['quiz', 'duelPage', 'flashcards', 'clinicalQuestPage', 'mejaJagaIgdPage', 'rujukLangkaPage', 'blokLysisPage', 'cbtTryoutPage', 'studyTimerPage', 'userBankPage']);
   let seenController = !!navigator.serviceWorker.controller;
   let pending = false, dismissed = false, reloading = false, banner = null, poll = null, reloadTimer = null, lastCheck = 0;
@@ -21,7 +21,7 @@
   function isSafe() {
     if (document.visibilityState !== 'visible') return false;
     if (isBusyView(activeView())) return false;
-    if (document.querySelector('.cdlg-layer, .rq-layer, .stc-layer')) return false;
+    if (document.querySelector('.cdlg-layer, .rq-layer, .stc-layer, .tb-modal-layer, .tb-reader-layer, .aff-modal-layer')) return false;
     for (const el of document.querySelectorAll('textarea, input[type=text], input[type=search]')) {
       if (el.offsetParent !== null && el.value && el.value.length > 0) return false;
     }
@@ -52,6 +52,14 @@
       setTimeout(() => b.remove(), 250);
     }
   }
+  function triesForVersion(ver) {
+    if (!ver) return 0;
+    try {
+      return sessionStorage.getItem('clined_upd_ver') === ver
+        ? Number(sessionStorage.getItem('clined_upd_tries') || 0)
+        : 0;
+    } catch { return 0; }
+  }
   function cooldownRemainingMs() {
     const now = Date.now();
     const last = Number(sessionStorage.getItem('clined_upd_at') || 0);
@@ -75,6 +83,7 @@
     clearTimeout(reloadTimer);
     clearInterval(poll);
     poll = null;
+    const prevTries = triesForVersion(detectedVersion);
     try {
       const now = Date.now();
       const v = activeView();
@@ -82,8 +91,19 @@
       window.dispatchEvent(new Event('clined:before-sync-flush'));
       window.dispatchEvent(new CustomEvent('clined:before-reload', { detail: v }));
       sessionStorage.setItem('clined_upd_at', String(now));
-      if (detectedVersion) sessionStorage.setItem('clined_upd_ver', detectedVersion);
+      if (detectedVersion) {
+        sessionStorage.setItem('clined_upd_ver', detectedVersion);
+        sessionStorage.setItem('clined_upd_tries', String(prevTries + 1));
+      }
     } catch {}
+    // Jika ini percobaan manual ("Muat ulang") atau percobaan ulang kedua, bersihkan cache SW dulu agar tidak terjebak versi lama.
+    if ((force || prevTries >= 1) && typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+      caches.keys()
+        .then(keys => Promise.all(keys.map(k => caches.delete(k))))
+        .catch(() => {})
+        .finally(() => location.reload());
+      return true;
+    }
     location.reload();
     return true;
   }
@@ -111,6 +131,12 @@
   }
   function onNewVersion(ver = '') {
     if (ver) detectedVersion = ver;
+    // Hindari loop "Versi baru siap" terus-menerus jika versi yang sama sudah dimuat ulang 2x tetapi bundle masih sama.
+    if (detectedVersion && triesForVersion(detectedVersion) >= 2) {
+      pending = false;
+      hide();
+      return;
+    }
     if (pending) { tick(); return; }
     pending = true;
     dismissed = false;

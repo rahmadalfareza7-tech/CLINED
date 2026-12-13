@@ -6,8 +6,15 @@ import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { handleRequest } from './lib/app.mjs';
 import { headers as securityHeaders } from './lib/http.mjs';
+import { buildBundles } from './tools/build-bundles.mjs';
 
 const root = resolve(process.env.PUBLIC_DIR || '.'), port = Number(process.env.PORT || 3000), host = process.env.HOST || '0.0.0.0';
+try {
+  const m = buildBundles({ root, dist: resolve(root, 'dist'), verifySyntax: false });
+  console.log(`Bundle siap: CSS ${m.css.sha256}, JS ${m.js.sha256}`);
+} catch (err) {
+  console.warn('Auto-build bundle dilewati:', err?.message || err);
+}
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.woff':'font/woff','.webmanifest':'application/manifest+json'};
 const privateFiles = new Set(['server.mjs','package.json','package-lock.json','dockerfile','readme.md','.env','.env.example']);
 
