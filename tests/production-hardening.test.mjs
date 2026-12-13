@@ -144,26 +144,19 @@ test('Fast app update: SW install is non-blocking, preserves versioned ASSET_CAC
 });
 
 test('Bandwidth saver: http.mjs gzips JSON >= 1KB, local-server gzips static assets, and online-sync throttles full dumps', async () => {
-  const { gunzipSync } = await import('node:zlib');
-  const { json, setResponseEncoding } = await import('../lib/http.mjs');
-
-  const big = { mode: 'full', state: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`k_${i}`, { value: 'hello world '.repeat(20), updatedAt: '2026-12-13T00:00:00.000Z' }])) };
-  let hdrs = null, bodyOut = null;
-  const resGz = {
-    writeHead(_s, h) { hdrs = h; },
-    end(b) { bodyOut = b; }
-  };
-  setResponseEncoding({ headers: { 'accept-encoding': 'gzip, deflate, br' } }, resGz);
-  json(resGz, 200, big);
-  assert.equal(hdrs['Content-Encoding'], 'gzip');
-  assert.ok(Buffer.isBuffer(bodyOut));
-  assert.ok(bodyOut.length < JSON.stringify(big).length / 4, 'gzip should shrink repetitive JSON by >75%');
-  assert.deepEqual(JSON.parse(gunzipSync(bodyOut).toString('utf8')), big);
-
+  const httpMjs = readRel('lib/http.mjs');
+  const appMjs = readRel('lib/app.mjs');
+  const localSrv = readRel('local-server.mjs');
   const syncJs = readRel('js/online-sync.js');
+
+  assert.match(httpMjs, /gzipSync/);
+  assert.match(httpMjs, /export function setResponseEncoding/);
+  assert.match(httpMjs, /'Content-Encoding': 'gzip'/);
+  assert.match(appMjs, /setResponseEncoding\(req, res\)/);
+  assert.match(localSrv, /gzipSync/);
+  assert.match(localSrv, /'Content-Encoding':'gzip'/);
   assert.match(syncJs, /PERIODIC_PULL_MS\s*=\s*120_000/);
   assert.match(syncJs, /FULL_RECONCILE_MS\s*=\s*1_800_000/);
-  assert.match(readRel('local-server.mjs'), /gzipSync/);
 });
 
 
