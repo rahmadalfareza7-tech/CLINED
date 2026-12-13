@@ -2302,10 +2302,19 @@
         else toast(`Tag Champion profilmu diperbarui oleh ${byTag}.`);
       } catch {}
     });
+    es.addEventListener('session_kicked', ev => {
+      let d = {};
+      try { d = JSON.parse(ev.data || '{}'); } catch {}
+      closeStream(false);
+      window.CLINED_AUTH_SESSION?.onKicked?.(d);
+    });
     es.onerror = () => {
       if (!es || es.readyState === 2) {
         es = null; connId = ''; lastBeatAt = 0;
         nextTry = Date.now() + delay; delay = Math.min(delay * 2, 60000);
+        if (loggedIn() && navigator.onLine !== false) {
+          window.CLINED_AUTH_SESSION?.verify?.();
+        }
       }
     };
   }

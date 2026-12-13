@@ -1614,6 +1614,7 @@
     const doFull = pendingFullPull;
     pendingFullPull = false;
 
+    let unauth = false;
     try {
       reconcileLocalCrossState(false);
       await pull(doFull);
@@ -1648,12 +1649,17 @@
 
       dirty = getQueue().length > 0;
       lastPullAt = Date.now();
-    } catch {
-      dirty = true;
-      if (doFull) pendingFullPull = true;
+    } catch (err) {
+      if (err?.status === 401) {
+        unauth = true;
+        try { window.CLINED_AUTH_SESSION?.verify?.(); } catch {}
+      } else {
+        dirty = true;
+        if (doFull) pendingFullPull = true;
+      }
     } finally {
       sending = false;
-      if (pendingResync || pendingFullPull || getQueue().length > 0) {
+      if (!unauth && (pendingResync || pendingFullPull || getQueue().length > 0)) {
         const again = pendingResync || pendingFullPull || getQueue().length > 0;
         pendingResync = false;
         if (again && navigator.onLine) setTimeout(() => sync({ force: true }), 280);

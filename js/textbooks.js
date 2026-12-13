@@ -1563,6 +1563,16 @@
     loadCatalog(true).then(() => handleGatewayReturn());
   });
 
+  window.addEventListener('clined:auth-logout', () => {
+    closeReader();
+    closeModal();
+    document.querySelectorAll('.tb-qris-layer, .tb-proof-layer').forEach(el => el.remove());
+    S.catalogLoaded = false;
+    S.textbooks = [];
+    S.access = { hasAllAccess: false, isLifetime: false, expiresAt: null, unlockedBookIds: [], isAdmin: false };
+    updateHomeBanner();
+  });
+
   if (document.readyState === 'complete') {
     setTimeout(() => loadCatalog(false).then(() => handleGatewayReturn()), 600);
   } else {

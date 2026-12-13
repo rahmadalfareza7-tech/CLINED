@@ -3707,9 +3707,63 @@ function handleXp100kUnlock(info){
 }
 window.CLINED_XP_100K={onUnlock:handleXp100kUnlock,show:showXp100kNotification};
 
+let sessionKickHandled=false,sessionVerifyInFlight=null,lastSessionVerifyAt=0;
+function handleSessionKicked(info={}){
+  if(sessionKickHandled||!authServerUser)return;
+  sessionKickHandled=true;
+  const prevUsername=authServerUser?.username||'';
+  const msg=String(info?.message||'Akun kamu baru saja masuk di perangkat lain. Sesi di perangkat ini otomatis keluar.');
+  authServerUser=null;
+  try{window.dispatchEvent(new Event('clined:auth-logout'));}catch{}
+  try{
+    document.querySelectorAll('.tb-reader-layer,.tb-modal-layer,.aff-modal-layer,.cdlg-layer,.ms-pop-layer').forEach(el=>el.remove());
+    document.body.style.overflow='';
+  }catch{}
+  try{renderAccount();renderAccountAuthState();}catch{}
+  window.CLINED_AUTH_GATE?.lock?.();
+  authOpenModal('login',{keepUser:prevUsername});
+  authSetError('accountFormError',msg);
+  try{showToast(msg,true);}catch{}
+}
+async function verifyActiveSession({force=false}={}){
+  if(!authServerUser||sessionKickHandled||navigator.onLine===false)return true;
+  const now=Date.now();
+  if(!force&&now-lastSessionVerifyAt<4000)return true;
+  if(sessionVerifyInFlight)return sessionVerifyInFlight;
+  lastSessionVerifyAt=now;
+  sessionVerifyInFlight=(async()=>{
+    try{
+      const r=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
+      if(!r.ok)return true;
+      const d=await r.json().catch(()=>null);
+      if(d&&d.user===null&&authServerUser){
+        handleSessionKicked({reason:'new_device_login',message:'Sesi kamu berakhir karena akun masuk di perangkat lain. Silakan masuk kembali.'});
+        return false;
+      }
+      return true;
+    }catch{
+      return true;
+    }finally{
+      sessionVerifyInFlight=null;
+    }
+  })();
+  return sessionVerifyInFlight;
+}
+window.CLINED_AUTH_SESSION={onKicked:handleSessionKicked,verify:verifyActiveSession};
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&authServerUser&&Date.now()-lastSessionVerifyAt>=15000){
+    verifyActiveSession();
+  }
+});
+window.addEventListener('focus',()=>{
+  if(authServerUser&&Date.now()-lastSessionVerifyAt>=15000){
+    verifyActiveSession();
+  }
+});
+
 async function authRestoreSession(){
   let unlocked100k=null;
-  try{const data=await authApi('/me',{method:'GET',headers:{}});authServerUser=data.user||null;unlocked100k=data.unlocked100k||null;authScopeUser(authServerUser);authSyncProfile(authServerUser);if(authServerUser)await authRestoreMissingLearningState();}
+  try{const data=await authApi('/me',{method:'GET',headers:{}});authServerUser=data.user||null;unlocked100k=data.unlocked100k||null;authScopeUser(authServerUser);authSyncProfile(authServerUser);if(authServerUser){sessionKickHandled=false;await authRestoreMissingLearningState();}}
   catch{authServerUser=null;}
   renderAccount();renderAccountAuthState();
   try{if(typeof checkNewAchievements==='function')checkNewAchievements({silent:true});}catch{}
@@ -3803,13 +3857,13 @@ async function authCreateAccount(){
   const password=String($('authPassword').value||''),confirm=String($('authPasswordConfirm').value||'');
   if(password!==confirm)throw Error('Konfirmasi password tidak sama.');
   const data=await authApi('/register',{method:'POST',body:JSON.stringify({name,username,password})});
-  authServerUser=data.user;authScopeUser(authServerUser);authSyncProfile(authServerUser);await authRestoreMissingLearningState();window.dispatchEvent(new Event('clined:auth-ready'));loadServerBanks({force:true}).catch(()=>{});
+  sessionKickHandled=false;authServerUser=data.user;authScopeUser(authServerUser);authSyncProfile(authServerUser);await authRestoreMissingLearningState();window.dispatchEvent(new Event('clined:auth-ready'));loadServerBanks({force:true}).catch(()=>{});
 }
 async function authLogin(){
   const identifier=String($('authLoginIdentifier').value||'').trim();
   const password=String($('authPassword').value||'');
   const data=await authApi('/login',{method:'POST',body:JSON.stringify({identifier,password})});
-  authServerUser=data.user;authScopeUser(authServerUser);authSyncProfile(authServerUser);await authRestoreMissingLearningState();window.dispatchEvent(new Event('clined:auth-ready'));loadServerBanks({force:true}).catch(()=>{});
+  sessionKickHandled=false;authServerUser=data.user;authScopeUser(authServerUser);authSyncProfile(authServerUser);await authRestoreMissingLearningState();window.dispatchEvent(new Event('clined:auth-ready'));loadServerBanks({force:true}).catch(()=>{});
   if(data.user?.xp100kUnlocked){setTimeout(()=>handleXp100kUnlock({xpTotal:Math.max(100000,Number(get(KEY.xp,0))||0),diamondBonus:50}),700);}
 }
 async function authResetPassword(){
