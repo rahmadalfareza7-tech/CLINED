@@ -1,4 +1,4 @@
-/* CLINED — Perpustakaan Textbook Berbayar (Midtrans Snap + PDF.js Reader Watermark + Panel Admin) */
+/* CLINED — Perpustakaan Textbook Berbayar (Editorial Clean UI + QRIS / Mayar / Midtrans + PDF.js Watermark) */
 (() => {
   'use strict';
 
@@ -17,17 +17,20 @@
     textbooks: [],
     plans: [],
     access: { hasAllAccess: false, isLifetime: false, expiresAt: null, unlockedBookIds: [], isAdmin: false },
-    payment: { provider: 'mayar', providerLabel: 'Mayar.id', configured: false, mode: 'unconfigured' },
+    payment: { provider: 'qris_manual', providerLabel: 'QRIS CLINED', configured: true, mode: 'manual' },
     orders: [],
     activeCat: 'all',
     searchQuery: '',
-    libView: 'books', // 'books' | 'orders'
+    libView: 'books',
     modalEl: null,
     readerEl: null,
     adminData: null,
-    adminTab: 'books', // 'books' | 'plans' | 'access'
+    adminTab: 'books',
     editingBookId: null,
     editingPlanId: null,
+    showBookForm: false,
+    showPlanForm: false,
+    showGrantForm: false,
     pdfJsPromise: null
   };
 
@@ -62,7 +65,7 @@
     const d = Number(days) || 0;
     if (d <= 0) return 'Seumur Hidup';
     if (d === 30) return '30 Hari';
-    if (d === 180) return '6 Bulan (180 Hari)';
+    if (d === 180) return '6 Bulan';
     if (d === 365) return '1 Tahun';
     return `${d} Hari`;
   }
@@ -125,15 +128,15 @@
     const count = S.textbooks.length;
     if (S.access?.hasAllAccess) {
       if (pill) {
-        pill.textContent = S.access.isAdmin ? 'ADMIN' : 'AKTIF ✓';
+        pill.textContent = S.access.isAdmin ? 'Kelola' : 'Aktif';
         pill.classList.add('is-active');
       }
       if (sub) {
         sub.textContent = S.access.isAdmin
-          ? `${count} textbook · Kelola koleksi & akses`
+          ? `${count} textbook · Kelola koleksi & pesanan`
           : (S.access.isLifetime
-              ? `${count} textbook terbuka · Akses Seumur Hidup`
-              : `${count} textbook terbuka · Aktif s.d. ${fmtDate(S.access.expiresAt)}`);
+              ? `${count} textbook terbuka · Seumur Hidup`
+              : `${count} textbook terbuka · s.d. ${fmtDate(S.access.expiresAt)}`);
       }
     } else {
       if (pill) {
@@ -142,8 +145,8 @@
       }
       if (sub) {
         sub.textContent = count > 0
-          ? `${count} textbook PDF kedokteran · Baca langsung di web`
-          : 'Koleksi textbook PDF kedokteran · Baca langsung di web';
+          ? `${count} textbook PDF kedokteran · Baca di web`
+          : 'Koleksi textbook PDF kedokteran · Baca di web';
       }
     }
   }
@@ -191,7 +194,7 @@
       toast('Silakan masuk terlebih dahulu.', true);
       return;
     }
-    const prevText = btn ? btn.textContent : '';
+    const prevHtml = btn ? btn.innerHTML : '';
     if (btn) { btn.disabled = true; btn.textContent = 'Memproses…'; }
     try {
       const res = await api('/api/textbooks/checkout', {
@@ -199,7 +202,7 @@
         body: { itemType, planId, textbookId }
       });
       if (res.provider === 'qris_manual') {
-        if (btn) { btn.disabled = false; btn.textContent = prevText; }
+        if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
         openQrisPayModal({
           orderId: res.orderId,
           itemTitle: res.itemTitle,
@@ -219,7 +222,7 @@
       window.location.href = res.redirectUrl;
     } catch (err) {
       toast(err.message, true);
-      if (btn) { btn.disabled = false; btn.textContent = prevText; }
+      if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
     }
   }
 
@@ -240,49 +243,47 @@
     overlay.innerHTML = `
       <div class="tb-modal-card tb-qris-card" role="dialog" aria-modal="true" aria-label="Pembayaran QRIS CLINED">
         <div class="tb-modal-head">
-          <div>
-            <h3>💳 Bayar via QRIS</h3>
+          <div class="tb-modal-head-title">
+            <h3>Bayar via QRIS</h3>
             <small>${esc(qris.merchantName || 'CLINED - BOOK & STATIONERY')}</small>
           </div>
           <div class="tb-head-acts">
             <button type="button" class="tb-close-btn" data-tbq-close aria-label="Tutup">✕</button>
           </div>
         </div>
-        <div class="tb-modal-body tb-qris-body">
+        <div class="tb-modal-body">
           <div class="tb-qris-summary">
             <div>
-              <small>Pesanan · ${esc(order.orderId)}</small>
+              <small>${esc(order.orderId)}</small>
               <b>${esc(order.itemTitle)}</b>
             </div>
             <div class="tb-qris-amount-wrap">
               <strong class="tb-qris-amount">${esc(fmtRp(order.grossAmount))}</strong>
-              <button type="button" class="tb-btn small" data-tbq-copy="${esc(String(order.grossAmount))}">📋 Salin</button>
+              <button type="button" class="tb-act tb-sm" data-tbq-copy="${esc(String(order.grossAmount))}"><span class="tb-nowrap">📋 Salin</span></button>
             </div>
           </div>
 
           <div class="tb-qris-img-box">
             <img src="${esc(qris.imageUrl || '/assets/qris-clined.png')}" alt="QRIS CLINED">
             <div class="tb-qris-img-acts">
-              <a class="tb-btn small" href="${esc(qris.imageUrl || '/assets/qris-clined.png')}" download="QRIS-CLINED.png">💾 Simpan Gambar QRIS</a>
-              ${waHref ? `<a class="tb-btn small" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">💬 Chat Admin WA</a>` : ''}
+              <a class="tb-act tb-sm" href="${esc(qris.imageUrl || '/assets/qris-clined.png')}" download="QRIS-CLINED.png"><span class="tb-nowrap">💾 Simpan QRIS</span></a>
+              ${waHref ? `<a class="tb-act tb-sm" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer"><span class="tb-nowrap">💬 Chat WA</span></a>` : ''}
             </div>
-            <small class="tb-qris-hint">Scan pakai GoPay, OVO, DANA, ShopeePay, BCA, Livin&apos;, BRImo, atau mobile banking apa saja sesuai nominal di atas.</small>
+            <small class="tb-qris-hint">Scan pakai GoPay, OVO, DANA, ShopeePay, BCA, Livin&apos;, BRImo, atau m-banking apa saja sesuai nominal di atas.</small>
           </div>
 
-          <form class="tb-form tb-qris-form" data-tbq-form>
-            <div class="tb-form-title">📸 Unggah Bukti Pembayaran</div>
-            <label class="tb-field full">
-              <span>Screenshot / Foto Bukti Bayar (JPG, PNG, WebP · maks 3 MB) *</span>
-              <input type="file" name="proof" accept="image/jpeg,image/png,image/webp" required data-tbq-file>
+          <form class="tb-form" data-tbq-form>
+            <div class="tb-form-title">Konfirmasi Bukti Bayar</div>
+            <label class="tb-upload-drop" data-tbq-drop>
+              <span data-tbq-file-lbl>📸 Pilih Screenshot Bukti Bayar (JPG/PNG)</span>
+              <input type="file" name="proof" accept="image/jpeg,image/png,image/webp" hidden data-tbq-file>
             </label>
             <label class="tb-field full">
               <span>Catatan (opsional, misal nama pengirim / bank)</span>
               <input type="text" name="note" maxlength="180" placeholder="Contoh: BCA a.n. Budi" value="${esc(order.proofNote || '')}">
             </label>
             <div class="tb-qris-status" data-tbq-status hidden></div>
-            <div class="tb-form-acts">
-              <button type="submit" class="tb-btn primary" data-tbq-submit>✅ Saya Sudah Bayar — Kirim Bukti</button>
-            </div>
+            <button type="submit" class="tb-act tb-main" data-tbq-submit><span class="tb-nowrap">✓ Kirim Bukti Pembayaran</span></button>
           </form>
         </div>
       </div>
@@ -304,12 +305,25 @@
       }
     });
 
+    const fileIn = overlay.querySelector('[data-tbq-file]');
+    const dropEl = overlay.querySelector('[data-tbq-drop]');
+    const fileLbl = overlay.querySelector('[data-tbq-file-lbl]');
+    fileIn.addEventListener('change', () => {
+      const f = fileIn.files?.[0];
+      if (f) {
+        dropEl.classList.add('has-file');
+        fileLbl.textContent = `✅ ${f.name} (${fmtBytes(f.size)})`;
+      } else {
+        dropEl.classList.remove('has-file');
+        fileLbl.textContent = '📸 Pilih Screenshot Bukti Bayar (JPG/PNG)';
+      }
+    });
+
     const form = overlay.querySelector('[data-tbq-form]');
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const fileIn = overlay.querySelector('[data-tbq-file]');
       const file = fileIn?.files?.[0];
-      if (!file) { toast('Pilih gambar bukti pembayaran terlebih dahulu.', true); return; }
+      if (!file) { toast('Pilih screenshot bukti pembayaran terlebih dahulu.', true); return; }
       const noteVal = String(form.querySelector('[name="note"]')?.value || '').trim();
       const subBtn = overlay.querySelector('[data-tbq-submit]');
       const stBox = overlay.querySelector('[data-tbq-status]');
@@ -320,12 +334,12 @@
         toast(res.message || 'Bukti pembayaran terkirim!');
         if (stBox) {
           stBox.hidden = false;
-          stBox.innerHTML = '⏳ <b>Bukti pembayaran terkirim!</b> Admin akan memverifikasi dan mengaktifkan akses textbook kamu segera. Cek statusnya kapan saja di menu <b>🧾 Riwayat</b>.';
+          stBox.innerHTML = '⏳ <b>Bukti pembayaran terkirim!</b> Admin akan memverifikasi dan mengaktifkan akses kamu segera. Cek status di tab <b>Riwayat</b>.';
         }
         if (subBtn) subBtn.textContent = '✓ Bukti Terkirim';
       } catch (err) {
         toast(err.message, true);
-        if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✅ Saya Sudah Bayar — Kirim Bukti'; }
+        if (subBtn) { subBtn.disabled = false; subBtn.innerHTML = '<span class="tb-nowrap">✓ Kirim Bukti Pembayaran</span>'; }
       }
     });
   }
@@ -336,7 +350,7 @@
     box.innerHTML = `
       <div class="tb-modal-card tb-proof-card" role="dialog" aria-modal="true" aria-label="Bukti Pembayaran">
         <div class="tb-modal-head">
-          <div><h3>🖼️ Bukti Pembayaran</h3>${caption ? `<small>${esc(caption)}</small>` : ''}</div>
+          <div class="tb-modal-head-title"><h3>Bukti Pembayaran</h3>${caption ? `<small>${esc(caption)}</small>` : ''}</div>
           <button type="button" class="tb-close-btn" data-tbp-close aria-label="Tutup">✕</button>
         </div>
         <div class="tb-modal-body tb-proof-body">
@@ -415,7 +429,7 @@
     layer.innerHTML = `
       <div class="tb-reader-bar">
         <div class="tb-reader-title-wrap">
-          <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca">← Tutup</button>
+          <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">← Tutup</span></button>
           <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
         </div>
         <div class="tb-reader-controls">
@@ -446,8 +460,8 @@
       <div class="tb-reader-foot">
         <span>🔒 Mode baca khusus akun <b>@${esc(u.username || 'clined')}</b> · Dilarang menyebarluaskan</span>
         <div class="tb-reader-mobile-nav">
-          <button type="button" class="tb-r-btn" data-tbr-prev>‹ Sebelumnya</button>
-          <button type="button" class="tb-r-btn" data-tbr-next>Berikutnya ›</button>
+          <button type="button" class="tb-r-btn" data-tbr-prev><span class="tb-nowrap">‹ Sebelumnya</span></button>
+          <button type="button" class="tb-r-btn" data-tbr-next><span class="tb-nowrap">Berikutnya ›</span></button>
         </div>
       </div>
     `;
@@ -465,7 +479,7 @@
 
     let pdfDoc = null;
     let curPage = savedPage;
-    let zoomMode = 'fit'; // 'fit' | 'manual'
+    let zoomMode = 'fit';
     let scale = 1.0;
     let rendering = false;
     let pendingPage = null;
@@ -494,7 +508,6 @@
       else if (e.key === '-') { e.preventDefault(); adjustZoom(-0.2); }
     };
 
-    // Swipe kiri/kanan di HP saat mode fit
     let touchX = 0, touchY = 0;
     const onTouchStart = e => {
       if (e.touches.length !== 1) return;
@@ -628,12 +641,12 @@
       loadingEl.innerHTML = `<div class="tb-reader-err">
         <b>Gagal membuka textbook</b>
         <p>${esc(err?.message || 'Pastikan akses aktif dan file PDF valid.')}</p>
-        <button type="button" class="tb-btn primary" data-tbr-close>Kembali</button>
+        <button type="button" class="tb-act tb-main" data-tbr-close>Kembali</button>
       </div>`;
     }
   }
 
-  // ── Library Modal (Student + Upgrade Plans + Order History) ──────────────
+  // ── Library Modal (Editorial Clean Catalog + Compact Plans + Orders) ─────
 
   async function openLibraryModal(initialView = 'books') {
     if (!currentUser()) {
@@ -648,18 +661,17 @@
     layer.innerHTML = `
       <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Perpustakaan Textbook">
         <div class="tb-modal-head">
-          <div>
-            <h3>📖 Perpustakaan Textbook</h3>
-            <small>Baca textbook kedokteran langsung di CLINED</small>
+          <div class="tb-modal-head-title">
+            <h3>Textbook</h3>
           </div>
           <div class="tb-head-acts">
-            <button type="button" class="tb-head-btn" data-tb-toggle-view>🧾 Riwayat</button>
-            ${isAdmin() ? '<button type="button" class="tb-head-btn" data-tb-open-admin>⚙️ Kelola</button>' : ''}
+            <button type="button" class="tb-head-btn" data-tb-toggle-view><span class="tb-nowrap">🧾 Riwayat</span></button>
+            ${isAdmin() ? '<button type="button" class="tb-head-btn" data-tb-open-admin><span class="tb-nowrap">⚙️ Kelola</span></button>' : ''}
             <button type="button" class="tb-close-btn" data-tb-close aria-label="Tutup">✕</button>
           </div>
         </div>
         <div class="tb-modal-body" data-tb-body>
-          <div class="tb-loading-box">Memuat perpustakaan…</div>
+          <div class="tb-loading-box">Memuat koleksi textbook…</div>
         </div>
       </div>
     `;
@@ -671,31 +683,34 @@
     const toggleViewBtn = layer.querySelector('[data-tb-toggle-view]');
 
     function renderBooksView() {
-      toggleViewBtn.textContent = '🧾 Riwayat';
+      toggleViewBtn.innerHTML = '<span class="tb-nowrap">🧾 Riwayat</span>';
       const acc = S.access;
       const accessHtml = acc.hasAllAccess
-        ? `<div class="tb-access-banner active">
+        ? `<div class="tb-access-strip">
             <div>
-              <strong>✨ Akses Semua Textbook Aktif</strong>
-              <small>${acc.isAdmin ? 'Mode Admin · Semua textbook terbuka' : (acc.isLifetime ? 'Akses Seumur Hidup · Semua textbook terbuka' : `Aktif sampai ${esc(fmtDate(acc.expiresAt))}`)}</small>
+              <strong>✨ Akses Penuh Aktif</strong>
+              <small>${acc.isAdmin ? 'Mode Admin · Semua textbook terbuka' : (acc.isLifetime ? 'Akses Seumur Hidup' : `Aktif sampai ${esc(fmtDate(acc.expiresAt))}`)}</small>
             </div>
             <span class="tb-access-pill">AKTIF ✓</span>
           </div>`
         : (S.plans.length
             ? `<section class="tb-plans-wrap">
-                <div class="tb-section-head">
-                  <strong>🔓 Paket Akses Semua Textbook</strong>
-                  <small>${S.payment.provider === 'qris_manual' ? 'Scan QRIS CLINED (GoPay, OVO, DANA, ShopeePay &amp; semua M-Banking)' : `Bayar otomatis via QRIS, VA Bank, GoPay, OVO, DANA &amp; ShopeePay${S.payment.mode === 'sandbox' ? ' · Mode Sandbox' : ''}`}</small>
+                <div class="tb-plans-head">
+                  <strong>Buka Semua Textbook</strong>
+                  <small>${S.payment.provider === 'qris_manual' ? 'Bayar lewat QRIS · Semua e-wallet &amp; m-banking' : `Bayar otomatis via ${esc(S.payment.providerLabel || 'Mayar.id')}`}</small>
                 </div>
-                <div class="tb-plans-grid">
+                <div class="tb-plans-strip">
                   ${S.plans.map(pl => `
-                    <article class="tb-plan-card ${pl.badge ? 'featured' : ''}">
-                      ${pl.badge ? `<span class="tb-plan-badge">${esc(pl.badge)}</span>` : ''}
-                      <div class="tb-plan-name">${esc(pl.name)}</div>
-                      <div class="tb-plan-dur">${esc(fmtDuration(pl.durationDays))}</div>
-                      <div class="tb-plan-price">${esc(fmtRp(pl.priceIdr))}</div>
-                      ${pl.subtitle ? `<p class="tb-plan-sub">${esc(pl.subtitle)}</p>` : ''}
-                      <button type="button" class="tb-btn primary" data-tb-buy-plan="${esc(pl.id)}">Pilih Paket</button>
+                    <article class="tb-plan-tile ${pl.badge ? 'featured' : ''}">
+                      <div class="tb-plan-top">
+                        <span class="tb-plan-name">${esc(pl.name)}</span>
+                        ${pl.badge ? `<span class="tb-plan-badge">${esc(pl.badge)}</span>` : ''}
+                      </div>
+                      <div class="tb-plan-meta">
+                        <span class="tb-plan-price">${esc(fmtRp(pl.priceIdr))}</span>
+                        <span class="tb-plan-dur">${esc(fmtDuration(pl.durationDays))}</span>
+                      </div>
+                      <button type="button" class="tb-act tb-main tb-sm" data-tb-buy-plan="${esc(pl.id)}"><span class="tb-nowrap">Pilih Paket</span></button>
                     </article>
                   `).join('')}
                 </div>
@@ -719,14 +734,14 @@
                 ? `<img src="${esc(b.coverUrl)}" alt="" loading="lazy">`
                 : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>📖</span><small>${esc(catLabel(b.category))}</small></div>`;
               const statusPill = b.unlocked
-                ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka ✓'}</span>`
-                : `<span class="tb-book-pill locked">🔒 ${esc(fmtRp(b.priceIdr))}</span>`;
-              const metaBits = [b.author, b.edition, b.pageCount ? `${b.pageCount} hal` : '', fmtBytes(b.pdfSizeBytes)].filter(Boolean);
+                ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka'}</span>`
+                : `<span class="tb-book-pill locked">${esc(fmtRp(b.priceIdr))}</span>`;
+              const metaBits = [b.author, b.edition].filter(Boolean);
               const cta = b.unlocked
                 ? (b.hasPdf
-                    ? `<button type="button" class="tb-btn read" data-tb-read="${esc(b.id)}">📖 Baca Textbook</button>`
-                    : `<button type="button" class="tb-btn muted" disabled>PDF segera tersedia</button>`)
-                : `<button type="button" class="tb-btn buy" data-tb-buy-book="${esc(b.id)}">🔓 Beli ${esc(fmtRp(b.priceIdr))}</button>`;
+                    ? `<button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca</span></button>`
+                    : `<button type="button" class="tb-act" disabled><span class="tb-nowrap">PDF segera</span></button>`)
+                : `<button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>`;
               return `<article class="tb-book-card">
                 <div class="tb-book-cover">
                   ${cover}
@@ -736,7 +751,6 @@
                 <div class="tb-book-body">
                   <h4>${esc(b.title)}</h4>
                   ${metaBits.length ? `<div class="tb-book-meta">${esc(metaBits.join(' · '))}</div>` : ''}
-                  ${b.description ? `<p class="tb-book-desc">${esc(b.description)}</p>` : ''}
                   <div class="tb-book-foot">${cta}</div>
                 </div>
               </article>`;
@@ -745,17 +759,20 @@
         : `<div class="tb-empty">
             ${S.textbooks.length === 0
               ? (isAdmin()
-                  ? 'Belum ada textbook yang ditambahkan. Klik <b>⚙️ Kelola</b> di atas untuk menambah buku dan mengunggah PDF.'
-                  : 'Koleksi textbook sedang disiapkan oleh tim CLINED. Nantikan segera!')
-              : 'Tidak ada textbook yang cocok dengan filter pencarian.'}
+                  ? 'Belum ada textbook. Klik <b>⚙️ Kelola</b> di pojok kanan atas untuk menambahkan buku &amp; upload PDF.'
+                  : 'Koleksi textbook sedang disiapkan. Nantikan segera!')
+              : 'Tidak ada textbook yang cocok dengan pencarian.'}
           </div>`;
 
       bodyEl.innerHTML = `
         ${accessHtml}
         <div class="tb-toolbar">
-          <input type="search" class="tb-search" data-tb-search placeholder="Cari judul, penulis, atau topik textbook…" value="${esc(S.searchQuery)}">
+          <div class="tb-search-wrap">
+            <span class="tb-search-ico" aria-hidden="true">⌕</span>
+            <input type="search" class="tb-search" data-tb-search placeholder="Cari judul atau penulis…" value="${esc(S.searchQuery)}">
+          </div>
           <div class="tb-cats">
-            ${CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}">${c.ico} ${esc(c.label)}</button>`).join('')}
+            ${CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
           </div>
         </div>
         ${booksHtml}
@@ -763,7 +780,7 @@
     }
 
     async function renderOrdersView() {
-      toggleViewBtn.textContent = '📚 Kembali ke Buku';
+      toggleViewBtn.innerHTML = '<span class="tb-nowrap">← Katalog</span>';
       bodyEl.innerHTML = '<div class="tb-loading-box">Memuat riwayat transaksi…</div>';
       try {
         const res = await api('/api/textbooks/orders');
@@ -773,7 +790,7 @@
         return;
       }
       if (!S.orders.length) {
-        bodyEl.innerHTML = '<div class="tb-empty">Belum ada transaksi pembayaran textbook.</div>';
+        bodyEl.innerHTML = '<div class="tb-empty">Belum ada transaksi pembelian textbook.</div>';
         return;
       }
       bodyEl.innerHTML = `
@@ -781,7 +798,7 @@
           ${S.orders.map(o => {
             const isQrisPending = o.status === 'pending' && o.provider === 'qris_manual';
             const st = isQrisPending && o.hasProof
-              ? { text: 'Menunggu Verifikasi Admin', cls: 'pending' }
+              ? { text: 'Menunggu Verifikasi', cls: 'pending' }
               : statusLabel(o.status);
             return `<div class="tb-order-row">
               <div class="tb-order-info">
@@ -790,9 +807,9 @@
               </div>
               <div class="tb-order-acts">
                 <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
-                ${isQrisPending ? `<button type="button" class="tb-btn small primary" data-tb-open-qris="${esc(o.orderId)}">${o.hasProof ? '📸 Ganti Bukti' : '💳 Bayar QRIS / Bukti'}</button>` : ''}
-                ${o.status === 'pending' && !isQrisPending && o.redirectUrl ? `<a class="tb-btn small primary" href="${esc(o.redirectUrl)}">Bayar ↗</a>` : ''}
-                ${o.status === 'pending' && !isQrisPending ? `<button type="button" class="tb-btn small" data-tb-sync-order="${esc(o.orderId)}">🔄 Cek Status</button>` : ''}
+                ${isQrisPending ? `<button type="button" class="tb-act tb-main tb-sm" data-tb-open-qris="${esc(o.orderId)}"><span class="tb-nowrap">${o.hasProof ? 'Ganti Bukti' : 'Bayar QRIS'}</span></button>` : ''}
+                ${o.status === 'pending' && !isQrisPending && o.redirectUrl ? `<a class="tb-act tb-main tb-sm" href="${esc(o.redirectUrl)}"><span class="tb-nowrap">Bayar ↗</span></a>` : ''}
+                ${o.status === 'pending' && !isQrisPending ? `<button type="button" class="tb-act tb-sm" data-tb-sync-order="${esc(o.orderId)}"><span class="tb-nowrap">Cek Status</span></button>` : ''}
               </div>
             </div>`;
           }).join('')}
@@ -858,7 +875,7 @@
         } catch (err) {
           toast(err.message, true);
           syncBtn.disabled = false;
-          syncBtn.textContent = '🔄 Cek Status';
+          syncBtn.innerHTML = '<span class="tb-nowrap">Cek Status</span>';
         }
       }
     });
@@ -877,7 +894,7 @@
     await renderCurrentView();
   }
 
-  // ── Admin CMS Modal (Buku + PDF Upload, Paket Langganan, Akses Manual & Order) ──
+  // ── Admin CMS Modal (Clean Workspace with Collapsible Forms) ─────────────
 
   async function openAdminModal(initialTab = 'books') {
     if (!isAdmin()) { toast('Khusus Admin.', true); return; }
@@ -885,25 +902,27 @@
     S.adminTab = initialTab;
     S.editingBookId = null;
     S.editingPlanId = null;
+    S.showBookForm = false;
+    S.showPlanForm = false;
+    S.showGrantForm = false;
 
     const layer = document.createElement('div');
     layer.className = 'tb-modal-layer';
     layer.innerHTML = `
-      <div class="tb-modal-card tb-admin-card" role="dialog" aria-modal="true" aria-label="Kelola Textbook Berbayar">
+      <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Kelola Textbook">
         <div class="tb-modal-head">
-          <div>
-            <h3>⚙️ Kelola Textbook &amp; Pembayaran</h3>
-            <small>Upload PDF ke VPS, atur harga, paket langganan &amp; akses pengguna</small>
+          <div class="tb-modal-head-title">
+            <h3>Kelola Textbook</h3>
           </div>
           <div class="tb-head-acts">
-            <button type="button" class="tb-head-btn" data-tba-preview>👀 Lihat Katalog</button>
+            <button type="button" class="tb-head-btn" data-tba-preview><span class="tb-nowrap">👀 Katalog</span></button>
             <button type="button" class="tb-close-btn" data-tba-close aria-label="Tutup">✕</button>
           </div>
         </div>
         <div class="tb-admin-tabs">
-          <button type="button" class="tb-cat-chip" data-tba-tab="books">📚 Buku &amp; PDF</button>
-          <button type="button" class="tb-cat-chip" data-tba-tab="plans">💳 Paket Langganan</button>
-          <button type="button" class="tb-cat-chip" data-tba-tab="access">🔑 Akses &amp; Transaksi</button>
+          <button type="button" class="tb-cat-chip" data-tba-tab="books"><span class="tb-nowrap">📚 Buku</span></button>
+          <button type="button" class="tb-cat-chip" data-tba-tab="plans"><span class="tb-nowrap">💳 Paket</span></button>
+          <button type="button" class="tb-cat-chip" data-tba-tab="access"><span class="tb-nowrap">🔑 Pesanan &amp; Akses</span></button>
         </div>
         <div class="tb-modal-body" data-tba-body>
           <div class="tb-loading-box">Memuat data admin…</div>
@@ -936,9 +955,14 @@
     function renderBooksTab() {
       const books = S.adminData?.textbooks || [];
       const editing = S.editingBookId ? books.find(b => b.id === S.editingBookId) : null;
-      bodyEl.innerHTML = `
+      const formOpen = S.showBookForm || Boolean(editing) || books.length === 0;
+
+      const formHtml = formOpen ? `
         <form class="tb-form" data-tba-book-form>
-          <div class="tb-form-title">${editing ? '✏️ Edit Textbook' : '＋ Tambah Textbook Baru'}</div>
+          <div class="tb-form-head">
+            <div class="tb-form-title">${editing ? 'Edit Textbook' : 'Tambah Textbook Baru'}</div>
+            ${books.length > 0 ? '<button type="button" class="tb-act tb-sm" data-tba-close-book-form><span class="tb-nowrap">Tutup</span></button>' : ''}
+          </div>
           <div class="tb-form-grid">
             <label class="tb-field full">
               <span>Judul Textbook *</span>
@@ -959,12 +983,8 @@
               </select>
             </label>
             <label class="tb-field">
-              <span>Harga Satuan (Rp) · 0 = Gratis</span>
+              <span>Harga Satuan (Rp · 0 = Gratis)</span>
               <input name="priceIdr" type="number" min="0" step="1000" value="${esc(editing ? editing.priceIdr : 25000)}">
-            </label>
-            <label class="tb-field">
-              <span>Jumlah Halaman (opsional)</span>
-              <input name="pageCount" type="number" min="0" value="${esc(editing ? editing.pageCount : 0)}">
             </label>
             <label class="tb-field">
               <span>Badge (opsional)</span>
@@ -974,25 +994,30 @@
               <span>Urutan Tampil</span>
               <input name="sortOrder" type="number" value="${esc(editing ? editing.sortOrder : 0)}">
             </label>
-            <label class="tb-field tb-check-field">
-              <input type="checkbox" name="active" ${editing ? (editing.active ? 'checked' : '') : 'checked'}>
-              <span>Tampilkan di katalog</span>
-            </label>
             <label class="tb-field full">
               <span>Deskripsi Singkat</span>
-              <textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi textbook agar mahasiswa tahu manfaatnya…">${esc(editing?.description || '')}</textarea>
+              <textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi textbook…">${esc(editing?.description || '')}</textarea>
+            </label>
+            <label class="tb-check-row full">
+              <input type="checkbox" name="active" ${editing ? (editing.active ? 'checked' : '') : 'checked'}>
+              <span>Tampilkan di katalog mahasiswa</span>
             </label>
           </div>
           <div class="tb-form-acts">
-            <button type="submit" class="tb-btn primary">${editing ? '💾 Simpan Perubahan' : '💾 Tambah Textbook'}</button>
-            ${editing ? '<button type="button" class="tb-btn" data-tba-cancel-book>Batal Edit</button>' : ''}
+            <button type="submit" class="tb-act tb-main tb-sm"><span class="tb-nowrap">💾 ${editing ? 'Simpan Perubahan' : 'Simpan Textbook'}</span></button>
           </div>
         </form>
+      ` : '';
 
-        <div class="tb-admin-list-hdr">
-          <b>Daftar Textbook (${books.length})</b>
-          <small>Setelah tambah textbook, klik <b>Upload PDF</b> (maks 150 MB) &amp; <b>Sampul</b></small>
+      bodyEl.innerHTML = `
+        <div class="tb-section-bar">
+          <div>
+            <b>Daftar Textbook (${books.length})</b>
+            <small>Tambah buku dulu, lalu klik Upload PDF &amp; Sampul di baris buku</small>
+          </div>
+          ${!formOpen ? '<button type="button" class="tb-act tb-main tb-sm" data-tba-new-book><span class="tb-nowrap">＋ Tambah Buku</span></button>' : ''}
         </div>
+        ${formHtml}
         <div class="tb-admin-list">
           ${books.length ? books.map(b => `
             <div class="tb-admin-row ${b.active ? '' : 'is-off'}">
@@ -1001,18 +1026,18 @@
               </div>
               <div class="tb-admin-info">
                 <b>${esc(b.title)}</b>
-                <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasPdf ? `✅ PDF (${esc(fmtBytes(b.pdfSizeBytes))})` : '⚠️ Belum ada PDF'} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
+                <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasPdf ? `✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : '⚠️ Belum ada PDF'} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
                 <div class="tb-upload-prog" data-tba-prog="${esc(b.id)}" hidden></div>
               </div>
               <div class="tb-admin-acts">
-                <button type="button" class="tb-btn small primary" data-tba-up-pdf="${esc(b.id)}">📄 ${b.hasPdf ? 'Ganti PDF' : 'Upload PDF'}</button>
-                <button type="button" class="tb-btn small" data-tba-up-cover="${esc(b.id)}">🖼️ Sampul</button>
-                ${b.hasPdf ? `<button type="button" class="tb-btn small" data-tba-read-book="${esc(b.id)}">📖 Baca</button>` : ''}
-                <button type="button" class="tb-btn small" data-tba-edit-book="${esc(b.id)}">✏️</button>
-                <button type="button" class="tb-btn small danger" data-tba-del-book="${esc(b.id)}">🗑️</button>
+                <button type="button" class="tb-act tb-main tb-sm" data-tba-up-pdf="${esc(b.id)}"><span class="tb-nowrap">📄 ${b.hasPdf ? 'PDF' : 'Upload'}</span></button>
+                <button type="button" class="tb-act tb-sm" data-tba-up-cover="${esc(b.id)}"><span class="tb-nowrap">🖼️ Sampul</span></button>
+                ${b.hasPdf ? `<button type="button" class="tb-act tb-sm" data-tba-read-book="${esc(b.id)}"><span class="tb-nowrap">Baca</span></button>` : ''}
+                <button type="button" class="tb-act tb-sm" data-tba-edit-book="${esc(b.id)}" aria-label="Edit">✏️</button>
+                <button type="button" class="tb-act tb-danger tb-sm" data-tba-del-book="${esc(b.id)}" aria-label="Hapus">🗑️</button>
               </div>
             </div>
-          `).join('') : '<div class="tb-empty">Belum ada textbook. Tambahkan di formulir atas.</div>'}
+          `).join('') : ''}
         </div>
       `;
     }
@@ -1020,13 +1045,18 @@
     function renderPlansTab() {
       const plans = S.adminData?.plans || [];
       const editing = S.editingPlanId ? plans.find(p => p.id === S.editingPlanId) : null;
-      bodyEl.innerHTML = `
+      const formOpen = S.showPlanForm || Boolean(editing) || plans.length === 0;
+
+      const formHtml = formOpen ? `
         <form class="tb-form" data-tba-plan-form>
-          <div class="tb-form-title">${editing ? '✏️ Edit Paket Langganan' : '＋ Tambah Paket Akses Semua Textbook'}</div>
+          <div class="tb-form-head">
+            <div class="tb-form-title">${editing ? 'Edit Paket Langganan' : 'Tambah Paket Baru'}</div>
+            ${plans.length > 0 ? '<button type="button" class="tb-act tb-sm" data-tba-close-plan-form><span class="tb-nowrap">Tutup</span></button>' : ''}
+          </div>
           <div class="tb-form-grid">
             <label class="tb-field">
               <span>Nama Paket *</span>
-              <input name="name" required maxlength="80" placeholder="Contoh: Akses 1 Bulan" value="${esc(editing?.name || '')}">
+              <input name="name" required maxlength="80" placeholder="Akses 1 Bulan" value="${esc(editing?.name || '')}">
             </label>
             <label class="tb-field">
               <span>Harga (Rp) *</span>
@@ -1038,28 +1068,32 @@
             </label>
             <label class="tb-field">
               <span>Badge (opsional)</span>
-              <input name="badge" maxlength="32" placeholder="Paling Hemat / Best Value" value="${esc(editing?.badge || '')}">
-            </label>
-            <label class="tb-field">
-              <span>Urutan</span>
-              <input name="sortOrder" type="number" value="${esc(editing ? editing.sortOrder : 0)}">
-            </label>
-            <label class="tb-field tb-check-field">
-              <input type="checkbox" name="active" ${editing ? (editing.active ? 'checked' : '') : 'checked'}>
-              <span>Paket aktif</span>
+              <input name="badge" maxlength="32" placeholder="Paling Hemat" value="${esc(editing?.badge || '')}">
             </label>
             <label class="tb-field full">
               <span>Keterangan Singkat</span>
-              <input name="subtitle" maxlength="180" placeholder="Baca seluruh koleksi textbook kedokteran…" value="${esc(editing?.subtitle || '')}">
+              <input name="subtitle" maxlength="180" placeholder="Baca seluruh koleksi textbook…" value="${esc(editing?.subtitle || '')}">
+            </label>
+            <label class="tb-check-row full">
+              <input type="checkbox" name="active" ${editing ? (editing.active ? 'checked' : '') : 'checked'}>
+              <span>Paket aktif</span>
             </label>
           </div>
           <div class="tb-form-acts">
-            <button type="submit" class="tb-btn primary">${editing ? '💾 Simpan Paket' : '💾 Tambah Paket'}</button>
-            ${editing ? '<button type="button" class="tb-btn" data-tba-cancel-plan>Batal Edit</button>' : ''}
+            <button type="submit" class="tb-act tb-main tb-sm"><span class="tb-nowrap">💾 Simpan Paket</span></button>
           </div>
         </form>
+      ` : '';
 
-        <div class="tb-admin-list-hdr"><b>Daftar Paket (${plans.length})</b></div>
+      bodyEl.innerHTML = `
+        <div class="tb-section-bar">
+          <div>
+            <b>Paket All-Access (${plans.length})</b>
+            <small>Membuka seluruh koleksi textbook sekaligus</small>
+          </div>
+          ${!formOpen ? '<button type="button" class="tb-act tb-main tb-sm" data-tba-new-plan><span class="tb-nowrap">＋ Tambah Paket</span></button>' : ''}
+        </div>
+        ${formHtml}
         <div class="tb-admin-list">
           ${plans.map(p => `
             <div class="tb-admin-row ${p.active ? '' : 'is-off'}">
@@ -1068,8 +1102,8 @@
                 <small>${esc(fmtRp(p.priceIdr))} · ${esc(fmtDuration(p.durationDays))}${p.active ? '' : ' · Nonaktif'}</small>
               </div>
               <div class="tb-admin-acts">
-                <button type="button" class="tb-btn small" data-tba-edit-plan="${esc(p.id)}">✏️ Edit</button>
-                <button type="button" class="tb-btn small danger" data-tba-del-plan="${esc(p.id)}">🗑️</button>
+                <button type="button" class="tb-act tb-sm" data-tba-edit-plan="${esc(p.id)}"><span class="tb-nowrap">✏️ Edit</span></button>
+                <button type="button" class="tb-act tb-danger tb-sm" data-tba-del-plan="${esc(p.id)}">🗑️</button>
               </div>
             </div>
           `).join('')}
@@ -1093,66 +1127,33 @@
       const isMayar = pay.provider === 'mayar';
       const webhookFull = `${window.location.origin}${pay.webhookPath}${isMayar && pay.webhookHasToken ? '?token=TOKEN_RAHASIA_KAMU' : ''}`;
       const payLabel = isQris
-        ? '✅ Pembayaran QRIS CLINED Aktif (Verifikasi Manual Admin)'
+        ? '✅ QRIS CLINED Aktif (Verifikasi Admin)'
         : (!pay.configured
-            ? (isMayar
-                ? '⚠️ Mayar.id belum dikonfigurasi (isi MAYAR_API_KEY di .env VPS)'
-                : '⚠️ Midtrans belum dikonfigurasi (isi MIDTRANS_SERVER_KEY di .env VPS)')
-            : (pay.mode === 'production'
-                ? `✅ ${pay.providerLabel} Production Aktif`
-                : `🧪 ${pay.providerLabel} Sandbox Aktif (Mode Tes)`));
+            ? `⚠️ ${pay.providerLabel} belum dikonfigurasi di .env`
+            : `✅ ${pay.providerLabel} ${pay.mode === 'production' ? 'Production' : 'Sandbox'} Aktif`);
       const hookHtml = isQris
-        ? 'Pembeli scan QRIS <b>CLINED - BOOK &amp; STATIONERY</b> dan upload bukti bayar di sini. Setelah Mayar.id diverifikasi, cukup isi <code>MAYAR_API_KEY</code> di <code>.env</code> untuk beralih otomatis ke Mayar.'
-        : `${isMayar ? 'URL Webhook Mayar (Dashboard Mayar → Integrasi → Webhook):' : 'Payment Notification URL (Dashboard Midtrans):'} <code>${esc(webhookFull)}</code>`;
+        ? 'Pembeli scan QRIS <b>CLINED - BOOK &amp; STATIONERY</b> &amp; upload bukti bayar. Nanti cukup isi <code>MAYAR_API_KEY</code> di <code>.env</code> untuk beralih ke Mayar.id.'
+        : `Webhook URL: <code>${esc(webhookFull)}</code>`;
 
       const pendingCount = orders.filter(o => o.status === 'pending').length;
 
-      bodyEl.innerHTML = `
-        <div class="tb-mt-card ${pay.configured ? 'ok' : 'warn'}">
-          <strong>${esc(payLabel)}</strong>
-          <small>${hookHtml}</small>
-        </div>
-
-        <div class="tb-admin-list-hdr">
-          <b>🧾 Pesanan &amp; Bukti Bayar (${orders.length}${pendingCount ? ` · ${pendingCount} menunggu` : ''})</b>
-          <small>Klik <b>Lihat Bukti</b> lalu <b>Setujui</b> agar akses textbook user langsung aktif</small>
-        </div>
-        <div class="tb-admin-list">
-          ${orders.length ? orders.map(o => {
-            const isQrisOrd = o.provider === 'qris_manual';
-            const st = (o.status === 'pending' && isQrisOrd && o.hasProof)
-              ? { text: 'Bukti Masuk ⏳', cls: 'pending' }
-              : statusLabel(o.status);
-            const pLabel = isQrisOrd ? 'QRIS' : (o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id');
-            return `<div class="tb-admin-row">
-              <div class="tb-admin-info">
-                <b>${esc(o.itemTitle)} · ${esc(fmtRp(o.grossAmount))}</b>
-                <small>@${esc(o.userUsername || '?')} · ${esc(pLabel)} · ${esc(o.orderId)} · ${esc(fmtDate(o.createdAt))}${o.proofNote ? ` · Catatan: ${esc(o.proofNote)}` : ''}</small>
-              </div>
-              <div class="tb-admin-acts">
-                <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
-                ${o.proofUrl ? `<button type="button" class="tb-btn small" data-tba-view-proof="${esc(o.proofUrl)}" data-tba-proof-cap="@${esc(o.userUsername || '?')} · ${esc(o.itemTitle)} (${esc(fmtRp(o.grossAmount))})">🖼️ Lihat Bukti</button>` : ''}
-                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-btn small primary" data-tba-approve="${esc(o.orderId)}">✅ Setujui</button>` : ''}
-                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-btn small danger" data-tba-reject="${esc(o.orderId)}">✕ Tolak</button>` : ''}
-                ${o.status === 'pending' && !isQrisOrd ? `<button type="button" class="tb-btn small" data-tba-sync="${esc(o.orderId)}">🔄 Sync</button>` : ''}
-              </div>
-            </div>`;
-          }).join('') : '<div class="tb-empty">Belum ada pesanan pembayaran textbook.</div>'}
-        </div>
-
+      const grantFormHtml = S.showGrantForm ? `
         <form class="tb-form" data-tba-grant-form>
-          <div class="tb-form-title">🎁 Kasih Akses Manual ke Pengguna</div>
+          <div class="tb-form-head">
+            <div class="tb-form-title">Kasih Akses Manual</div>
+            <button type="button" class="tb-act tb-sm" data-tba-close-grant-form><span class="tb-nowrap">Tutup</span></button>
+          </div>
           <div class="tb-form-grid">
             <label class="tb-field full">
-              <span>Cari atau ketik Username / Email Pengguna *</span>
-              <input name="userIdentifier" required autocomplete="off" placeholder="Ketik username atau email lalu pilih…" data-tba-user-q>
+              <span>Cari Username / Email Pengguna *</span>
+              <input name="userIdentifier" required autocomplete="off" placeholder="Ketik username atau email…" data-tba-user-q>
               <div class="tb-user-suggest" data-tba-user-suggest hidden></div>
             </label>
             <label class="tb-field">
               <span>Jenis Akses</span>
               <select name="scope" data-tba-grant-scope>
-                <option value="all">✨ Semua Textbook (All-Access)</option>
-                <option value="book">📖 Satu Textbook Tertentu</option>
+                <option value="all">✨ Semua Textbook</option>
+                <option value="book">📖 Satu Textbook</option>
               </select>
             </label>
             <label class="tb-field" data-tba-grant-book-wrap hidden>
@@ -1167,22 +1168,65 @@
             </label>
             <label class="tb-field">
               <span>Catatan</span>
-              <input name="note" maxlength="180" placeholder="Promo / Transfer manual / Tim">
+              <input name="note" maxlength="180" placeholder="Promo / Tim / Transfer">
             </label>
           </div>
           <div class="tb-form-acts">
-            <button type="submit" class="tb-btn primary">✓ Aktifkan Akses Pengguna</button>
+            <button type="submit" class="tb-act tb-main tb-sm"><span class="tb-nowrap">✓ Aktifkan Akses</span></button>
           </div>
         </form>
+      ` : '';
 
-        <div class="tb-admin-list-hdr"><b>Daftar Akses Aktif &amp; Riwayat (${grants.length})</b></div>
+      bodyEl.innerHTML = `
+        <div class="tb-mt-card ${pay.configured ? 'ok' : 'warn'}">
+          <strong>${esc(payLabel)}</strong>
+          <small>${hookHtml}</small>
+        </div>
+
+        <div class="tb-section-bar">
+          <div>
+            <b>Pesanan &amp; Bukti Bayar (${orders.length}${pendingCount ? ` · ${pendingCount} pending` : ''})</b>
+            <small>Cek bukti transfer lalu klik Setujui untuk membuka akses</small>
+          </div>
+        </div>
+        <div class="tb-admin-list">
+          ${orders.length ? orders.map(o => {
+            const isQrisOrd = o.provider === 'qris_manual';
+            const st = (o.status === 'pending' && isQrisOrd && o.hasProof)
+              ? { text: 'Bukti Masuk', cls: 'pending' }
+              : statusLabel(o.status);
+            const pLabel = isQrisOrd ? 'QRIS' : (o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id');
+            return `<div class="tb-admin-row">
+              <div class="tb-admin-info">
+                <b>${esc(o.itemTitle)} · ${esc(fmtRp(o.grossAmount))}</b>
+                <small>@${esc(o.userUsername || '?')} · ${esc(pLabel)} · ${esc(o.orderId)} · ${esc(fmtDate(o.createdAt))}${o.proofNote ? ` · ${esc(o.proofNote)}` : ''}</small>
+              </div>
+              <div class="tb-admin-acts">
+                <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
+                ${o.proofUrl ? `<button type="button" class="tb-act tb-sm" data-tba-view-proof="${esc(o.proofUrl)}" data-tba-proof-cap="@${esc(o.userUsername || '?')} · ${esc(o.itemTitle)} (${esc(fmtRp(o.grossAmount))})"><span class="tb-nowrap">🖼️ Bukti</span></button>` : ''}
+                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-main tb-sm" data-tba-approve="${esc(o.orderId)}"><span class="tb-nowrap">✓ Setujui</span></button>` : ''}
+                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-danger tb-sm" data-tba-reject="${esc(o.orderId)}"><span class="tb-nowrap">Tolak</span></button>` : ''}
+                ${o.status === 'pending' && !isQrisOrd ? `<button type="button" class="tb-act tb-sm" data-tba-sync="${esc(o.orderId)}"><span class="tb-nowrap">🔄 Sync</span></button>` : ''}
+              </div>
+            </div>`;
+          }).join('') : '<div class="tb-empty">Belum ada pesanan pembayaran.</div>'}
+        </div>
+
+        <div class="tb-section-bar">
+          <div>
+            <b>Akses Pengguna (${grants.length})</b>
+            <small>Pengguna yang bisa membuka textbook berbayar</small>
+          </div>
+          ${!S.showGrantForm ? '<button type="button" class="tb-act tb-sm" data-tba-new-grant><span class="tb-nowrap">＋ Kasih Akses</span></button>' : ''}
+        </div>
+        ${grantFormHtml}
         <div class="tb-admin-list">
           ${grants.length ? grants.map(g => {
             const isRevoked = Boolean(g.revokedAt);
             const isExpired = !isRevoked && g.expiresAt && new Date(g.expiresAt).getTime() <= Date.now();
             const target = g.scope === 'all' ? 'Semua Textbook' : (g.textbookTitle || 'Buku');
             const expTxt = g.expiresAt ? `s.d. ${fmtDate(g.expiresAt)}` : 'Seumur Hidup';
-            const srcLabel = g.source === 'qris_manual' ? 'QRIS' : (g.source === 'mayar' ? 'Mayar.id' : (g.source === 'midtrans' ? 'Midtrans' : 'Manual Admin'));
+            const srcLabel = g.source === 'qris_manual' ? 'QRIS' : (g.source === 'mayar' ? 'Mayar.id' : (g.source === 'midtrans' ? 'Midtrans' : 'Manual'));
             return `<div class="tb-admin-row ${isRevoked || isExpired ? 'is-off' : ''}">
               <div class="tb-admin-info">
                 <b>${esc(g.userName)} <small>(@${esc(g.userUsername)})</small></b>
@@ -1193,7 +1237,7 @@
                   ? '<span class="tb-st-pill expired">Dicabut</span>'
                   : (isExpired
                       ? '<span class="tb-st-pill expired">Berakhir</span>'
-                      : `<button type="button" class="tb-btn small danger" data-tba-revoke="${esc(g.id)}">Cabut Akses</button>`)}
+                      : `<button type="button" class="tb-act tb-danger tb-sm" data-tba-revoke="${esc(g.id)}"><span class="tb-nowrap">Cabut</span></button>`)}
               </div>
             </div>`;
           }).join('') : '<div class="tb-empty">Belum ada pengguna yang diberi akses.</div>'}
@@ -1208,7 +1252,6 @@
       else renderBooksTab();
     }
 
-    // File upload handlers
     pdfInput.addEventListener('change', async () => {
       const file = pdfInput.files?.[0];
       const bid = uploadTargetBookId;
@@ -1246,7 +1289,6 @@
       }
     });
 
-    // User autocomplete search for manual grant
     let userSearchTimer = null;
     layer.addEventListener('input', e => {
       if (!e.target.matches('[data-tba-user-q]')) return;
@@ -1294,7 +1336,7 @@
             edition: fd.get('edition'),
             category: fd.get('category'),
             priceIdr: Number(fd.get('priceIdr') || 0),
-            pageCount: Number(fd.get('pageCount') || 0),
+            pageCount: 0,
             badge: fd.get('badge'),
             sortOrder: Number(fd.get('sortOrder') || 0),
             description: fd.get('description'),
@@ -1306,8 +1348,9 @@
             S.editingBookId = null;
           } else {
             await api('/api/admin/textbooks', { method: 'POST', body: payload });
-            toast('Textbook ditambahkan! Sekarang unggah file PDF-nya.');
+            toast('Textbook ditambahkan! Sekarang klik Upload PDF.');
           }
+          S.showBookForm = false;
           await refreshAdmin();
         } else if (form.matches('[data-tba-plan-form]')) {
           const fd = new FormData(form);
@@ -1317,7 +1360,7 @@
             priceIdr: Number(fd.get('priceIdr') || 0),
             durationDays: Number(fd.get('durationDays') || 0),
             badge: fd.get('badge'),
-            sortOrder: Number(fd.get('sortOrder') || 0),
+            sortOrder: 0,
             active: form.querySelector('[name="active"]')?.checked ?? true
           };
           if (S.editingPlanId) {
@@ -1328,6 +1371,7 @@
             await api('/api/admin/textbooks/plans', { method: 'POST', body: payload });
             toast('Paket ditambahkan!');
           }
+          S.showPlanForm = false;
           await refreshAdmin();
         } else if (form.matches('[data-tba-grant-form]')) {
           const fd = new FormData(form);
@@ -1342,6 +1386,7 @@
             }
           });
           toast(res.message || 'Akses diaktifkan!');
+          S.showGrantForm = false;
           await refreshAdmin();
         }
       } catch (err) {
@@ -1354,13 +1399,13 @@
       if (e.target === layer || e.target.closest('[data-tba-close]')) { closeModal(); return; }
       if (e.target.closest('[data-tba-preview]')) { openLibraryModal('books'); return; }
       const tabBtn = e.target.closest('[data-tba-tab]');
-      if (tabBtn) {
-        S.adminTab = tabBtn.dataset.tbaTab || 'books';
-        renderAdminTab();
-        return;
-      }
-      if (e.target.closest('[data-tba-cancel-book]')) { S.editingBookId = null; renderBooksTab(); return; }
-      if (e.target.closest('[data-tba-cancel-plan]')) { S.editingPlanId = null; renderPlansTab(); return; }
+      if (tabBtn) { S.adminTab = tabBtn.dataset.tbaTab || 'books'; renderAdminTab(); return; }
+      if (e.target.closest('[data-tba-new-book]')) { S.editingBookId = null; S.showBookForm = true; renderBooksTab(); return; }
+      if (e.target.closest('[data-tba-close-book-form]')) { S.editingBookId = null; S.showBookForm = false; renderBooksTab(); return; }
+      if (e.target.closest('[data-tba-new-plan]')) { S.editingPlanId = null; S.showPlanForm = true; renderPlansTab(); return; }
+      if (e.target.closest('[data-tba-close-plan-form]')) { S.editingPlanId = null; S.showPlanForm = false; renderPlansTab(); return; }
+      if (e.target.closest('[data-tba-new-grant]')) { S.showGrantForm = true; renderAccessTab(); return; }
+      if (e.target.closest('[data-tba-close-grant-form]')) { S.showGrantForm = false; renderAccessTab(); return; }
 
       const upPdf = e.target.closest('[data-tba-up-pdf]');
       if (upPdf) { uploadTargetBookId = upPdf.dataset.tbaUpPdf; pdfInput.click(); return; }
@@ -1373,7 +1418,7 @@
         return;
       }
       const editB = e.target.closest('[data-tba-edit-book]');
-      if (editB) { S.editingBookId = editB.dataset.tbaEditBook; renderBooksTab(); return; }
+      if (editB) { S.editingBookId = editB.dataset.tbaEditBook; S.showBookForm = true; renderBooksTab(); return; }
       const delB = e.target.closest('[data-tba-del-book]');
       if (delB) {
         const bid = delB.dataset.tbaDelBook;
@@ -1386,7 +1431,7 @@
         return;
       }
       const editP = e.target.closest('[data-tba-edit-plan]');
-      if (editP) { S.editingPlanId = editP.dataset.tbaEditPlan; renderPlansTab(); return; }
+      if (editP) { S.editingPlanId = editP.dataset.tbaEditPlan; S.showPlanForm = true; renderPlansTab(); return; }
       const delP = e.target.closest('[data-tba-del-plan]');
       if (delP) {
         const pid = delP.dataset.tbaDelPlan;
@@ -1472,9 +1517,9 @@
     }
   }
 
-  // ── Return from Midtrans Checkout (?tb_order=...) ─────────────────────────
+  // ── Return from Gateway Checkout (?tb_order=...) ──────────────────────────
 
-  async function handleMidtransReturn() {
+  async function handleGatewayReturn() {
     if (!currentUser()) return;
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get('tb_order');
@@ -1515,13 +1560,13 @@
   });
 
   window.addEventListener('clined:auth-ready', () => {
-    loadCatalog(true).then(() => handleMidtransReturn());
+    loadCatalog(true).then(() => handleGatewayReturn());
   });
 
   if (document.readyState === 'complete') {
-    setTimeout(() => loadCatalog(false).then(() => handleMidtransReturn()), 600);
+    setTimeout(() => loadCatalog(false).then(() => handleGatewayReturn()), 600);
   } else {
-    window.addEventListener('load', () => setTimeout(() => loadCatalog(false).then(() => handleMidtransReturn()), 600), { once: true });
+    window.addEventListener('load', () => setTimeout(() => loadCatalog(false).then(() => handleGatewayReturn()), 600), { once: true });
   }
 
   window.CLINED_TEXTBOOKS = {
