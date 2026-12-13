@@ -944,6 +944,110 @@
   gap: 6px;
 }
 
+/* Modal Pembayaran QRIS & Preview Bukti */
+.tb-qris-layer,
+.tb-proof-layer {
+  z-index: 9750;
+}
+.tb-qris-card {
+  width: min(500px, 100%);
+}
+.tb-proof-card {
+  width: min(560px, 100%);
+}
+.tb-qris-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface, #f8fafc);
+  border: 1.5px solid var(--line, #dbe4de);
+}
+:root.dark .tb-qris-summary {
+  background: #1b2831;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.tb-qris-summary small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.72;
+}
+.tb-qris-summary b {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+.tb-qris-amount-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex: none;
+}
+.tb-qris-amount {
+  font-size: 18px;
+  font-weight: 900;
+  color: #0d9488;
+}
+:root.dark .tb-qris-amount {
+  color: #2dd4bf;
+}
+.tb-qris-img-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid var(--line, #dbe4de);
+  color: #1e293b;
+  text-align: center;
+}
+.tb-qris-img-box img {
+  width: min(290px, 100%);
+  height: auto;
+  border-radius: 12px;
+  display: block;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.1);
+}
+.tb-qris-img-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tb-qris-img-acts .tb-btn {
+  color: #1e293b;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+.tb-qris-hint {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #475569;
+  max-width: 360px;
+}
+.tb-qris-status {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.tb-proof-body {
+  align-items: center;
+}
+.tb-proof-body img {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
 @media print {
   .tb-reader-layer {
     display: none;

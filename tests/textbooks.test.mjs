@@ -248,7 +248,10 @@ test('Mayar.id V2 config, token verification, payment creation, and status parsi
 
   assert.equal(getActivePaymentInfo({ MAYAR_API_KEY: 'myr_key_123456' }).provider, 'mayar');
   assert.equal(getActivePaymentInfo({ MIDTRANS_SERVER_KEY: 'SB-Mid-server-1234' }).provider, 'midtrans');
-  assert.equal(getActivePaymentInfo({}).provider, 'mayar');
+  const qrisDef = getActivePaymentInfo({});
+  assert.equal(qrisDef.provider, 'qris_manual');
+  assert.equal(qrisDef.configured, true);
+  assert.equal(qrisDef.qrisImageUrl, '/assets/qris-clined.png');
 
   assert.equal(verifyMayarWebhookToken('secret123', 'secret123'), true);
   assert.equal(verifyMayarWebhookToken('wrong', 'secret123'), false);
@@ -402,6 +405,7 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   const localSrv = fs.readFileSync(path.join(ROOT, 'local-server.mjs'), 'utf8');
   const mig53 = fs.readFileSync(path.join(ROOT, 'db/migrations/053_textbooks_payments.sql'), 'utf8');
   const mig54 = fs.readFileSync(path.join(ROOT, 'db/migrations/054_textbooks_mayar.sql'), 'utf8');
+  const mig55 = fs.readFileSync(path.join(ROOT, 'db/migrations/055_textbooks_qris_manual.sql'), 'utf8');
 
   assert.match(appHtml, /id="homeTextbookBanner"/);
   assert.match(appHtml, /id="textbooksMenuBtn"/);
@@ -410,6 +414,7 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.match(appMjs, /\/api\/textbooks\/catalog/);
   assert.match(appMjs, /\/api\/textbooks\/mayar\/webhook/);
   assert.match(appMjs, /\/api\/textbooks\/midtrans\/webhook/);
+  assert.match(appMjs, /uploadOrderProof/);
   assert.match(appMjs, /\/api\/admin\/textbooks/);
   assert.match(localSrv, /rel\.startsWith\('storage\/'\)/);
   assert.match(mig53, /CREATE TABLE IF NOT EXISTS textbooks/);
@@ -418,6 +423,9 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.match(mig53, /CREATE TABLE IF NOT EXISTS textbook_entitlements/);
   assert.match(mig54, /ADD COLUMN IF NOT EXISTS provider/);
   assert.match(mig54, /'mayar'/);
+  assert.match(mig55, /proof_storage_key/);
+  assert.match(mig55, /'qris_manual'/);
+  assert.equal(fs.existsSync(path.join(ROOT, 'assets/qris-clined.png')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.min.mjs')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.worker.min.mjs')), true);
 });

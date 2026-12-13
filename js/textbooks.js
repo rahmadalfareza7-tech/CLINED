@@ -184,7 +184,7 @@
     if (!S.modalEl) document.body.style.overflow = '';
   }
 
-  // ── Checkout Payment Gateway (Mayar.id / Midtrans) ───────────────────────
+  // ── Checkout Payment Gateway (QRIS Manual / Mayar.id / Midtrans) ─────────
 
   async function startCheckout({ itemType, planId, textbookId, btn }) {
     if (!currentUser()) {
@@ -198,6 +198,21 @@
         method: 'POST',
         body: { itemType, planId, textbookId }
       });
+      if (res.provider === 'qris_manual') {
+        if (btn) { btn.disabled = false; btn.textContent = prevText; }
+        openQrisPayModal({
+          orderId: res.orderId,
+          itemTitle: res.itemTitle,
+          grossAmount: res.grossAmount,
+          qris: res.qris || {
+            imageUrl: S.payment.qrisImageUrl || '/assets/qris-clined.png',
+            merchantName: S.payment.merchantName || 'CLINED - BOOK & STATIONERY',
+            nmid: S.payment.nmid || 'ID1026662031123',
+            whatsappNumber: S.payment.whatsappNumber || ''
+          }
+        });
+        return;
+      }
       if (!res.redirectUrl) throw new Error('Tautan pembayaran tidak diterima.');
       const label = res.providerLabel || S.payment.providerLabel || 'Mayar.id';
       toast(`Mengarahkan ke halaman pembayaran ${label}…`);
@@ -206,6 +221,133 @@
       toast(err.message, true);
       if (btn) { btn.disabled = false; btn.textContent = prevText; }
     }
+  }
+
+  function openQrisPayModal(order) {
+    if (!order || !order.orderId) return;
+    const qris = order.qris || {
+      imageUrl: S.payment.qrisImageUrl || '/assets/qris-clined.png',
+      merchantName: S.payment.merchantName || 'CLINED - BOOK & STATIONERY',
+      nmid: S.payment.nmid || 'ID1026662031123',
+      whatsappNumber: S.payment.whatsappNumber || ''
+    };
+    const u = currentUser() || {};
+    const waText = encodeURIComponent(`Halo Admin CLINED, saya sudah bayar QRIS untuk ${order.itemTitle} (${fmtRp(order.grossAmount)}). Kode pesanan: ${order.orderId}, akun: @${u.username || ''}.`);
+    const waHref = qris.whatsappNumber ? `https://wa.me/${encodeURIComponent(qris.whatsappNumber)}?text=${waText}` : '';
+
+    const overlay = document.createElement('div');
+    overlay.className = 'tb-modal-layer tb-qris-layer';
+    overlay.innerHTML = `
+      <div class="tb-modal-card tb-qris-card" role="dialog" aria-modal="true" aria-label="Pembayaran QRIS CLINED">
+        <div class="tb-modal-head">
+          <div>
+            <h3>💳 Bayar via QRIS</h3>
+            <small>${esc(qris.merchantName || 'CLINED - BOOK & STATIONERY')}</small>
+          </div>
+          <div class="tb-head-acts">
+            <button type="button" class="tb-close-btn" data-tbq-close aria-label="Tutup">✕</button>
+          </div>
+        </div>
+        <div class="tb-modal-body tb-qris-body">
+          <div class="tb-qris-summary">
+            <div>
+              <small>Pesanan · ${esc(order.orderId)}</small>
+              <b>${esc(order.itemTitle)}</b>
+            </div>
+            <div class="tb-qris-amount-wrap">
+              <strong class="tb-qris-amount">${esc(fmtRp(order.grossAmount))}</strong>
+              <button type="button" class="tb-btn small" data-tbq-copy="${esc(String(order.grossAmount))}">📋 Salin</button>
+            </div>
+          </div>
+
+          <div class="tb-qris-img-box">
+            <img src="${esc(qris.imageUrl || '/assets/qris-clined.png')}" alt="QRIS CLINED">
+            <div class="tb-qris-img-acts">
+              <a class="tb-btn small" href="${esc(qris.imageUrl || '/assets/qris-clined.png')}" download="QRIS-CLINED.png">💾 Simpan Gambar QRIS</a>
+              ${waHref ? `<a class="tb-btn small" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">💬 Chat Admin WA</a>` : ''}
+            </div>
+            <small class="tb-qris-hint">Scan pakai GoPay, OVO, DANA, ShopeePay, BCA, Livin&apos;, BRImo, atau mobile banking apa saja sesuai nominal di atas.</small>
+          </div>
+
+          <form class="tb-form tb-qris-form" data-tbq-form>
+            <div class="tb-form-title">📸 Unggah Bukti Pembayaran</div>
+            <label class="tb-field full">
+              <span>Screenshot / Foto Bukti Bayar (JPG, PNG, WebP · maks 3 MB) *</span>
+              <input type="file" name="proof" accept="image/jpeg,image/png,image/webp" required data-tbq-file>
+            </label>
+            <label class="tb-field full">
+              <span>Catatan (opsional, misal nama pengirim / bank)</span>
+              <input type="text" name="note" maxlength="180" placeholder="Contoh: BCA a.n. Budi" value="${esc(order.proofNote || '')}">
+            </label>
+            <div class="tb-qris-status" data-tbq-status hidden></div>
+            <div class="tb-form-acts">
+              <button type="submit" class="tb-btn primary" data-tbq-submit>✅ Saya Sudah Bayar — Kirim Bukti</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+
+    function closeQris() {
+      overlay.remove();
+      if (!S.modalEl && !S.readerEl) document.body.style.overflow = '';
+    }
+
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay || e.target.closest('[data-tbq-close]')) { closeQris(); return; }
+      const copyBtn = e.target.closest('[data-tbq-copy]');
+      if (copyBtn) {
+        const val = copyBtn.dataset.tbqCopy || '';
+        navigator.clipboard?.writeText(val).then(() => toast('Nominal disalin: ' + fmtRp(val))).catch(() => toast(fmtRp(val)));
+      }
+    });
+
+    const form = overlay.querySelector('[data-tbq-form]');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fileIn = overlay.querySelector('[data-tbq-file]');
+      const file = fileIn?.files?.[0];
+      if (!file) { toast('Pilih gambar bukti pembayaran terlebih dahulu.', true); return; }
+      const noteVal = String(form.querySelector('[name="note"]')?.value || '').trim();
+      const subBtn = overlay.querySelector('[data-tbq-submit]');
+      const stBox = overlay.querySelector('[data-tbq-status]');
+      if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Mengunggah bukti…'; }
+      try {
+        const url = `/api/textbooks/orders/${encodeURIComponent(order.orderId)}/proof${noteVal ? `?note=${encodeURIComponent(noteVal)}` : ''}`;
+        const res = await uploadBinaryWithProgress(url, file);
+        toast(res.message || 'Bukti pembayaran terkirim!');
+        if (stBox) {
+          stBox.hidden = false;
+          stBox.innerHTML = '⏳ <b>Bukti pembayaran terkirim!</b> Admin akan memverifikasi dan mengaktifkan akses textbook kamu segera. Cek statusnya kapan saja di menu <b>🧾 Riwayat</b>.';
+        }
+        if (subBtn) subBtn.textContent = '✓ Bukti Terkirim';
+      } catch (err) {
+        toast(err.message, true);
+        if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✅ Saya Sudah Bayar — Kirim Bukti'; }
+      }
+    });
+  }
+
+  function openProofLightbox(url, caption = '') {
+    const box = document.createElement('div');
+    box.className = 'tb-modal-layer tb-proof-layer';
+    box.innerHTML = `
+      <div class="tb-modal-card tb-proof-card" role="dialog" aria-modal="true" aria-label="Bukti Pembayaran">
+        <div class="tb-modal-head">
+          <div><h3>🖼️ Bukti Pembayaran</h3>${caption ? `<small>${esc(caption)}</small>` : ''}</div>
+          <button type="button" class="tb-close-btn" data-tbp-close aria-label="Tutup">✕</button>
+        </div>
+        <div class="tb-modal-body tb-proof-body">
+          <img src="${esc(url)}" alt="Bukti pembayaran">
+        </div>
+      </div>
+    `;
+    document.body.appendChild(box);
+    box.addEventListener('click', e => {
+      if (e.target === box || e.target.closest('[data-tbp-close]')) box.remove();
+    });
   }
 
   // ── Full-Screen Watermarked PDF Reader (Mozilla PDF.js self-hosted) ──────
@@ -543,7 +685,7 @@
             ? `<section class="tb-plans-wrap">
                 <div class="tb-section-head">
                   <strong>🔓 Paket Akses Semua Textbook</strong>
-                  <small>Bayar otomatis via QRIS, VA Bank, GoPay, OVO, DANA &amp; ShopeePay${S.payment.mode === 'sandbox' ? ' · Mode Sandbox' : ''}</small>
+                  <small>${S.payment.provider === 'qris_manual' ? 'Scan QRIS CLINED (GoPay, OVO, DANA, ShopeePay &amp; semua M-Banking)' : `Bayar otomatis via QRIS, VA Bank, GoPay, OVO, DANA &amp; ShopeePay${S.payment.mode === 'sandbox' ? ' · Mode Sandbox' : ''}`}</small>
                 </div>
                 <div class="tb-plans-grid">
                   ${S.plans.map(pl => `
@@ -637,16 +779,20 @@
       bodyEl.innerHTML = `
         <div class="tb-orders-list">
           ${S.orders.map(o => {
-            const st = statusLabel(o.status);
+            const isQrisPending = o.status === 'pending' && o.provider === 'qris_manual';
+            const st = isQrisPending && o.hasProof
+              ? { text: 'Menunggu Verifikasi Admin', cls: 'pending' }
+              : statusLabel(o.status);
             return `<div class="tb-order-row">
               <div class="tb-order-info">
                 <b>${esc(o.itemTitle)}</b>
-                <small>${esc(o.orderId)} · ${esc(fmtRp(o.grossAmount))} · ${esc(fmtDate(o.createdAt))}${o.paymentType ? ` · ${esc(o.paymentType)}` : ''}</small>
+                <small>${esc(o.orderId)} · ${esc(fmtRp(o.grossAmount))} · ${esc(fmtDate(o.createdAt))}${o.proofNote ? ` · ${esc(o.proofNote)}` : ''}</small>
               </div>
               <div class="tb-order-acts">
                 <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
-                ${o.status === 'pending' && o.redirectUrl ? `<a class="tb-btn small primary" href="${esc(o.redirectUrl)}">Bayar ↗</a>` : ''}
-                ${o.status === 'pending' ? `<button type="button" class="tb-btn small" data-tb-sync-order="${esc(o.orderId)}">🔄 Cek Status</button>` : ''}
+                ${isQrisPending ? `<button type="button" class="tb-btn small primary" data-tb-open-qris="${esc(o.orderId)}">${o.hasProof ? '📸 Ganti Bukti' : '💳 Bayar QRIS / Bukti'}</button>` : ''}
+                ${o.status === 'pending' && !isQrisPending && o.redirectUrl ? `<a class="tb-btn small primary" href="${esc(o.redirectUrl)}">Bayar ↗</a>` : ''}
+                ${o.status === 'pending' && !isQrisPending ? `<button type="button" class="tb-btn small" data-tb-sync-order="${esc(o.orderId)}">🔄 Cek Status</button>` : ''}
               </div>
             </div>`;
           }).join('')}
@@ -665,6 +811,12 @@
       if (e.target.closest('[data-tb-toggle-view]')) {
         S.libView = S.libView === 'orders' ? 'books' : 'orders';
         await renderCurrentView();
+        return;
+      }
+      const qrisBtn = e.target.closest('[data-tb-open-qris]');
+      if (qrisBtn) {
+        const ord = S.orders.find(x => x.orderId === qrisBtn.dataset.tbOpenQris);
+        if (ord) openQrisPayModal(ord);
         return;
       }
       const catBtn = e.target.closest('[data-tb-cat]');
@@ -927,33 +1079,65 @@
 
     function renderAccessTab() {
       const pay = S.adminData?.payment || {
-        provider: 'mayar',
-        providerLabel: 'Mayar.id',
-        configured: false,
-        mode: 'unconfigured',
+        provider: 'qris_manual',
+        providerLabel: 'QRIS CLINED',
+        configured: true,
+        mode: 'manual',
         webhookPath: '/api/textbooks/mayar/webhook',
         webhookHasToken: false
       };
       const books = S.adminData?.textbooks || [];
       const grants = S.adminData?.grants || [];
       const orders = S.adminData?.orders || [];
-      const isMayar = pay.provider !== 'midtrans';
+      const isQris = pay.provider === 'qris_manual';
+      const isMayar = pay.provider === 'mayar';
       const webhookFull = `${window.location.origin}${pay.webhookPath}${isMayar && pay.webhookHasToken ? '?token=TOKEN_RAHASIA_KAMU' : ''}`;
-      const payLabel = !pay.configured
-        ? (isMayar
-            ? '⚠️ Mayar.id belum dikonfigurasi (isi MAYAR_API_KEY di .env VPS)'
-            : '⚠️ Midtrans belum dikonfigurasi (isi MIDTRANS_SERVER_KEY di .env VPS)')
-        : (pay.mode === 'production'
-            ? `✅ ${pay.providerLabel} Production Aktif`
-            : `🧪 ${pay.providerLabel} Sandbox Aktif (Mode Tes)`);
-      const hookHint = isMayar
-        ? 'URL Webhook Mayar (tempel di Dashboard Mayar → Integrasi → Webhook):'
-        : 'Payment Notification URL (tempel di Dashboard Midtrans → Settings → Configuration):';
+      const payLabel = isQris
+        ? '✅ Pembayaran QRIS CLINED Aktif (Verifikasi Manual Admin)'
+        : (!pay.configured
+            ? (isMayar
+                ? '⚠️ Mayar.id belum dikonfigurasi (isi MAYAR_API_KEY di .env VPS)'
+                : '⚠️ Midtrans belum dikonfigurasi (isi MIDTRANS_SERVER_KEY di .env VPS)')
+            : (pay.mode === 'production'
+                ? `✅ ${pay.providerLabel} Production Aktif`
+                : `🧪 ${pay.providerLabel} Sandbox Aktif (Mode Tes)`));
+      const hookHtml = isQris
+        ? 'Pembeli scan QRIS <b>CLINED - BOOK &amp; STATIONERY</b> dan upload bukti bayar di sini. Setelah Mayar.id diverifikasi, cukup isi <code>MAYAR_API_KEY</code> di <code>.env</code> untuk beralih otomatis ke Mayar.'
+        : `${isMayar ? 'URL Webhook Mayar (Dashboard Mayar → Integrasi → Webhook):' : 'Payment Notification URL (Dashboard Midtrans):'} <code>${esc(webhookFull)}</code>`;
+
+      const pendingCount = orders.filter(o => o.status === 'pending').length;
 
       bodyEl.innerHTML = `
         <div class="tb-mt-card ${pay.configured ? 'ok' : 'warn'}">
           <strong>${esc(payLabel)}</strong>
-          <small>${hookHint} <code>${esc(webhookFull)}</code></small>
+          <small>${hookHtml}</small>
+        </div>
+
+        <div class="tb-admin-list-hdr">
+          <b>🧾 Pesanan &amp; Bukti Bayar (${orders.length}${pendingCount ? ` · ${pendingCount} menunggu` : ''})</b>
+          <small>Klik <b>Lihat Bukti</b> lalu <b>Setujui</b> agar akses textbook user langsung aktif</small>
+        </div>
+        <div class="tb-admin-list">
+          ${orders.length ? orders.map(o => {
+            const isQrisOrd = o.provider === 'qris_manual';
+            const st = (o.status === 'pending' && isQrisOrd && o.hasProof)
+              ? { text: 'Bukti Masuk ⏳', cls: 'pending' }
+              : statusLabel(o.status);
+            const pLabel = isQrisOrd ? 'QRIS' : (o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id');
+            return `<div class="tb-admin-row">
+              <div class="tb-admin-info">
+                <b>${esc(o.itemTitle)} · ${esc(fmtRp(o.grossAmount))}</b>
+                <small>@${esc(o.userUsername || '?')} · ${esc(pLabel)} · ${esc(o.orderId)} · ${esc(fmtDate(o.createdAt))}${o.proofNote ? ` · Catatan: ${esc(o.proofNote)}` : ''}</small>
+              </div>
+              <div class="tb-admin-acts">
+                <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
+                ${o.proofUrl ? `<button type="button" class="tb-btn small" data-tba-view-proof="${esc(o.proofUrl)}" data-tba-proof-cap="@${esc(o.userUsername || '?')} · ${esc(o.itemTitle)} (${esc(fmtRp(o.grossAmount))})">🖼️ Lihat Bukti</button>` : ''}
+                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-btn small primary" data-tba-approve="${esc(o.orderId)}">✅ Setujui</button>` : ''}
+                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-btn small danger" data-tba-reject="${esc(o.orderId)}">✕ Tolak</button>` : ''}
+                ${o.status === 'pending' && !isQrisOrd ? `<button type="button" class="tb-btn small" data-tba-sync="${esc(o.orderId)}">🔄 Sync</button>` : ''}
+              </div>
+            </div>`;
+          }).join('') : '<div class="tb-empty">Belum ada pesanan pembayaran textbook.</div>'}
         </div>
 
         <form class="tb-form" data-tba-grant-form>
@@ -998,7 +1182,7 @@
             const isExpired = !isRevoked && g.expiresAt && new Date(g.expiresAt).getTime() <= Date.now();
             const target = g.scope === 'all' ? 'Semua Textbook' : (g.textbookTitle || 'Buku');
             const expTxt = g.expiresAt ? `s.d. ${fmtDate(g.expiresAt)}` : 'Seumur Hidup';
-            const srcLabel = g.source === 'mayar' ? 'Mayar.id' : (g.source === 'midtrans' ? 'Midtrans' : 'Manual Admin');
+            const srcLabel = g.source === 'qris_manual' ? 'QRIS' : (g.source === 'mayar' ? 'Mayar.id' : (g.source === 'midtrans' ? 'Midtrans' : 'Manual Admin'));
             return `<div class="tb-admin-row ${isRevoked || isExpired ? 'is-off' : ''}">
               <div class="tb-admin-info">
                 <b>${esc(g.userName)} <small>(@${esc(g.userUsername)})</small></b>
@@ -1013,24 +1197,6 @@
               </div>
             </div>`;
           }).join('') : '<div class="tb-empty">Belum ada pengguna yang diberi akses.</div>'}
-        </div>
-
-        <div class="tb-admin-list-hdr"><b>Riwayat Transaksi Pembayaran (${orders.length})</b></div>
-        <div class="tb-admin-list">
-          ${orders.length ? orders.map(o => {
-            const st = statusLabel(o.status);
-            const pLabel = o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id';
-            return `<div class="tb-admin-row">
-              <div class="tb-admin-info">
-                <b>${esc(o.itemTitle)} · ${esc(fmtRp(o.grossAmount))}</b>
-                <small>@${esc(o.userUsername || '?')} · ${esc(pLabel)} · ${esc(o.orderId)} · ${esc(fmtDate(o.createdAt))}${o.paymentType ? ` · ${esc(o.paymentType)}` : ''}</small>
-              </div>
-              <div class="tb-admin-acts">
-                <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
-                ${o.status === 'pending' ? `<button type="button" class="tb-btn small" data-tba-sync="${esc(o.orderId)}">🔄 Sync</button>` : ''}
-              </div>
-            </div>`;
-          }).join('') : '<div class="tb-empty">Belum ada transaksi pembayaran.</div>'}
         </div>
       `;
     }
@@ -1248,6 +1414,41 @@
           toast('Akses dicabut.');
           await refreshAdmin();
         } catch (err) { toast(err.message, true); }
+        return;
+      }
+      const proofBtn = e.target.closest('[data-tba-view-proof]');
+      if (proofBtn) {
+        openProofLightbox(proofBtn.dataset.tbaViewProof, proofBtn.dataset.tbaProofCap || '');
+        return;
+      }
+      const approveBtn = e.target.closest('[data-tba-approve]');
+      if (approveBtn) {
+        const oid = approveBtn.dataset.tbaApprove;
+        if (typeof window.confirm === 'function' && !window.confirm(`Setujui pembayaran QRIS untuk pesanan ${oid} dan aktifkan akses textbook user?`)) return;
+        approveBtn.disabled = true;
+        try {
+          const r = await api(`/api/admin/textbooks/orders/${encodeURIComponent(oid)}/approve`, { method: 'POST' });
+          toast(r.message || 'Pembayaran disetujui!');
+          await refreshAdmin();
+        } catch (err) {
+          toast(err.message, true);
+          approveBtn.disabled = false;
+        }
+        return;
+      }
+      const rejectBtn = e.target.closest('[data-tba-reject]');
+      if (rejectBtn) {
+        const oid = rejectBtn.dataset.tbaReject;
+        if (typeof window.confirm === 'function' && !window.confirm(`Tolak / batalkan pesanan ${oid}?`)) return;
+        rejectBtn.disabled = true;
+        try {
+          await api(`/api/admin/textbooks/orders/${encodeURIComponent(oid)}/reject`, { method: 'POST' });
+          toast('Pesanan dibatalkan.');
+          await refreshAdmin();
+        } catch (err) {
+          toast(err.message, true);
+          rejectBtn.disabled = false;
+        }
         return;
       }
       const syncBtn = e.target.closest('[data-tba-sync]');
