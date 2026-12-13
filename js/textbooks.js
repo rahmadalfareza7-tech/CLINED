@@ -17,7 +17,7 @@
     textbooks: [],
     plans: [],
     access: { hasAllAccess: false, isLifetime: false, expiresAt: null, unlockedBookIds: [], isAdmin: false },
-    midtrans: { configured: false, mode: 'unconfigured' },
+    payment: { provider: 'mayar', providerLabel: 'Mayar.id', configured: false, mode: 'unconfigured' },
     orders: [],
     activeCat: 'all',
     searchQuery: '',
@@ -156,7 +156,7 @@
       S.textbooks = Array.isArray(data.textbooks) ? data.textbooks : [];
       S.plans = Array.isArray(data.plans) ? data.plans : [];
       S.access = data.access || S.access;
-      S.midtrans = data.midtrans || S.midtrans;
+      S.payment = data.payment || S.payment;
       S.catalogLoaded = true;
       updateHomeBanner();
       return S;
@@ -184,7 +184,7 @@
     if (!S.modalEl) document.body.style.overflow = '';
   }
 
-  // ── Checkout Midtrans ─────────────────────────────────────────────────────
+  // ── Checkout Payment Gateway (Mayar.id / Midtrans) ───────────────────────
 
   async function startCheckout({ itemType, planId, textbookId, btn }) {
     if (!currentUser()) {
@@ -198,8 +198,9 @@
         method: 'POST',
         body: { itemType, planId, textbookId }
       });
-      if (!res.redirectUrl) throw new Error('Tautan pembayaran Midtrans tidak diterima.');
-      toast('Mengarahkan ke halaman pembayaran Midtrans…');
+      if (!res.redirectUrl) throw new Error('Tautan pembayaran tidak diterima.');
+      const label = res.providerLabel || S.payment.providerLabel || 'Mayar.id';
+      toast(`Mengarahkan ke halaman pembayaran ${label}…`);
       window.location.href = res.redirectUrl;
     } catch (err) {
       toast(err.message, true);
@@ -542,7 +543,7 @@
             ? `<section class="tb-plans-wrap">
                 <div class="tb-section-head">
                   <strong>🔓 Paket Akses Semua Textbook</strong>
-                  <small>Bayar otomatis via QRIS, GoPay, VA Bank &amp; ShopeePay${S.midtrans.mode === 'sandbox' ? ' · Mode Sandbox' : ''}</small>
+                  <small>Bayar otomatis via QRIS, VA Bank, GoPay, OVO, DANA &amp; ShopeePay${S.payment.mode === 'sandbox' ? ' · Mode Sandbox' : ''}</small>
                 </div>
                 <div class="tb-plans-grid">
                   ${S.plans.map(pl => `
@@ -925,19 +926,34 @@
     }
 
     function renderAccessTab() {
-      const mt = S.adminData?.midtrans || { configured: false, mode: 'unconfigured', webhookPath: '/api/textbooks/midtrans/webhook' };
+      const pay = S.adminData?.payment || {
+        provider: 'mayar',
+        providerLabel: 'Mayar.id',
+        configured: false,
+        mode: 'unconfigured',
+        webhookPath: '/api/textbooks/mayar/webhook',
+        webhookHasToken: false
+      };
       const books = S.adminData?.textbooks || [];
       const grants = S.adminData?.grants || [];
       const orders = S.adminData?.orders || [];
-      const webhookFull = `${window.location.origin}${mt.webhookPath}`;
-      const mtLabel = !mt.configured
-        ? '⚠️ Belum dikonfigurasi (isi MIDTRANS_SERVER_KEY di .env VPS)'
-        : (mt.mode === 'production' ? '✅ Midtrans Production Aktif' : '🧪 Midtrans Sandbox Aktif (Mode Tes)');
+      const isMayar = pay.provider !== 'midtrans';
+      const webhookFull = `${window.location.origin}${pay.webhookPath}${isMayar && pay.webhookHasToken ? '?token=TOKEN_RAHASIA_KAMU' : ''}`;
+      const payLabel = !pay.configured
+        ? (isMayar
+            ? '⚠️ Mayar.id belum dikonfigurasi (isi MAYAR_API_KEY di .env VPS)'
+            : '⚠️ Midtrans belum dikonfigurasi (isi MIDTRANS_SERVER_KEY di .env VPS)')
+        : (pay.mode === 'production'
+            ? `✅ ${pay.providerLabel} Production Aktif`
+            : `🧪 ${pay.providerLabel} Sandbox Aktif (Mode Tes)`);
+      const hookHint = isMayar
+        ? 'URL Webhook Mayar (tempel di Dashboard Mayar → Integrasi → Webhook):'
+        : 'Payment Notification URL (tempel di Dashboard Midtrans → Settings → Configuration):';
 
       bodyEl.innerHTML = `
-        <div class="tb-mt-card ${mt.configured ? 'ok' : 'warn'}">
-          <strong>${mtLabel}</strong>
-          <small>Payment Notification URL (tempel di Dashboard Midtrans → Settings → Configuration): <code>${esc(webhookFull)}</code></small>
+        <div class="tb-mt-card ${pay.configured ? 'ok' : 'warn'}">
+          <strong>${esc(payLabel)}</strong>
+          <small>${hookHint} <code>${esc(webhookFull)}</code></small>
         </div>
 
         <form class="tb-form" data-tba-grant-form>
@@ -982,10 +998,11 @@
             const isExpired = !isRevoked && g.expiresAt && new Date(g.expiresAt).getTime() <= Date.now();
             const target = g.scope === 'all' ? 'Semua Textbook' : (g.textbookTitle || 'Buku');
             const expTxt = g.expiresAt ? `s.d. ${fmtDate(g.expiresAt)}` : 'Seumur Hidup';
+            const srcLabel = g.source === 'mayar' ? 'Mayar.id' : (g.source === 'midtrans' ? 'Midtrans' : 'Manual Admin');
             return `<div class="tb-admin-row ${isRevoked || isExpired ? 'is-off' : ''}">
               <div class="tb-admin-info">
                 <b>${esc(g.userName)} <small>(@${esc(g.userUsername)})</small></b>
-                <small>${esc(target)} · ${esc(expTxt)} · ${g.source === 'midtrans' ? 'Midtrans' : 'Manual Admin'}${g.note ? ` · ${esc(g.note)}` : ''}</small>
+                <small>${esc(target)} · ${esc(expTxt)} · ${esc(srcLabel)}${g.note ? ` · ${esc(g.note)}` : ''}</small>
               </div>
               <div class="tb-admin-acts">
                 ${isRevoked
@@ -998,21 +1015,22 @@
           }).join('') : '<div class="tb-empty">Belum ada pengguna yang diberi akses.</div>'}
         </div>
 
-        <div class="tb-admin-list-hdr"><b>Riwayat Transaksi Midtrans (${orders.length})</b></div>
+        <div class="tb-admin-list-hdr"><b>Riwayat Transaksi Pembayaran (${orders.length})</b></div>
         <div class="tb-admin-list">
           ${orders.length ? orders.map(o => {
             const st = statusLabel(o.status);
+            const pLabel = o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id';
             return `<div class="tb-admin-row">
               <div class="tb-admin-info">
                 <b>${esc(o.itemTitle)} · ${esc(fmtRp(o.grossAmount))}</b>
-                <small>@${esc(o.userUsername || '?')} · ${esc(o.orderId)} · ${esc(fmtDate(o.createdAt))}${o.paymentType ? ` · ${esc(o.paymentType)}` : ''}</small>
+                <small>@${esc(o.userUsername || '?')} · ${esc(pLabel)} · ${esc(o.orderId)} · ${esc(fmtDate(o.createdAt))}${o.paymentType ? ` · ${esc(o.paymentType)}` : ''}</small>
               </div>
               <div class="tb-admin-acts">
                 <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
                 ${o.status === 'pending' ? `<button type="button" class="tb-btn small" data-tba-sync="${esc(o.orderId)}">🔄 Sync</button>` : ''}
               </div>
             </div>`;
-          }).join('') : '<div class="tb-empty">Belum ada transaksi Midtrans.</div>'}
+          }).join('') : '<div class="tb-empty">Belum ada transaksi pembayaran.</div>'}
         </div>
       `;
     }

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v264-paid-textbooks';
+const SW_VERSION = 'v265-mayar-textbooks';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

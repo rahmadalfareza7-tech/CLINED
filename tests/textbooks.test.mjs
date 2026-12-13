@@ -13,8 +13,16 @@ import {
   verifyMidtransSignature
 } from '../lib/midtrans.mjs';
 import {
+  createMayarPayment,
+  fetchMayarPaymentStatus,
+  getMayarConfig,
+  mapMayarStatus,
+  verifyMayarWebhookToken
+} from '../lib/mayar.mjs';
+import {
   createTextbooks,
   detectCoverImage,
+  getActivePaymentInfo,
   isPdfHeader,
   parseByteRange,
   sanitizePlan,
@@ -227,24 +235,189 @@ test('serveFile enforces paywall (403 for unpaid) and supports 206 Range streami
   }
 });
 
-test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, vendor/pdfjs, and migration 053', () => {
+test('Mayar.id V2 config, token verification, payment creation, and status parsing work accurately', async () => {
+  assert.equal(getMayarConfig({}).configured, false);
+  const sb = getMayarConfig({ MAYAR_API_KEY: 'myr_sandbox_key_1234', MAYAR_IS_PRODUCTION: 'false' });
+  assert.equal(sb.configured, true);
+  assert.equal(sb.mode, 'sandbox');
+  assert.equal(sb.baseUrl, 'https://api.mayar.io/hl/v2');
+
+  const prod = getMayarConfig({ MAYAR_API_KEY: 'myr_prod_key_1234', MAYAR_IS_PRODUCTION: 'true' });
+  assert.equal(prod.mode, 'production');
+  assert.equal(prod.baseUrl, 'https://api.mayar.id/hl/v2');
+
+  assert.equal(getActivePaymentInfo({ MAYAR_API_KEY: 'myr_key_123456' }).provider, 'mayar');
+  assert.equal(getActivePaymentInfo({ MIDTRANS_SERVER_KEY: 'SB-Mid-server-1234' }).provider, 'midtrans');
+  assert.equal(getActivePaymentInfo({}).provider, 'mayar');
+
+  assert.equal(verifyMayarWebhookToken('secret123', 'secret123'), true);
+  assert.equal(verifyMayarWebhookToken('wrong', 'secret123'), false);
+  assert.equal(verifyMayarWebhookToken('', ''), true);
+
+  assert.equal(mapMayarStatus('paid'), 'paid');
+  assert.equal(mapMayarStatus('unpaid', [{ status: 'settled' }]), 'paid');
+  assert.equal(mapMayarStatus('closed'), 'cancelled');
+  assert.equal(mapMayarStatus('expired'), 'expired');
+
+  let seen = null;
+  const created = await createMayarPayment({
+    orderId: 'CLTB-MYR-1',
+    grossAmount: 39000,
+    itemId: 'plan_1m',
+    itemName: 'Akses 1 Bulan',
+    customer: { name: 'Rahmad', email: 'rahmad@example.com' },
+    redirectUrl: 'https://www.clined.web.id/app.html?tb_order=CLTB-MYR-1',
+    env: { MAYAR_API_KEY: 'myr_sandbox_key_1234', MAYAR_IS_PRODUCTION: 'false' },
+    fetchImpl: async (url, init) => {
+      seen = { url, init, body: JSON.parse(init.body) };
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return {
+            statusCode: 200,
+            messages: 'success',
+            data: { id: 'pay-uuid-1', transactionId: 'tx-uuid-1', link: 'https://clined.myr.id/pl/abc123' }
+          };
+        }
+      };
+    }
+  });
+  assert.equal(seen.url, 'https://api.mayar.io/hl/v2/payments/create');
+  assert.equal(seen.init.headers.Authorization, 'Bearer myr_sandbox_key_1234');
+  assert.equal(seen.body.extraData.orderId, 'CLTB-MYR-1');
+  assert.equal(created.paymentId, 'pay-uuid-1');
+  assert.equal(created.transactionId, 'tx-uuid-1');
+  assert.equal(created.redirectUrl, 'https://clined.myr.id/pl/abc123');
+
+  const st = await fetchMayarPaymentStatus('pay-uuid-1', {
+    env: { MAYAR_API_KEY: 'myr_sandbox_key_1234', MAYAR_IS_PRODUCTION: 'false' },
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return {
+          statusCode: 200,
+          data: { id: 'pay-uuid-1', status: 'paid', amount: 39000, transactions: [{ id: 'tx-1', status: 'settled', paymentMethod: 'QRIS' }] }
+        };
+      }
+    })
+  });
+  assert.equal(st.mappedStatus, 'paid');
+  assert.equal(st.paymentType, 'QRIS');
+});
+
+test('Mayar webhook rejects invalid token, passes Test URL ping, and re-verifies payment status live', async () => {
+  let liveStatus = 'unpaid';
+  let appliedUpdates = [];
+  const ordRow = {
+    order_id: 'CLTB-MYR-9',
+    user_id: 'u-9',
+    provider: 'mayar',
+    item_type: 'plan',
+    duration_days: 30,
+    item_title: 'Akses 1 Bulan',
+    gross_amount: 39000,
+    status: 'pending',
+    midtrans_token: 'pay-uuid-9',
+    midtrans_transaction_id: 'tx-uuid-9',
+    paid_at: null
+  };
+
+  const fakeClient = {
+    async query(sql, params) {
+      if (/^BEGIN|^COMMIT|^ROLLBACK/i.test(sql)) return { rows: [] };
+      if (/SELECT \* FROM textbook_orders WHERE order_id/i.test(sql)) return { rows: [ordRow] };
+      if (/UPDATE textbook_orders/i.test(sql)) {
+        appliedUpdates.push({ status: params[1] });
+        ordRow.status = params[1];
+        return { rows: [ordRow] };
+      }
+      if (/SELECT id FROM textbook_entitlements/i.test(sql)) return { rows: [] };
+      if (/SELECT MAX\(expires_at\)/i.test(sql)) return { rows: [{ max_exp: null }] };
+      if (/INSERT INTO textbook_entitlements/i.test(sql)) return { rows: [] };
+      return { rows: [] };
+    },
+    release() {}
+  };
+  const fakePool = {
+    async query(sql) {
+      if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+      if (/FROM textbook_orders/i.test(sql)) return { rows: [ordRow] };
+      return { rows: [] };
+    },
+    async connect() { return fakeClient; }
+  };
+
+  let nextBody = {};
+  const json = (res, status, data) => { res.statusCode = status; res.jsonBody = data; };
+  const fail = (res, status, error) => json(res, status, { error });
+  const mod = createTextbooks({
+    getPool: () => fakePool,
+    body: async () => nextBody,
+    json,
+    fail,
+    origin: () => {},
+    env: { MAYAR_API_KEY: 'myr_sandbox_key_1234', MAYAR_WEBHOOK_TOKEN: 'supersecret' },
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      async json() {
+        return { statusCode: 200, data: { id: 'pay-uuid-9', status: liveStatus, amount: 39000 } };
+      }
+    })
+  });
+
+  // 1. Bad token -> 401
+  const res401 = {};
+  await mod.mayarWebhook({ method: 'POST', url: '/api/textbooks/mayar/webhook?token=bad', headers: {} }, res401);
+  assert.equal(res401.statusCode, 401);
+
+  // 2. Test URL ping -> 200 ok
+  nextBody = { event: 'testing', data: {} };
+  const resPing = {};
+  await mod.mayarWebhook({ method: 'POST', url: '/api/textbooks/mayar/webhook?token=supersecret', headers: {} }, resPing);
+  assert.equal(resPing.statusCode, 200);
+  assert.equal(resPing.jsonBody.ok, true);
+
+  // 3. Forged payment.received while Mayar live API still says unpaid -> stays pending!
+  nextBody = { event: 'payment.received', data: { status: 'SUCCESS', transactionId: 'tx-uuid-9', extraData: { orderId: 'CLTB-MYR-9' } } };
+  const resForged = {};
+  await mod.mayarWebhook({ method: 'POST', url: '/api/textbooks/mayar/webhook?token=supersecret', headers: {} }, resForged);
+  assert.equal(resForged.statusCode, 200);
+  assert.equal(resForged.jsonBody.status, 'pending');
+
+  // 4. Genuine payment.received when Mayar live API confirms paid -> unlocks!
+  liveStatus = 'paid';
+  const resPaid = {};
+  await mod.mayarWebhook({ method: 'POST', url: '/api/textbooks/mayar/webhook?token=supersecret', headers: {} }, resPaid);
+  assert.equal(resPaid.statusCode, 200);
+  assert.equal(resPaid.jsonBody.status, 'paid');
+  assert.equal(appliedUpdates.at(-1).status, 'paid');
+});
+
+test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, vendor/pdfjs, and migrations 053-054', () => {
   const appHtml = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
   const appMjs = fs.readFileSync(path.join(ROOT, 'lib/app.mjs'), 'utf8');
   const localSrv = fs.readFileSync(path.join(ROOT, 'local-server.mjs'), 'utf8');
-  const mig = fs.readFileSync(path.join(ROOT, 'db/migrations/053_textbooks_payments.sql'), 'utf8');
+  const mig53 = fs.readFileSync(path.join(ROOT, 'db/migrations/053_textbooks_payments.sql'), 'utf8');
+  const mig54 = fs.readFileSync(path.join(ROOT, 'db/migrations/054_textbooks_mayar.sql'), 'utf8');
 
   assert.match(appHtml, /id="homeTextbookBanner"/);
   assert.match(appHtml, /id="textbooksMenuBtn"/);
   assert.match(appHtml, /css\/textbooks\.css\?v=\d+/);
   assert.match(appHtml, /js\/textbooks\.js\?v=\d+/);
   assert.match(appMjs, /\/api\/textbooks\/catalog/);
+  assert.match(appMjs, /\/api\/textbooks\/mayar\/webhook/);
   assert.match(appMjs, /\/api\/textbooks\/midtrans\/webhook/);
   assert.match(appMjs, /\/api\/admin\/textbooks/);
   assert.match(localSrv, /rel\.startsWith\('storage\/'\)/);
-  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbooks/);
-  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbook_plans/);
-  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbook_orders/);
-  assert.match(mig, /CREATE TABLE IF NOT EXISTS textbook_entitlements/);
+  assert.match(mig53, /CREATE TABLE IF NOT EXISTS textbooks/);
+  assert.match(mig53, /CREATE TABLE IF NOT EXISTS textbook_plans/);
+  assert.match(mig53, /CREATE TABLE IF NOT EXISTS textbook_orders/);
+  assert.match(mig53, /CREATE TABLE IF NOT EXISTS textbook_entitlements/);
+  assert.match(mig54, /ADD COLUMN IF NOT EXISTS provider/);
+  assert.match(mig54, /'mayar'/);
   assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.min.mjs')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'vendor/pdfjs/pdf.worker.min.mjs')), true);
 });
