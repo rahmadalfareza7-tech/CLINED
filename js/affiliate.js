@@ -123,6 +123,35 @@
         </div>
       </a>`;
     }).join('');
+    startAutoSlide();
+  }
+
+  // Slide otomatis etalase Beranda (tetap bisa digeser manual; jeda saat disentuh)
+  const auto = { timer: null, pausedUntil: 0, bound: false };
+  function autoStep() {
+    const list = document.getElementById('homeAffiliateList');
+    const card = document.getElementById('homeAffiliateCard');
+    if (!list || !card || card.hidden || document.hidden) return;
+    if (Date.now() < auto.pausedUntil) return;
+    if (list.scrollWidth <= list.clientWidth + 4) return;
+    const r = list.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    const first = list.querySelector('.aff-mini-card');
+    if (!first) return;
+    const step = first.getBoundingClientRect().width + 14;
+    const atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 6;
+    list.scrollTo({ left: atEnd ? 0 : list.scrollLeft + step, behavior: 'smooth' });
+  }
+  function startAutoSlide() {
+    const list = document.getElementById('homeAffiliateList');
+    if (!list) return;
+    if (!auto.bound) {
+      auto.bound = true;
+      const pause = () => { auto.pausedUntil = Date.now() + 9000; };
+      ['pointerdown', 'touchstart', 'wheel', 'mouseenter', 'focusin'].forEach(ev => list.addEventListener(ev, pause, { passive: true }));
+    }
+    if (auto.timer || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    auto.timer = setInterval(autoStep, 3500);
   }
 
   async function loadPublic(force = false) {
