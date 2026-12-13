@@ -14,7 +14,34 @@ git pull --ff-only origin main
 echo "==> [2/4] Bangun bundle dist/..."
 npm run build:bundles
 
-echo "==> [3/4] Restart layanan CLINED..."
+echo "==> [3/5] Pastikan limit upload Nginx mendukung PDF (160M) & bukti bayar..."
+if command -v nginx >/dev/null 2>&1 && [ -d /etc/nginx/conf.d ] && [ -w /etc/nginx/conf.d ]; then
+  NGINX_CONF="/etc/nginx/conf.d/clined-upload.conf"
+  cat > "$NGINX_CONF" <<'EOF'
+# CLINED · Izinkan upload PDF textbook (hingga 150 MB) & bukti bayar tanpa HTTP 413
+client_max_body_size 160M;
+proxy_read_timeout 300s;
+proxy_send_timeout 300s;
+EOF
+  # Jika site config menimpa client_max_body_size di level server{}, perbarui ke 160M
+  if [ -d /etc/nginx/sites-enabled ]; then
+    for f in /etc/nginx/sites-enabled/*; do
+      [ -f "$f" ] || continue
+      if grep -qE 'client_max_body_size[[:space:]]+[0-9]+[kKmM]?' "$f"; then
+        sed -i -E 's/client_max_body_size[[:space:]]+[0-9]+[kKmM]?/client_max_body_size 160M/g' "$f" || true
+      fi
+    done
+  fi
+  if nginx -t >/dev/null 2>&1; then
+    systemctl reload nginx 2>/dev/null || service nginx reload 2>/dev/null || nginx -s reload 2>/dev/null || true
+    echo "    ✓ Nginx client_max_body_size=160M aktif."
+  else
+    rm -f "$NGINX_CONF"
+    echo "    ⚠️  Konfigurasi Nginx dilewati (nginx -t gagal)."
+  fi
+fi
+
+echo "==> [4/5] Restart layanan CLINED..."
 restarted=0
 if command -v pm2 >/dev/null 2>&1 && pm2 jlist 2>/dev/null | grep -q '"name"'; then
   pm2 restart all
@@ -31,7 +58,7 @@ if [ "$restarted" -eq 0 ]; then
   echo "⚠️  Tidak menemukan PM2 atau systemd service bernama 'clined'. Restart manual proses Node kamu."
 fi
 
-echo "==> [4/4] Cek kesehatan server..."
+echo "==> [5/5] Cek kesehatan server..."
 sleep 2
 PORT_VAL="${PORT:-3000}"
 if [ -f .env ]; then

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v274-ebook-preview-pdf';
+const SW_VERSION = 'v275-fix-upload-413';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

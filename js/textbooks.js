@@ -127,6 +127,53 @@
     return data;
   }
 
+  function compressImageForUpload(file, { maxSide = 1600, quality = 0.82 } = {}) {
+    return new Promise(resolve => {
+      if (!file || !/^image\/(jpeg|jpg|png|webp)$/i.test(file.type || '')) {
+        resolve(file);
+        return;
+      }
+      if (file.size <= 350 * 1024 && file.type === 'image/jpeg') {
+        resolve(file);
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) { resolve(file); return; }
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { resolve(file); return; }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => {
+            if (blob && blob.size > 0 && blob.size < file.size) resolve(blob);
+            else resolve(file);
+          }, 'image/jpeg', quality);
+        } catch {
+          resolve(file);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      };
+      img.src = url;
+    });
+  }
+
   function uploadBinaryWithProgress(url, file, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -142,6 +189,7 @@
         let data = {};
         try { data = JSON.parse(xhr.responseText || '{}'); } catch {}
         if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+        else if (xhr.status === 413) reject(new Error(data.error || 'File terlalu besar ditolak server (HTTP 413). Jalankan ulang npm run deploy di VPS agar limit upload Nginx 160 MB aktif.'));
         else reject(new Error(data.error || `Upload gagal (HTTP ${xhr.status})`));
       };
       xhr.onerror = () => reject(new Error('Koneksi terputus saat mengunggah file.'));
@@ -464,8 +512,9 @@
       const stBox = overlay.querySelector('[data-tbq-status]');
       if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Mengunggah bukti…'; }
       try {
+        const uploadFile = await compressImageForUpload(file, { maxSide: 1600, quality: 0.82 });
         const url = `/api/textbooks/orders/${encodeURIComponent(order.orderId)}/proof${noteVal ? `?note=${encodeURIComponent(noteVal)}` : ''}`;
-        const res = await uploadBinaryWithProgress(url, file);
+        const res = await uploadBinaryWithProgress(url, uploadFile);
         toast(res.message || 'Bukti pembayaran terkirim!');
         if (stBox) {
           stBox.hidden = false;
@@ -1660,7 +1709,8 @@
       coverInput.value = '';
       if (!file || !bid) return;
       try {
-        await uploadBinaryWithProgress(`/api/admin/textbooks/${encodeURIComponent(bid)}/cover`, file);
+        const uploadFile = await compressImageForUpload(file, { maxSide: 1200, quality: 0.84 });
+        await uploadBinaryWithProgress(`/api/admin/textbooks/${encodeURIComponent(bid)}/cover`, uploadFile);
         toast('Sampul buku diperbarui!');
         await refreshAdmin();
       } catch (err) {
