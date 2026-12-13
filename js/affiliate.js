@@ -150,6 +150,30 @@
       const pause = () => { auto.pausedUntil = Date.now() + 9000; };
       ['pointerdown', 'touchstart', 'wheel', 'mouseenter', 'focusin'].forEach(ev => list.addEventListener(ev, pause, { passive: true }));
     }
+    if (!list.dataset.dragBound) {
+      list.dataset.dragBound = '1';
+      let down = false, moved = false, startX = 0, startLeft = 0;
+      list.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        down = true; moved = false; startX = e.clientX; startLeft = list.scrollLeft;
+      });
+      window.addEventListener('pointermove', e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5 && !moved) { moved = true; list.classList.add('is-dragging'); }
+        if (moved) list.scrollLeft = startLeft - dx;
+      });
+      const end = () => {
+        if (!down) return;
+        down = false;
+        list.classList.remove('is-dragging');
+        if (moved) setTimeout(() => { moved = false; }, 0);
+      };
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+      list.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+      list.addEventListener('dragstart', e => e.preventDefault());
+    }
     if (auto.timer || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     auto.timer = setInterval(autoStep, 3500);
   }

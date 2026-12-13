@@ -1637,3 +1637,7 @@ section.card.home-aff-card { background: transparent; border: 0; box-shadow: non
 .aff-full-card .aff-price { font-size: 14px; font-weight: 800; color: #ee4d2d; }
 .aff-full-card .aff-buy-btn { margin-top: 6px; padding: 8px 10px; font-size: 12.5px; border-radius: 10px; }
 .aff-media { flex: none; }
+
+.home-aff-list { cursor: grab; }
+.home-aff-list.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+.home-aff-list img { -webkit-user-drag: none; user-select: none; }
