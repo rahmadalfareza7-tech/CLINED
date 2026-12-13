@@ -1617,3 +1617,23 @@ section.card.home-aff-card { background: transparent; border: 0; box-shadow: non
 :root.dark .home-aff-list .aff-price { color: #ff7a5c; }
 .home-aff-list .aff-mini-meta { display: flex; flex-direction: column; gap: 1px; }
 .home-aff-card { margin: 4px 0 14px; background: transparent; border: 0; box-shadow: none; padding: 0 2px; }
+
+/* === Katalog v5: perbaikan foto tertekan & tab terpotong, tampilan clean === */
+.aff-modal-head, .aff-cat-tabs { flex: none; }
+.aff-modal-head h3 { font-size: 18px; font-weight: 800; }
+.aff-cat-tabs { scrollbar-width: none; align-items: center; min-height: 52px; box-sizing: border-box; }
+.aff-cat-tabs::-webkit-scrollbar { display: none; }
+.aff-cat-tab { white-space: nowrap; line-height: 1.2; }
+.aff-catalog-grid { align-content: start; gap: 16px 12px; min-height: 0; }
+.aff-full-card { flex: none; border: 0; box-shadow: none; background: transparent; border-radius: 0; min-width: 0; }
+.aff-full-card .aff-media {
+  flex: none; width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; background: #fff;
+  border: 1px solid var(--line, #e5e7eb);
+}
+.aff-full-card .aff-media.has-img img { object-fit: contain; }
+.aff-full-card .aff-ribbon { display: none; }
+.aff-full-card .aff-mini-body { padding: 8px 0 0; gap: 3px; }
+.aff-full-card h4 { font-size: 13.5px; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aff-full-card .aff-price { font-size: 14px; font-weight: 800; color: #ee4d2d; }
+.aff-full-card .aff-buy-btn { margin-top: 6px; padding: 8px 10px; font-size: 12.5px; border-radius: 10px; }
+.aff-media { flex: none; }
