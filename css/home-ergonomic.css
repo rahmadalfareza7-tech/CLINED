@@ -1603,3 +1603,16 @@ html body #resepPage #resepHost {
 .home-aff-list .aff-price { font-size: 13px; font-weight: 700; color: inherit; }
 .home-aff-link-btn { border: 0; background: transparent; font-size: 13px; font-weight: 700; padding: 2px 4px; opacity: 0.7; }
 .home-aff-list .aff-cta { display: none; }
+
+/* === Etalase v4: perbaikan (tanpa kotak luar, foto utuh, tanpa scrollbar) === */
+section.card.home-aff-card { background: transparent; border: 0; box-shadow: none; padding: 2px 0; }
+.home-aff-list { scrollbar-width: none; scroll-snap-type: x mandatory; padding-right: 0; }
+.home-aff-list::-webkit-scrollbar { display: none; }
+.home-aff-list .aff-mini-card { flex: 0 0 calc(50% - 7px); min-width: 150px; max-width: 220px; scroll-snap-align: start; }
+.home-aff-list .aff-media { aspect-ratio: 1 / 1; border-radius: 14px; background: #fff; border: 1px solid var(--line, #e5e7eb); }
+.home-aff-list .aff-media.has-img img { object-fit: contain; }
+.home-aff-list .aff-mini-title { font-size: 13.5px; -webkit-line-clamp: 2; white-space: normal; line-height: 1.3; }
+.home-aff-list .aff-mini-meta { font-size: 12.5px; }
+.home-aff-list .aff-price { font-size: 14px; font-weight: 800; color: #ee4d2d; }
+:root.dark .home-aff-list .aff-price { color: #ff7a5c; }
+.home-aff-list .aff-mini-meta { display: flex; flex-direction: column; gap: 1px; }
