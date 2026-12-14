@@ -459,6 +459,13 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.match(pdfJsMin, /_clinedPdfSvgFilterOk/);
   assert.match(pdfJsMin, /maskFallback/);
   assert.doesNotMatch(tbJs, /getContext\('2d',\s*\{\s*alpha:\s*false\s*\}\)/);
+
+  // Immersive full-screen reader: auto-hiding glass header, floating page pill, no bulky bottom bar
+  assert.doesNotMatch(tbJs, /tb-reader-foot/);
+  assert.doesNotMatch(tbCss, /\.tb-reader-foot/);
+  assert.match(tbJs, /chrome-hidden/);
+  assert.match(tbJs, /tb-page-pill/);
+  assert.match(tbCss, /\.tb-page-pill/);
 });
 
 test('BLOK Ebook Catatan integration: blockCode normalization, catatan_blok category, migration 056, and frontend wiring', () => {

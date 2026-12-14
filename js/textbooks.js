@@ -599,21 +599,19 @@
     layer.innerHTML = `
       <div class="tb-reader-bar">
         <div class="tb-reader-title-wrap">
-          <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">← Tutup</span></button>
+          <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">←<span class="tb-r-close-lbl"> Tutup</span></span></button>
           ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
           <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
         </div>
         <div class="tb-reader-controls">
-          ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli Full ${esc(fmtRp(book.priceIdr))}</span></button>` : ''}
-          <button type="button" class="tb-r-btn" data-tbr-prev aria-label="Halaman sebelumnya">‹</button>
+          ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli</span></button>` : ''}
           <label class="tb-r-page-box">
             <input type="number" min="1" value="${savedPage}" class="tb-r-page-in" data-tbr-page-in aria-label="Nomor halaman">
             <span data-tbr-total>/ …</span>
           </label>
-          <button type="button" class="tb-r-btn" data-tbr-next aria-label="Halaman berikutnya">›</button>
           <span class="tb-r-sep" aria-hidden="true"></span>
           <button type="button" class="tb-r-btn" data-tbr-zoom="-0.2" aria-label="Perkecil">−</button>
-          <button type="button" class="tb-r-btn" data-tbr-fit aria-label="Pas lebar">Fit</button>
+          <button type="button" class="tb-r-btn tb-r-fit-btn" data-tbr-fit aria-label="Pas lebar">Fit</button>
           <button type="button" class="tb-r-btn" data-tbr-zoom="0.2" aria-label="Perbesar">＋</button>
           <button type="button" class="tb-r-btn" data-tbr-theme aria-label="Ganti tema baca" title="Tema baca (Terang / Sepia / Gelap)">☀️</button>
         </div>
@@ -622,23 +620,17 @@
         <div class="tb-reader-loading" data-tbr-loading>
           <div class="tb-spinner" aria-hidden="true"></div>
           <div>${isPreview ? 'Memuat preview…' : 'Memuat textbook…'}</div>
-          <small>Scroll atas/bawah untuk berpindah halaman · Zoom untuk menggeser bebas</small>
+          <small>Scroll untuk berpindah halaman · Ketuk layar untuk sembunyikan menu</small>
         </div>
         <div class="tb-pages-col" data-tbr-pages hidden></div>
       </div>
+      <div class="tb-page-pill" data-tbr-pill aria-live="polite"></div>
       <div class="tb-privacy-shield" data-tbr-shield hidden>
         <div class="tb-privacy-box">
           <span class="tb-privacy-ico" aria-hidden="true">🔒</span>
           <strong data-tbr-shield-title>Layar Dilindungi</strong>
           <p data-tbr-shield-msg>Textbook ini dilindungi khusus akun @${esc(u.username || 'clined')}. Kembali ke halaman ini untuk melanjutkan membaca.</p>
           <button type="button" class="tb-act tb-main tb-sm" data-tbr-resume hidden><span class="tb-nowrap">Lanjutkan Membaca</span></button>
-        </div>
-      </div>
-      <div class="tb-reader-foot">
-        <span>${isPreview ? '👀 Mode Preview · Scroll ke bawah untuk melihat semua contoh halaman' : `📖 Scroll bebas atas &amp; bawah · Zoom lalu geser untuk detail`}</span>
-        <div class="tb-reader-mobile-nav">
-          <button type="button" class="tb-r-btn" data-tbr-prev><span class="tb-nowrap">‹ Sebelumnya</span></button>
-          <button type="button" class="tb-r-btn" data-tbr-next><span class="tb-nowrap">Berikutnya ›</span></button>
         </div>
       </div>
     `;
@@ -652,6 +644,7 @@
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
     const themeBtn = layer.querySelector('[data-tbr-theme]');
+    const pillEl = layer.querySelector('[data-tbr-pill]');
     const shieldEl = layer.querySelector('[data-tbr-shield]');
     const shieldTitleEl = layer.querySelector('[data-tbr-shield-title]');
     const shieldMsgEl = layer.querySelector('[data-tbr-shield-msg]');
@@ -671,6 +664,8 @@
     let shieldLockedUntil = 0;
     let shieldManualLock = false;
     let shieldTimer = null;
+    let pillTimer = null;
+    let lastScrollTop = 0;
     let io = null;
     let scrollRaf = 0;
     const slots = [];
@@ -781,12 +776,29 @@
       message: 'Textbook ini hanya dapat dibaca langsung di web CLINED.'
     });
 
+    function setChromeHidden(hidden) {
+      if (destroyed) return;
+      if (hidden && document.activeElement === pageIn) return;
+      layer.classList.toggle('chrome-hidden', Boolean(hidden));
+    }
+
+    function flashPagePill() {
+      if (!pillEl || !pdfDoc || destroyed) return;
+      pillEl.textContent = `${curPage} / ${pdfDoc.numPages}`;
+      pillEl.classList.add('is-visible');
+      clearTimeout(pillTimer);
+      pillTimer = setTimeout(() => {
+        if (!destroyed) pillEl.classList.remove('is-visible');
+      }, 1300);
+    }
+
     // Smooth mouse click-and-drag panning in all 4 directions (touch uses native momentum scroll!)
-    let panActive = false, panStartX = 0, panStartY = 0, panScrollL = 0, panScrollT = 0;
+    let panActive = false, panMoved = 0, panStartX = 0, panStartY = 0, panScrollL = 0, panScrollT = 0;
     const onPointerDown = e => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       if (e.target.closest('button, a, input, select, textarea')) return;
       panActive = true;
+      panMoved = 0;
       panStartX = e.clientX;
       panStartY = e.clientY;
       panScrollL = stageEl.scrollLeft;
@@ -795,9 +807,17 @@
       try { stageEl.setPointerCapture(e.pointerId); } catch {}
     };
     const onPointerMove = e => {
-      if (!panActive) return;
-      stageEl.scrollLeft = panScrollL - (e.clientX - panStartX);
-      stageEl.scrollTop = panScrollT - (e.clientY - panStartY);
+      if (panActive) {
+        const dx = e.clientX - panStartX;
+        const dy = e.clientY - panStartY;
+        panMoved = Math.max(panMoved, Math.hypot(dx, dy));
+        stageEl.scrollLeft = panScrollL - dx;
+        stageEl.scrollTop = panScrollT - dy;
+        return;
+      }
+      if (e.pointerType === 'mouse' && e.clientY < 52 && layer.classList.contains('chrome-hidden')) {
+        setChromeHidden(false);
+      }
     };
     const endPan = () => {
       if (!panActive) return;
@@ -809,6 +829,12 @@
     stageEl.addEventListener('pointermove', onPointerMove);
     stageEl.addEventListener('pointerup', endPan);
     stageEl.addEventListener('pointercancel', endPan);
+    stageEl.addEventListener('click', e => {
+      if (panMoved > 6) { panMoved = 0; return; }
+      panMoved = 0;
+      if (e.target.closest('button, a, input, select, textarea, .tb-preview-end-cta')) return;
+      setChromeHidden(!layer.classList.contains('chrome-hidden'));
+    });
 
     function computeFitScale() {
       const availW = Math.max(260, Math.min(stageEl.clientWidth - 24, 920));
@@ -924,7 +950,19 @@
     function updateVisiblePageFromScroll() {
       scrollRaf = 0;
       if (!slots.length || destroyed) return;
-      const mid = stageEl.scrollTop + stageEl.clientHeight * 0.35;
+      const st = stageEl.scrollTop;
+      const delta = st - lastScrollTop;
+      lastScrollTop = st;
+      if (st < 40) {
+        setChromeHidden(false);
+      } else if (delta > 16 && st > 72) {
+        setChromeHidden(true);
+      } else if (delta < -24) {
+        setChromeHidden(false);
+      }
+      if (Math.abs(delta) > 4) flashPagePill();
+
+      const mid = st + stageEl.clientHeight * 0.35;
       let best = curPage;
       let bestDist = Infinity;
       for (let i = 0; i < slots.length; i++) {
@@ -938,6 +976,7 @@
       if (best !== curPage) {
         curPage = best;
         if (document.activeElement !== pageIn) pageIn.value = String(curPage);
+        flashPagePill();
         if (!isPreview) {
           try { localStorage.setItem(storageKey, String(curPage)); } catch {}
         }
@@ -963,7 +1002,11 @@
       }
       const slot = slots[target - 1];
       if (slot) {
-        stageEl.scrollTo({ top: Math.max(0, slot.offsetTop - 12), behavior: smooth ? 'smooth' : 'auto' });
+        const destTop = target === 1 ? 0 : Math.max(0, slot.offsetTop - 60);
+        stageEl.scrollTo({ top: destTop, behavior: smooth ? 'smooth' : 'auto' });
+        lastScrollTop = destTop;
+        if (target === 1) setChromeHidden(false);
+        flashPagePill();
         enqueuePage(target, true);
         if (target + 1 <= slots.length) enqueuePage(target + 1);
       }
@@ -1012,6 +1055,7 @@
       destroyed = true;
       renderGen++;
       clearTimeout(shieldTimer);
+      clearTimeout(pillTimer);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
       try { io?.disconnect(); } catch {}
       slots.forEach(releaseSlotCanvas);
