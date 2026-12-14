@@ -597,23 +597,33 @@
     layer.setAttribute('aria-modal', 'true');
     layer.setAttribute('aria-label', `${isPreview ? 'Preview' : 'Baca'} ${book.title}`);
     layer.innerHTML = `
-      <div class="tb-reader-bar">
-        <div class="tb-reader-title-wrap">
-          <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">←<span class="tb-r-close-lbl"> Tutup</span></span></button>
-          ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
-          <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
+      <div class="tb-reader-head">
+        <div class="tb-reader-bar">
+          <div class="tb-reader-title-wrap">
+            <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">←<span class="tb-r-close-lbl"> Tutup</span></span></button>
+            ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
+            <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
+          </div>
+          <div class="tb-reader-controls">
+            ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli</span></button>` : ''}
+            <button type="button" class="tb-r-btn" data-tbr-search-toggle aria-label="Cari kata" title="Cari kata (Ctrl+F)">🔍</button>
+            <label class="tb-r-page-box">
+              <input type="number" min="1" value="${savedPage}" class="tb-r-page-in" data-tbr-page-in aria-label="Nomor halaman">
+              <span data-tbr-total>/ …</span>
+            </label>
+            <span class="tb-r-sep" aria-hidden="true"></span>
+            <button type="button" class="tb-r-btn" data-tbr-zoom="-0.2" aria-label="Perkecil">−</button>
+            <button type="button" class="tb-r-btn tb-r-fit-btn" data-tbr-fit aria-label="Pas lebar">Fit</button>
+            <button type="button" class="tb-r-btn" data-tbr-zoom="0.2" aria-label="Perbesar">＋</button>
+            <button type="button" class="tb-r-btn" data-tbr-theme aria-label="Ganti tema baca" title="Tema baca (Terang / Sepia / Gelap)">☀️</button>
+          </div>
         </div>
-        <div class="tb-reader-controls">
-          ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli</span></button>` : ''}
-          <label class="tb-r-page-box">
-            <input type="number" min="1" value="${savedPage}" class="tb-r-page-in" data-tbr-page-in aria-label="Nomor halaman">
-            <span data-tbr-total>/ …</span>
-          </label>
-          <span class="tb-r-sep" aria-hidden="true"></span>
-          <button type="button" class="tb-r-btn" data-tbr-zoom="-0.2" aria-label="Perkecil">−</button>
-          <button type="button" class="tb-r-btn tb-r-fit-btn" data-tbr-fit aria-label="Pas lebar">Fit</button>
-          <button type="button" class="tb-r-btn" data-tbr-zoom="0.2" aria-label="Perbesar">＋</button>
-          <button type="button" class="tb-r-btn" data-tbr-theme aria-label="Ganti tema baca" title="Tema baca (Terang / Sepia / Gelap)">☀️</button>
+        <div class="tb-search-bar" data-tbr-search-bar hidden>
+          <input type="search" class="tb-r-search-in" data-tbr-search-in placeholder="Cari kata di ebook…" autocomplete="off" spellcheck="false" aria-label="Cari kata di ebook">
+          <span class="tb-r-search-count" data-tbr-search-count></span>
+          <button type="button" class="tb-r-btn" data-tbr-search-prev aria-label="Hasil sebelumnya" title="Sebelumnya (Shift+Enter)">▲</button>
+          <button type="button" class="tb-r-btn" data-tbr-search-next aria-label="Hasil berikutnya" title="Berikutnya (Enter)">▼</button>
+          <button type="button" class="tb-r-btn" data-tbr-search-close aria-label="Tutup pencarian">✕</button>
         </div>
       </div>
       <div class="tb-reader-stage" data-tbr-stage>
@@ -644,12 +654,17 @@
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
     const themeBtn = layer.querySelector('[data-tbr-theme]');
+    const searchToggleBtn = layer.querySelector('[data-tbr-search-toggle]');
+    const searchBarEl = layer.querySelector('[data-tbr-search-bar]');
+    const searchIn = layer.querySelector('[data-tbr-search-in]');
+    const searchCountEl = layer.querySelector('[data-tbr-search-count]');
     const pillEl = layer.querySelector('[data-tbr-pill]');
     const shieldEl = layer.querySelector('[data-tbr-shield]');
     const shieldTitleEl = layer.querySelector('[data-tbr-shield-title]');
     const shieldMsgEl = layer.querySelector('[data-tbr-shield-msg]');
     const resumeBtn = layer.querySelector('[data-tbr-resume]');
 
+    let pdfjsLibRef = null;
     let pdfDoc = null;
     let curPage = savedPage;
     let zoomMode = 'fit';
@@ -665,6 +680,12 @@
     let shieldManualLock = false;
     let shieldTimer = null;
     let pillTimer = null;
+    let searchTimer = null;
+    let searchGen = 0;
+    let searchMatches = [];
+    let searchMatchesByPage = new Map();
+    let activeMatchIdx = -1;
+    const pageTextCache = new Map();
     let lastScrollTop = 0;
     let io = null;
     let scrollRaf = 0;
@@ -745,8 +766,18 @@
         triggerCaptureGuard(cap);
         return;
       }
-      if (e.key === 'Escape') { e.preventDefault(); doClose(); return; }
-      if (document.activeElement === pageIn) return;
+      if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'f') {
+        e.preventDefault();
+        openSearchBar();
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (!searchBarEl.hidden) { closeSearchBar(); return; }
+        doClose();
+        return;
+      }
+      if (document.activeElement === pageIn || document.activeElement === searchIn) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); scrollToPage(curPage + 1, true); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); scrollToPage(curPage - 1, true); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustZoom(0.25); }
@@ -778,7 +809,7 @@
 
     function setChromeHidden(hidden) {
       if (destroyed) return;
-      if (hidden && document.activeElement === pageIn) return;
+      if (hidden && (document.activeElement === pageIn || !searchBarEl.hidden)) return;
       layer.classList.toggle('chrome-hidden', Boolean(hidden));
     }
 
@@ -933,6 +964,7 @@
             slot.innerHTML = '';
             slot.appendChild(canvas);
             renderedPages.add(num);
+            renderPageHighlights(num);
             evictFarPages();
           } catch (err) {
             activeRenderTask = null;
@@ -1039,6 +1071,249 @@
       rebuildScale();
     }
 
+    // ── In-PDF Word Search (Cari Kata) with exact highlight overlays ────────
+    function renderPageHighlights(pageNum) {
+      const slot = slots[pageNum - 1];
+      if (!slot) return;
+      const prev = slot.querySelector('.tb-hl-layer');
+      if (prev) prev.remove();
+      const list = searchMatchesByPage.get(pageNum);
+      if (!list || !list.length) return;
+      const hlLayer = document.createElement('div');
+      hlLayer.className = 'tb-hl-layer';
+      for (const m of list) {
+        const isActive = m.idx === activeMatchIdx;
+        for (const rc of m.rects) {
+          const sp = document.createElement('span');
+          sp.className = isActive ? 'tb-hl is-active' : 'tb-hl';
+          sp.style.left = `${rc.leftPct.toFixed(3)}%`;
+          sp.style.top = `${rc.topPct.toFixed(3)}%`;
+          sp.style.width = `${rc.widthPct.toFixed(3)}%`;
+          sp.style.height = `${rc.heightPct.toFixed(3)}%`;
+          hlLayer.appendChild(sp);
+        }
+      }
+      slot.appendChild(hlLayer);
+    }
+
+    function renderAllVisibleHighlights() {
+      for (let i = 1; i <= slots.length; i++) {
+        renderPageHighlights(i);
+      }
+    }
+
+    function updateSearchCountUi(statusText = '') {
+      if (!searchCountEl) return;
+      if (statusText) {
+        searchCountEl.textContent = statusText;
+        return;
+      }
+      if (!searchIn.value.trim()) {
+        searchCountEl.textContent = '';
+        return;
+      }
+      if (!searchMatches.length) {
+        searchCountEl.textContent = '0 hasil';
+        return;
+      }
+      searchCountEl.textContent = `${activeMatchIdx + 1} / ${searchMatches.length}`;
+    }
+
+    function jumpToMatch(nextIdx, smooth = true) {
+      if (!searchMatches.length || !pdfDoc) return;
+      const total = searchMatches.length;
+      const prevPage = activeMatchIdx >= 0 ? searchMatches[activeMatchIdx]?.page : 0;
+      activeMatchIdx = ((nextIdx % total) + total) % total;
+      const m = searchMatches[activeMatchIdx];
+      updateSearchCountUi();
+      if (prevPage && prevPage !== m.page) renderPageHighlights(prevPage);
+      renderPageHighlights(m.page);
+
+      curPage = m.page;
+      pageIn.value = String(m.page);
+      const slot = slots[m.page - 1];
+      if (slot) {
+        const targetY = slot.offsetTop + (m.topPct / 100) * slot.offsetHeight - stageEl.clientHeight * 0.36;
+        const targetX = slot.offsetLeft + (m.leftPct / 100) * slot.offsetWidth - stageEl.clientWidth * 0.35;
+        const destTop = Math.max(0, targetY);
+        const destLeft = Math.max(0, Math.min(stageEl.scrollWidth - stageEl.clientWidth, targetX));
+        stageEl.scrollTo({ top: destTop, left: destLeft, behavior: smooth ? 'smooth' : 'auto' });
+        lastScrollTop = destTop;
+        flashPagePill();
+        enqueuePage(m.page, true);
+        if (m.page + 1 <= slots.length) enqueuePage(m.page + 1);
+      }
+    }
+
+    async function getPageTextIndex(num) {
+      if (pageTextCache.has(num)) return pageTextCache.get(num);
+      const page = await pdfDoc.getPage(num);
+      const vp1 = page.getViewport({ scale: 1 });
+      const tc = await page.getTextContent();
+      const pw = Math.max(1, vp1.width);
+      const ph = Math.max(1, vp1.height);
+      const utilTransform = pdfjsLibRef?.Util?.transform;
+      const items = [];
+      let text = '';
+      let prevY = null;
+      for (const it of (tc.items || [])) {
+        const raw = String(it.str || '');
+        if (!raw) continue;
+        const m = utilTransform
+          ? utilTransform(vp1.transform, it.transform)
+          : [it.transform[0], it.transform[1], it.transform[2], it.transform[3], it.transform[4], ph - it.transform[5]];
+        const tx = m[4];
+        const ty = m[5];
+        const fontH = Math.max(6, Math.hypot(m[2], m[3]) || Math.abs(m[0]) || 12);
+        const w = Math.max(1, Number(it.width) || (fontH * raw.length * 0.52));
+        if (text.length > 0) {
+          const needSpace = prevY !== null && Math.abs(ty - prevY) > fontH * 0.45;
+          if (needSpace && !/\s$/.test(text) && !/^\s/.test(raw)) text += ' ';
+        }
+        const start = text.length;
+        text += raw;
+        const end = text.length;
+        items.push({ str: raw, start, end, tx, ty, fontH, w });
+        prevY = ty;
+      }
+      const entry = { text, lower: text.toLowerCase(), items, pw, ph };
+      pageTextCache.set(num, entry);
+      return entry;
+    }
+
+    let lastSearchedQuery = '';
+    async function runSearch(rawQuery) {
+      const mySearchGen = ++searchGen;
+      const q = String(rawQuery || '').trim().toLowerCase();
+      lastSearchedQuery = q;
+      searchMatches = [];
+      searchMatchesByPage = new Map();
+      activeMatchIdx = -1;
+      if (!q || !pdfDoc) {
+        renderAllVisibleHighlights();
+        updateSearchCountUi();
+        return;
+      }
+      updateSearchCountUi('Mencari…');
+      let totalChars = 0;
+      const qLen = q.length;
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        if (destroyed || mySearchGen !== searchGen) return;
+        let idxEntry;
+        try {
+          idxEntry = await getPageTextIndex(p);
+        } catch {
+          continue;
+        }
+        if (destroyed || mySearchGen !== searchGen) return;
+        totalChars += idxEntry.text.length;
+        if (!idxEntry.lower.includes(q)) continue;
+        const pageList = [];
+        let pos = 0;
+        while ((pos = idxEntry.lower.indexOf(q, pos)) !== -1) {
+          const mEnd = pos + qLen;
+          const rects = [];
+          let minTop = 100;
+          let minLeft = 100;
+          for (const it of idxEntry.items) {
+            if (it.end <= pos) continue;
+            if (it.start >= mEnd) break;
+            const len = Math.max(1, it.str.length);
+            const f0 = Math.max(0, (pos - it.start) / len);
+            const f1 = Math.min(1, (mEnd - it.start) / len);
+            const leftPct = Math.max(0, ((it.tx + it.w * f0) / idxEntry.pw) * 100);
+            const topPct = Math.max(0, ((it.ty - it.fontH * 0.9) / idxEntry.ph) * 100);
+            const widthPct = Math.max(0.8, ((it.w * (f1 - f0)) / idxEntry.pw) * 100);
+            const heightPct = Math.max(1.0, ((it.fontH * 1.18) / idxEntry.ph) * 100);
+            if (topPct < minTop) minTop = topPct;
+            if (leftPct < minLeft) minLeft = leftPct;
+            rects.push({ leftPct, topPct, widthPct, heightPct });
+          }
+          if (rects.length) {
+            const matchObj = {
+              idx: searchMatches.length,
+              page: p,
+              topPct: minTop,
+              leftPct: minLeft,
+              rects
+            };
+            searchMatches.push(matchObj);
+            pageList.push(matchObj);
+          }
+          pos = pos + Math.max(1, qLen);
+        }
+        if (pageList.length) {
+          searchMatchesByPage.set(p, pageList);
+        }
+        if (p % 6 === 0) {
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+      if (destroyed || mySearchGen !== searchGen) return;
+      renderAllVisibleHighlights();
+      if (!searchMatches.length) {
+        updateSearchCountUi(totalChars === 0 ? 'PDF scan' : '0 hasil');
+        if (totalChars === 0) {
+          toast('PDF ini berupa gambar/scan sehingga teks tidak dapat dicari.', true);
+        }
+        return;
+      }
+      const nearest = searchMatches.findIndex(m => m.page >= curPage);
+      jumpToMatch(nearest >= 0 ? nearest : 0, true);
+    }
+
+    function openSearchBar() {
+      if (destroyed) return;
+      setChromeHidden(false);
+      searchBarEl.hidden = false;
+      searchToggleBtn?.classList.add('is-active');
+      setTimeout(() => {
+        if (!destroyed) {
+          searchIn.focus();
+          try { searchIn.select(); } catch {}
+        }
+      }, 20);
+    }
+
+    function closeSearchBar() {
+      if (destroyed) return;
+      clearTimeout(searchTimer);
+      searchGen++;
+      lastSearchedQuery = '';
+      searchBarEl.hidden = true;
+      searchToggleBtn?.classList.remove('is-active');
+      searchIn.value = '';
+      searchMatches = [];
+      searchMatchesByPage = new Map();
+      activeMatchIdx = -1;
+      updateSearchCountUi();
+      renderAllVisibleHighlights();
+    }
+
+    searchIn.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      const val = searchIn.value;
+      if (!val.trim()) {
+        runSearch('');
+        return;
+      }
+      searchTimer = setTimeout(() => runSearch(val), 220);
+    });
+    searchIn.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        const q = searchIn.value.trim().toLowerCase();
+        if (!q) {
+          runSearch('');
+        } else if (q !== lastSearchedQuery) {
+          runSearch(searchIn.value);
+        } else if (searchMatches.length) {
+          jumpToMatch(activeMatchIdx + (e.shiftKey ? -1 : 1), true);
+        }
+      }
+    });
+
     layer.addEventListener('contextmenu', blockEvent);
     layer.addEventListener('dragstart', blockEvent);
     layer.addEventListener('copy', blockEvent);
@@ -1054,8 +1329,10 @@
     function cleanupReader() {
       destroyed = true;
       renderGen++;
+      searchGen++;
       clearTimeout(shieldTimer);
       clearTimeout(pillTimer);
+      clearTimeout(searchTimer);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
       try { io?.disconnect(); } catch {}
       slots.forEach(releaseSlotCanvas);
@@ -1076,6 +1353,14 @@
 
     layer.addEventListener('click', async e => {
       if (e.target.closest('[data-tbr-close]')) { doClose(); return; }
+      if (e.target.closest('[data-tbr-search-toggle]')) {
+        if (searchBarEl.hidden) openSearchBar();
+        else closeSearchBar();
+        return;
+      }
+      if (e.target.closest('[data-tbr-search-close]')) { closeSearchBar(); return; }
+      if (e.target.closest('[data-tbr-search-prev]')) { jumpToMatch(activeMatchIdx - 1, true); return; }
+      if (e.target.closest('[data-tbr-search-next]')) { jumpToMatch(activeMatchIdx + 1, true); return; }
       const buyBtn = e.target.closest('[data-tbr-buy]');
       if (buyBtn) {
         doClose();
@@ -1105,6 +1390,7 @@
     try {
       const pdfjsLib = await loadPdfJs();
       if (destroyed) return;
+      pdfjsLibRef = pdfjsLib;
       const fileUrl = `/api/textbooks/${encodeURIComponent(book.id)}/${isPreview ? 'preview' : 'file'}`;
       const loadingTask = pdfjsLib.getDocument({
         url: fileUrl,

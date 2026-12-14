@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v278-immersive-reader-ui`**.
+   - Versi SW terakhir: **`v279-pdf-reader-search`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -81,6 +81,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
   - **Geser Bebas 4 Arah**: native scroll + pinch-zoom di layar sentuh (`touch-action: pan-x pan-y pinch-zoom`) dan drag mouse klik-tahan di desktop (`.is-grabbing`), tanpa clipping sisi kiri saat zoom.
   - **Privacy Shield**: layar otomatis hitam penuh pada shortcut screenshot (`PrintScreen`, `Cmd+Shift+3/4/5/6`, `Ctrl/Cmd+Shift+S`, `Ctrl/Cmd+P/S/U`, DevTools), `beforeprint`, `visibilitychange`, dan `blur` (khusus desktop pointer agar scroll sentuh HP tidak berkedip hitam).
   - **Immersive Full-Screen Chrome (Tanpa Footer Bar)**: header 1 baris ramping (`.tb-reader-bar`, glassmorphism) otomatis sembunyi saat scroll ke bawah (`chrome-hidden`) dan muncul kembali saat ketuk layar / scroll ke atas / hover tepi atas desktop; bar bawah lama dihapus total dan diganti indikator halaman mengambang kecil (`.tb-page-pill`) yang otomatis memudar saat diam.
+  - **Search Words (Cari Kata di Ebook)**: tombol `🔍` (atau `Ctrl+F` / `Cmd+F`) membuka `.tb-search-bar` dengan pencarian live across all pages lewat `page.getTextContent()`, highlight kuning/oranye akurat (`.tb-hl-layer` / `.tb-hl.is-active`) yang otomatis mengikuti zoom, counter `x / N`, dan tombol lompat `▲` / `▼` (`Enter` / `Shift+Enter`).
   - **Fix Safari iPad/iPhone (Luminosity SMask + Safe Area)**:
     - `vendor/pdfjs/pdf.min.mjs` (import `?v=4.8.69-iosfix1`) sudah dipatch di `genericComposeSMask` dengan deteksi otomatis `_clinedPdfSvgFilterOk` + fallback CPU `maskFallback` untuk `Luminosity` & `Alpha` SMask. Ini memperbaiki bug WebKit/Safari iOS/iPadOS (yang tidak mendukung `CanvasRenderingContext2D.filter`) agar bayangan lembut kartu PDF tidak berubah menjadi kotak hitam pekat.
     - Canvas memakai default alpha (`getContext('2d')`, tanpa `{ alpha: false }`) + `background: '#ffffff'`, dengan batas area pixel Retina di perangkat Apple touch (`maxPixels = 6_000_000`).
@@ -98,8 +99,8 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Immersive PDF Reader (header 1 baris auto-hide + hapus footer bar + floating page pill) & fix Safari iPad/iPhone SMask.
-- **`SW_VERSION`**: `v278-immersive-reader-ui`
+- **Perubahan terakhir**: Fitur Search Words (`Cari Kata`) + highlight kuning/oranye di PDF Reader, mode baca full-screen imersif, & fix Safari iPad/iPhone SMask.
+- **`SW_VERSION`**: `v279-pdf-reader-search`
 - **Unit test**: **178/178 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.

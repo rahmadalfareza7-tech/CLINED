@@ -1,4 +1,4 @@
-const SW_VERSION = 'v278-immersive-reader-ui';
+const SW_VERSION = 'v279-pdf-reader-search';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

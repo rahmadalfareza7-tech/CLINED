@@ -466,6 +466,14 @@ test('Paid textbooks wiring exists in app.html, lib/app.mjs, local-server.mjs, v
   assert.match(tbJs, /chrome-hidden/);
   assert.match(tbJs, /tb-page-pill/);
   assert.match(tbCss, /\.tb-page-pill/);
+
+  // In-PDF Word Search (Cari Kata) with text indexing & yellow/orange highlight overlay
+  assert.match(tbJs, /data-tbr-search-toggle/);
+  assert.match(tbJs, /data-tbr-search-in/);
+  assert.match(tbJs, /getTextContent/);
+  assert.match(tbJs, /tb-hl-layer/);
+  assert.match(tbCss, /\.tb-search-bar/);
+  assert.match(tbCss, /\.tb-hl\.is-active/);
 });
 
 test('BLOK Ebook Catatan integration: blockCode normalization, catatan_blok category, migration 056, and frontend wiring', () => {
