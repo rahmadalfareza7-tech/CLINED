@@ -1353,8 +1353,10 @@ test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, 
   assert.match(tbJs, /flashcard_blok/);
   assert.match(tbJs, /openFlashcardModal/);
   assert.match(tbJs, /data-open-shop-flashcards/);
+  assert.match(tbJs, /data-tb-shop-tab/);
   assert.match(tbJs, /data-tba-up-deck/);
   assert.match(tbCss, /\.tb-fc-card/);
+  assert.match(tbCss, /\.tb-shop-switch/);
   assert.match(tbCss, /\.tb-upi-fc-banner-wrap/);
 });
 

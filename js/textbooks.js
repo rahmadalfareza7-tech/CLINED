@@ -13,6 +13,7 @@
     { id: 'farmakologi', label: 'Farmakologi', ico: '💊' },
     { id: 'lainnya', label: 'Lainnya', ico: '📚' }
   ];
+  const EBOOK_CATS = CATS.filter(c => c.id !== 'flashcard_blok');
 
   const BLOCK_PAGE_MAP = {
     blokBm1Page: 'BM1',
@@ -45,6 +46,7 @@
     access: { hasAllAccess: false, isLifetime: false, expiresAt: null, unlockedBookIds: [], isAdmin: false },
     payment: { provider: 'qris_manual', providerLabel: 'QRIS CLINED', configured: true, mode: 'manual' },
     orders: [],
+    shopTab: 'ebook',
     activeCat: 'all',
     activeBlock: '',
     searchQuery: '',
@@ -203,7 +205,12 @@
     const pill = document.getElementById('homeTextbookPill');
     const sub = document.getElementById('homeTextbookSub');
     if (!pill && !sub) return;
-    const count = S.textbooks.length;
+    const ebookCount = S.textbooks.filter(b => isEbookProduct(b)).length;
+    const fcCount = S.textbooks.filter(b => isFlashcardProduct(b) || b.hasDeck).length;
+    const summaryBits = [];
+    if (ebookCount) summaryBits.push(`${ebookCount} Ebook`);
+    if (fcCount) summaryBits.push(`${fcCount} Flashcard`);
+    const summaryText = summaryBits.join(' · ') || 'Ebook PDF & Flashcard';
     if (S.access?.hasAllAccess) {
       if (pill) {
         pill.textContent = S.access.isAdmin ? 'Kelola' : 'Aktif';
@@ -211,20 +218,20 @@
       }
       if (sub) {
         sub.textContent = S.access.isAdmin
-          ? `${count} item Ebook & Flashcard · Kelola katalog & pesanan`
+          ? `${summaryText} · Kelola katalog & pesanan`
           : (S.access.isLifetime
-              ? `${count} Ebook & Flashcard terbuka · Seumur Hidup`
-              : `${count} Ebook & Flashcard terbuka · s.d. ${fmtDate(S.access.expiresAt)}`);
+              ? `${summaryText} terbuka · Seumur Hidup`
+              : `${summaryText} terbuka · s.d. ${fmtDate(S.access.expiresAt)}`);
       }
     } else {
       if (pill) {
-        pill.textContent = 'PRO';
+        pill.textContent = 'SHOP';
         pill.classList.remove('is-active');
       }
       if (sub) {
-        sub.textContent = count > 0
-          ? `${count} Ebook PDF & Flashcard kedokteran · Baca & latihan di web`
-          : 'Koleksi Ebook PDF & Flashcard kedokteran · Baca & latihan di web';
+        sub.textContent = S.textbooks.length > 0
+          ? `${summaryText} · Pilih Ebook atau Flashcard`
+          : 'Pilih Ebook PDF atau Flashcard kedokteran · Baca & latihan di web';
       }
     }
     refreshActiveBlockBanner();
@@ -234,14 +241,23 @@
     return Boolean(b && (b.category === 'flashcard_blok' || (b.hasDeck && !b.hasPdf)));
   }
 
+  function isEbookProduct(b) {
+    return Boolean(b && (!isFlashcardProduct(b) || b.hasPdf));
+  }
+
+  function matchesShopTab(b, tab) {
+    if (!b) return false;
+    if (tab === 'flashcard') return isFlashcardProduct(b) || Boolean(b.hasDeck);
+    return isEbookProduct(b);
+  }
+
   function booksForBlock(blockCode, { onlyFlashcards = false, onlyEbooks = false } = {}) {
     const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!norm) return [];
     return S.textbooks.filter(b => {
       if (String(b.blockCode || '').trim().toUpperCase() !== norm) return false;
-      const isFc = isFlashcardProduct(b);
-      if (onlyFlashcards) return isFc;
-      if (onlyEbooks) return !isFc;
+      if (onlyFlashcards) return matchesShopTab(b, 'flashcard');
+      if (onlyEbooks) return matchesShopTab(b, 'ebook');
       return true;
     });
   }
@@ -269,21 +285,21 @@
     }
 
     const list = booksForBlock(blockCode);
-    const ebookList = list.filter(b => !isFlashcardProduct(b));
-    const fcList = list.filter(b => isFlashcardProduct(b));
+    const ebookList = list.filter(b => isEbookProduct(b));
+    const fcList = list.filter(b => isFlashcardProduct(b) || b.hasDeck);
     const unlockedList = list.filter(b => b.unlocked);
     const lockedList = list.filter(b => !b.unlocked);
     let headingText = `EBOOK CATATAN BLOK ${blockCode}`;
-    let iconChar = '📘';
+    let iconChar = '🛍️';
     if (ebookList.length > 0 && fcList.length > 0) {
-      headingText = `EBOOK & FLASHCARD BLOK ${blockCode}`;
+      headingText = `SHOP BLOK ${blockCode}`;
     } else if (fcList.length > 0 && ebookList.length === 0) {
       headingText = `FLASHCARD BLOK ${blockCode}`;
       iconChar = '🃏';
     }
 
-    let subText = 'Lihat koleksi Ebook & Flashcard Kedokteran';
-    let pillText = 'LIHAT';
+    let subText = 'Buka Shop · Pilih Ebook atau Flashcard';
+    let pillText = 'SHOP';
     let isUnlocked = false;
 
     if (list.length === 1) {
@@ -314,10 +330,10 @@
         const minPrice = Math.min(...lockedList.map(b => b.priceIdr).filter(p => p > 0));
         const anyPreview = lockedList.some(b => b.hasPreview || (b.hasDeck && b.deckPreviewCount > 0));
         subText = `${summary}${anyPreview ? ' · Bisa preview' : ''}${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
-        pillText = unlockedList.length ? `${unlockedList.length}/${list.length} BUKA` : 'LIHAT';
+        pillText = unlockedList.length ? `${unlockedList.length}/${list.length} BUKA` : 'SHOP';
       }
     } else if (isAdmin()) {
-      subText = 'Belum ada ebook/flashcard blok ini · Ketuk untuk tambah';
+      subText = 'Belum ada produk blok ini · Ketuk untuk tambah di Shop';
       pillText = '+ TAMBAH';
     }
 
@@ -338,7 +354,7 @@
   function renderUpiPaidFlashcards() {
     const upiPage = document.getElementById('upiPage');
     if (!upiPage) return;
-    const fcDecks = S.textbooks.filter(b => isFlashcardProduct(b));
+    const fcDecks = S.textbooks.filter(b => matchesShopTab(b, 'flashcard'));
     let host = upiPage.querySelector('[data-upi-paid-fc-host]');
     if (!fcDecks.length && !isAdmin()) {
       if (host) host.remove();
@@ -356,15 +372,15 @@
     const allOpen = fcDecks.length > 0 && unlockedCount === fcDecks.length;
     const totalCards = fcDecks.reduce((sum, d) => sum + (Number(d.deckCardCount) || 0), 0);
     const subText = fcDecks.length
-      ? `${fcDecks.length} Deck Active Recall${totalCards ? ` (${totalCards} kartu)` : ''} · Buka di Toko Ebook & Flashcard`
-      : 'Belum ada deck flashcard berbayar · Tambah di Toko Ebook & Flashcard';
-    const pillText = allOpen ? 'LATIHAN ✓' : (fcDecks.length ? 'LIHAT SHOP' : '+ TAMBAH');
+      ? `${fcDecks.length} Deck Active Recall${totalCards ? ` (${totalCards} kartu)` : ''} · Buka tab Flashcard di Shop`
+      : 'Belum ada deck flashcard berbayar · Tambah di Shop';
+    const pillText = allOpen ? 'LATIHAN ✓' : (fcDecks.length ? 'BUKA SHOP' : '+ TAMBAH');
     host.innerHTML = `
-      <button type="button" class="block-ebook-banner block-fc-banner ${allOpen ? 'is-unlocked' : ''}" data-open-shop-flashcards aria-label="Buka Flashcard Blok di Toko Ebook dan Flashcard">
+      <button type="button" class="block-ebook-banner block-fc-banner ${allOpen ? 'is-unlocked' : ''}" data-open-shop-flashcards aria-label="Buka Flashcard Blok di Shop">
         <span class="home-tb-lead">
           <span class="home-tb-ico" aria-hidden="true">🃏</span>
           <span class="home-tb-txt">
-            <b>FLASHCARD ACTIVE RECALL PER BLOK (PRO)</b>
+            <b>SHOP · FLASHCARD PER BLOK</b>
             <small>${esc(subText)}</small>
           </span>
         </span>
@@ -384,7 +400,7 @@
   async function openForBlock(blockCode) {
     const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!currentUser()) {
-      toast('Silakan masuk terlebih dahulu untuk mengakses Ebook & Flashcard Blok.', true);
+      toast('Silakan masuk terlebih dahulu untuk membuka Shop.', true);
       return;
     }
     loadPdfJs().catch(() => {});
@@ -404,13 +420,18 @@
       openAdminModal('books', { prefillBlockCode: norm, prefillCategory: 'catatan_blok' });
       return;
     }
-    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '' });
+    const hasEbook = list.some(b => isEbookProduct(b));
+    const hasFc = list.some(b => matchesShopTab(b, 'flashcard'));
+    openLibraryModal('books', {
+      blockCode: list.length > 0 ? norm : '',
+      shopTab: (!hasEbook && hasFc) ? 'flashcard' : 'ebook'
+    });
   }
 
   async function openFlashcardsForBlock(blockCode) {
     const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!currentUser()) {
-      toast('Silakan masuk terlebih dahulu untuk membuka Flashcard Blok.', true);
+      toast('Silakan masuk terlebih dahulu untuk membuka Shop.', true);
       return;
     }
     if (!S.catalogLoaded) await loadCatalog(true);
@@ -423,7 +444,7 @@
       openAdminModal('books', { prefillBlockCode: norm, prefillCategory: 'flashcard_blok' });
       return;
     }
-    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '', category: 'flashcard_blok' });
+    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '', shopTab: 'flashcard' });
   }
 
   async function loadCatalog(force = false) {
@@ -4098,16 +4119,24 @@
 
   async function openLibraryModal(initialView = 'books', opts = {}) {
     if (!currentUser()) {
-      toast('Silakan masuk terlebih dahulu untuk membuka Perpustakaan Textbook.', true);
+      toast('Silakan masuk terlebih dahulu untuk membuka Shop.', true);
       return;
     }
     loadPdfJs().catch(() => {});
     closeModal();
     S.libView = initialView;
     S.activeBlock = String(opts.blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
-    if (opts.category) {
+    if (opts.shopTab === 'flashcard' || opts.category === 'flashcard_blok') {
+      S.shopTab = 'flashcard';
+      S.activeCat = 'all';
+    } else if (opts.shopTab === 'ebook') {
+      S.shopTab = 'ebook';
+      S.activeCat = opts.category && opts.category !== 'flashcard_blok' ? String(opts.category) : 'all';
+    } else if (opts.category) {
+      S.shopTab = 'ebook';
       S.activeCat = String(opts.category);
     } else if (S.activeBlock) {
+      S.shopTab = 'ebook';
       S.activeCat = 'all';
       S.searchQuery = '';
     }
@@ -4115,13 +4144,13 @@
     const layer = document.createElement('div');
     layer.className = 'tb-modal-layer';
     layer.innerHTML = `
-      <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Perpustakaan Textbook">
+      <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Shop CLINED">
         <div class="tb-modal-head">
           <div class="tb-modal-head-lead">
-            <span class="tb-modal-ico" aria-hidden="true">📖</span>
+            <span class="tb-modal-ico" aria-hidden="true">🛍️</span>
             <div class="tb-modal-head-title">
-              <h3 data-tb-modal-title>${S.activeBlock ? `Ebook &amp; Flashcard · BLOK ${esc(S.activeBlock)}` : 'Ebook &amp; Flashcard'}</h3>
-              <small data-tb-modal-sub>Koleksi Ebook PDF &amp; Flashcard Active Recall CLINED</small>
+              <h3 data-tb-modal-title>${S.activeBlock ? `Shop · BLOK ${esc(S.activeBlock)}` : 'Shop'}</h3>
+              <small data-tb-modal-sub>Pilih Ebook PDF atau Flashcard Active Recall</small>
             </div>
           </div>
           <div class="tb-head-acts">
@@ -4131,7 +4160,7 @@
           </div>
         </div>
         <div class="tb-modal-body" data-tb-body>
-          <div class="tb-loading-box">Memuat koleksi textbook…</div>
+          <div class="tb-loading-box">Memuat katalog shop…</div>
         </div>
       </div>
     `;
@@ -4146,26 +4175,32 @@
 
     function renderBooksView() {
       toggleViewBtn.innerHTML = '<span class="tb-nowrap">🧾 Riwayat</span>';
-      if (titleEl) titleEl.textContent = S.activeBlock ? `Ebook & Flashcard · BLOK ${S.activeBlock}` : 'Ebook & Flashcard';
+      if (titleEl) titleEl.textContent = S.activeBlock ? `Shop · BLOK ${S.activeBlock}` : 'Shop';
+      const scopeList = S.activeBlock
+        ? S.textbooks.filter(b => String(b.blockCode || '').trim().toUpperCase() === S.activeBlock)
+        : S.textbooks;
+      const ebookItems = scopeList.filter(b => matchesShopTab(b, 'ebook'));
+      const fcItems = scopeList.filter(b => matchesShopTab(b, 'flashcard'));
       if (subEl) {
-        const totalBooks = S.textbooks.length;
         subEl.textContent = S.activeBlock
-          ? `Ebook & Flashcard khusus BLOK ${S.activeBlock}`
-          : (totalBooks > 0 ? `${totalBooks} Ebook PDF & Flashcard siap dipakai di web` : 'Koleksi Ebook PDF & Flashcard CLINED');
+          ? `BLOK ${S.activeBlock} · ${ebookItems.length} Ebook & ${fcItems.length} Flashcard`
+          : (S.shopTab === 'flashcard'
+              ? `${fcItems.length} Deck Flashcard Active Recall siap dipakai di web`
+              : `${ebookItems.length} Ebook PDF & Catatan Blok siap dibaca di web`);
       }
       const acc = S.access;
       const accessHtml = acc.hasAllAccess
         ? `<div class="tb-access-strip">
             <div>
               <strong>✨ Akses Penuh Aktif</strong>
-              <small>${acc.isAdmin ? 'Mode Admin · Semua textbook terbuka' : (acc.isLifetime ? 'Akses Seumur Hidup' : `Aktif sampai ${esc(fmtDate(acc.expiresAt))}`)}</small>
+              <small>${acc.isAdmin ? 'Mode Admin · Semua Ebook &amp; Flashcard terbuka' : (acc.isLifetime ? 'Akses Seumur Hidup' : `Aktif sampai ${esc(fmtDate(acc.expiresAt))}`)}</small>
             </div>
             <span class="tb-access-pill">AKTIF ✓</span>
           </div>`
         : (S.plans.length
             ? `<section class="tb-plans-wrap">
                 <div class="tb-plans-head">
-                  <strong>Buka Semua Textbook</strong>
+                  <strong>Buka Semua di Shop</strong>
                   <small>${S.payment.provider === 'qris_manual' ? 'Bayar lewat QRIS · Semua e-wallet &amp; m-banking' : `Bayar otomatis via ${esc(S.payment.providerLabel || 'Mayar.id')}`}</small>
                 </div>
                 <div class="tb-plans-strip">
@@ -4189,17 +4224,30 @@
       const blockFilterHtml = S.activeBlock
         ? `<div class="tb-block-filter-bar">
             <div>
-              <strong>📘 Ebook &amp; Flashcard · BLOK ${esc(S.activeBlock)}</strong>
-              <small>Beli satuan atau buka semua Ebook &amp; Flashcard lewat paket langganan</small>
+              <strong>🛍️ Shop · BLOK ${esc(S.activeBlock)}</strong>
+              <small>Pilih tab Ebook atau Flashcard untuk blok ini</small>
             </div>
             <button type="button" class="tb-act tb-sm" data-tb-clear-block><span class="tb-nowrap">Lihat Semua</span></button>
           </div>`
         : '';
 
+      const shopSwitchHtml = `
+        <div class="tb-shop-switch" role="tablist" aria-label="Pilih tipe produk Shop">
+          <button type="button" class="tb-shop-tab ${S.shopTab === 'ebook' ? 'active' : ''}" data-tb-shop-tab="ebook" role="tab" aria-selected="${S.shopTab === 'ebook'}">
+            <span>📖 Ebook</span>
+            <span class="tb-shop-tab-cnt">${ebookItems.length}</span>
+          </button>
+          <button type="button" class="tb-shop-tab ${S.shopTab === 'flashcard' ? 'active' : ''}" data-tb-shop-tab="flashcard" role="tab" aria-selected="${S.shopTab === 'flashcard'}">
+            <span>🃏 Flashcard</span>
+            <span class="tb-shop-tab-cnt">${fcItems.length}</span>
+          </button>
+        </div>
+      `;
+
       const q = S.searchQuery.trim().toLowerCase();
-      const filtered = S.textbooks.filter(b => {
-        if (S.activeBlock && String(b.blockCode || '').trim().toUpperCase() !== S.activeBlock) return false;
-        if (S.activeCat !== 'all' && b.category !== S.activeCat) return false;
+      const tabBase = S.shopTab === 'flashcard' ? fcItems : ebookItems;
+      const filtered = tabBase.filter(b => {
+        if (S.shopTab === 'ebook' && S.activeCat !== 'all' && b.category !== S.activeCat) return false;
         if (q) {
           const hay = `${b.title} ${b.author} ${b.edition} ${b.description} ${b.blockCode || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -4211,7 +4259,7 @@
       const booksHtml = filtered.length
         ? `<div class="tb-books-grid${gridMod}">
             ${filtered.map(b => {
-              const isFc = isFlashcardProduct(b);
+              const isFc = S.shopTab === 'flashcard' ? (isFlashcardProduct(b) || b.hasDeck) : isFlashcardProduct(b);
               const cover = b.coverUrl
                 ? `<img src="${esc(b.coverUrl)}" alt="" loading="lazy">`
                 : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>${isFc ? '🃏' : '📖'}</span><small>${esc(isFc && b.deckCardCount ? `${b.deckCardCount} Kartu` : (b.blockCode ? `BLOK ${b.blockCode}` : catLabel(b.category)))}</small></div>`;
@@ -4275,13 +4323,13 @@
             }).join('')}
           </div>`
         : `<div class="tb-empty">
-            ${S.textbooks.length === 0
-              ? (isAdmin()
-                  ? 'Belum ada textbook. Klik <b>⚙️ Kelola</b> di pojok kanan atas untuk menambahkan buku &amp; upload PDF.'
-                  : 'Koleksi textbook sedang disiapkan. Nantikan segera!')
-              : (S.activeBlock
-                  ? `Belum ada ebook khusus BLOK ${esc(S.activeBlock)}. Klik <b>Lihat Semua Textbook</b> untuk menjelajah koleksi lainnya.`
-                  : 'Tidak ada textbook yang cocok dengan pencarian.')}
+            ${tabBase.length === 0
+              ? (S.activeBlock
+                  ? `Belum ada ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'} untuk BLOK ${esc(S.activeBlock)}. Coba pilih tab lain atau klik <b>Lihat Semua</b>.`
+                  : (isAdmin()
+                      ? `Belum ada ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'}. Klik <b>⚙️ Kelola</b> di pojok kanan atas untuk menambahkan.`
+                      : `Koleksi ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'} sedang disiapkan. Nantikan segera!`))
+              : `Tidak ada ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'} yang cocok dengan pencarian.`}
           </div>`;
 
       const toolbarHtml = S.activeBlock
@@ -4289,16 +4337,18 @@
         : `<div class="tb-toolbar">
             <div class="tb-search-wrap">
               <span class="tb-search-ico" aria-hidden="true">🔍</span>
-              <input type="search" class="tb-search" data-tb-search placeholder="Cari judul, blok, atau penulis…" value="${esc(S.searchQuery)}">
+              <input type="search" class="tb-search" data-tb-search placeholder="${S.shopTab === 'flashcard' ? 'Cari flashcard atau blok…' : 'Cari judul ebook, blok, atau penulis…'}" value="${esc(S.searchQuery)}">
             </div>
-            <div class="tb-cats">
-              ${CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
-            </div>
+            ${S.shopTab === 'ebook'
+              ? `<div class="tb-cats">
+                  ${EBOOK_CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
+                </div>`
+              : ''}
           </div>`;
 
       bodyEl.innerHTML = S.activeBlock
-        ? `${blockFilterHtml}${booksHtml}${accessHtml}`
-        : `${accessHtml}${toolbarHtml}${booksHtml}`;
+        ? `${blockFilterHtml}${shopSwitchHtml}${booksHtml}${accessHtml}`
+        : `${shopSwitchHtml}${toolbarHtml}${booksHtml}${accessHtml}`;
     }
 
     async function renderOrdersView() {
@@ -4365,6 +4415,13 @@
       if (qrisBtn) {
         const ord = S.orders.find(x => x.orderId === qrisBtn.dataset.tbOpenQris);
         if (ord) openQrisPayModal(ord);
+        return;
+      }
+      const shopTabBtn = e.target.closest('[data-tb-shop-tab]');
+      if (shopTabBtn) {
+        S.shopTab = shopTabBtn.dataset.tbShopTab === 'flashcard' ? 'flashcard' : 'ebook';
+        if (S.shopTab === 'flashcard') S.activeCat = 'all';
+        renderBooksView();
         return;
       }
       const catBtn = e.target.closest('[data-tb-cat]');
@@ -4465,17 +4522,17 @@
           <div class="tb-modal-head-lead">
             <span class="tb-modal-ico is-warn" aria-hidden="true">⚙️</span>
             <div class="tb-modal-head-title">
-              <h3>Kelola Ebook &amp; Flashcard</h3>
-              <small>Katalog PDF, deck flashcard .tsv, paket akses, &amp; pesanan</small>
+              <h3>Kelola Shop</h3>
+              <small>Katalog Ebook PDF, deck Flashcard .tsv, paket akses, &amp; pesanan</small>
             </div>
           </div>
           <div class="tb-head-acts">
-            <button type="button" class="tb-head-btn" data-tba-preview><span class="tb-nowrap">👀 Katalog</span></button>
+            <button type="button" class="tb-head-btn" data-tba-preview><span class="tb-nowrap">👀 Shop</span></button>
             <button type="button" class="tb-close-btn" data-tba-close aria-label="Tutup">✕</button>
           </div>
         </div>
         <div class="tb-admin-tabs">
-          <button type="button" class="tb-cat-chip" data-tba-tab="books"><span class="tb-nowrap">📚 Buku</span></button>
+          <button type="button" class="tb-cat-chip" data-tba-tab="books"><span class="tb-nowrap">🛍️ Produk</span></button>
           <button type="button" class="tb-cat-chip" data-tba-tab="plans"><span class="tb-nowrap">💳 Paket</span></button>
           <button type="button" class="tb-cat-chip" data-tba-tab="access"><span class="tb-nowrap">🔑 Pesanan &amp; Akses <em class="tb-tab-badge" data-tba-pending-badge hidden></em></span></button>
         </div>
@@ -5453,16 +5510,16 @@
       return;
     }
     if (e.target.closest('[data-open-shop-flashcards]')) {
-      const fcDecks = S.textbooks.filter(b => isFlashcardProduct(b));
+      const fcDecks = S.textbooks.filter(b => matchesShopTab(b, 'flashcard'));
       if (!fcDecks.length && isAdmin()) {
         openAdminModal('books', { prefillCategory: 'flashcard_blok' });
       } else {
-        openLibraryModal('books', { category: 'flashcard_blok' });
+        openLibraryModal('books', { shopTab: 'flashcard' });
       }
       return;
     }
     if (e.target.closest('#homeTextbookBanner, #textbooksMenuBtn, [data-open-textbooks]')) {
-      openLibraryModal('books', { category: 'all' });
+      openLibraryModal('books', { shopTab: 'ebook', category: 'all' });
     }
   });
 

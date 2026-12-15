@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v292-unified-shop`**.
+   - Versi SW terakhir: **`v293-shop-ebook-flashcard-tabs`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -108,8 +108,8 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Satukan tampilan toko **Ebook & Flashcard** menjadi 1 Shop terpadu (Beranda, Menu, Modal Katalog, 1 banner tunggal per halaman BLOK, dan 1 tombol ringkas di `#upiPage` langsung menuju tab Flashcard Blok di Shop).
-- **`SW_VERSION`**: `v292-unified-shop`
+- **Perubahan terakhir**: Sederhanakan nama pintu toko menjadi **Shop** (Beranda, Menu, Modal, & *Kelola Shop*) dengan 2 tab pilihan utama di paling atas: **📖 Ebook** vs **🃏 Flashcard** (tab Ebook berisi sub-kategori ebook saja, tab Flashcard fokus deck flashcard bersih tanpa kategori buku).
+- **`SW_VERSION`**: `v293-shop-ebook-flashcard-tabs`
 - **Unit test**: **187/187 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.
