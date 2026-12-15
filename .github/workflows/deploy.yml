@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 concurrency:
   group: clined-production
@@ -28,7 +29,38 @@ jobs:
       - name: Verify build, CSP, banks & tests before deploy
         run: npm run check:all && npm run validate:banks && npm test
 
-      - name: Deployment ready
+      - name: Auto-deploy to VPS via SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
         run: |
-          echo "All quality checks and tests passed."
-          echo "Production deployment verified."
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "ℹ️  VPS_HOST / VPS_SSH_KEY belum diatur di GitHub Secrets — auto-deploy VPS dilewati."
+            echo "    Tambahkan secrets VPS_HOST, VPS_USER (root), dan VPS_SSH_KEY di Settings -> Secrets -> Actions."
+            exit 0
+          fi
+
+          USER_NAME="${VPS_USER:-root}"
+          PORT_NUM="${VPS_PORT:-22}"
+          APP_DIR="${VPS_APP_DIR:-/root/CLINED}"
+
+          KEY_FILE="$(mktemp)"
+          trap 'rm -f "$KEY_FILE"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" | tr -d '\r' > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+
+          echo "==> Deploying CLINED to ${USER_NAME}@${VPS_HOST}:${PORT_NUM} (${APP_DIR})..."
+          ssh -i "$KEY_FILE" \
+            -p "$PORT_NUM" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=10 \
+            "${USER_NAME}@${VPS_HOST}" \
+            "cd '${APP_DIR}' && npm run deploy"
+
+          echo "✅ Production VPS deployment completed."

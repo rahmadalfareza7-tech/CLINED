@@ -7,7 +7,7 @@
 - **Repository**: `https://github.com/rahmadalfareza7-tech/CLINED` (branch `main`).
 - **Domain Produksi**: `https://www.clined.web.id`
 - **Server VPS**: Ubuntu + Nginx + Node.js 22 + PostgreSQL di `/root/CLINED`.
-- **Deploy 1 Perintah di VPS**:
+- **Deploy 1 Perintah di VPS** (atau otomatis via GitHub Actions `.github/workflows/deploy.yml` setiap push ke `main` setelah GitHub Secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` diisi):
   ```bash
   cd /root/CLINED && npm run deploy
   ```
