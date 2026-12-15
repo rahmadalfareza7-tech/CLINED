@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable, Writable } from 'node:stream';
 import { isPdfLinearized, tryLinearizePdf } from '../lib/pdf-linearize.mjs';
+import { isValidSyncKey, mergeJsonKey } from '../lib/sync-merge.mjs';
 import {
   computeMidtransSignature,
   createSnapTransaction,
@@ -1191,6 +1192,59 @@ test('QRIS Manual Checkout requires payment proof before creating order (no ghos
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('PDF Reader page bookmarks and cross-device CRDT sync (clined_tb_reader_v1)', () => {
+  assert.equal(isValidSyncKey('clined_tb_reader_v1'), true);
+
+  const serverState = {
+    pages: {
+      tb_1: { page: 42, updatedAt: 1000 },
+      tb_2: { page: 88, updatedAt: 5000 }
+    },
+    bookmarks: {
+      tb_1: {
+        '10': { label: 'Bab 1', at: 1000, deleted: false },
+        '25': { label: 'Bab 2', at: 2000, deleted: false }
+      }
+    }
+  };
+  const localState = {
+    pages: {
+      tb_1: { page: 65, updatedAt: 3000 },
+      tb_2: { page: 12, updatedAt: 2000 },
+      tb_3: { page: 9, updatedAt: 4000 }
+    },
+    bookmarks: {
+      tb_1: {
+        '25': { at: 4500, deleted: true },
+        '65': { label: 'KAD & SHH', at: 4600, deleted: false }
+      }
+    }
+  };
+
+  const merged = mergeJsonKey('clined_tb_reader_v1', JSON.stringify(localState), JSON.stringify(serverState));
+  assert.ok(merged && merged.dirty === true);
+  const out = JSON.parse(merged.value);
+
+  assert.equal(out.pages.tb_1.page, 65);
+  assert.equal(out.pages.tb_2.page, 88);
+  assert.equal(out.pages.tb_3.page, 9);
+  assert.equal(out.bookmarks.tb_1['10'].deleted, false);
+  assert.equal(out.bookmarks.tb_1['10'].label, 'Bab 1');
+  assert.equal(out.bookmarks.tb_1['25'].deleted, true);
+  assert.equal(out.bookmarks.tb_1['65'].deleted, false);
+  assert.equal(out.bookmarks.tb_1['65'].label, 'KAD & SHH');
+
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+  const syncJs = fs.readFileSync(path.join(ROOT, 'js/online-sync.js'), 'utf8');
+  assert.match(tbJs, /clined_tb_reader_v1/);
+  assert.match(tbJs, /data-tbr-bm-toggle/);
+  assert.match(tbJs, /data-tbr-toc-tab="bookmarks"/);
+  assert.match(tbCss, /\.tb-r-bm-btn\.is-bookmarked/);
+  assert.match(tbCss, /\.tb-bm-row/);
+  assert.match(syncJs, /clined_tb_reader_v1/);
 });
 
 

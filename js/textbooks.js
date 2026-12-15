@@ -1373,6 +1373,90 @@
     return map;
   }
 
+  // ── Cross-Device Synced Reader Progress & Bookmarks (clined_tb_reader_v1) ──
+
+  const READER_STATE_KEY = 'clined_tb_reader_v1';
+
+  function readReaderState() {
+    try {
+      const raw = localStorage.getItem(READER_STATE_KEY);
+      if (!raw) return { pages: {}, bookmarks: {} };
+      const parsed = JSON.parse(raw);
+      const pages = (parsed?.pages && typeof parsed.pages === 'object' && !Array.isArray(parsed.pages)) ? parsed.pages : {};
+      const bookmarks = (parsed?.bookmarks && typeof parsed.bookmarks === 'object' && !Array.isArray(parsed.bookmarks)) ? parsed.bookmarks : {};
+      return { pages, bookmarks };
+    } catch {
+      return { pages: {}, bookmarks: {} };
+    }
+  }
+
+  function writeReaderState(state) {
+    try {
+      localStorage.setItem(READER_STATE_KEY, JSON.stringify({
+        pages: state?.pages || {},
+        bookmarks: state?.bookmarks || {}
+      }));
+    } catch {}
+  }
+
+  function getSavedBookPage(bookId) {
+    if (!bookId) return 1;
+    const st = readReaderState();
+    const synced = Number(st.pages?.[bookId]?.page);
+    if (Number.isFinite(synced) && synced >= 1) return Math.trunc(synced);
+    try {
+      const legacy = Number(localStorage.getItem(`clined_tb_page_${bookId}`));
+      if (Number.isFinite(legacy) && legacy >= 1) return Math.trunc(legacy);
+    } catch {}
+    return 1;
+  }
+
+  function saveBookPage(bookId, pageNum) {
+    if (!bookId) return;
+    const p = Math.max(1, Math.trunc(Number(pageNum) || 1));
+    const st = readReaderState();
+    const prev = st.pages?.[bookId];
+    if (prev && Number(prev.page) === p) return;
+    st.pages[bookId] = { page: p, updatedAt: Date.now() };
+    writeReaderState(st);
+    try { localStorage.setItem(`clined_tb_page_${bookId}`, String(p)); } catch {}
+  }
+
+  function getBookBookmarks(bookId) {
+    if (!bookId) return [];
+    const st = readReaderState();
+    const map = st.bookmarks?.[bookId];
+    if (!map || typeof map !== 'object') return [];
+    const list = [];
+    for (const [k, v] of Object.entries(map)) {
+      if (!v || typeof v !== 'object' || v.deleted) continue;
+      const p = Math.trunc(Number(k));
+      if (!Number.isFinite(p) || p < 1) continue;
+      list.push({ page: p, label: String(v.label || '').trim(), at: Number(v.at) || 0 });
+    }
+    list.sort((a, b) => a.page - b.page);
+    return list;
+  }
+
+  function isPageBookmarked(bookId, pageNum) {
+    if (!bookId) return false;
+    const st = readReaderState();
+    const entry = st.bookmarks?.[bookId]?.[String(Math.trunc(Number(pageNum) || 0))];
+    return Boolean(entry && typeof entry === 'object' && !entry.deleted);
+  }
+
+  function setPageBookmark(bookId, pageNum, { active, label = '' } = {}) {
+    if (!bookId) return;
+    const p = Math.max(1, Math.trunc(Number(pageNum) || 1));
+    const st = readReaderState();
+    if (!st.bookmarks[bookId] || typeof st.bookmarks[bookId] !== 'object') st.bookmarks[bookId] = {};
+    const entry = { at: Date.now(), deleted: !active };
+    const cleanLbl = String(label || '').trim().slice(0, 90);
+    if (active && cleanLbl) entry.label = cleanLbl;
+    st.bookmarks[bookId][String(p)] = entry;
+    writeReaderState(st);
+  }
+
   // ── Full-Screen Clean PDF Reader (Mozilla PDF.js self-hosted) ────────────
 
   async function loadPdfJs() {
@@ -1405,14 +1489,7 @@
     if (S.readerEl) closeReader();
 
     const u = currentUser() || {};
-    const storageKey = `clined_tb_page_${book.id}`;
-    let savedPage = 1;
-    if (!isPreview) {
-      try {
-        const n = Number(localStorage.getItem(storageKey));
-        if (Number.isFinite(n) && n >= 1) savedPage = Math.trunc(n);
-      } catch {}
-    }
+    const savedPage = isPreview ? 1 : getSavedBookPage(book.id);
 
     const canBuyFromPreview = isPreview && !book.unlocked && book.priceIdr > 0;
 
@@ -1426,12 +1503,13 @@
         <div class="tb-reader-bar">
           <div class="tb-reader-title-wrap">
             <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">←<span class="tb-r-close-lbl"> Tutup</span></span></button>
-            <button type="button" class="tb-r-btn" data-tbr-toc-toggle aria-label="Daftar Isi" title="Daftar Isi"><span class="tb-nowrap">☰<span class="tb-r-toc-lbl"> Daftar Isi</span></span></button>
+            <button type="button" class="tb-r-btn" data-tbr-toc-toggle aria-label="Daftar Isi & Bookmark" title="Daftar Isi &amp; Bookmark"><span class="tb-nowrap">☰<span class="tb-r-toc-lbl"> Daftar Isi</span></span></button>
             ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
             <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
           </div>
           <div class="tb-reader-controls">
             ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli</span></button>` : ''}
+            ${!isPreview ? '<button type="button" class="tb-r-btn tb-r-bm-btn" data-tbr-bm-toggle aria-label="Tandai halaman ini" title="Bookmark halaman (B)">🔖</button>' : ''}
             <button type="button" class="tb-r-btn" data-tbr-search-toggle aria-label="Cari kata" title="Cari kata (Ctrl+F)">🔍</button>
             <label class="tb-r-page-box">
               <input type="number" min="1" value="${savedPage}" class="tb-r-page-in" data-tbr-page-in aria-label="Nomor halaman">
@@ -1461,14 +1539,18 @@
         <div class="tb-pages-col" data-tbr-pages hidden></div>
       </div>
       <div class="tb-toc-backdrop" data-tbr-toc-backdrop hidden></div>
-      <aside class="tb-toc-drawer" data-tbr-toc-drawer hidden aria-label="Daftar Isi">
+      <aside class="tb-toc-drawer" data-tbr-toc-drawer hidden aria-label="Daftar Isi dan Bookmark">
         <div class="tb-toc-head">
           <div class="tb-toc-head-title">
-            <strong>📑 Daftar Isi</strong>
+            <strong data-tbr-toc-heading>📑 Daftar Isi</strong>
             <small data-tbr-toc-sub>Ketuk materi untuk langsung menuju halaman</small>
           </div>
           <button type="button" class="tb-r-btn" data-tbr-toc-close aria-label="Tutup daftar isi">✕</button>
         </div>
+        ${!isPreview ? `<div class="tb-toc-tabs" role="tablist">
+          <button type="button" class="tb-toc-tab is-active" role="tab" data-tbr-toc-tab="outline">📑 Daftar Isi</button>
+          <button type="button" class="tb-toc-tab" role="tab" data-tbr-toc-tab="bookmarks">🔖 Bookmark <span class="tb-toc-badge" data-tbr-bm-count>0</span></button>
+        </div>` : ''}
         <div class="tb-toc-search-wrap" data-tbr-toc-search-wrap hidden>
           <input type="search" class="tb-r-search-in" data-tbr-toc-filter placeholder="Filter materi di daftar isi…" autocomplete="off" spellcheck="false" aria-label="Filter daftar isi">
         </div>
@@ -1497,9 +1579,12 @@
     const totalEl = layer.querySelector('[data-tbr-total]');
     const themeBtn = layer.querySelector('[data-tbr-theme]');
     const tocToggleBtn = layer.querySelector('[data-tbr-toc-toggle]');
+    const bmToggleBtn = layer.querySelector('[data-tbr-bm-toggle]');
     const tocBackdropEl = layer.querySelector('[data-tbr-toc-backdrop]');
     const tocDrawerEl = layer.querySelector('[data-tbr-toc-drawer]');
+    const tocHeadingEl = layer.querySelector('[data-tbr-toc-heading]');
     const tocSubEl = layer.querySelector('[data-tbr-toc-sub]');
+    const bmCountEl = layer.querySelector('[data-tbr-bm-count]');
     const tocSearchWrapEl = layer.querySelector('[data-tbr-toc-search-wrap]');
     const tocFilterIn = layer.querySelector('[data-tbr-toc-filter]');
     const tocBodyEl = layer.querySelector('[data-tbr-toc-body]');
@@ -1531,6 +1616,8 @@
     let shieldManualLock = false;
     let shieldTimer = null;
     let pillTimer = null;
+    let pageSaveTimer = null;
+    let tocTab = 'outline';
     let jumpBackTimer = null;
     let jumpBackPage = 0;
     let searchTimer = null;
@@ -1644,6 +1731,11 @@
         return;
       }
       if (document.activeElement === pageIn || document.activeElement === searchIn || document.activeElement === tocFilterIn) return;
+      if (String(e.key || '').toLowerCase() === 'b' && !isPreview && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        toggleCurrentBookmark();
+        return;
+      }
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); scrollToPage(curPage + 1, true); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); scrollToPage(curPage - 1, true); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustZoom(0.25); }
@@ -1948,10 +2040,9 @@
         curPage = best;
         if (document.activeElement !== pageIn) pageIn.value = String(curPage);
         flashPagePill();
+        updateBookmarkUi();
         if (tocOpen) highlightActiveTocItem();
-        if (!isPreview) {
-          try { localStorage.setItem(storageKey, String(curPage)); } catch {}
-        }
+        schedulePageSave(curPage, false);
       }
       // Ensure current and neighbor pages are queued even if IntersectionObserver lags on fast scroll
       enqueuePage(curPage, true);
@@ -1969,9 +2060,8 @@
       const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(n) || 1)));
       curPage = target;
       pageIn.value = String(target);
-      if (!isPreview) {
-        try { localStorage.setItem(storageKey, String(target)); } catch {}
-      }
+      updateBookmarkUi();
+      schedulePageSave(target, true);
       const slot = slots[target - 1];
       if (slot) {
         const destTop = target === 1 ? 0 : Math.max(0, slot.offsetTop - 60);
@@ -2080,9 +2170,8 @@
 
       curPage = target;
       pageIn.value = String(target);
-      if (!isPreview) {
-        try { localStorage.setItem(storageKey, String(target)); } catch {}
-      }
+      updateBookmarkUi();
+      schedulePageSave(target, true);
 
       // Immediately cancel any offscreen render and drop stale queued pages so target renders first
       cancelOffscreenRender();
@@ -2687,8 +2776,91 @@
       return c;
     }
 
+    function schedulePageSave(pageNum, immediate = false) {
+      if (isPreview) return;
+      clearTimeout(pageSaveTimer);
+      if (immediate) {
+        saveBookPage(book.id, pageNum);
+        return;
+      }
+      pageSaveTimer = setTimeout(() => {
+        if (!destroyed) saveBookPage(book.id, pageNum);
+      }, 850);
+    }
+
+    function findActiveTocTitleForPage(pageNum) {
+      const flat = flattenTocForRender(tocItems, '');
+      let best = '';
+      for (const { node } of flat) {
+        if (node?.pageNum && node.pageNum <= pageNum && node.title) {
+          best = node.title;
+        }
+      }
+      return best;
+    }
+
+    function updateBookmarkUi() {
+      if (isPreview || destroyed) return;
+      const marked = isPageBookmarked(book.id, curPage);
+      if (bmToggleBtn) {
+        bmToggleBtn.classList.toggle('is-bookmarked', marked);
+        bmToggleBtn.setAttribute('aria-pressed', marked ? 'true' : 'false');
+        bmToggleBtn.title = marked ? `Hapus bookmark halaman ${curPage} (B)` : `Bookmark halaman ${curPage} (B)`;
+      }
+      if (bmCountEl) {
+        bmCountEl.textContent = String(getBookBookmarks(book.id).length);
+      }
+    }
+
+    function toggleCurrentBookmark() {
+      if (isPreview || !pdfDoc || destroyed) return;
+      const marked = isPageBookmarked(book.id, curPage);
+      const label = !marked ? findActiveTocTitleForPage(curPage) : '';
+      setPageBookmark(book.id, curPage, { active: !marked, label });
+      updateBookmarkUi();
+      if (tocOpen && tocTab === 'bookmarks') renderTocDrawer();
+      toast(!marked ? `🔖 Halaman ${curPage} ditandai ke Bookmark.` : `Bookmark halaman ${curPage} dihapus.`);
+    }
+
     function renderTocDrawer() {
       if (!tocBodyEl || destroyed) return;
+      layer.querySelectorAll('[data-tbr-toc-tab]').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.tbrTocTab === tocTab);
+      });
+      updateBookmarkUi();
+
+      if (tocTab === 'bookmarks' && !isPreview) {
+        if (tocHeadingEl) tocHeadingEl.textContent = '🔖 Bookmark Halaman';
+        if (tocSearchWrapEl) tocSearchWrapEl.hidden = true;
+        const list = getBookBookmarks(book.id);
+        const marked = isPageBookmarked(book.id, curPage);
+        if (tocSubEl) {
+          tocSubEl.textContent = list.length
+            ? `${list.length} halaman ditandai · Tersinkron antar-perangkat`
+            : 'Tandai halaman penting agar mudah dibuka kembali';
+        }
+        const topAct = `<div class="tb-toc-bm-act">
+          <button type="button" class="tb-act ${marked ? '' : 'tb-main'} tb-sm" data-tbr-bm-toggle>
+            <span class="tb-nowrap">${marked ? `✓ Halaman ${curPage} Ditandai` : `🔖 Tandai Halaman ${curPage}`}</span>
+          </button>
+          <small class="tb-toc-sync-note">Halaman terakhir &amp; bookmark otomatis sinkron di semua perangkat</small>
+        </div>`;
+        if (!list.length) {
+          tocBodyEl.innerHTML = `${topAct}<div class="tb-toc-empty"><strong>Belum ada bookmark</strong><p>Ketuk ikon <b>🔖</b> di bar atas atau tekan tombol di atas untuk menandai halaman ini.</p></div>`;
+          return;
+        }
+        tocBodyEl.innerHTML = `${topAct}<div class="tb-toc-list">${list.map(bm => `
+          <div class="tb-bm-row ${bm.page === curPage ? 'is-current' : ''}">
+            <button type="button" class="tb-bm-jump" data-tbr-bm-jump="${bm.page}">
+              <span class="tb-bm-pg">Hal. ${bm.page}</span>
+              <span class="tb-bm-lbl">${esc(bm.label || `Halaman ${bm.page}`)}</span>
+            </button>
+            <button type="button" class="tb-bm-del" data-tbr-bm-del="${bm.page}" aria-label="Hapus bookmark halaman ${bm.page}" title="Hapus">✕</button>
+          </div>`).join('')}</div>`;
+        return;
+      }
+
+      if (tocHeadingEl) tocHeadingEl.textContent = '📑 Daftar Isi';
       if (tocScanning && !tocItems.length) {
         if (tocSearchWrapEl) tocSearchWrapEl.hidden = true;
         if (tocSubEl) tocSubEl.textContent = 'Memindai halaman awal…';
@@ -3028,12 +3200,24 @@
     resumeBtn.addEventListener('click', () => hidePrivacyShield(true));
     shieldEl.addEventListener('click', () => { if (!shieldManualLock) hidePrivacyShield(false); });
 
+    const onSyncApplied = () => {
+      if (destroyed) return;
+      updateBookmarkUi();
+      if (tocOpen && tocTab === 'bookmarks') renderTocDrawer();
+    };
+    window.addEventListener('clined:sync', onSyncApplied);
+    window.addEventListener('storage', onSyncApplied);
+
     function cleanupReader() {
+      if (!destroyed && !isPreview && pdfDoc) {
+        schedulePageSave(curPage, true);
+      }
       destroyed = true;
       renderGen++;
       searchGen++;
       clearTimeout(shieldTimer);
       clearTimeout(pillTimer);
+      clearTimeout(pageSaveTimer);
       clearTimeout(jumpBackTimer);
       clearTimeout(searchTimer);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
@@ -3044,6 +3228,8 @@
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('beforeprint', onBeforePrint);
+      window.removeEventListener('clined:sync', onSyncApplied);
+      window.removeEventListener('storage', onSyncApplied);
       document.removeEventListener('visibilitychange', onVisibility);
       try { activeRenderTask?.cancel(); } catch {}
       activeRenderTask = null;
@@ -3070,6 +3256,39 @@
         return;
       }
       if (e.target.closest('[data-tbr-toc-close], [data-tbr-toc-backdrop]')) { closeTocDrawer(); return; }
+      const tocTabBtn = e.target.closest('[data-tbr-toc-tab]');
+      if (tocTabBtn) {
+        const nextTab = tocTabBtn.dataset.tbrTocTab || 'outline';
+        if (nextTab === 'outline' || !isPreview) {
+          tocTab = nextTab;
+          renderTocDrawer();
+        }
+        return;
+      }
+      const bmJumpBtn = e.target.closest('[data-tbr-bm-jump]');
+      if (bmJumpBtn) {
+        const pg = Number(bmJumpBtn.dataset.tbrBmJump || 0);
+        if (pg >= 1) {
+          closeTocDrawer();
+          await jumpToDestination({ pageNum: pg, recordBack: true });
+        }
+        return;
+      }
+      const bmDelBtn = e.target.closest('[data-tbr-bm-del]');
+      if (bmDelBtn) {
+        const pg = Number(bmDelBtn.dataset.tbrBmDel || 0);
+        if (pg >= 1 && !isPreview) {
+          setPageBookmark(book.id, pg, { active: false });
+          updateBookmarkUi();
+          renderTocDrawer();
+          toast(`Bookmark halaman ${pg} dihapus.`);
+        }
+        return;
+      }
+      if (e.target.closest('[data-tbr-bm-toggle]')) {
+        toggleCurrentBookmark();
+        return;
+      }
       const tocExp = e.target.closest('[data-tbr-toc-expand]');
       if (tocExp) {
         const id = tocExp.dataset.tbrTocExpand;
@@ -3246,6 +3465,7 @@
       }
 
       scrollToPage(curPage, false);
+      updateBookmarkUi();
       enqueuePage(curPage, true);
       if (curPage + 1 <= pdfDoc.numPages) enqueuePage(curPage + 1);
       if (curPage - 1 >= 1) enqueuePage(curPage - 1);

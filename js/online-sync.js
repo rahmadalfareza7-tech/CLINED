@@ -58,6 +58,7 @@
     'clined_duel_claims_v1',
     'clined_sm2_v1',
     'clined_notes_v1',
+    'clined_tb_reader_v1',
     'clined_diamonds_v1',
   ]);
 
@@ -811,6 +812,52 @@
         const merged = { ...srv }; let changed = false;
         for (const [d, v] of Object.entries(loc)) { const ln = Number(v) || 0, sn = Number(srv[d]) || 0; if (ln > sn) { merged[d] = ln; changed = true; } }
         return { value: JSON.stringify(merged), dirty: changed };
+      }
+      if (key === 'clined_tb_reader_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const normObj = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+        const lPages = normObj(loc.pages), sPages = normObj(srv.pages);
+        const mergedPages = {};
+        for (const bid of [...new Set([...Object.keys(sPages), ...Object.keys(lPages)])].slice(0, 200)) {
+          const lp = lPages[bid], sp = sPages[bid];
+          const lObj = (lp && typeof lp === 'object') ? lp : null;
+          const sObj = (sp && typeof sp === 'object') ? sp : null;
+          if (lObj && sObj) {
+            const lt = Number(lObj.updatedAt) || 0, st = Number(sObj.updatedAt) || 0;
+            const lNum = Math.max(1, Math.trunc(Number(lObj.page) || 1));
+            const sNum = Math.max(1, Math.trunc(Number(sObj.page) || 1));
+            mergedPages[bid] = (lt > st || (lt === st && lNum > sNum))
+              ? { page: lNum, updatedAt: lt }
+              : { page: sNum, updatedAt: st };
+          } else if (lObj) {
+            mergedPages[bid] = { page: Math.max(1, Math.trunc(Number(lObj.page) || 1)), updatedAt: Number(lObj.updatedAt) || 0 };
+          } else if (sObj) {
+            mergedPages[bid] = { page: Math.max(1, Math.trunc(Number(sObj.page) || 1)), updatedAt: Number(sObj.updatedAt) || 0 };
+          }
+        }
+        const lBms = normObj(loc.bookmarks), sBms = normObj(srv.bookmarks);
+        const mergedBookmarks = {};
+        for (const bid of [...new Set([...Object.keys(sBms), ...Object.keys(lBms)])].slice(0, 200)) {
+          const lb = normObj(lBms[bid]), sb = normObj(sBms[bid]);
+          const bookMap = {};
+          for (const pKey of [...new Set([...Object.keys(sb), ...Object.keys(lb)])].slice(0, 200)) {
+            const pNum = Math.trunc(Number(pKey));
+            if (!Number.isFinite(pNum) || pNum < 1) continue;
+            const k = String(pNum);
+            const le = (lb[pKey] && typeof lb[pKey] === 'object') ? lb[pKey] : null;
+            const se = (sb[pKey] && typeof sb[pKey] === 'object') ? sb[pKey] : null;
+            const pick = (le && se) ? ((Number(le.at) || 0) >= (Number(se.at) || 0) ? le : se) : (le || se);
+            if (!pick) continue;
+            const cleanEntry = { at: Math.max(0, Math.trunc(Number(pick.at) || 0)), deleted: Boolean(pick.deleted) };
+            const lbl = String(pick.label || '').trim().slice(0, 90);
+            if (lbl && !cleanEntry.deleted) cleanEntry.label = lbl;
+            bookMap[k] = cleanEntry;
+          }
+          if (Object.keys(bookMap).length) mergedBookmarks[bid] = bookMap;
+        }
+        const merged = { pages: mergedPages, bookmarks: mergedBookmarks };
+        const mergedStr = JSON.stringify(merged);
+        const dirty = mergedStr !== JSON.stringify({ pages: sPages, bookmarks: sBms });
+        return { value: mergedStr, dirty };
       }
       if (key === 'gaster_v8_wrong_stats' && Array.isArray(loc) && Array.isArray(srv)) {
         const byId = new Map(); let changed = false;
