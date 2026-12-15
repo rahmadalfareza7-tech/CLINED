@@ -65,3 +65,18 @@ test('Affiliate catalog is wired in app.html, lib/app.mjs, legal.html, and DB mi
   assert.match(mig, /CREATE TABLE IF NOT EXISTS affiliate_products/);
   assert.match(legal, /Link Affiliate/i);
 });
+
+test('Affiliate modal uses Safari-safe scroll container and CLINED tactile design system', () => {
+  const affJs = readRel('js/affiliate.js');
+  const homeCss = readRel('css/home-ergonomic.css');
+
+  // Dedicated scroll wrapper prevents WebKit grid-row collapse from clipping titles & prices
+  assert.match(affJs, /class="aff-catalog-scroll"/);
+  assert.match(affJs, /class="aff-card-tags"/);
+  assert.match(affJs, /class="aff-card-foot"/);
+  assert.match(homeCss, /\.aff-catalog-scroll\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(homeCss, /\.aff-modal-card\s*\{[^}]*var\(--bg/);
+  assert.match(homeCss, /\.aff-cat-tab\.active\s*\{[^}]*var\(--sky/);
+  assert.match(homeCss, /\.aff-media img\s*\{[^}]*object-fit:\s*contain/);
+});
+

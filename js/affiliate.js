@@ -83,7 +83,7 @@
     const inner = p.imageUrl
       ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy">`
       : `<span class="aff-media-emoji" aria-hidden="true">${esc(p.icon || '🩺')}</span>`;
-    return `<div class="aff-media ${pm.cls}${p.imageUrl ? ' has-img' : ''}">${inner}<span class="aff-plat ${pm.cls}">${esc(pm.label)}</span>${p.badge ? `<span class="aff-ribbon">${esc(p.badge)}</span>` : ''}</div>`;
+    return `<div class="aff-media ${pm.cls}${p.imageUrl ? ' has-img' : ''}">${inner}</div>`;
   }
 
   function renderHomeStrip() {
@@ -118,8 +118,12 @@
       return `<a class="aff-mini-card" href="${esc(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-click="${esc(p.id)}">
         ${mediaHtml(p, pm)}
         <div class="aff-mini-body">
+          <div class="aff-card-tags">
+            <span class="aff-plat ${pm.cls}">${esc(pm.label)}</span>
+            ${p.badge ? `<span class="aff-badge-pill">${esc(p.badge)}</span>` : ''}
+          </div>
           <b class="aff-mini-title">${esc(p.title)}</b>
-          <span class="aff-mini-meta">${esc(pm.label)} · <span class="aff-price">${esc(p.priceLabel || catLabel(p.category))}</span></span>
+          <span class="aff-mini-meta"><span class="aff-price">${esc(p.priceLabel || catLabel(p.category))}</span></span>
         </div>
       </a>`;
     }).join('');
@@ -138,7 +142,7 @@
     if (r.bottom < 0 || r.top > window.innerHeight) return;
     const first = list.querySelector('.aff-mini-card');
     if (!first) return;
-    const step = first.getBoundingClientRect().width + 14;
+    const step = first.getBoundingClientRect().width + 12;
     const atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 6;
     list.scrollTo({ left: atEnd ? 0 : list.scrollLeft + step, behavior: 'smooth' });
   }
@@ -199,6 +203,9 @@
       S.modalEl = null;
     }
     S.editingId = null;
+    if (!document.querySelector('.tb-modal-layer, .tb-reader-layer')) {
+      document.body.style.overflow = '';
+    }
   }
 
   function openCatalogModal(initialCat = 'all') {
@@ -209,8 +216,12 @@
     layer.innerHTML = `
       <div class="aff-modal-card" role="dialog" aria-modal="true" aria-label="Katalog Affiliate">
         <div class="aff-modal-head">
-          <div>
-            <h3>Affiliate</h3>
+          <div class="aff-modal-head-lead">
+            <span class="aff-modal-ico" aria-hidden="true">🛍️</span>
+            <div class="aff-modal-head-title">
+              <h3>Affiliate</h3>
+              <small data-aff-sub>Rekomendasi perlengkapan FK &amp; Koas</small>
+            </div>
           </div>
           <div class="aff-modal-head-acts">
             ${isAdmin() ? '<button type="button" class="aff-head-btn" data-aff-switch-admin>⚙️ Kelola</button>' : ''}
@@ -218,18 +229,27 @@
           </div>
         </div>
         <div class="aff-cat-tabs" data-aff-cats></div>
-        <div class="aff-catalog-grid" data-aff-grid></div>
+        <div class="aff-catalog-scroll">
+          <div class="aff-catalog-grid" data-aff-grid></div>
+        </div>
         <p class="aff-disclosure">ℹ️ Link affiliate resmi Shopee &amp; Tokopedia — pembelian melalui link ini tidak menambah harga bagi kamu dan membantu biaya server CLINED.</p>
       </div>`;
     document.body.appendChild(layer);
+    document.body.style.overflow = 'hidden';
     S.modalEl = layer;
 
     const renderCatalogBody = () => {
       const tabsEl = layer.querySelector('[data-aff-cats]');
       const gridEl = layer.querySelector('[data-aff-grid]');
+      const subEl = layer.querySelector('[data-aff-sub]');
       if (!tabsEl || !gridEl) return;
       tabsEl.innerHTML = CATS.map(c => `<button type="button" class="aff-cat-tab${S.activeCat === c.id ? ' active' : ''}" data-aff-cat="${c.id}">${c.ico} ${c.label}</button>`).join('');
       const filtered = S.activeCat === 'all' ? S.products : S.products.filter(p => p.category === S.activeCat);
+      if (subEl) {
+        subEl.textContent = filtered.length > 0
+          ? `${filtered.length} perlengkapan rekomendasi anak FK`
+          : 'Rekomendasi perlengkapan FK & Koas';
+      }
       if (!filtered.length) {
         gridEl.innerHTML = '<div class="aff-empty-cat">Belum ada produk di kategori ini.</div>';
         return;
@@ -239,10 +259,16 @@
         return `<article class="aff-full-card">
           ${mediaHtml(p, pm)}
           <div class="aff-mini-body">
+            <div class="aff-card-tags">
+              <span class="aff-plat ${pm.cls}">${esc(pm.label)}</span>
+              ${p.badge ? `<span class="aff-badge-pill">${esc(p.badge)}</span>` : ''}
+            </div>
             <h4>${esc(p.title)}</h4>
             ${p.subtitle ? `<p class="aff-full-desc">${esc(p.subtitle)}</p>` : ''}
-            ${p.priceLabel ? `<div class="aff-price">${esc(p.priceLabel)}</div>` : ''}
-            <a class="aff-buy-btn ${pm.cls}" href="${esc(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-click="${esc(p.id)}">${esc(pm.cta)}</a>
+            <div class="aff-card-foot">
+              ${p.priceLabel ? `<div class="aff-price">${esc(p.priceLabel)}</div>` : ''}
+              <a class="aff-buy-btn ${pm.cls}" href="${esc(p.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" data-aff-click="${esc(p.id)}">${esc(pm.cta)}</a>
+            </div>
           </div>
         </article>`;
       }).join('');
@@ -271,9 +297,12 @@
     layer.innerHTML = `
       <div class="aff-modal-card aff-admin-card" role="dialog" aria-modal="true" aria-label="Kelola Produk Affiliate">
         <div class="aff-modal-head">
-          <div>
-            <h3>⚙️ Kelola Produk Affiliate FK</h3>
-            <small>Tempel link Shopee Affiliate / Tokopedia Affiliate — otomatis terdeteksi &amp; tampil di Beranda</small>
+          <div class="aff-modal-head-lead">
+            <span class="aff-modal-ico is-sky" aria-hidden="true">⚙️</span>
+            <div class="aff-modal-head-title">
+              <h3>Kelola Produk Affiliate</h3>
+              <small>Tempel link Shopee / Tokopedia — otomatis tampil rapi di Beranda</small>
+            </div>
           </div>
           <div class="aff-modal-head-acts">
             <button type="button" class="aff-head-btn" data-aff-switch-catalog>👀 Pratinjau</button>
@@ -346,6 +375,7 @@
         </div>
       </div>`;
     document.body.appendChild(layer);
+    document.body.style.overflow = 'hidden';
     S.modalEl = layer;
 
     const form = layer.querySelector('[data-aff-form]');
