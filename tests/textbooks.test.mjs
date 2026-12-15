@@ -857,5 +857,52 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   const lblMap = H.buildPageLabelMap(['Cover', 'i', 'ii', '1', '2', '3']);
   assert.deepEqual(Array.from(lblMap.get('1')), [4]);
   assert.deepEqual(Array.from(lblMap.get('ii')), [3]);
+
+  // 8. 3-column CLINED Indeks Cepat layout ("Indeks Lengkap 175 Halaman Materi + Bonus")
+  assert.equal(H.isTocHeadingText('Indeks Lengkap 175 Halaman Materi + Bonus'), true);
+  assert.equal(H.isTocHeadingText('CLINED INDEKS CEPAT'), true);
+  const make3Col = (str, x, yTop, w, fontH = 7) => ({
+    str,
+    width: w,
+    height: fontH,
+    transform: [fontH, 0, 0, fontH, x, 850 - yTop]
+  });
+  const threeColItems = [
+    make3Col('CLINED INDEKS CEPAT', 40, 45, 90, 9),
+    make3Col('Indeks Lengkap 175 Halaman Materi + Bonus', 175, 50, 260, 15),
+    // Column 1 (x: 34..204)
+    make3Col('01. IPD', 34, 120, 40, 8),
+    make3Col('Evaluasi & Skor Perdarahan GI Akut', 34, 134, 140, 6.8), make3Col('8', 198, 134, 6, 6.8),
+    make3Col('PSCA Non-Variseal (Ulkus Peptikum)', 34, 146, 145, 6.8), make3Col('9', 198, 146, 6, 6.8),
+    make3Col('PSCA Variseal (Varises Gastroesofageal)', 34, 158, 150, 6.8), make3Col('10', 194, 158, 10, 6.8),
+    make3Col('Pankreatitis Akut', 34, 170, 80, 6.8), make3Col('13', 194, 170, 10, 6.8),
+    make3Col('Acute Kidney Injury (AKI)', 34, 182, 100, 6.8), make3Col('16', 194, 182, 10, 6.8),
+    // Column 2 (x: 216..386)
+    make3Col('04. ANESTESI', 216, 120, 62, 8),
+    make3Col('Manajemen Airway Dasar & Terapi Oksigen', 216, 134, 152, 6.8), make3Col('87', 376, 134, 10, 6.8),
+    make3Col('Intubasi Endotrakeal & Protokol RSI (7P)', 216, 146, 152, 6.8), make3Col('88', 376, 146, 10, 6.8),
+    make3Col('Perawakan Pendek (Short Stature): Baca K...', 216, 158, 157, 6.8), make3Col('89', 376, 158, 10, 6.8),
+    make3Col('Gagal Napas Akut & Ventilasi Mekanik ARDS', 216, 170, 154, 6.8), make3Col('90', 376, 170, 10, 6.8),
+    make3Col('Manajemen COVID-19 Kritis ICU & Post-COVID', 216, 182, 154, 6.8), make3Col('94', 376, 182, 10, 6.8),
+    // Column 3 (x: 398..568)
+    make3Col('10. NEUROLOGI', 398, 120, 68, 8),
+    make3Col('Ensefalopati Hepatikum', 398, 134, 110, 6.8), make3Col('145', 553, 134, 15, 6.8),
+    make3Col('Ensefalopati Uremikum', 398, 146, 105, 6.8), make3Col('146', 553, 146, 15, 6.8),
+    make3Col('Ensefalopati Wernicke - Korsakoff', 398, 158, 135, 6.8), make3Col('147', 553, 158, 15, 6.8),
+    make3Col('Guillain-Barre Syndrome (GBS), Polineuropati...', 398, 170, 152, 6.8), make3Col('169', 553, 170, 15, 6.8),
+    make3Col('Master Antimikroba: Target Kerja & Kehamilan', 398, 182, 152, 6.8), make3Col('190', 553, 182, 15, 6.8)
+  ];
+  const threeRes = H.parseTocFromTextItems(threeColItems, { width: 600, height: 850 }, null, 200);
+  assert.equal(threeRes.entries.length, 15, `Expected all 15 entries across 3 columns, got ${threeRes.entries.length}`);
+  assert.deepEqual(
+    Array.from(threeRes.entries.map(e => e.printedPage)),
+    [8, 9, 10, 13, 16, 87, 88, 89, 90, 94, 145, 146, 147, 169, 190]
+  );
+  assert.equal(threeRes.entries[0].sectionTitle, '01. IPD');
+  assert.equal(threeRes.entries[5].sectionTitle, '04. ANESTESI');
+  assert.equal(threeRes.entries[10].sectionTitle, '10. NEUROLOGI');
+  // Verify clean non-overlapping column bounding boxes
+  assert.ok(threeRes.entries[0].leftPct + threeRes.entries[0].widthPct < threeRes.entries[5].leftPct);
+  assert.ok(threeRes.entries[5].leftPct + threeRes.entries[5].widthPct < threeRes.entries[10].leftPct);
 });
 
