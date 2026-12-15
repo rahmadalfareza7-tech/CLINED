@@ -59,6 +59,7 @@
     'clined_sm2_v1',
     'clined_notes_v1',
     'clined_tb_reader_v1',
+    'clined_tb_fc_v1',
     'clined_diamonds_v1',
   ]);
 
@@ -858,6 +859,25 @@
         const mergedStr = JSON.stringify(merged);
         const dirty = mergedStr !== JSON.stringify({ pages: sPages, bookmarks: sBms });
         return { value: mergedStr, dirty };
+      }
+      if (key === 'clined_tb_fc_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const VALID_STATUS = new Set(['again', 'hard', 'mastered']);
+        const merged = {};
+        for (const did of [...new Set([...Object.keys(srv), ...Object.keys(loc)])].slice(0, 100)) {
+          const lDeck = (loc[did] && typeof loc[did] === 'object' && !Array.isArray(loc[did])) ? loc[did] : {};
+          const sDeck = (srv[did] && typeof srv[did] === 'object' && !Array.isArray(srv[did])) ? srv[did] : {};
+          const outDeck = {};
+          for (const cid of [...new Set([...Object.keys(sDeck), ...Object.keys(lDeck)])].slice(0, 2000)) {
+            const le = (lDeck[cid] && typeof lDeck[cid] === 'object') ? lDeck[cid] : null;
+            const se = (sDeck[cid] && typeof sDeck[cid] === 'object') ? sDeck[cid] : null;
+            const pick = (le && se) ? ((Number(le.at) || 0) >= (Number(se.at) || 0) ? le : se) : (le || se);
+            if (!pick || !VALID_STATUS.has(String(pick.status || ''))) continue;
+            outDeck[cid] = { status: String(pick.status), at: Math.max(0, Math.trunc(Number(pick.at) || 0)) };
+          }
+          if (Object.keys(outDeck).length) merged[did] = outDeck;
+        }
+        const mergedStr = JSON.stringify(merged);
+        return { value: mergedStr, dirty: mergedStr !== JSON.stringify(srv) };
       }
       if (key === 'gaster_v8_wrong_stats' && Array.isArray(loc) && Array.isArray(srv)) {
         const byId = new Map(); let changed = false;

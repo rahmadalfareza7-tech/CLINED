@@ -1,4 +1,4 @@
-const SW_VERSION = 'v290-pdf-bookmarks-sync';
+const SW_VERSION = 'v291-paid-flashcards-blok';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

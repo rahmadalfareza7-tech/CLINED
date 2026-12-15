@@ -41,11 +41,12 @@ EOF
   fi
 fi
 
-echo "==> [4/6] Optimasi Fast Web View (Linearize) PDF textbook agar halaman terbuka instan..."
+echo "==> [4/6] Optimasi Fast Web View (Linearize) PDF textbook & seed deck flashcard blok..."
 if ! command -v qpdf >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
   DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null 2>&1 && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qpdf >/dev/null 2>&1 || true
 fi
 node tools/optimize-textbook-pdfs.mjs || true
+node tools/seed-flashcard-decks.mjs || true
 
 echo "==> [5/6] Restart layanan CLINED..."
 restarted=0

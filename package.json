@@ -13,6 +13,7 @@
     "validate:banks": "node tools/validate-banks.mjs",
     "build:bundles": "node tools/build-bundles.mjs",
     "optimize:pdfs": "node tools/optimize-textbook-pdfs.mjs",
+    "seed:flashcards": "node tools/seed-flashcard-decks.mjs",
     "deploy": "bash deploy.sh",
     "check:syntax": "node tools/check-quality.mjs --syntax",
     "check:css": "node tools/check-quality.mjs --css",

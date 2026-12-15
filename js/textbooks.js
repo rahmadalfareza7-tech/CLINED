@@ -5,6 +5,7 @@
   const CATS = [
     { id: 'all', label: 'Semua', ico: '✨' },
     { id: 'catatan_blok', label: 'Catatan Blok', ico: '📝' },
+    { id: 'flashcard_blok', label: 'Flashcard Blok', ico: '🃏' },
     { id: 'kedokteran_dasar', label: 'Kedokteran Dasar', ico: '🧬' },
     { id: 'klinik', label: 'Klinik', ico: '🩺' },
     { id: 'osce_ukmppd', label: 'OSCE & UKMPPD', ico: '📋' },
@@ -56,6 +57,7 @@
     editingBookId: null,
     editingPlanId: null,
     prefillBlockCode: '',
+    prefillCategory: '',
     showBookForm: false,
     showPlanForm: false,
     showGrantForm: false,
@@ -228,10 +230,20 @@
     refreshActiveBlockBanner();
   }
 
-  function booksForBlock(blockCode) {
+  function isFlashcardProduct(b) {
+    return Boolean(b && (b.category === 'flashcard_blok' || (b.hasDeck && !b.hasPdf)));
+  }
+
+  function booksForBlock(blockCode, { onlyFlashcards = false, onlyEbooks = false } = {}) {
     const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!norm) return [];
-    return S.textbooks.filter(b => String(b.blockCode || '').trim().toUpperCase() === norm);
+    return S.textbooks.filter(b => {
+      if (String(b.blockCode || '').trim().toUpperCase() !== norm) return false;
+      const isFc = isFlashcardProduct(b);
+      if (onlyFlashcards) return isFc;
+      if (onlyEbooks) return !isFc;
+      return true;
+    });
   }
 
   function renderBlockEbookBanner(pageId) {
@@ -256,7 +268,7 @@
       }
     }
 
-    const list = booksForBlock(blockCode);
+    const list = booksForBlock(blockCode, { onlyEbooks: true });
     const unlockedList = list.filter(b => b.unlocked);
     const lockedList = list.filter(b => !b.unlocked);
     let subText = 'Lihat koleksi Ebook & Textbook Kedokteran';
@@ -289,6 +301,52 @@
       pillText = '+ TAMBAH';
     }
 
+    // Companion Paid Flashcard Deck banner for this BLOK
+    const fcList = booksForBlock(blockCode, { onlyFlashcards: true });
+    let fcBannerHtml = '';
+    if (fcList.length > 0 || isAdmin()) {
+      const fcUnlocked = fcList.filter(b => b.unlocked);
+      const fcLocked = fcList.filter(b => !b.unlocked);
+      let fcSub = 'Belum ada deck flashcard blok ini · Ketuk untuk tambah & jual';
+      let fcPill = '+ TAMBAH';
+      let fcOpen = false;
+      if (fcList.length === 1) {
+        const d = fcList[0];
+        const cardLbl = d.deckCardCount > 0 ? `${d.deckCardCount} kartu` : 'Active Recall';
+        if (d.unlocked) {
+          fcOpen = true;
+          const m = getDeckMasteredCount(d.id);
+          fcSub = `${d.title} · ${cardLbl}${m > 0 ? ` · Hafal ${m}/${d.deckCardCount || '?'}` : ' · Ketuk untuk latihan'}`;
+          fcPill = 'LATIHAN ✓';
+        } else {
+          fcSub = `${d.title} · ${cardLbl}${d.deckPreviewCount > 0 ? ` · Coba ${d.deckPreviewCount} kartu gratis` : ''}`;
+          fcPill = d.priceIdr > 0 ? fmtRp(d.priceIdr) : 'BELI';
+        }
+      } else if (fcList.length > 1) {
+        if (fcLocked.length === 0) {
+          fcOpen = true;
+          fcSub = `${fcList.length} Deck Flashcard terbuka · Ketuk untuk latihan`;
+          fcPill = 'LATIHAN ✓';
+        } else {
+          const minPrice = Math.min(...fcLocked.map(b => b.priceIdr).filter(p => p > 0));
+          fcSub = `${fcList.length} Deck Flashcard${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
+          fcPill = fcUnlocked.length ? `${fcUnlocked.length}/${fcList.length} BUKA` : 'BELI';
+        }
+      }
+      fcBannerHtml = `
+        <button type="button" class="block-ebook-banner block-fc-banner ${fcOpen ? 'is-unlocked' : ''}" data-open-block-fc="${esc(blockCode)}" aria-label="Buka Flashcard Blok ${esc(blockCode)}">
+          <span class="home-tb-lead">
+            <span class="home-tb-ico" aria-hidden="true">🃏</span>
+            <span class="home-tb-txt">
+              <b>FLASHCARD BLOK ${esc(blockCode)}</b>
+              <small>${esc(fcSub)}</small>
+            </span>
+          </span>
+          <span class="home-tb-pill ${fcOpen ? 'is-active' : ''}">${esc(fcPill)}</span>
+        </button>
+      `;
+    }
+
     host.innerHTML = `
       <button type="button" class="block-ebook-banner ${isUnlocked ? 'is-unlocked' : ''}" data-open-block-ebook="${esc(blockCode)}" aria-label="Buka Ebook Catatan Blok ${esc(blockCode)}">
         <span class="home-tb-lead">
@@ -300,6 +358,64 @@
         </span>
         <span class="home-tb-pill ${isUnlocked ? 'is-active' : ''}">${esc(pillText)}</span>
       </button>
+      ${fcBannerHtml}
+    `;
+  }
+
+  function renderUpiPaidFlashcards() {
+    const upiPage = document.getElementById('upiPage');
+    if (!upiPage) return;
+    const fcDecks = S.textbooks.filter(b => isFlashcardProduct(b));
+    let host = upiPage.querySelector('[data-upi-paid-fc-host]');
+    if (!fcDecks.length && !isAdmin()) {
+      if (host) host.remove();
+      return;
+    }
+    if (!host) {
+      host = document.createElement('section');
+      host.className = 'card tb-upi-fc-section';
+      host.setAttribute('data-upi-paid-fc-host', '1');
+      const selector = upiPage.querySelector('.upi-block-selector');
+      if (selector && selector.parentElement === upiPage) upiPage.insertBefore(host, selector);
+      else upiPage.appendChild(host);
+    }
+    const itemsHtml = fcDecks.length
+      ? `<div class="tb-upi-fc-grid">${fcDecks.map(d => {
+          const mastered = d.unlocked ? getDeckMasteredCount(d.id) : 0;
+          const pct = d.deckCardCount > 0 ? Math.min(100, Math.round((mastered / d.deckCardCount) * 100)) : 0;
+          const actHtml = d.unlocked
+            ? (d.hasDeck
+                ? `<button type="button" class="tb-act tb-main tb-sm" data-upi-fc-play="${esc(d.id)}"><span class="tb-nowrap">🃏 Mulai Latihan</span></button>`
+                : `<button type="button" class="tb-act tb-sm" disabled><span class="tb-nowrap">Deck segera</span></button>`)
+            : `<div class="tb-upi-fc-btns">
+                ${d.hasDeck && d.deckPreviewCount > 0 ? `<button type="button" class="tb-act tb-sm" data-upi-fc-preview="${esc(d.id)}"><span class="tb-nowrap">👀 Coba ${d.deckPreviewCount} Kartu</span></button>` : ''}
+                <button type="button" class="tb-act tb-buy tb-sm" data-upi-fc-buy="${esc(d.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(d.priceIdr))}</span></button>
+              </div>`;
+          return `<article class="tb-upi-fc-card ${d.unlocked ? 'is-unlocked' : ''}">
+            <div class="tb-upi-fc-top">
+              <div class="tb-upi-fc-badges">
+                ${d.blockCode ? `<span class="tb-block-tag">BLOK ${esc(d.blockCode)}</span>` : ''}
+                <span class="tb-book-cat-pill">🃏 ${d.deckCardCount || d.pageCount || 0} Kartu</span>
+              </div>
+              <span class="tb-upi-fc-price ${d.unlocked ? 'is-open' : ''}">${d.unlocked ? (d.priceIdr === 0 ? 'Gratis' : 'Terbuka ✓') : esc(fmtRp(d.priceIdr))}</span>
+            </div>
+            <h4>${esc(d.title)}</h4>
+            ${d.description ? `<p>${esc(d.description)}</p>` : ''}
+            ${d.unlocked && d.deckCardCount > 0 ? `<div class="tb-upi-fc-prog"><span>Progres Hafalan: <b>${mastered}/${d.deckCardCount}</b> (${pct}%)</span><div class="tb-upi-fc-bar"><i style="width:${pct}%"></i></div></div>` : ''}
+            <div class="tb-upi-fc-foot">${actHtml}</div>
+          </article>`;
+        }).join('')}</div>`
+      : `<div class="tb-upi-fc-empty">Belum ada deck Flashcard Blok berbayar. <button type="button" class="tb-act tb-main tb-sm" data-upi-fc-admin><span class="tb-nowrap">＋ Tambah Flashcard Blok</span></button></div>`;
+
+    host.innerHTML = `
+      <div class="tb-upi-fc-head">
+        <div>
+          <div class="section-title">🃏 Flashcard Active Recall per Blok (PRO)</div>
+          <p class="upi-review-copy">Kartu kurasi UAB &amp; RPS lengkap filter departemen, mode balik kartu, dan sinkronisasi hafalan.</p>
+        </div>
+        ${isAdmin() ? '<button type="button" class="tb-act tb-sm" data-upi-fc-admin><span class="tb-nowrap">⚙️ Kelola</span></button>' : ''}
+      </div>
+      ${itemsHtml}
     `;
   }
 
@@ -308,6 +424,7 @@
     if (active && BLOCK_PAGE_MAP[active.id]) {
       renderBlockEbookBanner(active.id);
     }
+    renderUpiPaidFlashcards();
   }
 
   async function openForBlock(blockCode) {
@@ -318,16 +435,35 @@
     }
     loadPdfJs().catch(() => {});
     if (!S.catalogLoaded) await loadCatalog(true);
-    const list = booksForBlock(norm);
+    const list = booksForBlock(norm, { onlyEbooks: true });
     if (list.length === 1 && list[0].unlocked && list[0].hasPdf) {
       openReaderModal(list[0]);
       return;
     }
     if (list.length === 0 && isAdmin()) {
-      openAdminModal('books', { prefillBlockCode: norm });
+      openAdminModal('books', { prefillBlockCode: norm, prefillCategory: 'catatan_blok' });
       return;
     }
-    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '' });
+    openLibraryModal('books', { blockCode: booksForBlock(norm).length > 0 ? norm : '' });
+  }
+
+  async function openFlashcardsForBlock(blockCode) {
+    const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (!currentUser()) {
+      toast('Silakan masuk terlebih dahulu untuk membuka Flashcard Blok.', true);
+      return;
+    }
+    if (!S.catalogLoaded) await loadCatalog(true);
+    const list = booksForBlock(norm, { onlyFlashcards: true });
+    if (list.length === 1 && list[0].unlocked && list[0].hasDeck) {
+      openFlashcardModal(list[0]);
+      return;
+    }
+    if (list.length === 0 && isAdmin()) {
+      openAdminModal('books', { prefillBlockCode: norm, prefillCategory: 'flashcard_blok' });
+      return;
+    }
+    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '', category: 'flashcard_blok' });
   }
 
   async function loadCatalog(force = false) {
@@ -3481,6 +3617,523 @@
     }
   }
 
+  // ── Paid Active Recall Flashcard Player (Cross-Device Synced: clined_tb_fc_v1) ──
+
+  const FC_PROGRESS_KEY = 'clined_tb_fc_v1';
+
+  function readFcProgress() {
+    try {
+      const raw = localStorage.getItem(FC_PROGRESS_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeFcProgress(data) {
+    try { localStorage.setItem(FC_PROGRESS_KEY, JSON.stringify(data || {})); } catch {}
+  }
+
+  function getDeckCardStatuses(deckId) {
+    if (!deckId) return {};
+    const all = readFcProgress();
+    const d = all[deckId];
+    return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+  }
+
+  function getDeckMasteredCount(deckId) {
+    const map = getDeckCardStatuses(deckId);
+    let n = 0;
+    for (const v of Object.values(map)) {
+      if (v && v.status === 'mastered') n++;
+    }
+    return n;
+  }
+
+  function setDeckCardStatus(deckId, cardIndex, status) {
+    if (!deckId || !cardIndex) return;
+    const all = readFcProgress();
+    if (!all[deckId] || typeof all[deckId] !== 'object' || Array.isArray(all[deckId])) all[deckId] = {};
+    all[deckId][String(cardIndex)] = { status, at: Date.now() };
+    writeFcProgress(all);
+    refreshActiveBlockBanner();
+  }
+
+  function resetDeckProgress(deckId) {
+    if (!deckId) return;
+    const all = readFcProgress();
+    const cur = all[deckId];
+    if (!cur || typeof cur !== 'object') return;
+    const now = Date.now();
+    for (const k of Object.keys(cur)) {
+      cur[k] = { status: 'again', at: now };
+    }
+    writeFcProgress(all);
+    refreshActiveBlockBanner();
+  }
+
+  async function openFlashcardModal(book, { preview = false } = {}) {
+    if (!book || !book.id) return;
+    const isPreview = Boolean(preview);
+    if (!book.hasDeck) {
+      toast('Deck flashcard untuk blok ini belum diunggah.', true);
+      return;
+    }
+    if (S.readerEl) closeReader();
+
+    const u = currentUser() || {};
+    const canBuyFromPreview = isPreview && !book.unlocked && book.priceIdr > 0;
+
+    const layer = document.createElement('div');
+    layer.className = 'tb-reader-layer tb-fc-layer';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-modal', 'true');
+    layer.setAttribute('aria-label', `${isPreview ? 'Preview ' : ''}Flashcard ${book.title}`);
+    layer.innerHTML = `
+      <div class="tb-fc-head">
+        <div class="tb-reader-bar">
+          <div class="tb-reader-title-wrap">
+            <button type="button" class="tb-r-btn" data-tbfc-close aria-label="Tutup flashcard"><span class="tb-nowrap">←<span class="tb-r-close-lbl"> Tutup</span></span></button>
+            ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
+            <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
+          </div>
+          <div class="tb-reader-controls">
+            ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbfc-buy><span class="tb-nowrap">🔓 Beli ${esc(fmtRp(book.priceIdr))}</span></button>` : ''}
+            <span class="tb-fc-stat-pill" data-tbfc-stat>…</span>
+            ${!isPreview ? '<button type="button" class="tb-r-btn" data-tbfc-shuffle aria-label="Acak urutan kartu" title="Acak kartu">🔀</button>' : ''}
+            ${!isPreview ? '<button type="button" class="tb-r-btn" data-tbfc-reset aria-label="Ulangi progres hafalan" title="Reset progres">↺</button>' : ''}
+          </div>
+        </div>
+        <div class="tb-fc-filterbar" data-tbfc-filters hidden>
+          <select class="tb-fc-dept-sel" data-tbfc-dept aria-label="Filter departemen"></select>
+          <div class="tb-fc-modes" data-tbfc-modes>
+            <button type="button" class="tb-fc-mode-btn is-active" data-tbfc-mode="all">Semua</button>
+            <button type="button" class="tb-fc-mode-btn" data-tbfc-mode="unmastered">Belum Hafal</button>
+            <button type="button" class="tb-fc-mode-btn" data-tbfc-mode="again">Ulangi</button>
+            <button type="button" class="tb-fc-mode-btn" data-tbfc-mode="mastered">Hafal</button>
+          </div>
+        </div>
+        <div class="tb-fc-prog-track"><div class="tb-fc-prog-fill" data-tbfc-prog></div></div>
+      </div>
+      <div class="tb-fc-stage" data-tbfc-stage>
+        <div class="tb-reader-loading" data-tbfc-loading>
+          <div class="tb-spinner" aria-hidden="true"></div>
+          <div>${isPreview ? 'Memuat preview flashcard…' : 'Memuat deck flashcard…'}</div>
+          <small>Ketuk kartu atau tekan Spasi untuk melihat jawaban</small>
+        </div>
+        <div class="tb-fc-arena" data-tbfc-arena hidden></div>
+      </div>
+      <div class="tb-fc-dock" data-tbfc-dock hidden></div>
+      <div class="tb-privacy-shield" data-tbfc-shield hidden>
+        <div class="tb-privacy-box">
+          <span class="tb-privacy-ico" aria-hidden="true">🔒</span>
+          <strong data-tbfc-shield-title>Layar Dilindungi</strong>
+          <p data-tbfc-shield-msg>Flashcard berbayar ini dilindungi khusus akun @${esc(u.username || 'clined')}.</p>
+          <button type="button" class="tb-act tb-main tb-sm" data-tbfc-resume hidden><span class="tb-nowrap">Lanjutkan Belajar</span></button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(layer);
+    document.body.style.overflow = 'hidden';
+    S.readerEl = layer;
+
+    const loadingEl = layer.querySelector('[data-tbfc-loading]');
+    const arenaEl = layer.querySelector('[data-tbfc-arena]');
+    const dockEl = layer.querySelector('[data-tbfc-dock]');
+    const filtersEl = layer.querySelector('[data-tbfc-filters]');
+    const deptSel = layer.querySelector('[data-tbfc-dept]');
+    const modesEl = layer.querySelector('[data-tbfc-modes]');
+    const statEl = layer.querySelector('[data-tbfc-stat]');
+    const progFillEl = layer.querySelector('[data-tbfc-prog]');
+    const shuffleBtn = layer.querySelector('[data-tbfc-shuffle]');
+    const shieldEl = layer.querySelector('[data-tbfc-shield]');
+    const shieldTitleEl = layer.querySelector('[data-tbfc-shield-title]');
+    const shieldMsgEl = layer.querySelector('[data-tbfc-shield-msg]');
+    const resumeBtn = layer.querySelector('[data-tbfc-resume]');
+
+    let destroyed = false;
+    let deckData = null;
+    let allCards = [];
+    let viewCards = [];
+    let curIdx = 0;
+    let flipped = false;
+    let atPreviewGate = false;
+    let activeDept = 'all';
+    let activeMode = 'all';
+    let shuffled = false;
+    let shieldManualLock = false;
+    let shieldLockedUntil = 0;
+    let shieldTimer = null;
+    const isDesktopPointer = Boolean(window.matchMedia?.('(pointer: fine)')?.matches);
+
+    function showShield({ locked = false, title = 'Layar Dilindungi', message = '' } = {}) {
+      if (destroyed) return;
+      layer.classList.add('is-shielded');
+      shieldEl.hidden = false;
+      shieldTitleEl.textContent = title;
+      shieldMsgEl.textContent = message || `Flashcard ini dilindungi khusus akun @${u.username || 'clined'}.`;
+      if (locked) {
+        shieldManualLock = true;
+        shieldLockedUntil = Date.now() + 1500;
+        resumeBtn.hidden = false;
+        resumeBtn.disabled = true;
+        clearTimeout(shieldTimer);
+        shieldTimer = setTimeout(() => { if (!destroyed) resumeBtn.disabled = false; }, 1500);
+      } else if (!shieldManualLock) {
+        resumeBtn.hidden = true;
+      }
+    }
+
+    function hideShield(force = false) {
+      if (destroyed) return;
+      if (!force && shieldManualLock) return;
+      if (force && Date.now() < shieldLockedUntil) return;
+      shieldManualLock = false;
+      layer.classList.remove('is-shielded');
+      shieldEl.hidden = true;
+      resumeBtn.hidden = true;
+    }
+
+    function computeFilteredCards(keepIndex = false) {
+      const statuses = isPreview ? {} : getDeckCardStatuses(book.id);
+      const prevCard = keepIndex ? viewCards[curIdx] : null;
+      let list = allCards.filter(c => {
+        if (!isPreview && activeDept !== 'all' && c.dept !== activeDept) return false;
+        if (!isPreview && activeMode !== 'all') {
+          const st = statuses[String(c.index)]?.status || '';
+          if (activeMode === 'mastered' && st !== 'mastered') return false;
+          if (activeMode === 'again' && st !== 'again' && st !== 'hard') return false;
+          if (activeMode === 'unmastered' && st === 'mastered') return false;
+        }
+        return true;
+      });
+      if (shuffled) {
+        list = [...list];
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+      viewCards = list;
+      if (prevCard) {
+        const nextPos = viewCards.findIndex(c => c.index === prevCard.index);
+        curIdx = nextPos >= 0 ? nextPos : 0;
+      } else {
+        curIdx = 0;
+      }
+      flipped = false;
+      atPreviewGate = false;
+    }
+
+    function updateHeaderStats() {
+      if (!deckData) return;
+      if (isPreview) {
+        statEl.textContent = `Preview ${Math.min(curIdx + 1, viewCards.length)} / ${viewCards.length} (${deckData.totalCards} total)`;
+      } else {
+        const mastered = getDeckMasteredCount(book.id);
+        statEl.textContent = `✓ ${mastered}/${allCards.length} Hafal`;
+      }
+      const pct = viewCards.length
+        ? (atPreviewGate ? 100 : Math.min(100, Math.round(((curIdx + 1) / viewCards.length) * 100)))
+        : 0;
+      if (progFillEl) progFillEl.style.width = `${pct}%`;
+    }
+
+    function renderCard() {
+      if (destroyed || !deckData) return;
+      updateHeaderStats();
+
+      if (atPreviewGate) {
+        arenaEl.innerHTML = `
+          <div class="tb-fc-gate">
+            <span class="tb-fc-gate-ico" aria-hidden="true">🔒</span>
+            <strong>Akhir Preview (${viewCards.length} dari ${deckData.totalCards} Kartu)</strong>
+            <p>Buka seluruh <b>${deckData.totalCards} kartu Active Recall</b> lengkap filter ${deckData.departments?.length || 1} departemen &amp; sinkronisasi progres hafalan antar-perangkat.</p>
+            <div class="tb-preview-end-acts">
+              ${book.priceIdr > 0 ? `<button type="button" class="tb-act tb-main" data-tbfc-buy><span class="tb-nowrap">🔓 Beli Full ${esc(fmtRp(book.priceIdr))}</span></button>` : ''}
+              <button type="button" class="tb-r-btn" data-tbfc-restart-preview><span class="tb-nowrap">↺ Ulangi Preview</span></button>
+              <button type="button" class="tb-r-btn" data-tbfc-see-plans><span class="tb-nowrap">✨ Paket Semua Akses</span></button>
+            </div>
+          </div>
+        `;
+        dockEl.innerHTML = '';
+        dockEl.hidden = true;
+        return;
+      }
+
+      if (!viewCards.length) {
+        arenaEl.innerHTML = `
+          <div class="tb-fc-empty">
+            <strong>🎉 Tidak ada kartu di filter ini</strong>
+            <p>${activeMode === 'unmastered' || activeMode === 'again'
+              ? 'Semua kartu pada filter ini sudah kamu kuasai! Ganti filter ke "Semua" atau pilih departemen lain.'
+              : 'Belum ada kartu yang cocok dengan filter aktif.'}</p>
+            <button type="button" class="tb-act tb-main tb-sm" data-tbfc-clear-filter><span class="tb-nowrap">Tampilkan Semua Kartu</span></button>
+          </div>
+        `;
+        dockEl.innerHTML = '';
+        dockEl.hidden = true;
+        return;
+      }
+
+      const card = viewCards[curIdx];
+      const statuses = isPreview ? {} : getDeckCardStatuses(book.id);
+      const st = statuses[String(card.index)]?.status || '';
+      const statusBadge = st === 'mastered'
+        ? '<span class="tb-fc-badge is-mastered">✓ Hafal</span>'
+        : (st === 'hard'
+            ? '<span class="tb-fc-badge is-hard">🤔 Ragu</span>'
+            : (st === 'again' ? '<span class="tb-fc-badge is-again">🔁 Ulangi</span>' : ''));
+
+      arenaEl.innerHTML = `
+        <div class="tb-fc-meta-row">
+          <span class="tb-fc-counter">Kartu ${curIdx + 1} / ${viewCards.length}</span>
+          <div class="tb-fc-meta-right">
+            ${card.deptLabel ? `<span class="tb-fc-dept-chip">${esc(card.deptLabel)}</span>` : ''}
+            ${statusBadge}
+          </div>
+        </div>
+        <div class="tb-fc-card ${flipped ? 'is-flipped' : ''}" data-tbfc-card role="button" tabindex="0" aria-label="${flipped ? 'Sisi jawaban, ketuk untuk kembali ke soal' : 'Sisi soal, ketuk untuk lihat jawaban'}">
+          <div class="tb-fc-face ${flipped ? 'is-back' : 'is-front'}">
+            <div class="tb-fc-face-body">${flipped ? card.backHtml : card.frontHtml}</div>
+            <div class="tb-fc-face-hint">${flipped ? '💡 Jawaban · Nilai tingkat penguasaanmu di bawah' : '👆 Ketuk kartu atau tekan Spasi untuk lihat jawaban'}</div>
+          </div>
+        </div>
+      `;
+
+      dockEl.hidden = false;
+      if (!flipped) {
+        dockEl.innerHTML = `
+          <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-prev ${curIdx <= 0 ? 'disabled' : ''} aria-label="Kartu sebelumnya">‹</button>
+          <button type="button" class="tb-act tb-main tb-fc-flip-btn" data-tbfc-flip><span class="tb-nowrap">🔄 Lihat Jawaban</span></button>
+          <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-next aria-label="Kartu berikutnya">›</button>
+        `;
+      } else if (isPreview) {
+        const isLastPreview = curIdx >= viewCards.length - 1;
+        dockEl.innerHTML = `
+          <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-prev ${curIdx <= 0 ? 'disabled' : ''} aria-label="Kartu sebelumnya">‹</button>
+          <button type="button" class="tb-r-btn tb-fc-flip-btn" data-tbfc-flip><span class="tb-nowrap">↩ Soal</span></button>
+          <button type="button" class="tb-act tb-main tb-fc-flip-btn" data-tbfc-next><span class="tb-nowrap">${isLastPreview ? '🔓 Buka Semua' : 'Kartu Berikutnya ›'}</span></button>
+        `;
+      } else {
+        dockEl.innerHTML = `
+          <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-prev ${curIdx <= 0 ? 'disabled' : ''} aria-label="Kartu sebelumnya">‹</button>
+          <button type="button" class="tb-fc-rate is-again" data-tbfc-rate="again"><span class="tb-nowrap">🔁 Ulangi</span><small>1</small></button>
+          <button type="button" class="tb-fc-rate is-hard" data-tbfc-rate="hard"><span class="tb-nowrap">🤔 Ragu</span><small>2</small></button>
+          <button type="button" class="tb-fc-rate is-mastered" data-tbfc-rate="mastered"><span class="tb-nowrap">✅ Hafal</span><small>3</small></button>
+          <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-next ${curIdx >= viewCards.length - 1 ? 'disabled' : ''} aria-label="Kartu berikutnya">›</button>
+        `;
+      }
+    }
+
+    function goNext() {
+      if (!viewCards.length) return;
+      if (curIdx < viewCards.length - 1) {
+        curIdx++;
+        flipped = false;
+        renderCard();
+      } else if (isPreview && canBuyFromPreview) {
+        atPreviewGate = true;
+        renderCard();
+      } else {
+        toast('🎉 Selesai 1 putaran deck ini! Ketuk 🔀 Acak atau ganti filter untuk lanjut.');
+      }
+    }
+
+    function goPrev() {
+      if (atPreviewGate) {
+        atPreviewGate = false;
+        flipped = false;
+        renderCard();
+        return;
+      }
+      if (curIdx > 0) {
+        curIdx--;
+        flipped = false;
+        renderCard();
+      }
+    }
+
+    function rateCurrent(status) {
+      if (isPreview || !viewCards.length || atPreviewGate) return;
+      const card = viewCards[curIdx];
+      if (!card) return;
+      setDeckCardStatus(book.id, card.index, status);
+      if (status === 'again' && viewCards.length > 2) {
+        // Sisipkan kembali kartu yang perlu diulang 3 langkah ke depan dalam sesi ini
+        const insertAt = Math.min(viewCards.length, curIdx + 4);
+        viewCards.splice(insertAt, 0, card);
+      }
+      if (activeMode !== 'all') {
+        const prevIdx = curIdx;
+        computeFilteredCards(false);
+        curIdx = Math.min(prevIdx, Math.max(0, viewCards.length - 1));
+        renderCard();
+        return;
+      }
+      goNext();
+    }
+
+    const blockEv = e => e.preventDefault();
+    const onKeyDown = e => {
+      if (!S.readerEl) return;
+      const k = String(e.key || '').toLowerCase();
+      if (k === 'printscreen' || e.keyCode === 44 || (e.metaKey && e.shiftKey && ['3', '4', '5', '6'].includes(k)) || ((e.ctrlKey || e.metaKey) && ['p', 's', 'u'].includes(k))) {
+        e.preventDefault();
+        showShield({ locked: true, title: 'Tangkapan Layar Diblokir', message: `Screenshot & simpan dinonaktifkan pada flashcard berbayar (@${u.username || 'clined'}).` });
+        toast('⚠️ Screenshot & simpan dinonaktifkan pada flashcard berbayar.', true);
+        return;
+      }
+      if (e.key === 'Escape') { e.preventDefault(); closeReader(); return; }
+      if (document.activeElement === deptSel) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (atPreviewGate || !viewCards.length) return;
+        e.preventDefault();
+        flipped = !flipped;
+        renderCard();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrev();
+      } else if (flipped && !isPreview && (k === '1' || k === '2' || k === '3')) {
+        e.preventDefault();
+        rateCurrent(k === '1' ? 'again' : (k === '2' ? 'hard' : 'mastered'));
+      }
+    };
+    const onBlur = () => { if (isDesktopPointer) showShield({ locked: false }); };
+    const onVis = () => {
+      if (document.visibilityState !== 'visible') showShield({ locked: false });
+      else if (!isDesktopPointer || document.hasFocus()) hideShield(false);
+    };
+    const onFocus = () => { if (document.visibilityState === 'visible') hideShield(false); };
+    const onSync = () => { if (!destroyed && deckData) updateHeaderStats(); };
+
+    layer.addEventListener('contextmenu', blockEv);
+    layer.addEventListener('copy', blockEv);
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('clined:sync', onSync);
+    document.addEventListener('visibilitychange', onVis);
+    resumeBtn.addEventListener('click', () => hideShield(true));
+    shieldEl.addEventListener('click', () => { if (!shieldManualLock) hideShield(false); });
+
+    S.readerCleanup = () => {
+      destroyed = true;
+      clearTimeout(shieldTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('clined:sync', onSync);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+
+    deptSel?.addEventListener('change', () => {
+      activeDept = deptSel.value || 'all';
+      computeFilteredCards(false);
+      renderCard();
+    });
+
+    layer.addEventListener('click', async e => {
+      if (e.target.closest('[data-tbfc-close]')) { closeReader(); return; }
+      if (e.target.closest('[data-tbfc-buy]')) {
+        closeReader();
+        await startCheckout({ itemType: 'book', textbookId: book.id });
+        return;
+      }
+      if (e.target.closest('[data-tbfc-see-plans]')) {
+        closeReader();
+        openLibraryModal('books');
+        return;
+      }
+      if (e.target.closest('[data-tbfc-restart-preview]')) {
+        atPreviewGate = false;
+        curIdx = 0;
+        flipped = false;
+        renderCard();
+        return;
+      }
+      if (e.target.closest('[data-tbfc-clear-filter]')) {
+        activeDept = 'all';
+        activeMode = 'all';
+        if (deptSel) deptSel.value = 'all';
+        modesEl?.querySelectorAll('[data-tbfc-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.tbfcMode === 'all'));
+        computeFilteredCards(false);
+        renderCard();
+        return;
+      }
+      if (e.target.closest('[data-tbfc-shuffle]')) {
+        shuffled = !shuffled;
+        shuffleBtn?.classList.toggle('is-active', shuffled);
+        computeFilteredCards(false);
+        renderCard();
+        toast(shuffled ? '🔀 Urutan kartu diacak.' : 'Urutan kartu dikembalikan berurutan.');
+        return;
+      }
+      if (e.target.closest('[data-tbfc-reset]')) {
+        if (typeof window.confirm === 'function' && !window.confirm('Reset seluruh status hafalan untuk deck flashcard ini?')) return;
+        resetDeckProgress(book.id);
+        computeFilteredCards(false);
+        renderCard();
+        toast('Progres hafalan deck direset.');
+        return;
+      }
+      const modeBtn = e.target.closest('[data-tbfc-mode]');
+      if (modeBtn) {
+        activeMode = modeBtn.dataset.tbfcMode || 'all';
+        modesEl?.querySelectorAll('[data-tbfc-mode]').forEach(b => b.classList.toggle('is-active', b === modeBtn));
+        computeFilteredCards(false);
+        renderCard();
+        return;
+      }
+      if (e.target.closest('[data-tbfc-flip]') || e.target.closest('[data-tbfc-card]')) {
+        if (atPreviewGate || !viewCards.length) return;
+        flipped = !flipped;
+        renderCard();
+        return;
+      }
+      if (e.target.closest('[data-tbfc-prev]')) { goPrev(); return; }
+      if (e.target.closest('[data-tbfc-next]')) { goNext(); return; }
+      const rateBtn = e.target.closest('[data-tbfc-rate]');
+      if (rateBtn) { rateCurrent(rateBtn.dataset.tbfcRate); }
+    });
+
+    try {
+      const endpoint = `/api/textbooks/${encodeURIComponent(book.id)}/${isPreview ? 'deck-preview' : 'deck'}`;
+      const res = await api(endpoint);
+      if (destroyed) return;
+      deckData = res.deck;
+      allCards = Array.isArray(deckData?.cards) ? deckData.cards : [];
+      if (!allCards.length) throw new Error('Deck flashcard kosong.');
+
+      if (!isPreview && filtersEl) {
+        const depts = Array.isArray(deckData.departments) ? deckData.departments : [];
+        if (deptSel) {
+          deptSel.innerHTML = `<option value="all">Semua Departemen (${allCards.length})</option>` +
+            depts.map(d => `<option value="${esc(d.id)}">${esc(d.label)} (${d.count})</option>`).join('');
+          deptSel.hidden = depts.length <= 1;
+        }
+        filtersEl.hidden = false;
+      }
+
+      computeFilteredCards(false);
+      loadingEl.hidden = true;
+      arenaEl.hidden = false;
+      renderCard();
+    } catch (err) {
+      if (destroyed) return;
+      loadingEl.innerHTML = `<div class="tb-reader-err">
+        <b>Gagal membuka ${isPreview ? 'preview flashcard' : 'flashcard'}</b>
+        <p>${esc(err?.message || 'Pastikan deck flashcard tersedia.')}</p>
+        <button type="button" class="tb-act tb-main" data-tbfc-close>Kembali</button>
+      </div>`;
+    }
+  }
+
   // ── Library Modal (Editorial Clean Catalog + Compact Plans + Orders) ─────
 
   async function openLibraryModal(initialView = 'books', opts = {}) {
@@ -3492,7 +4145,9 @@
     closeModal();
     S.libView = initialView;
     S.activeBlock = String(opts.blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
-    if (S.activeBlock) {
+    if (opts.category) {
+      S.activeCat = String(opts.category);
+    } else if (S.activeBlock) {
       S.activeCat = 'all';
       S.searchQuery = '';
     }
@@ -3584,7 +4239,7 @@
       const q = S.searchQuery.trim().toLowerCase();
       const filtered = S.textbooks.filter(b => {
         if (S.activeBlock && String(b.blockCode || '').trim().toUpperCase() !== S.activeBlock) return false;
-        if (!S.activeBlock && S.activeCat !== 'all' && b.category !== S.activeCat) return false;
+        if (S.activeCat !== 'all' && b.category !== S.activeCat) return false;
         if (q) {
           const hay = `${b.title} ${b.author} ${b.edition} ${b.description} ${b.blockCode || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -3596,32 +4251,53 @@
       const booksHtml = filtered.length
         ? `<div class="tb-books-grid${gridMod}">
             ${filtered.map(b => {
+              const isFc = isFlashcardProduct(b);
               const cover = b.coverUrl
                 ? `<img src="${esc(b.coverUrl)}" alt="" loading="lazy">`
-                : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>📖</span><small>${esc(b.blockCode ? `BLOK ${b.blockCode}` : catLabel(b.category))}</small></div>`;
+                : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>${isFc ? '🃏' : '📖'}</span><small>${esc(isFc && b.deckCardCount ? `${b.deckCardCount} Kartu` : (b.blockCode ? `BLOK ${b.blockCode}` : catLabel(b.category)))}</small></div>`;
               const statusPill = b.unlocked
                 ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka ✓'}</span>`
                 : `<span class="tb-book-pill locked">${esc(fmtRp(b.priceIdr))}</span>`;
-              const metaBits = [b.author, b.edition].filter(Boolean);
+              const metaBits = [isFc && b.deckCardCount ? `${b.deckCardCount} Kartu` : '', b.author, b.edition].filter(Boolean);
               const catInfo = CATS.find(c => c.id === b.category);
               const tagsHtml = `<div class="tb-book-tags">
                 ${b.blockCode ? `<span class="tb-block-tag">BLOK ${esc(b.blockCode)}</span>` : ''}
                 ${catInfo ? `<span class="tb-book-cat-pill">${catInfo.ico} ${esc(catInfo.label)}</span>` : ''}
               </div>`;
               const descText = String(b.description || '').trim();
+              const canFcPreview = b.hasDeck && b.deckPreviewCount > 0;
               const coverActionAttr = b.unlocked
-                ? (b.hasPdf ? ` data-tb-read="${esc(b.id)}"` : '')
-                : (b.hasPreview ? ` data-tb-preview="${esc(b.id)}"` : '');
-              const cta = b.unlocked
-                ? (b.hasPdf
+                ? (isFc && b.hasDeck ? ` data-tb-fc="${esc(b.id)}"` : (b.hasPdf ? ` data-tb-read="${esc(b.id)}"` : ''))
+                : (isFc && canFcPreview ? ` data-tb-fc-preview="${esc(b.id)}"` : (b.hasPreview ? ` data-tb-preview="${esc(b.id)}"` : ''));
+              let cta;
+              if (b.unlocked) {
+                if (b.hasDeck && b.hasPdf) {
+                  cta = `<div class="tb-book-cta-row">
+                    <button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca</span></button>
+                    <button type="button" class="tb-act" data-tb-fc="${esc(b.id)}"><span class="tb-nowrap">🃏 Flashcard</span></button>
+                  </div>`;
+                } else if (isFc) {
+                  cta = b.hasDeck
+                    ? `<button type="button" class="tb-act tb-main" data-tb-fc="${esc(b.id)}"><span class="tb-nowrap">🃏 Mulai Flashcard</span></button>`
+                    : `<button type="button" class="tb-act" disabled><span class="tb-nowrap">Deck segera</span></button>`;
+                } else {
+                  cta = b.hasPdf
                     ? `<button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca${filtered.length === 1 ? ' Sekarang' : ''}</span></button>`
-                    : `<button type="button" class="tb-act" disabled><span class="tb-nowrap">PDF segera</span></button>`)
-                : (b.hasPreview
-                    ? `<div class="tb-book-cta-row">
-                        <button type="button" class="tb-act" data-tb-preview="${esc(b.id)}"><span class="tb-nowrap">👀 Preview</span></button>
-                        <button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>
-                      </div>`
-                    : `<button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>`);
+                    : `<button type="button" class="tb-act" disabled><span class="tb-nowrap">PDF segera</span></button>`;
+                }
+              } else if (isFc && canFcPreview) {
+                cta = `<div class="tb-book-cta-row">
+                  <button type="button" class="tb-act" data-tb-fc-preview="${esc(b.id)}"><span class="tb-nowrap">👀 Coba ${b.deckPreviewCount}</span></button>
+                  <button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>
+                </div>`;
+              } else if (b.hasPreview) {
+                cta = `<div class="tb-book-cta-row">
+                  <button type="button" class="tb-act" data-tb-preview="${esc(b.id)}"><span class="tb-nowrap">👀 Preview</span></button>
+                  <button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>
+                </div>`;
+              } else {
+                cta = `<button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>`;
+              }
               return `<article class="tb-book-card">
                 <div class="tb-book-cover${coverActionAttr ? ' is-clickable' : ''}"${coverActionAttr}>
                   ${cover}
@@ -3749,6 +4425,18 @@
         if (book) openReaderModal(book);
         return;
       }
+      const fcPrevBtn = e.target.closest('[data-tb-fc-preview]');
+      if (fcPrevBtn) {
+        const book = S.textbooks.find(x => x.id === fcPrevBtn.dataset.tbFcPreview);
+        if (book) openFlashcardModal(book, { preview: true });
+        return;
+      }
+      const fcPlayBtn = e.target.closest('[data-tb-fc]');
+      if (fcPlayBtn) {
+        const book = S.textbooks.find(x => x.id === fcPlayBtn.dataset.tbFc);
+        if (book) openFlashcardModal(book);
+        return;
+      }
       const buyPlanBtn = e.target.closest('[data-tb-buy-plan]');
       if (buyPlanBtn) {
         await startCheckout({ itemType: 'plan', planId: buyPlanBtn.dataset.tbBuyPlan, btn: buyPlanBtn });
@@ -3804,7 +4492,8 @@
     S.editingBookId = null;
     S.editingPlanId = null;
     S.prefillBlockCode = String(opts.prefillBlockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
-    S.showBookForm = Boolean(S.prefillBlockCode);
+    S.prefillCategory = String(opts.prefillCategory || '').trim();
+    S.showBookForm = Boolean(S.prefillBlockCode || S.prefillCategory);
     S.showPlanForm = false;
     S.showGrantForm = false;
 
@@ -3835,6 +4524,7 @@
         </div>
         <input type="file" accept="application/pdf,.pdf" data-tba-pdf-input hidden>
         <input type="file" accept="application/pdf,.pdf" data-tba-preview-input hidden>
+        <input type="file" accept=".tsv,.txt,.json,text/tab-separated-values,text/plain,application/json" data-tba-deck-input hidden>
         <input type="file" accept="image/jpeg,image/png,image/webp" data-tba-cover-input hidden>
       </div>
     `;
@@ -3845,6 +4535,7 @@
     const bodyEl = layer.querySelector('[data-tba-body]');
     const pdfInput = layer.querySelector('[data-tba-pdf-input]');
     const previewInput = layer.querySelector('[data-tba-preview-input]');
+    const deckInput = layer.querySelector('[data-tba-deck-input]');
     const coverInput = layer.querySelector('[data-tba-cover-input]');
     const pendingBadgeEl = layer.querySelector('[data-tba-pending-badge]');
     let uploadTargetBookId = null;
@@ -3877,10 +4568,10 @@
       const editing = S.editingBookId ? books.find(b => b.id === S.editingBookId) : null;
       const formOpen = S.showBookForm || Boolean(editing) || books.length === 0;
       const selectedBlock = editing ? (editing.blockCode || '') : (S.prefillBlockCode || '');
-      const selectedCat = editing ? editing.category : (S.prefillBlockCode ? 'catatan_blok' : 'catatan_blok');
-      const titlePlaceholder = selectedBlock
-        ? `Contoh: Ebook Catatan Blok ${selectedBlock}`
-        : 'Contoh: Catatan Blok Kardiologi / Guyton Fisiologi';
+      const selectedCat = editing ? editing.category : (S.prefillCategory || 'catatan_blok');
+      const titlePlaceholder = selectedCat === 'flashcard_blok'
+        ? `Contoh: Flashcard Active Recall · BLOK ${selectedBlock || 'MULSIS'}`
+        : (selectedBlock ? `Contoh: Ebook Catatan Blok ${selectedBlock}` : 'Contoh: Catatan Blok Kardiologi / Guyton Fisiologi');
 
       const formHtml = formOpen ? `
         <form class="tb-form" data-tba-book-form>
@@ -3926,6 +4617,10 @@
               <span>Urutan Tampil</span>
               <input name="sortOrder" type="number" value="${esc(editing ? editing.sortOrder : 0)}">
             </label>
+            <label class="tb-field">
+              <span>Preview Kartu Gratis (Flashcard)</span>
+              <input name="deckPreviewCount" type="number" min="0" max="30" value="${esc(editing ? (editing.deckPreviewCount ?? 5) : 5)}">
+            </label>
             <label class="tb-field full">
               <span>Deskripsi Singkat</span>
               <textarea name="description" rows="2" maxlength="500" placeholder="Ringkasan isi catatan / textbook…">${esc(editing?.description || '')}</textarea>
@@ -3954,17 +4649,21 @@
           ${books.length ? books.map(b => `
             <div class="tb-admin-row ${b.active ? '' : 'is-off'}">
               <div class="tb-admin-thumb">
-                ${b.coverUrl ? `<img src="${esc(b.coverUrl)}" alt="">` : '<span>📖</span>'}
+                ${b.coverUrl ? `<img src="${esc(b.coverUrl)}" alt="">` : `<span>${isFlashcardProduct(b) ? '🃏' : '📖'}</span>`}
               </div>
               <div class="tb-admin-info">
                 <b>${esc(b.title)} ${b.blockCode ? `<span class="tb-block-tag">BLOK ${esc(b.blockCode)}</span>` : ''}</b>
-                <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasPdf ? `✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : '⚠️ Belum ada PDF'}${b.hasPreview ? ` · 👀 Preview ${esc(fmtBytes(b.previewSizeBytes))}` : ''} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
+                <small>${esc(fmtRp(b.priceIdr))} · ${esc(catLabel(b.category))} · ${b.hasDeck ? `🃏 ${b.deckCardCount} Kartu (Preview ${b.deckPreviewCount ?? 5})` : (b.hasPdf ? `✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : '⚠️ Belum ada file')}${b.hasPdf && b.hasDeck ? ` · ✅ PDF ${esc(fmtBytes(b.pdfSizeBytes))}` : ''}${b.hasPreview ? ` · 👀 Preview ${esc(fmtBytes(b.previewSizeBytes))}` : ''} · 👁 ${b.views || 0}${b.active ? '' : ' · Nonaktif'}</small>
                 <div class="tb-upload-prog" data-tba-prog="${esc(b.id)}" hidden></div>
               </div>
               <div class="tb-admin-acts">
-                <button type="button" class="tb-act tb-main tb-sm" data-tba-up-pdf="${esc(b.id)}"><span class="tb-nowrap">📄 ${b.hasPdf ? 'PDF' : 'Upload'}</span></button>
-                <button type="button" class="tb-act tb-sm" data-tba-up-preview="${esc(b.id)}"><span class="tb-nowrap">👀 ${b.hasPreview ? 'Preview' : '+ Preview'}</span></button>
+                ${isFlashcardProduct(b)
+                  ? `<button type="button" class="tb-act tb-main tb-sm" data-tba-up-deck="${esc(b.id)}"><span class="tb-nowrap">🃏 ${b.hasDeck ? 'Ganti .tsv' : 'Upload .tsv'}</span></button>`
+                  : `<button type="button" class="tb-act tb-main tb-sm" data-tba-up-pdf="${esc(b.id)}"><span class="tb-nowrap">📄 ${b.hasPdf ? 'PDF' : 'Upload'}</span></button>
+                     <button type="button" class="tb-act tb-sm" data-tba-up-preview="${esc(b.id)}"><span class="tb-nowrap">👀 ${b.hasPreview ? 'Preview' : '+ Preview'}</span></button>
+                     <button type="button" class="tb-act tb-sm" data-tba-up-deck="${esc(b.id)}"><span class="tb-nowrap">🃏 ${b.hasDeck ? 'Deck' : '+ Deck'}</span></button>`}
                 <button type="button" class="tb-act tb-sm" data-tba-up-cover="${esc(b.id)}"><span class="tb-nowrap">🖼️ Sampul</span></button>
+                ${b.hasDeck ? `<button type="button" class="tb-act tb-sm" data-tba-open-fc="${esc(b.id)}"><span class="tb-nowrap">Latihan</span></button>` : ''}
                 ${b.hasPdf ? `<button type="button" class="tb-act tb-sm" data-tba-read-book="${esc(b.id)}"><span class="tb-nowrap">Baca</span></button>` : ''}
                 <button type="button" class="tb-act tb-sm" data-tba-edit-book="${esc(b.id)}" aria-label="Edit">✏️</button>
                 <button type="button" class="tb-act tb-danger tb-sm" data-tba-del-book="${esc(b.id)}" aria-label="Hapus">🗑️</button>
@@ -4373,6 +5072,29 @@
       }
     });
 
+    deckInput.addEventListener('change', async () => {
+      const file = deckInput.files?.[0];
+      const bid = uploadTargetBookId;
+      deckInput.value = '';
+      if (!file || !bid) return;
+      if (!/\.(tsv|txt|json)$/i.test(file.name || '')) {
+        toast('Pilih file deck Anki (.tsv / .txt) atau JSON (.json).', true);
+        return;
+      }
+      const progEl = layer.querySelector(`[data-tba-prog="${CSS.escape(bid)}"]`);
+      if (progEl) { progEl.hidden = false; progEl.textContent = 'Mengunggah Deck Flashcard 0%…'; }
+      try {
+        const res = await uploadBinaryWithProgress(`/api/admin/textbooks/${encodeURIComponent(bid)}/deck`, file, pct => {
+          if (progEl) progEl.textContent = `Mengunggah Deck Flashcard ${pct}%…`;
+        });
+        toast(res.message || 'Deck flashcard berhasil diunggah!');
+        await refreshAdmin();
+      } catch (err) {
+        toast(err.message, true);
+        if (progEl) progEl.hidden = true;
+      }
+    });
+
     coverInput.addEventListener('change', async () => {
       const file = coverInput.files?.[0];
       const bid = uploadTargetBookId;
@@ -4453,6 +5175,7 @@
             blockCode: fd.get('blockCode') || '',
             priceIdr: Number(fd.get('priceIdr') || 0),
             pageCount: 0,
+            deckPreviewCount: Number(fd.get('deckPreviewCount') ?? 5),
             badge: fd.get('badge'),
             sortOrder: Number(fd.get('sortOrder') || 0),
             description: fd.get('description'),
@@ -4460,13 +5183,16 @@
           };
           if (S.editingBookId) {
             await api(`/api/admin/textbooks/${encodeURIComponent(S.editingBookId)}`, { method: 'PUT', body: payload });
-            toast('Textbook diperbarui!');
+            toast('Item diperbarui!');
             S.editingBookId = null;
           } else {
             await api('/api/admin/textbooks', { method: 'POST', body: payload });
-            toast('Ebook ditambahkan! Sekarang klik 📄 Upload untuk unggah PDF.');
+            toast(payload.category === 'flashcard_blok'
+              ? 'Flashcard Blok ditambahkan! Sekarang klik 🃏 Upload .tsv untuk unggah kartunya.'
+              : 'Ebook ditambahkan! Sekarang klik 📄 Upload untuk unggah PDF.');
           }
           S.prefillBlockCode = '';
+          S.prefillCategory = '';
           S.showBookForm = false;
           await refreshAdmin();
         } else if (form.matches('[data-tba-plan-form]')) {
@@ -4528,8 +5254,16 @@
       if (upPdf) { uploadTargetBookId = upPdf.dataset.tbaUpPdf; pdfInput.click(); return; }
       const upPrev = e.target.closest('[data-tba-up-preview]');
       if (upPrev) { uploadTargetBookId = upPrev.dataset.tbaUpPreview; previewInput.click(); return; }
+      const upDeck = e.target.closest('[data-tba-up-deck]');
+      if (upDeck) { uploadTargetBookId = upDeck.dataset.tbaUpDeck; deckInput.click(); return; }
       const upCov = e.target.closest('[data-tba-up-cover]');
       if (upCov) { uploadTargetBookId = upCov.dataset.tbaUpCover; coverInput.click(); return; }
+      const openFc = e.target.closest('[data-tba-open-fc]');
+      if (openFc) {
+        const b = (S.adminData?.textbooks || []).find(x => x.id === openFc.dataset.tbaOpenFc);
+        if (b) openFlashcardModal(b);
+        return;
+      }
       const readB = e.target.closest('[data-tba-read-book]');
       if (readB) {
         const b = (S.adminData?.textbooks || []).find(x => x.id === readB.dataset.tbaReadBook);
@@ -4753,6 +5487,32 @@
       openForBlock(blkBtn.dataset.openBlockEbook);
       return;
     }
+    const blkFcBtn = e.target.closest('[data-open-block-fc]');
+    if (blkFcBtn) {
+      openFlashcardsForBlock(blkFcBtn.dataset.openBlockFc);
+      return;
+    }
+    const upiPlay = e.target.closest('[data-upi-fc-play]');
+    if (upiPlay) {
+      const b = S.textbooks.find(x => x.id === upiPlay.dataset.upiFcPlay);
+      if (b) openFlashcardModal(b);
+      return;
+    }
+    const upiPrev = e.target.closest('[data-upi-fc-preview]');
+    if (upiPrev) {
+      const b = S.textbooks.find(x => x.id === upiPrev.dataset.upiFcPreview);
+      if (b) openFlashcardModal(b, { preview: true });
+      return;
+    }
+    const upiBuy = e.target.closest('[data-upi-fc-buy]');
+    if (upiBuy) {
+      startCheckout({ itemType: 'book', textbookId: upiBuy.dataset.upiFcBuy, btn: upiBuy });
+      return;
+    }
+    if (e.target.closest('[data-upi-fc-admin]')) {
+      openAdminModal('books', { prefillCategory: 'flashcard_blok' });
+      return;
+    }
     if (e.target.closest('#homeTextbookBanner, #textbooksMenuBtn, [data-open-textbooks]')) {
       openLibraryModal('books');
     }
@@ -4766,6 +5526,9 @@
     const pageId = e?.detail;
     if (pageId && BLOCK_PAGE_MAP[pageId]) {
       renderBlockEbookBanner(pageId);
+      if (!S.catalogLoaded && currentUser()) loadCatalog(false);
+    } else if (pageId === 'upiPage') {
+      renderUpiPaidFlashcards();
       if (!S.catalogLoaded && currentUser()) loadCatalog(false);
     }
   });
@@ -4800,6 +5563,8 @@
   window.CLINED_TEXTBOOKS = {
     openLibrary: openLibraryModal,
     openForBlock,
+    openFlashcardsForBlock,
+    openFlashcard: openFlashcardModal,
     openAdmin: openAdminModal,
     reload: () => loadCatalog(true),
     _tocHelpers: {

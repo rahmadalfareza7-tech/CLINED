@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable, Writable } from 'node:stream';
 import { isPdfLinearized, tryLinearizePdf } from '../lib/pdf-linearize.mjs';
 import { isValidSyncKey, mergeJsonKey } from '../lib/sync-merge.mjs';
+import { parseFlashcardDeck, sanitizeFlashcardHtml } from '../lib/flashcard-tsv.mjs';
 import {
   computeMidtransSignature,
   createSnapTransaction,
@@ -1245,6 +1246,116 @@ test('PDF Reader page bookmarks and cross-device CRDT sync (clined_tb_reader_v1)
   assert.match(tbCss, /\.tb-r-bm-btn\.is-bookmarked/);
   assert.match(tbCss, /\.tb-bm-row/);
   assert.match(syncJs, /clined_tb_reader_v1/);
+});
+
+test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, paywall + preview API, CRDT mastery sync, and UI wiring', async () => {
+  // 1. HTML sanitizer blocks XSS vectors while preserving safe clinical formatting
+  const dirty = '<div onclick="alert(1)" style="color:#0F766E;background:url(javascript:evil)"><script>alert(2)</script><strong>KAD</strong><a href="javascript:alert(3)">x</a></div>';
+  const clean = sanitizeFlashcardHtml(dirty);
+  assert.doesNotMatch(clean, /<script|onclick=|javascript:|url\(/i);
+  assert.match(clean, /<strong>KAD<\/strong>/);
+
+  // 2. Real 140-card Blok Multisistem Anki TSV parses cleanly across 13 departments
+  const seedTsv = fs.readFileSync(path.join(ROOT, 'seed-data/flashcard-decks/blok-multisistem-140.tsv'), 'utf8');
+  const parsed = parseFlashcardDeck(seedTsv);
+  assert.equal(parsed.error, undefined);
+  assert.equal(parsed.cardCount, 140);
+  assert.equal(parsed.departments.length, 13);
+  assert.equal(parsed.cards[0].deptLabel, 'IPD');
+  assert.equal(parsed.cards[0].skdi, 'SKDI 3B');
+
+  // 3. Paywall: unpaid user gets 403 on full deck, 200 with ONLY deck_preview_count cards on preview; paid user gets full deck
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-fc-test-'));
+  try {
+    const decksDir = path.join(tmpDir, 'decks');
+    fs.mkdirSync(decksDir, { recursive: true });
+    fs.writeFileSync(path.join(decksDir, 'deck_mulsis.json'), JSON.stringify({
+      version: 1,
+      cardCount: parsed.cardCount,
+      departments: parsed.departments,
+      cards: parsed.cards
+    }), 'utf8');
+
+    let entitlements = [];
+    const deckRow = {
+      id: 'tb_fc_mulsis_140',
+      title: 'Flashcard Blok Multisistem',
+      category: 'flashcard_blok',
+      block_code: 'MULSIS',
+      price_idr: 25000,
+      active: true,
+      deck_storage_key: 'deck_mulsis.json',
+      deck_card_count: 140,
+      deck_preview_count: 5
+    };
+    const mod = createTextbooks({
+      getPool: () => ({
+        async query(sql) {
+          if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+          if (/FROM textbooks WHERE id/i.test(sql)) return { rows: [deckRow] };
+          if (/FROM textbook_entitlements/i.test(sql)) return { rows: entitlements };
+          return { rows: [] };
+        }
+      }),
+      body: async () => ({}),
+      json: (res, code, data) => { res.statusCode = code; res.jsonBody = data; },
+      fail: (res, code, msg) => { res.statusCode = code; res.jsonBody = { error: msg }; },
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir }
+    });
+
+    // Unpaid -> 403 on full deck
+    const res403 = {};
+    await mod.serveDeck({ method: 'GET', headers: {} }, res403, { id: 'u-stu', role: 'student' }, 'tb_fc_mulsis_140');
+    assert.equal(res403.statusCode, 403);
+    assert.equal(res403.jsonBody.needsPayment, true);
+
+    // Unpaid -> 200 on preview, strictly capped at 5 cards (never leaks 140)
+    const resPrev = {};
+    await mod.serveDeckPreview({ method: 'GET', headers: {} }, resPrev, { id: 'u-stu', role: 'student' }, 'tb_fc_mulsis_140');
+    assert.equal(resPrev.statusCode, 200);
+    assert.equal(resPrev.jsonBody.preview, true);
+    assert.equal(resPrev.jsonBody.deck.cards.length, 5);
+    assert.equal(resPrev.jsonBody.deck.totalCards, 140);
+
+    // Paid -> 200 with all 140 cards
+    entitlements = [{ id: 'e1', scope: 'book', textbook_id: 'tb_fc_mulsis_140', expires_at: null, revoked_at: null }];
+    const resFull = {};
+    await mod.serveDeck({ method: 'GET', headers: {} }, resFull, { id: 'u-stu', role: 'student' }, 'tb_fc_mulsis_140');
+    assert.equal(resFull.statusCode, 200);
+    assert.equal(resFull.jsonBody.preview, false);
+    assert.equal(resFull.jsonBody.deck.cards.length, 140);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 4. CRDT cross-device mastery merge (clined_tb_fc_v1)
+  assert.equal(isValidSyncKey('clined_tb_fc_v1'), true);
+  const merged = mergeJsonKey(
+    'clined_tb_fc_v1',
+    JSON.stringify({ tb_fc_mulsis_140: { '1': { status: 'mastered', at: 5000 }, '2': { status: 'again', at: 1000 } } }),
+    JSON.stringify({ tb_fc_mulsis_140: { '1': { status: 'hard', at: 2000 }, '2': { status: 'mastered', at: 4000 }, '3': { status: 'hard', at: 3000 } } })
+  );
+  assert.ok(merged && merged.dirty === true);
+  const out = JSON.parse(merged.value);
+  assert.equal(out.tb_fc_mulsis_140['1'].status, 'mastered');
+  assert.equal(out.tb_fc_mulsis_140['2'].status, 'mastered');
+  assert.equal(out.tb_fc_mulsis_140['3'].status, 'hard');
+
+  // 5. Migration 059, routing, and frontend wiring
+  const mig59 = fs.readFileSync(path.join(ROOT, 'db/migrations/059_textbooks_flashcard_decks.sql'), 'utf8');
+  const appMjs = fs.readFileSync(path.join(ROOT, 'lib/app.mjs'), 'utf8');
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+  assert.match(mig59, /deck_storage_key/);
+  assert.match(appMjs, /serveDeckPreview/);
+  assert.match(appMjs, /serveDeck/);
+  assert.match(tbJs, /flashcard_blok/);
+  assert.match(tbJs, /openFlashcardModal/);
+  assert.match(tbJs, /data-open-block-fc/);
+  assert.match(tbJs, /data-tba-up-deck/);
+  assert.match(tbCss, /\.tb-fc-card/);
+  assert.match(tbCss, /\.tb-upi-fc-card/);
 });
 
 

@@ -108,9 +108,9 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Tambah fitur **Bookmark Halaman Pribadi** (`🔖` di header bar + tab Bookmark di drawer Daftar Isi dengan auto-label bab) & **Sinkronisasi Posisi Baca + Bookmark Antar-Perangkat** lewat CRDT `clined_tb_reader_v1` (melengkapi Daftar Isi interaktif 3-kolom & QRIS proof flow).
-- **`SW_VERSION`**: `v290-pdf-bookmarks-sync`
-- **Unit test**: **185/185 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
+- **Perubahan terakhir**: Tambah fitur **Paid Flashcard per Blok (`flashcard_blok`)** lengkap parser & sanitizer Anki `.tsv`/JSON (`lib/flashcard-tsv.mjs`), seed otomatis **140 kartu Blok Multisistem** (`seed-data/flashcard-decks/blok-multisistem-140.tsv` + `tools/seed-flashcard-decks.mjs`), paywall `/api/textbooks/:id/deck` + preview gratis 5 kartu `/deck-preview`, banner `FLASHCARD BLOK` di 20 halaman BLOK & etalase di `#upiPage`, player Active Recall interaktif (filter 13 departemen, shuffle, rating Ulangi/Ragu/Hafal, sinkronisasi CRDT `clined_tb_fc_v1`), serta upload `.tsv` di panel Admin.
+- **`SW_VERSION`**: `v291-paid-flashcards-blok`
+- **Unit test**: **187/187 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.
   - Penambahan konten Ebook Catatan Blok & file Preview PDF 3 halaman dari panel Admin.
