@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v287-xp-alltime-sync`**.
+   - Versi SW terakhir: **`v288-textbook-admin-tools`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---

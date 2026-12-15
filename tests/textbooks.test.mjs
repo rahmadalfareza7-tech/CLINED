@@ -930,4 +930,160 @@ test('Textbook Home & Modal UI aligns with CLINED Unified Design System (tokens,
   assert.match(tbJs, /tb-book-tags/);
 });
 
+test('Textbook Admin Tools: summary metrics, delete/purge orders + proof cleanup, grant extend/lifetime, and UI/CSS wiring', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-tb-adm-'));
+  const proofsDir = path.join(tmpDir, 'proofs');
+  fs.mkdirSync(proofsDir, { recursive: true });
+  const proof1 = path.join(proofsDir, 'proof_ord1.jpg');
+  const proof2 = path.join(proofsDir, 'proof_ord2.jpg');
+  fs.writeFileSync(proof1, Buffer.from([0xff, 0xd8, 0xff, 0xe0]));
+  fs.writeFileSync(proof2, Buffer.from([0xff, 0xd8, 0xff, 0xe0]));
+
+  let orders = [
+    { order_id: 'CLTB-PAID-1', user_id: 'u-1', status: 'paid', gross_amount: 49000, proof_storage_key: null, item_title: 'Ebook Kardio', provider: 'qris_manual', created_at: '2026-12-10T00:00:00Z' },
+    { order_id: 'CLTB-CANC-1', user_id: 'u-2', status: 'cancelled', gross_amount: 49000, proof_storage_key: 'proof_ord1.jpg', item_title: 'Ebook Kardio', provider: 'qris_manual', created_at: '2026-12-11T00:00:00Z' },
+    { order_id: 'CLTB-FAIL-1', user_id: 'u-3', status: 'failed', gross_amount: 39000, proof_storage_key: 'proof_ord2.jpg', item_title: 'Paket 1 Bulan', provider: 'mayar', created_at: '2026-12-12T00:00:00Z' }
+  ];
+  const grants = [
+    { id: 'tbe_ext_1', user_id: 'u-1', scope: 'all', textbook_id: null, expires_at: '2026-12-01T00:00:00Z', revoked_at: '2026-12-05T00:00:00Z' }
+  ];
+
+  let nextBody = {};
+  const fakePool = {
+    async query(sql, params = []) {
+      if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+      if (/FROM textbooks ORDER BY/i.test(sql)) return { rows: [] };
+      if (/FROM textbook_plans ORDER BY/i.test(sql)) return { rows: [] };
+      if (/FROM textbook_orders o/i.test(sql)) return { rows: orders };
+      if (/FROM textbook_entitlements e/i.test(sql)) return { rows: [] };
+      if (/AS total_revenue_idr/i.test(sql)) {
+        return {
+          rows: [{
+            total_revenue_idr: '147000',
+            paid_orders_count: 3,
+            pending_orders_count: 2,
+            pending_proof_count: 1,
+            inactive_orders_count: 2,
+            purgeable_orders_count: 2,
+            unique_buyers_count: 2
+          }]
+        };
+      }
+      if (/AS active_grants_count/i.test(sql)) return { rows: [{ active_grants_count: 4 }] };
+      if (/DELETE FROM textbook_orders\s+WHERE order_id = \$1/i.test(sql)) {
+        const idx = orders.findIndex(o => o.order_id === params[0]);
+        if (idx === -1) return { rows: [] };
+        const [removed] = orders.splice(idx, 1);
+        return { rows: [{ order_id: removed.order_id, proof_storage_key: removed.proof_storage_key }] };
+      }
+      if (/DELETE FROM textbook_orders\s+WHERE status IN/i.test(sql)) {
+        const gone = orders.filter(o => ['cancelled', 'expired', 'failed'].includes(o.status));
+        orders = orders.filter(o => !['cancelled', 'expired', 'failed'].includes(o.status));
+        return { rows: gone.map(o => ({ order_id: o.order_id, proof_storage_key: o.proof_storage_key })) };
+      }
+      if (/SELECT id, user_id, expires_at FROM textbook_entitlements WHERE id = \$1/i.test(sql)) {
+        const g = grants.find(x => x.id === params[0]);
+        return { rows: g ? [g] : [] };
+      }
+      if (/UPDATE textbook_entitlements\s+SET expires_at = \$2/i.test(sql)) {
+        const g = grants.find(x => x.id === params[0]);
+        if (g) { g.expires_at = params[1]; g.revoked_at = null; }
+        return { rows: [] };
+      }
+      return { rows: [] };
+    }
+  };
+
+  const json = (res, code, data) => { res.statusCode = code; res.jsonBody = data; };
+  const fail = (res, code, msg) => json(res, code, { error: msg });
+  const adminUser = { id: 'adm-1', role: 'admin' };
+
+  try {
+    const mod = createTextbooks({
+      getPool: () => fakePool,
+      body: async () => nextBody,
+      json,
+      fail,
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir }
+    });
+
+    // 1. GET /api/admin/textbooks returns full summary block
+    const resList = {};
+    await mod.admin({ method: 'GET', headers: {} }, resList, adminUser, '', new URL('http://localhost/api/admin/textbooks'));
+    assert.equal(resList.statusCode, 200);
+    assert.deepEqual(resList.jsonBody.summary, {
+      totalRevenueIdr: 147000,
+      paidOrdersCount: 3,
+      pendingOrdersCount: 2,
+      pendingProofCount: 1,
+      inactiveOrdersCount: 2,
+      purgeableOrdersCount: 2,
+      uniqueBuyersCount: 2,
+      activeGrantsCount: 4
+    });
+
+    // 2. DELETE single order removes row and proof file on disk
+    const resDel = {};
+    await mod.admin({ method: 'DELETE', headers: {} }, resDel, adminUser, '/orders/CLTB-CANC-1');
+    assert.equal(resDel.statusCode, 200);
+    assert.equal(resDel.jsonBody.deleted, 'CLTB-CANC-1');
+    assert.equal(fs.existsSync(proof1), false);
+
+    // Deleting unknown order -> 404
+    const resDel404 = {};
+    await mod.admin({ method: 'DELETE', headers: {} }, resDel404, adminUser, '/orders/CLTB-NOPE');
+    assert.equal(resDel404.statusCode, 404);
+
+    // 3. POST purge-inactive removes remaining failed order + its proof, keeps paid order intact
+    const resPurge = {};
+    await mod.admin({ method: 'POST', headers: {} }, resPurge, adminUser, '/orders/purge-inactive');
+    assert.equal(resPurge.statusCode, 200);
+    assert.equal(resPurge.jsonBody.deletedCount, 1);
+    assert.equal(fs.existsSync(proof2), false);
+    assert.deepEqual(orders.map(o => o.order_id), ['CLTB-PAID-1']);
+
+    // 4. POST grants/:id/extend (+30 days) reactivates revoked/expired grant from now()
+    const beforeMs = Date.now();
+    nextBody = { addDays: 30, lifetime: false };
+    const resExt = {};
+    await mod.admin({ method: 'POST', headers: {} }, resExt, adminUser, '/grants/tbe_ext_1/extend');
+    assert.equal(resExt.statusCode, 200);
+    assert.equal(grants[0].revoked_at, null);
+    const expMs = Date.parse(resExt.jsonBody.expiresAt);
+    assert.ok(expMs >= beforeMs + 29 * 86_400_000, 'Extended expiry should be ~30 days from now');
+
+    // 5. POST grants/:id/extend (lifetime) sets expires_at to null
+    nextBody = { addDays: 0, lifetime: true };
+    const resLife = {};
+    await mod.admin({ method: 'POST', headers: {} }, resLife, adminUser, '/grants/tbe_ext_1/extend');
+    assert.equal(resLife.statusCode, 200);
+    assert.equal(resLife.jsonBody.expiresAt, null);
+    assert.equal(grants[0].expires_at, null);
+
+    // 6. Frontend & CSS wiring assertions
+    const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+    const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+    assert.match(tbJs, /data-tba-pending-badge/);
+    assert.match(tbJs, /tb-admin-stats/);
+    assert.match(tbJs, /data-tba-export-csv/);
+    assert.match(tbJs, /exportOrdersCsv/);
+    assert.match(tbJs, /data-tba-purge-inactive/);
+    assert.match(tbJs, /data-tba-del-order/);
+    assert.match(tbJs, /data-tba-order-filter/);
+    assert.match(tbJs, /data-tba-order-search/);
+    assert.match(tbJs, /data-tba-grant-filter/);
+    assert.match(tbJs, /data-tba-grant-search/);
+    assert.match(tbJs, /data-tba-extend-toggle/);
+    assert.match(tbJs, /data-tba-extend-apply/);
+    assert.match(tbCss, /\.tb-tab-badge/);
+    assert.match(tbCss, /\.tb-admin-stats/);
+    assert.match(tbCss, /\.tb-stat-card/);
+    assert.match(tbCss, /\.tb-extend-bar/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+
 

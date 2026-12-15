@@ -3523,7 +3523,7 @@
         <div class="tb-admin-tabs">
           <button type="button" class="tb-cat-chip" data-tba-tab="books"><span class="tb-nowrap">📚 Buku</span></button>
           <button type="button" class="tb-cat-chip" data-tba-tab="plans"><span class="tb-nowrap">💳 Paket</span></button>
-          <button type="button" class="tb-cat-chip" data-tba-tab="access"><span class="tb-nowrap">🔑 Pesanan &amp; Akses</span></button>
+          <button type="button" class="tb-cat-chip" data-tba-tab="access"><span class="tb-nowrap">🔑 Pesanan &amp; Akses <em class="tb-tab-badge" data-tba-pending-badge hidden></em></span></button>
         </div>
         <div class="tb-modal-body" data-tba-body>
           <div class="tb-loading-box">Memuat data admin…</div>
@@ -3541,7 +3541,13 @@
     const pdfInput = layer.querySelector('[data-tba-pdf-input]');
     const previewInput = layer.querySelector('[data-tba-preview-input]');
     const coverInput = layer.querySelector('[data-tba-cover-input]');
+    const pendingBadgeEl = layer.querySelector('[data-tba-pending-badge]');
     let uploadTargetBookId = null;
+    let orderFilter = 'all';
+    let orderSearch = '';
+    let grantFilter = 'active';
+    let grantSearch = '';
+    let extendingGrantId = null;
 
     async function refreshAdmin() {
       S.adminData = await api('/api/admin/textbooks');
@@ -3553,6 +3559,12 @@
       layer.querySelectorAll('[data-tba-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tbaTab === S.adminTab);
       });
+      if (pendingBadgeEl) {
+        const orders = S.adminData?.orders || [];
+        const pend = Number(S.adminData?.summary?.pendingOrdersCount ?? orders.filter(o => o.status === 'pending').length) || 0;
+        pendingBadgeEl.hidden = pend <= 0;
+        pendingBadgeEl.textContent = pend > 0 ? String(pend) : '';
+      }
     }
 
     function renderBooksTab() {
@@ -3727,6 +3739,52 @@
       `;
     }
 
+    function filterAdminOrders(orders) {
+      const q = orderSearch.trim().toLowerCase();
+      return (orders || []).filter(o => {
+        if (orderFilter === 'pending' && o.status !== 'pending') return false;
+        if (orderFilter === 'paid' && o.status !== 'paid') return false;
+        if (orderFilter === 'inactive' && !['cancelled', 'expired', 'failed', 'refunded'].includes(o.status)) return false;
+        if (q) {
+          const hay = `${o.orderId || ''} ${o.userUsername || ''} ${o.userName || ''} ${o.itemTitle || ''} ${o.proofNote || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function exportOrdersCsv(orders) {
+      const csvCell = v => {
+        const s = String(v ?? '').replace(/\r?\n/g, ' ');
+        return /[",;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const header = ['Order ID', 'Tanggal', 'Username', 'Nama', 'Item', 'Metode', 'Nominal (Rp)', 'Status', 'Catatan'];
+      const rows = (orders || []).map(o => {
+        const pLabel = o.provider === 'qris_manual' ? 'QRIS' : (o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id');
+        return [
+          o.orderId || '',
+          o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID') : '',
+          o.userUsername ? `@${o.userUsername}` : '',
+          o.userName || '',
+          o.itemTitle || '',
+          pLabel,
+          Number(o.grossAmount) || 0,
+          statusLabel(o.status).text,
+          o.proofNote || ''
+        ].map(csvCell).join(',');
+      });
+      const csv = '\uFEFF' + [header.map(csvCell).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CLINED-Laporan-Textbook-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
     function renderAccessTab() {
       const pay = S.adminData?.payment || {
         provider: 'qris_manual',
@@ -3739,6 +3797,8 @@
       const books = S.adminData?.textbooks || [];
       const grants = S.adminData?.grants || [];
       const orders = S.adminData?.orders || [];
+      const srvSum = S.adminData?.summary || null;
+
       const isQris = pay.provider === 'qris_manual';
       const isMayar = pay.provider === 'mayar';
       const webhookFull = `${window.location.origin}${pay.webhookPath}${isMayar && pay.webhookHasToken ? '?token=TOKEN_RAHASIA_KAMU' : ''}`;
@@ -3751,7 +3811,37 @@
         ? 'Pembeli scan QRIS <b>CLINED - BOOK &amp; STATIONERY</b> &amp; upload bukti bayar. Nanti cukup isi <code>MAYAR_API_KEY</code> di <code>.env</code> untuk beralih ke Mayar.id.'
         : `Webhook URL: <code>${esc(webhookFull)}</code>`;
 
-      const pendingCount = orders.filter(o => o.status === 'pending').length;
+      const paidOrders = orders.filter(o => o.status === 'paid');
+      const pendingOrders = orders.filter(o => o.status === 'pending');
+      const inactiveOrders = orders.filter(o => ['cancelled', 'expired', 'failed', 'refunded'].includes(o.status));
+
+      const totalRevenueIdr = srvSum ? Number(srvSum.totalRevenueIdr || 0) : paidOrders.reduce((acc, o) => acc + (Number(o.grossAmount) || 0), 0);
+      const paidCount = srvSum ? Number(srvSum.paidOrdersCount || 0) : paidOrders.length;
+      const pendingCount = srvSum ? Number(srvSum.pendingOrdersCount || 0) : pendingOrders.length;
+      const pendingProofCount = srvSum ? Number(srvSum.pendingProofCount || 0) : pendingOrders.filter(o => o.hasProof).length;
+      const inactiveCount = srvSum ? Number(srvSum.inactiveOrdersCount || 0) : inactiveOrders.length;
+      const purgeableCount = (srvSum && srvSum.purgeableOrdersCount != null)
+        ? Number(srvSum.purgeableOrdersCount || 0)
+        : orders.filter(o => ['cancelled', 'expired', 'failed'].includes(o.status)).length;
+      const uniqueBuyers = srvSum ? Number(srvSum.uniqueBuyersCount || 0) : new Set(paidOrders.map(o => o.userId || o.userUsername).filter(Boolean)).size;
+
+      const isGrantActive = g => !g.revokedAt && (!g.expiresAt || new Date(g.expiresAt).getTime() > Date.now());
+      const activeGrantsCount = srvSum ? Number(srvSum.activeGrantsCount || 0) : grants.filter(isGrantActive).length;
+      const activeGrantsInList = grants.filter(isGrantActive).length;
+      const inactiveGrantsInList = Math.max(0, grants.length - activeGrantsInList);
+
+      const filteredOrders = filterAdminOrders(orders);
+      const gq = grantSearch.trim().toLowerCase();
+      const filteredGrants = grants.filter(g => {
+        const active = isGrantActive(g);
+        if (grantFilter === 'active' && !active) return false;
+        if (grantFilter === 'inactive' && active) return false;
+        if (gq) {
+          const hay = `${g.userName || ''} ${g.userUsername || ''} ${g.userEmail || ''} ${g.textbookTitle || ''} ${g.note || ''}`.toLowerCase();
+          if (!hay.includes(gq)) return false;
+        }
+        return true;
+      });
 
       const grantFormHtml = S.showGrantForm ? `
         <form class="tb-form" data-tba-grant-form>
@@ -3794,6 +3884,29 @@
       ` : '';
 
       bodyEl.innerHTML = `
+        <div class="tb-admin-stats" aria-label="Ringkasan Penjualan Textbook">
+          <div class="tb-stat-card is-brand">
+            <span class="tb-stat-lbl">💰 Total Omzet</span>
+            <strong class="tb-stat-val">${esc(totalRevenueIdr > 0 ? fmtRp(totalRevenueIdr) : 'Rp 0')}</strong>
+            <small>${paidCount} transaksi lunas</small>
+          </div>
+          <div class="tb-stat-card is-sky">
+            <span class="tb-stat-lbl">👥 Pembeli</span>
+            <strong class="tb-stat-val">${uniqueBuyers}</strong>
+            <small>akun terverifikasi</small>
+          </div>
+          <div class="tb-stat-card ${pendingCount > 0 ? 'is-warn' : ''}">
+            <span class="tb-stat-lbl">⏳ Pending</span>
+            <strong class="tb-stat-val">${pendingCount}</strong>
+            <small>${pendingProofCount ? `${pendingProofCount} bukti masuk` : 'tidak ada antrean'}</small>
+          </div>
+          <div class="tb-stat-card">
+            <span class="tb-stat-lbl">🔓 Akses Aktif</span>
+            <strong class="tb-stat-val">${activeGrantsCount}</strong>
+            <small>pengguna terbuka</small>
+          </div>
+        </div>
+
         <div class="tb-mt-card ${pay.configured ? 'ok' : 'warn'}">
           <strong>${esc(payLabel)}</strong>
           <small>${hookHtml}</small>
@@ -3801,12 +3914,30 @@
 
         <div class="tb-section-bar">
           <div>
-            <b>Pesanan &amp; Bukti Bayar (${orders.length}${pendingCount ? ` · ${pendingCount} pending` : ''})</b>
+            <b>Pesanan &amp; Bukti Bayar (${filteredOrders.length}${filteredOrders.length !== orders.length ? ` / ${orders.length}` : ''})</b>
             <small>Cek bukti transfer lalu klik Setujui untuk membuka akses</small>
           </div>
+          <div class="tb-admin-acts">
+            ${orders.length ? '<button type="button" class="tb-act tb-sm" data-tba-export-csv><span class="tb-nowrap">📥 Export CSV</span></button>' : ''}
+            ${purgeableCount > 0 ? `<button type="button" class="tb-act tb-danger tb-sm" data-tba-purge-inactive><span class="tb-nowrap">🧹 Bersihkan Dibatalkan (${purgeableCount})</span></button>` : ''}
+          </div>
         </div>
+
+        <div class="tb-admin-filter-bar">
+          <div class="tb-cats tb-admin-filter-chips">
+            <button type="button" class="tb-cat-chip ${orderFilter === 'all' ? 'active' : ''}" data-tba-order-filter="all"><span class="tb-nowrap">Semua (${orders.length})</span></button>
+            <button type="button" class="tb-cat-chip ${orderFilter === 'pending' ? 'active' : ''}" data-tba-order-filter="pending"><span class="tb-nowrap">⏳ Pending (${pendingCount})</span></button>
+            <button type="button" class="tb-cat-chip ${orderFilter === 'paid' ? 'active' : ''}" data-tba-order-filter="paid"><span class="tb-nowrap">✅ Lunas (${paidCount})</span></button>
+            <button type="button" class="tb-cat-chip ${orderFilter === 'inactive' ? 'active' : ''}" data-tba-order-filter="inactive"><span class="tb-nowrap">🚫 Dibatalkan (${inactiveCount})</span></button>
+          </div>
+          <div class="tb-search-wrap tb-admin-search-wrap">
+            <span class="tb-search-ico" aria-hidden="true">🔍</span>
+            <input type="search" class="tb-search" data-tba-order-search placeholder="Cari @username, kode order, atau judul…" value="${esc(orderSearch)}">
+          </div>
+        </div>
+
         <div class="tb-admin-list">
-          ${orders.length ? orders.map(o => {
+          ${filteredOrders.length ? filteredOrders.map(o => {
             const isQrisOrd = o.provider === 'qris_manual';
             const st = (o.status === 'pending' && isQrisOrd && o.hasProof)
               ? { text: 'Bukti Masuk', cls: 'pending' }
@@ -3823,40 +3954,63 @@
                 ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-main tb-sm" data-tba-approve="${esc(o.orderId)}"><span class="tb-nowrap">✓ Setujui</span></button>` : ''}
                 ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-danger tb-sm" data-tba-reject="${esc(o.orderId)}"><span class="tb-nowrap">Tolak</span></button>` : ''}
                 ${o.status === 'pending' && !isQrisOrd ? `<button type="button" class="tb-act tb-sm" data-tba-sync="${esc(o.orderId)}"><span class="tb-nowrap">🔄 Sync</span></button>` : ''}
+                <button type="button" class="tb-act tb-danger tb-sm" data-tba-del-order="${esc(o.orderId)}" data-tba-del-status="${esc(o.status)}" title="Hapus riwayat pesanan" aria-label="Hapus pesanan">🗑️</button>
               </div>
             </div>`;
-          }).join('') : '<div class="tb-empty">Belum ada pesanan pembayaran.</div>'}
+          }).join('') : `<div class="tb-empty">${orders.length ? 'Tidak ada pesanan yang cocok dengan filter.' : 'Belum ada pesanan pembayaran.'}</div>`}
         </div>
 
         <div class="tb-section-bar">
           <div>
-            <b>Akses Pengguna (${grants.length})</b>
+            <b>Akses Pengguna (${filteredGrants.length}${filteredGrants.length !== grants.length ? ` / ${grants.length}` : ''})</b>
             <small>Pengguna yang bisa membuka textbook berbayar</small>
           </div>
-          ${!S.showGrantForm ? '<button type="button" class="tb-act tb-sm" data-tba-new-grant><span class="tb-nowrap">＋ Kasih Akses</span></button>' : ''}
+          ${!S.showGrantForm ? '<button type="button" class="tb-act tb-main tb-sm" data-tba-new-grant><span class="tb-nowrap">＋ Kasih Akses</span></button>' : ''}
         </div>
         ${grantFormHtml}
+
+        <div class="tb-admin-filter-bar">
+          <div class="tb-cats tb-admin-filter-chips">
+            <button type="button" class="tb-cat-chip ${grantFilter === 'active' ? 'active' : ''}" data-tba-grant-filter="active"><span class="tb-nowrap">🔓 Aktif (${activeGrantsInList})</span></button>
+            <button type="button" class="tb-cat-chip ${grantFilter === 'all' ? 'active' : ''}" data-tba-grant-filter="all"><span class="tb-nowrap">Semua (${grants.length})</span></button>
+            <button type="button" class="tb-cat-chip ${grantFilter === 'inactive' ? 'active' : ''}" data-tba-grant-filter="inactive"><span class="tb-nowrap">Berakhir/Dicabut (${inactiveGrantsInList})</span></button>
+          </div>
+          <div class="tb-search-wrap tb-admin-search-wrap">
+            <span class="tb-search-ico" aria-hidden="true">🔍</span>
+            <input type="search" class="tb-search" data-tba-grant-search placeholder="Cari @username, nama, atau buku…" value="${esc(grantSearch)}">
+          </div>
+        </div>
+
         <div class="tb-admin-list">
-          ${grants.length ? grants.map(g => {
+          ${filteredGrants.length ? filteredGrants.map(g => {
             const isRevoked = Boolean(g.revokedAt);
             const isExpired = !isRevoked && g.expiresAt && new Date(g.expiresAt).getTime() <= Date.now();
             const target = g.scope === 'all' ? 'Semua Textbook' : (g.textbookTitle || 'Buku');
             const expTxt = g.expiresAt ? `s.d. ${fmtDate(g.expiresAt)}` : 'Seumur Hidup';
             const srcLabel = g.source === 'qris_manual' ? 'QRIS' : (g.source === 'mayar' ? 'Mayar.id' : (g.source === 'midtrans' ? 'Midtrans' : 'Manual'));
+            const isExtending = extendingGrantId === g.id;
             return `<div class="tb-admin-row ${isRevoked || isExpired ? 'is-off' : ''}">
               <div class="tb-admin-info">
                 <b>${esc(g.userName)} <small>(@${esc(g.userUsername)})</small></b>
                 <small>${esc(target)} · ${esc(expTxt)} · ${esc(srcLabel)}${g.note ? ` · ${esc(g.note)}` : ''}</small>
               </div>
               <div class="tb-admin-acts">
-                ${isRevoked
-                  ? '<span class="tb-st-pill expired">Dicabut</span>'
-                  : (isExpired
-                      ? '<span class="tb-st-pill expired">Berakhir</span>'
-                      : `<button type="button" class="tb-act tb-danger tb-sm" data-tba-revoke="${esc(g.id)}"><span class="tb-nowrap">Cabut</span></button>`)}
+                ${isRevoked ? '<span class="tb-st-pill expired">Dicabut</span>' : (isExpired ? '<span class="tb-st-pill expired">Berakhir</span>' : '')}
+                <button type="button" class="tb-act tb-sm" data-tba-extend-toggle="${esc(g.id)}"><span class="tb-nowrap">${isRevoked || isExpired ? '🔄 Aktifkan' : '⏱️ Perpanjang'}</span></button>
+                ${!isRevoked && !isExpired ? `<button type="button" class="tb-act tb-danger tb-sm" data-tba-revoke="${esc(g.id)}"><span class="tb-nowrap">Cabut</span></button>` : ''}
               </div>
+              ${isExtending ? `<div class="tb-extend-bar">
+                <small>Pilih durasi baru / tambahan:</small>
+                <div class="tb-extend-opts">
+                  <button type="button" class="tb-act tb-sm" data-tba-extend-apply="${esc(g.id)}" data-tba-extend-days="30"><span class="tb-nowrap">+30 Hari</span></button>
+                  <button type="button" class="tb-act tb-sm" data-tba-extend-apply="${esc(g.id)}" data-tba-extend-days="180"><span class="tb-nowrap">+6 Bulan</span></button>
+                  <button type="button" class="tb-act tb-sm" data-tba-extend-apply="${esc(g.id)}" data-tba-extend-days="365"><span class="tb-nowrap">+1 Tahun</span></button>
+                  <button type="button" class="tb-act tb-main tb-sm" data-tba-extend-apply="${esc(g.id)}" data-tba-extend-days="0"><span class="tb-nowrap">∞ Seumur Hidup</span></button>
+                  <button type="button" class="tb-act tb-sm" data-tba-extend-toggle="${esc(g.id)}"><span class="tb-nowrap">Batal</span></button>
+                </div>
+              </div>` : ''}
             </div>`;
-          }).join('') : '<div class="tb-empty">Belum ada pengguna yang diberi akses.</div>'}
+          }).join('') : `<div class="tb-empty">${grants.length ? 'Tidak ada akses pengguna yang cocok dengan filter.' : 'Belum ada pengguna yang diberi akses.'}</div>`}
         </div>
       `;
     }
@@ -3931,6 +4085,22 @@
 
     let userSearchTimer = null;
     layer.addEventListener('input', e => {
+      if (e.target.matches('[data-tba-order-search]')) {
+        orderSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderAccessTab();
+        const nextIn = layer.querySelector('[data-tba-order-search]');
+        if (nextIn) { nextIn.focus(); try { nextIn.setSelectionRange(pos, pos); } catch {} }
+        return;
+      }
+      if (e.target.matches('[data-tba-grant-search]')) {
+        grantSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        renderAccessTab();
+        const nextIn = layer.querySelector('[data-tba-grant-search]');
+        if (nextIn) { nextIn.focus(); try { nextIn.setSelectionRange(pos, pos); } catch {} }
+        return;
+      }
       if (!e.target.matches('[data-tba-user-q]')) return;
       const q = e.target.value.trim();
       const box = layer.querySelector('[data-tba-user-suggest]');
@@ -4137,6 +4307,85 @@
         } catch (err) {
           toast(err.message, true);
           rejectBtn.disabled = false;
+        }
+        return;
+      }
+      const ordFilterBtn = e.target.closest('[data-tba-order-filter]');
+      if (ordFilterBtn) {
+        orderFilter = ordFilterBtn.dataset.tbaOrderFilter || 'all';
+        renderAccessTab();
+        return;
+      }
+      const grantFilterBtn = e.target.closest('[data-tba-grant-filter]');
+      if (grantFilterBtn) {
+        grantFilter = grantFilterBtn.dataset.tbaGrantFilter || 'active';
+        renderAccessTab();
+        return;
+      }
+      if (e.target.closest('[data-tba-export-csv]')) {
+        const list = filterAdminOrders(S.adminData?.orders || []);
+        if (!list.length) { toast('Tidak ada data pesanan untuk diexport.', true); return; }
+        exportOrdersCsv(list);
+        toast(`Laporan CSV (${list.length} pesanan) diunduh.`);
+        return;
+      }
+      const purgeBtn = e.target.closest('[data-tba-purge-inactive]');
+      if (purgeBtn) {
+        if (typeof window.confirm === 'function' && !window.confirm('Bersihkan semua riwayat pesanan yang Dibatalkan / Kedaluwarsa / Gagal? (Pesanan Lunas & Pending tetap aman.)')) return;
+        purgeBtn.disabled = true;
+        try {
+          const r = await api('/api/admin/textbooks/orders/purge-inactive', { method: 'POST' });
+          toast(r.message || 'Riwayat pesanan dibersihkan.');
+          await refreshAdmin();
+        } catch (err) {
+          toast(err.message, true);
+          purgeBtn.disabled = false;
+        }
+        return;
+      }
+      const delOrdBtn = e.target.closest('[data-tba-del-order]');
+      if (delOrdBtn) {
+        const oid = delOrdBtn.dataset.tbaDelOrder;
+        const isPaidOrd = delOrdBtn.dataset.tbaDelStatus === 'paid';
+        const msg = isPaidOrd
+          ? `Hapus riwayat pesanan LUNAS ${oid}? (Catatan: akses textbook user di daftar Akses Pengguna tetap aktif kecuali dicabut terpisah.)`
+          : `Hapus riwayat pesanan ${oid}?`;
+        if (typeof window.confirm === 'function' && !window.confirm(msg)) return;
+        delOrdBtn.disabled = true;
+        try {
+          const r = await api(`/api/admin/textbooks/orders/${encodeURIComponent(oid)}`, { method: 'DELETE' });
+          toast(r.message || 'Pesanan dihapus.');
+          await refreshAdmin();
+        } catch (err) {
+          toast(err.message, true);
+          delOrdBtn.disabled = false;
+        }
+        return;
+      }
+      const extToggle = e.target.closest('[data-tba-extend-toggle]');
+      if (extToggle) {
+        const gid = extToggle.dataset.tbaExtendToggle;
+        extendingGrantId = extendingGrantId === gid ? null : gid;
+        renderAccessTab();
+        return;
+      }
+      const extApply = e.target.closest('[data-tba-extend-apply]');
+      if (extApply) {
+        const gid = extApply.dataset.tbaExtendApply;
+        const addDays = Number(extApply.dataset.tbaExtendDays || 0);
+        const lifetime = addDays === 0;
+        extApply.disabled = true;
+        try {
+          const r = await api(`/api/admin/textbooks/grants/${encodeURIComponent(gid)}/extend`, {
+            method: 'POST',
+            body: { addDays, lifetime }
+          });
+          extendingGrantId = null;
+          toast(r.message || 'Durasi akses diperbarui!');
+          await refreshAdmin();
+        } catch (err) {
+          toast(err.message, true);
+          extApply.disabled = false;
         }
         return;
       }
