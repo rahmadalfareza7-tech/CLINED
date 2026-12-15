@@ -316,6 +316,7 @@
       toast('Silakan masuk terlebih dahulu untuk mengakses Ebook Catatan Blok.', true);
       return;
     }
+    loadPdfJs().catch(() => {});
     if (!S.catalogLoaded) await loadCatalog(true);
     const list = booksForBlock(norm);
     if (list.length === 1 && list[0].unlocked && list[0].hasPdf) {
@@ -552,9 +553,9 @@
 
   async function loadPdfJs() {
     if (!S.pdfJsPromise) {
-      S.pdfJsPromise = import('/vendor/pdfjs/pdf.min.mjs?v=4.8.69-iosfix1').then(mod => {
+      S.pdfJsPromise = import('/vendor/pdfjs/pdf.min.mjs?v=4.8.69-iosfix2').then(mod => {
         if (mod?.GlobalWorkerOptions) {
-          mod.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs?v=4.8.69-iosfix1';
+          mod.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs?v=4.8.69-iosfix2';
         }
         return mod;
       }).catch(err => {
@@ -629,7 +630,7 @@
       <div class="tb-reader-stage" data-tbr-stage>
         <div class="tb-reader-loading" data-tbr-loading>
           <div class="tb-spinner" aria-hidden="true"></div>
-          <div>${isPreview ? 'Memuat preview…' : 'Memuat textbook…'}</div>
+          <div data-tbr-loading-msg>${isPreview ? 'Memuat preview…' : 'Memuat textbook…'}</div>
           <small>Scroll untuk berpindah halaman · Ketuk layar untuk sembunyikan menu</small>
         </div>
         <div class="tb-pages-col" data-tbr-pages hidden></div>
@@ -650,6 +651,7 @@
 
     const stageEl = layer.querySelector('[data-tbr-stage]');
     const loadingEl = layer.querySelector('[data-tbr-loading]');
+    const loadingMsgEl = layer.querySelector('[data-tbr-loading-msg]');
     const pagesCol = layer.querySelector('[data-tbr-pages]');
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
@@ -673,6 +675,7 @@
     let baseH = 792;
     let renderGen = 0;
     let activeRenderTask = null;
+    let activeRenderPage = 0;
     let queueRunning = false;
     let destroyed = false;
     let themeIdx = 0;
@@ -686,13 +689,13 @@
     let searchMatchesByPage = new Map();
     let activeMatchIdx = -1;
     const pageTextCache = new Map();
+    const pageProxyCache = new Map();
     let lastScrollTop = 0;
     let io = null;
     let scrollRaf = 0;
     const slots = [];
     const pageDims = new Map();
     const renderedPages = new Set();
-    const renderQueue = [];
     const queuedSet = new Set();
     const isDesktopPointer = Boolean(window.matchMedia?.('(pointer: fine)')?.matches);
 
@@ -881,6 +884,33 @@
     const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const maxRenderedPages = isAppleTouch ? 6 : 12;
+    const maxQueueDist = isAppleTouch ? 3 : 5;
+
+    function getCachedPage(num) {
+      if (!pdfDoc || destroyed || num < 1 || num > pdfDoc.numPages) return Promise.reject(new Error('Invalid page'));
+      let p = pageProxyCache.get(num);
+      if (!p) {
+        p = pdfDoc.getPage(num).catch(err => {
+          pageProxyCache.delete(num);
+          throw err;
+        });
+        pageProxyCache.set(num, p);
+      }
+      return p;
+    }
+
+    function prefetchPage(num) {
+      if (!pdfDoc || destroyed || num < 1 || num > pdfDoc.numPages) return;
+      if (pageProxyCache.has(num)) return;
+      getCachedPage(num).catch(() => {});
+    }
+
+    function releasePageProxy(num) {
+      const p = pageProxyCache.get(num);
+      if (!p) return;
+      pageProxyCache.delete(num);
+      Promise.resolve(p).then(pg => { try { pg?.cleanup?.(); } catch {} }).catch(() => {});
+    }
 
     function releaseSlotCanvas(slot) {
       if (!slot) return;
@@ -890,26 +920,60 @@
 
     function evictFarPages() {
       if (renderedPages.size <= maxRenderedPages + 2) return;
+      const keepDist = isAppleTouch ? 2 : 5;
       const sorted = [...renderedPages].sort((a, b) => Math.abs(b - curPage) - Math.abs(a - curPage));
       for (const p of sorted) {
         if (renderedPages.size <= maxRenderedPages) break;
-        if (Math.abs(p - curPage) <= (isAppleTouch ? 2 : 5)) break;
+        if (Math.abs(p - curPage) <= keepDist) break;
         const slot = slots[p - 1];
         if (slot) {
           releaseSlotCanvas(slot);
           slot.innerHTML = `<div class="tb-page-ph">Halaman ${p}…</div>`;
         }
         renderedPages.delete(p);
+        releasePageProxy(p);
+      }
+    }
+
+    function cancelOffscreenRender() {
+      if (activeRenderTask && activeRenderPage && Math.abs(activeRenderPage - curPage) > 2) {
+        try { activeRenderTask.cancel(); } catch {}
+        activeRenderTask = null;
+        activeRenderPage = 0;
       }
     }
 
     function enqueuePage(num, priority = false) {
       if (!pdfDoc || destroyed || num < 1 || num > pdfDoc.numPages) return;
-      if (renderedPages.has(num) || queuedSet.has(num)) return;
+      if (renderedPages.has(num)) return;
+      if (!priority && Math.abs(num - curPage) > maxQueueDist) return;
       queuedSet.add(num);
-      if (priority) renderQueue.unshift(num);
-      else renderQueue.push(num);
+      if (priority) cancelOffscreenRender();
       processRenderQueue();
+    }
+
+    function pickNextQueuedPage() {
+      let best = 0;
+      let bestScore = Infinity;
+      for (const p of [...queuedSet]) {
+        if (renderedPages.has(p)) {
+          queuedSet.delete(p);
+          continue;
+        }
+        const dist = Math.abs(p - curPage);
+        if (dist > maxQueueDist) {
+          queuedSet.delete(p);
+          continue;
+        }
+        // Prioritaskan halaman aktif, lalu halaman berikutnya (arah baca), lalu sebelumnya
+        const score = dist * 10 + (p < curPage ? 1 : 0);
+        if (score < bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      if (best) queuedSet.delete(best);
+      return best;
     }
 
     async function processRenderQueue() {
@@ -917,23 +981,31 @@
       queueRunning = true;
       const myGen = renderGen;
       try {
-        while (renderQueue.length && !destroyed && myGen === renderGen) {
-          const num = renderQueue.shift();
-          queuedSet.delete(num);
+        while (queuedSet.size && !destroyed && myGen === renderGen) {
+          const num = pickNextQueuedPage();
+          if (!num) break;
           if (renderedPages.has(num)) continue;
           const slot = slots[num - 1];
           if (!slot) continue;
           try {
-            const page = await pdfDoc.getPage(num);
+            // Prefetch paralel halaman tetangga di Web Worker selagi halaman aktif dirender
+            if (num === curPage) {
+              if (num + 1 <= pdfDoc.numPages) prefetchPage(num + 1);
+              if (num - 1 >= 1) prefetchPage(num - 1);
+            }
+            const page = await getCachedPage(num);
             if (destroyed || myGen !== renderGen) break;
+            if (Math.abs(num - curPage) > maxQueueDist) continue;
             const vp1 = page.getViewport({ scale: 1 });
             pageDims.set(num, { w: vp1.width, h: vp1.height });
             const cssVp = page.getViewport({ scale });
             slot.style.width = `${Math.floor(cssVp.width)}px`;
             slot.style.height = `${Math.floor(cssVp.height)}px`;
 
-            const baseDpr = Math.min(window.devicePixelRatio || 1, 2);
-            const maxPixels = isAppleTouch ? 6_000_000 : 16_000_000;
+            const rawDpr = window.devicePixelRatio || 1;
+            const dprCap = (isAppleTouch || !isDesktopPointer) ? (scale > 1.3 ? 1.75 : 1.5) : 1.75;
+            const baseDpr = Math.min(rawDpr, dprCap);
+            const maxPixels = isAppleTouch ? 3_500_000 : (isDesktopPointer ? 8_000_000 : 5_000_000);
             const cssArea = Math.max(1, cssVp.width * cssVp.height);
             const dpr = cssArea * baseDpr * baseDpr > maxPixels
               ? Math.max(1, Math.sqrt(maxPixels / cssArea))
@@ -951,9 +1023,11 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+            activeRenderPage = num;
             activeRenderTask = page.render({ canvasContext: ctx, viewport: renderVp, background: '#ffffff' });
             await activeRenderTask.promise;
             activeRenderTask = null;
+            activeRenderPage = 0;
             if (destroyed || myGen !== renderGen) {
               canvas.width = 0;
               canvas.height = 0;
@@ -968,6 +1042,7 @@
             evictFarPages();
           } catch (err) {
             activeRenderTask = null;
+            activeRenderPage = 0;
             if (err?.name !== 'RenderingCancelledException' && !destroyed && myGen === renderGen) {
               slot.innerHTML = `<div class="tb-page-ph">Gagal memuat halaman ${num}</div>`;
             }
@@ -975,7 +1050,7 @@
         }
       } finally {
         queueRunning = false;
-        if (renderQueue.length && !destroyed) processRenderQueue();
+        if (queuedSet.size && !destroyed) processRenderQueue();
       }
     }
 
@@ -1050,7 +1125,7 @@
       renderGen++;
       try { activeRenderTask?.cancel(); } catch {}
       activeRenderTask = null;
-      renderQueue.length = 0;
+      activeRenderPage = 0;
       queuedSet.clear();
       renderedPages.clear();
       if (zoomMode === 'fit') scale = computeFitScale();
@@ -1343,6 +1418,9 @@
       window.removeEventListener('beforeprint', onBeforePrint);
       document.removeEventListener('visibilitychange', onVisibility);
       try { activeRenderTask?.cancel(); } catch {}
+      activeRenderTask = null;
+      activeRenderPage = 0;
+      for (const p of [...pageProxyCache.keys()]) releasePageProxy(p);
       try { pdfDoc?.destroy(); } catch {}
     }
     S.readerCleanup = cleanupReader;
@@ -1391,27 +1469,43 @@
       const pdfjsLib = await loadPdfJs();
       if (destroyed) return;
       pdfjsLibRef = pdfjsLib;
-      const fileUrl = `/api/textbooks/${encodeURIComponent(book.id)}/${isPreview ? 'preview' : 'file'}`;
+      const knownBytes = Number(isPreview ? book.previewSizeBytes : book.pdfSizeBytes) || 0;
+      const fileUrl = `/api/textbooks/${encodeURIComponent(book.id)}/${isPreview ? 'preview' : 'file'}${knownBytes > 0 ? `?s=${knownBytes}` : ''}`;
+      const rangeChunkSize = knownBytes > 0 && knownBytes <= 2 * 1024 * 1024 ? 262144 : 524288;
       const loadingTask = pdfjsLib.getDocument({
         url: fileUrl,
         withCredentials: true,
+        disableRange: false,
+        disableStream: true,
         disableAutoFetch: true,
-        disableStream: false
+        rangeChunkSize,
+        isEvalSupported: false
       });
+      loadingTask.onProgress = prog => {
+        if (destroyed || !loadingMsgEl || !prog) return;
+        const loaded = Number(prog.loaded) || 0;
+        const total = Number(prog.total) || knownBytes;
+        if (loaded > 0 && total > 0 && loaded <= total) {
+          const pct = Math.min(99, Math.round((loaded / total) * 100));
+          loadingMsgEl.textContent = `${isPreview ? 'Memuat preview' : 'Memuat textbook'}… ${pct}%`;
+        } else if (loaded > 0) {
+          loadingMsgEl.textContent = `${isPreview ? 'Memuat preview' : 'Memuat textbook'}… ${fmtBytes(loaded)}`;
+        }
+      };
       pdfDoc = await loadingTask.promise;
       if (destroyed) { try { pdfDoc.destroy(); } catch {} return; }
 
-      const firstPage = await pdfDoc.getPage(1);
+      curPage = Math.max(1, Math.min(pdfDoc.numPages, savedPage));
+      const initialPage = await getCachedPage(curPage);
       if (destroyed) return;
-      const vp1 = firstPage.getViewport({ scale: 1 });
+      const vp1 = initialPage.getViewport({ scale: 1 });
       baseW = vp1.width || 612;
       baseH = vp1.height || 792;
-      pageDims.set(1, { w: baseW, h: baseH });
+      pageDims.set(curPage, { w: baseW, h: baseH });
       scale = computeFitScale();
 
       totalEl.textContent = `/ ${pdfDoc.numPages}`;
       pageIn.max = String(pdfDoc.numPages);
-      curPage = Math.max(1, Math.min(pdfDoc.numPages, savedPage));
 
       const frag = document.createDocumentFragment();
       for (let i = 1; i <= pdfDoc.numPages; i++) {
@@ -1451,7 +1545,7 @@
               if (p) enqueuePage(p);
             }
           }
-        }, { root: stageEl, rootMargin: '700px 0px' });
+        }, { root: stageEl, rootMargin: '500px 0px' });
         slots.forEach(s => io.observe(s));
       }
 
@@ -1476,6 +1570,7 @@
       toast('Silakan masuk terlebih dahulu untuk membuka Perpustakaan Textbook.', true);
       return;
     }
+    loadPdfJs().catch(() => {});
     closeModal();
     S.libView = initialView;
     S.activeBlock = String(opts.blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v279-pdf-reader-search';
+const SW_VERSION = 'v280-pdf-reader-fast';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -145,6 +145,10 @@ self.addEventListener('fetch', e => {
 
   // CLINED adalah aplikasi online: endpoint /api/ selalu jaringan langsung (tidak pernah disajikan dari cache offline).
   if (url.pathname.startsWith('/api/')) {
+    // Biarkan browser menangani langsung streaming PDF & HTTP 206 Range tanpa overhead IPC Service Worker
+    if (req.headers.has('range') || /^\/api\/textbooks\/[^/]+\/(?:file|preview)$/.test(url.pathname)) {
+      return;
+    }
     e.respondWith(
       fetch(req).catch(() =>
         new Response(JSON.stringify({ error: 'CLINED membutuhkan koneksi internet. Periksa jaringanmu lalu coba lagi.' }), {
@@ -169,7 +173,8 @@ self.addEventListener('fetch', e => {
         const hit = await c.match(req);
         if (hit) return hit;
         try {
-          const res = await fetchWithTimeout(req, { cache: 'default' }, 5000);
+          const timeoutMs = url.pathname.startsWith('/vendor/') ? 20000 : 5000;
+          const res = await fetchWithTimeout(req, { cache: 'default' }, timeoutMs);
           if (res.ok) c.put(req, res.clone()).catch(() => {});
           return res;
         } catch {

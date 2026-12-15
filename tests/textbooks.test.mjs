@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Readable, Writable } from 'node:stream';
+import { isPdfLinearized, tryLinearizePdf } from '../lib/pdf-linearize.mjs';
 import {
   computeMidtransSignature,
   createSnapTransaction,
@@ -32,7 +34,7 @@ import {
   TEXTBOOK_BLOCK_CODES
 } from '../lib/textbooks.mjs';
 
-const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
+const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 test('Midtrans config detects unconfigured, sandbox, and production modes', () => {
   assert.equal(getMidtransConfig({}).configured, false);
@@ -571,6 +573,110 @@ test('Separate Preview PDF: unpaid user can stream preview via 206 Range while f
     assert.match(tbJs, /data-tb-preview/);
     assert.match(tbJs, /data-tba-up-preview/);
     assert.match(tbJs, /tb-preview-end-cta/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Fast PDF loading: linearization helper, burst Range caching/headers, priority queue, and SW Range bypass', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-tb-fast-'));
+  try {
+    const plainPdfPath = path.join(tmpDir, 'plain.pdf');
+    const linPdfPath = path.join(tmpDir, 'linearized.pdf');
+    const plainBytes = Buffer.from('%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n% padding bytes 0123456789ABCDEF0123456789ABCDEF\n%%EOF\n');
+    const linBytes = Buffer.from('%PDF-1.7\n1 0 obj << /Linearized 1 /L 120 /O 3 >> endobj\n% padding bytes 0123456789ABCDEF0123456789ABCDEF\n%%EOF\n');
+    fs.writeFileSync(plainPdfPath, plainBytes);
+    fs.writeFileSync(linPdfPath, linBytes);
+
+    assert.equal(await isPdfLinearized(plainPdfPath), false);
+    assert.equal(await isPdfLinearized(linPdfPath), true);
+
+    // Already linearized -> skips qpdf
+    const already = await tryLinearizePdf(linPdfPath, {
+      execFileImpl: async () => { throw new Error('should not execute qpdf'); }
+    });
+    assert.equal(already.alreadyLinearized, true);
+    assert.equal(already.linearized, false);
+
+    // Missing qpdf -> graceful no-op, original intact
+    const noQpdf = await tryLinearizePdf(plainPdfPath, {
+      execFileImpl: async () => { throw Object.assign(new Error('not found'), { code: 'ENOENT' }); }
+    });
+    assert.equal(noQpdf.linearized, false);
+    assert.equal(noQpdf.skipped, 'no_qpdf');
+    assert.deepEqual(fs.readFileSync(plainPdfPath), plainBytes);
+
+    // Working qpdf -> atomically linearizes file
+    const okLin = await tryLinearizePdf(plainPdfPath, {
+      execFileImpl: async (_cmd, args) => {
+        const outPath = args[2];
+        fs.writeFileSync(outPath, linBytes);
+      }
+    });
+    assert.equal(okLin.linearized, true);
+    assert.equal(await isPdfLinearized(plainPdfPath), true);
+
+    // Burst Range caching avoids repeated DB queries & emits fast streaming headers
+    let bookQueries = 0;
+    let entQueries = 0;
+    const bookRow = {
+      id: 'tb_fast',
+      title: 'Catatan Cepat',
+      price_idr: 25000,
+      active: true,
+      pdf_storage_key: 'linearized.pdf'
+    };
+    const mod = createTextbooks({
+      getPool: () => ({
+        async query(sql) {
+          if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+          if (/FROM textbooks WHERE id/i.test(sql)) { bookQueries++; return { rows: [bookRow] }; }
+          if (/FROM textbook_entitlements/i.test(sql)) { entQueries++; return { rows: [{ id: 'e1', scope: 'all', expires_at: null, revoked_at: null }] }; }
+          return { rows: [] };
+        }
+      }),
+      body: async () => ({}),
+      json: (res, c, d) => { res.statusCode = c; res.jsonBody = d; },
+      fail: (res, c, m) => { res.statusCode = c; res.jsonBody = { error: m }; },
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir }
+    });
+
+    async function fetchRange(range) {
+      const bufs = [];
+      const res = new Writable({ write(c, _e, cb) { bufs.push(c); cb(); } });
+      res.writeHead = (code, hdrs) => { res.statusCode = code; res.headers = hdrs; };
+      await new Promise(resolve => {
+        res.on('finish', resolve);
+        mod.serveFile({ method: 'GET', headers: { range } }, res, { id: 'u-fast', role: 'student' }, 'tb_fast');
+      });
+      return { res, body: Buffer.concat(bufs) };
+    }
+
+    const r1 = await fetchRange('bytes=0-15');
+    const r2 = await fetchRange('bytes=16-31');
+    const r3 = await fetchRange('bytes=32-47');
+    assert.equal(r1.res.statusCode, 206);
+    assert.equal(r2.res.statusCode, 206);
+    assert.equal(r3.res.statusCode, 206);
+    assert.equal(r1.res.headers['X-Accel-Buffering'], 'no');
+    assert.match(r1.res.headers['Cache-Control'], /private/);
+    assert.match(r1.res.headers['Cache-Control'], /no-transform/);
+    assert.ok(r1.res.headers['ETag']);
+    assert.equal(bookQueries, 1);
+    assert.equal(entQueries, 1);
+
+    // Frontend reader, pdf.min.mjs SMask fast canvas, and SW bypass wiring
+    const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+    const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const pdfMin = fs.readFileSync(path.join(ROOT, 'vendor/pdfjs/pdf.min.mjs'), 'utf8');
+    assert.match(tbJs, /disableStream:\s*true/);
+    assert.match(tbJs, /rangeChunkSize/);
+    assert.match(tbJs, /pickNextQueuedPage/);
+    assert.match(tbJs, /cancelOffscreenRender/);
+    assert.match(tbJs, /prefetchPage/);
+    assert.match(swJs, /req\.headers\.has\('range'\)/);
+    assert.match(pdfMin, /_clinedMaskFb/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

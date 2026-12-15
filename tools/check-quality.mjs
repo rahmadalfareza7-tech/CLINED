@@ -2,9 +2,10 @@
 // CLINED · Automated Quality Gate (syntax, CSS brace/Safari integrity, strict CSP, online-only claims, SW parity)
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
+const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const args = new Set(process.argv.slice(2));
 const runAll = args.size === 0 || args.has('--all');
 

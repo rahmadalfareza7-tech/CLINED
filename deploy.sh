@@ -5,20 +5,20 @@ set -euo pipefail
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$APP_DIR"
 
-echo "==> [1/4] Tarik update terbaru dari GitHub..."
+echo "==> [1/6] Tarik update terbaru dari GitHub..."
 if ! git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
   git branch --set-upstream-to=origin/main main 2>/dev/null || true
 fi
 git pull --ff-only origin main
 
-echo "==> [2/4] Bangun bundle dist/..."
+echo "==> [2/6] Bangun bundle dist/..."
 npm run build:bundles
 
-echo "==> [3/5] Pastikan limit upload Nginx mendukung PDF (160M) & bukti bayar..."
+echo "==> [3/6] Pastikan limit upload Nginx mendukung PDF (160M) & bukti bayar..."
 if command -v nginx >/dev/null 2>&1 && [ -d /etc/nginx/conf.d ] && [ -w /etc/nginx/conf.d ]; then
   NGINX_CONF="/etc/nginx/conf.d/clined-upload.conf"
   cat > "$NGINX_CONF" <<'EOF'
-# CLINED · Izinkan upload PDF textbook (hingga 150 MB) & bukti bayar tanpa HTTP 413
+# CLINED · Izinkan upload PDF textbook (hingga 150 MB) & streaming Range PDF cepat tanpa buffering
 client_max_body_size 160M;
 proxy_read_timeout 300s;
 proxy_send_timeout 300s;
@@ -41,7 +41,13 @@ EOF
   fi
 fi
 
-echo "==> [4/5] Restart layanan CLINED..."
+echo "==> [4/6] Optimasi Fast Web View (Linearize) PDF textbook agar halaman terbuka instan..."
+if ! command -v qpdf >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ]; then
+  DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null 2>&1 && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qpdf >/dev/null 2>&1 || true
+fi
+node tools/optimize-textbook-pdfs.mjs || true
+
+echo "==> [5/6] Restart layanan CLINED..."
 restarted=0
 if command -v pm2 >/dev/null 2>&1 && pm2 jlist 2>/dev/null | grep -q '"name"'; then
   pm2 restart all
@@ -58,7 +64,7 @@ if [ "$restarted" -eq 0 ]; then
   echo "⚠️  Tidak menemukan PM2 atau systemd service bernama 'clined'. Restart manual proses Node kamu."
 fi
 
-echo "==> [5/5] Cek kesehatan server..."
+echo "==> [6/6] Cek kesehatan server..."
 sleep 2
 PORT_VAL="${PORT:-3000}"
 if [ -f .env ]; then
