@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { XP_100K_THRESHOLD, XP_100K_DIAMOND_BONUS, parseXpValue, maybeUnlock100kBadge, canUse100kBadge, is100kBadgeVisible, isUserShownInLeaderboard } from '../lib/xp-milestone.mjs';
+import fs from 'node:fs';
+import { XP_100K_THRESHOLD, XP_100K_DIAMOND_BONUS, parseXpValue, maybeUnlock100kBadge, canUse100kBadge, is100kBadgeVisible, isUserShownInLeaderboard, buildAllTimeXpSql, xpLedgerFilter } from '../lib/xp-milestone.mjs';
+
+const ROOT = new URL('..', import.meta.url);
+const readRel = p => fs.readFileSync(new URL(p, ROOT), 'utf8');
 
 test('xp-milestone constants match 100K requirement and +50 diamond reward', () => {
   assert.equal(XP_100K_THRESHOLD, 100_000);
@@ -97,3 +101,40 @@ test('maybeUnlock100kBadge grants +50 diamonds once and pushes SSE event on unlo
   assert.equal(second.alreadyUnlocked, true);
   assert.equal(pushed.length, 1);
 });
+
+test('buildAllTimeXpSql unifies all 5 authoritative XP sources and excludes userbank/duel-local across leaderboard, admin, sync & frontend', () => {
+  assert.equal(xpLedgerFilter(), "kind <> 'userbank' AND LOWER(ref) NOT LIKE 'duel-local:%'");
+  assert.equal(xpLedgerFilter('e'), "e.kind <> 'userbank' AND LOWER(e.ref) NOT LIKE 'duel-local:%'");
+
+  const sql = buildAllTimeXpSql({ userCol: 'u.id' });
+  assert.match(sql.expr, /GREATEST\(/);
+  assert.match(sql.expr, /btrim\(COALESCE\(x\.state->'gaster_v11_xp'->>'value'/);
+  assert.match(sql.expr, /lse_xp\.value/);
+  assert.match(sql.expr, /COALESCE\(t\.xp,\s*0\)/);
+  assert.match(sql.expr, /COALESCE\(b\.base_xp,\s*0\)::bigint\s*\+\s*COALESCE\(n\.xp,\s*0\)::bigint/);
+  assert.match(sql.expr, /COALESCE\(s_xp\.xp,\s*0\)/);
+  assert.match(sql.joins, /LEFT JOIN learning_states x/);
+  assert.match(sql.joins, /LEFT JOIN learning_state_entries lse_xp/);
+  assert.match(sql.joins, /FROM xp_events[\s\S]*kind <> 'userbank' AND LOWER\(ref\) NOT LIKE 'duel-local:%'/);
+  assert.match(sql.joins, /LEFT JOIN xp_baselines b/);
+  assert.match(sql.joins, /FROM xp_snapshots/);
+
+  // Verify leaderboard, admin users, sync, and frontend all share the exact canonical contract
+  const xpMjs = readRel('lib/xp.mjs');
+  const adminMjs = readRel('lib/admin.mjs');
+  const syncMjs = readRel('lib/sync.mjs');
+  const nfJs = readRel('js/new-features.js');
+  const mig58 = readRel('db/migrations/058_xp_baselines_ensure.sql');
+
+  assert.match(xpMjs, /buildAllTimeXpSql\(\{\s*userCol:\s*'u\.id'\s*\}\)/);
+  assert.match(xpMjs, /buildAllTimeXpSql\(\{\s*userCol:\s*'u2\.id'\s*\}\)/);
+  assert.match(xpMjs, /myAllTime/);
+  assert.match(xpMjs, /myRankAllTime/);
+  assert.match(adminMjs, /buildAllTimeXpSql\(\{\s*userCol:\s*'u\.id'\s*\}\)/);
+  assert.match(syncMjs, /learning_state_entries lse[\s\S]*key = 'gaster_v11_xp'/);
+  assert.match(syncMjs, /deltaXp\s*=\s*0/);
+  assert.match(nfJs, /applyServerAllTimeXpLocally/);
+  assert.match(nfJs, /extractServerMyAllTime/);
+  assert.match(mig58, /CREATE TABLE IF NOT EXISTS xp_baselines/);
+});
+

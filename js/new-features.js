@@ -9,19 +9,71 @@ window.CLINED_Leaderboard = (function () {
   let lbLoadedAt = 0;
   const blockCache = new Map();
 
-  async function fetchLeaderboard(syncFirst = false) {
+  function readLocalTotalXp() {
+    try {
+      const raw = localStorage.getItem('gaster_v11_xp');
+      if (raw === null || raw === '') return 0;
+      let val = raw;
+      try { val = JSON.parse(raw); } catch { val = Number(raw); }
+      const n = Math.round(Number(val));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function applyServerAllTimeXpLocally(serverXp) {
+    const srv = Math.round(Number(serverXp) || 0);
+    if (srv <= 0) return false;
+    const loc = readLocalTotalXp();
+    if (srv <= loc) return false;
+    try {
+      localStorage.setItem('gaster_v11_xp', String(srv));
+      window.renderXP?.();
+      window.syncUabStats?.();
+      window.renderHomeProfileCard?.();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function extractServerMyAllTime(data) {
+    if (!data || typeof data !== 'object') return 0;
+    const meId = data.me;
+    let best = Math.round(Number(data.myAllTime) || 0);
+    for (const list of [data.rankingsAllTime, data.rankings]) {
+      if (!Array.isArray(list) || !meId) continue;
+      const row = list.find(x => x && x.id === meId);
+      if (row) best = Math.max(best, Math.round(Number(row.xpAllTime) || 0));
+    }
+    return best;
+  }
+
+  async function fetchLeaderboard(syncFirst = false, _retried = false) {
     if (syncFirst) {
-      await Promise.allSettled([
-        window.CLINED_XP?.flush?.(),
-        window.CLINED_ONLINE_SYNC?.sync?.({ force: true })
-      ]);
+      try { window.CLINED_XP?.recover?.(); } catch {}
+      try { await window.CLINED_XP?.flush?.(); } catch {}
+      try { await window.CLINED_ONLINE_SYNC?.sync?.({ force: true }); } catch {}
     }
     const r = await fetch('/api/leaderboard', { credentials: 'same-origin', cache: 'no-store' });
     if (!r.ok) {
       if (r.status === 401) return { __unauth: true };
       throw new Error(`HTTP ${r.status}`);
     }
-    lbData = await r.json();
+    const data = await r.json();
+    const serverMyAllTime = extractServerMyAllTime(data);
+    const localXp = readLocalTotalXp();
+    if (serverMyAllTime > localXp) {
+      applyServerAllTimeXpLocally(serverMyAllTime);
+    } else if (syncFirst && !_retried && localXp > serverMyAllTime) {
+      try {
+        window.CLINED_ONLINE_SYNC?.pushXp?.(localXp);
+        await window.CLINED_ONLINE_SYNC?.sync?.({ force: true });
+        return await fetchLeaderboard(false, true);
+      } catch {}
+    }
+    lbData = data;
     lbLoadedAt = Date.now();
     return lbData;
   }
@@ -621,6 +673,10 @@ window.CLINED_Leaderboard = (function () {
     if (!tab) return;
     lbTab = tab.dataset.lbTab;
     document.querySelectorAll('.lb-tab').forEach(t => { t.classList.toggle('active', t.dataset.lbTab === lbTab); t.setAttribute('aria-selected', t.dataset.lbTab === lbTab); });
+    if ((lbTab === 'weekly' || lbTab === 'alltime') && (!lbData || !lbLoadedAt || (Date.now() - lbLoadedAt > 15_000))) {
+      load();
+      return;
+    }
     render(document.getElementById('leaderboardList'), lbTab);
   });
 
