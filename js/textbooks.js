@@ -388,7 +388,10 @@
       if (res.provider === 'qris_manual') {
         if (btn) { btn.disabled = false; btn.innerHTML = prevHtml; }
         openQrisPayModal({
-          orderId: res.orderId,
+          orderId: res.orderId || '',
+          itemType: res.itemType || itemType,
+          planId: res.planId || planId || '',
+          textbookId: res.textbookId || textbookId || '',
           itemTitle: res.itemTitle,
           grossAmount: res.grossAmount,
           qris: res.qris || {
@@ -411,7 +414,8 @@
   }
 
   function openQrisPayModal(order) {
-    if (!order || !order.orderId) return;
+    if (!order || (!order.orderId && !order.itemType)) return;
+    const isExistingOrder = Boolean(order.orderId);
     const qris = order.qris || {
       imageUrl: S.payment.qrisImageUrl || '/assets/qris-clined.png',
       merchantName: S.payment.merchantName || 'CLINED - BOOK & STATIONERY',
@@ -419,8 +423,13 @@
       whatsappNumber: S.payment.whatsappNumber || ''
     };
     const u = currentUser() || {};
-    const waText = encodeURIComponent(`Halo Admin CLINED, saya sudah bayar QRIS untuk ${order.itemTitle} (${fmtRp(order.grossAmount)}). Kode pesanan: ${order.orderId}, akun: @${u.username || ''}.`);
-    const waHref = qris.whatsappNumber ? `https://wa.me/${encodeURIComponent(qris.whatsappNumber)}?text=${waText}` : '';
+    const buildWaHref = oid => {
+      if (!qris.whatsappNumber) return '';
+      const ref = oid ? ` Kode pesanan: ${oid},` : '';
+      const waText = encodeURIComponent(`Halo Admin CLINED, saya sudah bayar QRIS untuk ${order.itemTitle} (${fmtRp(order.grossAmount)}).${ref} akun: @${u.username || ''}.`);
+      return `https://wa.me/${encodeURIComponent(qris.whatsappNumber)}?text=${waText}`;
+    };
+    const waHref = buildWaHref(order.orderId);
 
     const overlay = document.createElement('div');
     overlay.className = 'tb-modal-layer tb-qris-layer';
@@ -441,7 +450,7 @@
         <div class="tb-modal-body">
           <div class="tb-qris-summary">
             <div>
-              <small>${esc(order.orderId)}</small>
+              <small data-tbq-order-ref>${esc(isExistingOrder ? order.orderId : 'Scan QRIS lalu lampirkan bukti bayar')}</small>
               <b>${esc(order.itemTitle)}</b>
             </div>
             <div class="tb-qris-amount-wrap">
@@ -454,23 +463,31 @@
             <img src="${esc(qris.imageUrl || '/assets/qris-clined.png')}" alt="QRIS CLINED">
             <div class="tb-qris-img-acts">
               <a class="tb-act tb-sm" href="${esc(qris.imageUrl || '/assets/qris-clined.png')}" download="QRIS-CLINED.png"><span class="tb-nowrap">💾 Simpan QRIS</span></a>
-              ${waHref ? `<a class="tb-act tb-sm" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer"><span class="tb-nowrap">💬 Chat WA</span></a>` : ''}
+              ${waHref ? `<a class="tb-act tb-sm" data-tbq-wa href="${esc(waHref)}" target="_blank" rel="noopener noreferrer"><span class="tb-nowrap">💬 Chat WA</span></a>` : ''}
             </div>
             <small class="tb-qris-hint">Scan pakai GoPay, OVO, DANA, ShopeePay, BCA, Livin&apos;, BRImo, atau m-banking apa saja sesuai nominal di atas.</small>
           </div>
 
           <form class="tb-form" data-tbq-form>
-            <div class="tb-form-title">Konfirmasi Bukti Bayar</div>
+            <div class="tb-form-head">
+              <div class="tb-form-title">Konfirmasi Bukti Bayar</div>
+              <span class="tb-req-badge">Wajib</span>
+            </div>
             <label class="tb-upload-drop" data-tbq-drop>
-              <span data-tbq-file-lbl>📸 Pilih Screenshot Bukti Bayar (JPG/PNG)</span>
-              <input type="file" name="proof" accept="image/jpeg,image/png,image/webp" hidden data-tbq-file>
+              <span data-tbq-file-lbl>📸 Pilih Screenshot Bukti Bayar (JPG/PNG/WebP) *</span>
+              <input type="file" name="proof" accept="image/jpeg,image/png,image/webp" required hidden data-tbq-file>
             </label>
+            <div class="tb-proof-preview" data-tbq-preview hidden>
+              <img alt="Preview bukti pembayaran" data-tbq-preview-img>
+              <button type="button" class="tb-act tb-sm" data-tbq-change-file><span class="tb-nowrap">Ganti Foto</span></button>
+            </div>
             <label class="tb-field full">
               <span>Catatan (opsional, misal nama pengirim / bank)</span>
               <input type="text" name="note" maxlength="180" placeholder="Contoh: BCA a.n. Budi" value="${esc(order.proofNote || '')}">
             </label>
+            <small class="tb-req-hint" data-tbq-req-hint>⚠️ Lampirkan screenshot bukti pembayaran terlebih dahulu sebelum mengirim pesanan.</small>
             <div class="tb-qris-status" data-tbq-status hidden></div>
-            <button type="submit" class="tb-act tb-main" data-tbq-submit><span class="tb-nowrap">✓ Kirim Bukti Pembayaran</span></button>
+            <button type="submit" class="tb-act tb-main" data-tbq-submit disabled><span class="tb-nowrap">✓ ${isExistingOrder ? 'Kirim Bukti Pembayaran' : 'Kirim Bukti &amp; Pesan'}</span></button>
           </form>
         </div>
       </div>
@@ -478,13 +495,45 @@
     document.body.appendChild(overlay);
     document.body.style.overflow = 'hidden';
 
+    let previewObjUrl = null;
+    function clearPreviewUrl() {
+      if (previewObjUrl) {
+        try { URL.revokeObjectURL(previewObjUrl); } catch {}
+        previewObjUrl = null;
+      }
+    }
+
     function closeQris() {
+      clearPreviewUrl();
       overlay.remove();
       if (!S.modalEl && !S.readerEl) document.body.style.overflow = '';
     }
 
+    const fileIn = overlay.querySelector('[data-tbq-file]');
+    const dropEl = overlay.querySelector('[data-tbq-drop]');
+    const fileLbl = overlay.querySelector('[data-tbq-file-lbl]');
+    const previewWrap = overlay.querySelector('[data-tbq-preview]');
+    const previewImg = overlay.querySelector('[data-tbq-preview-img]');
+    const reqHint = overlay.querySelector('[data-tbq-req-hint]');
+    const subBtn = overlay.querySelector('[data-tbq-submit]');
+    const stBox = overlay.querySelector('[data-tbq-status]');
+    const orderRefEl = overlay.querySelector('[data-tbq-order-ref]');
+    const waLinkEl = overlay.querySelector('[data-tbq-wa]');
+    let submitted = false;
+
+    function resetFileUi() {
+      clearPreviewUrl();
+      if (dropEl) dropEl.classList.remove('has-file');
+      if (fileLbl) fileLbl.textContent = '📸 Pilih Screenshot Bukti Bayar (JPG/PNG/WebP) *';
+      if (previewWrap) previewWrap.hidden = true;
+      if (previewImg) previewImg.removeAttribute('src');
+      if (reqHint) reqHint.hidden = false;
+      if (subBtn && !submitted) subBtn.disabled = true;
+    }
+
     overlay.addEventListener('click', e => {
       if (e.target === overlay || e.target.closest('[data-tbq-close]')) { closeQris(); return; }
+      if (e.target.closest('[data-tbq-change-file]')) { fileIn?.click(); return; }
       const copyBtn = e.target.closest('[data-tbq-copy]');
       if (copyBtn) {
         const val = copyBtn.dataset.tbqCopy || '';
@@ -492,42 +541,78 @@
       }
     });
 
-    const fileIn = overlay.querySelector('[data-tbq-file]');
-    const dropEl = overlay.querySelector('[data-tbq-drop]');
-    const fileLbl = overlay.querySelector('[data-tbq-file-lbl]');
     fileIn.addEventListener('change', () => {
       const f = fileIn.files?.[0];
-      if (f) {
-        dropEl.classList.add('has-file');
-        fileLbl.textContent = `✅ ${f.name} (${fmtBytes(f.size)})`;
-      } else {
-        dropEl.classList.remove('has-file');
-        fileLbl.textContent = '📸 Pilih Screenshot Bukti Bayar (JPG/PNG)';
+      if (!f) { resetFileUi(); return; }
+      const okType = /^image\/(jpeg|jpg|png|webp)$/i.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name || '');
+      if (!okType) {
+        fileIn.value = '';
+        resetFileUi();
+        toast('Bukti pembayaran harus berupa gambar JPG, PNG, atau WebP.', true);
+        return;
       }
+      if (f.size > 10 * 1024 * 1024) {
+        fileIn.value = '';
+        resetFileUi();
+        toast('Ukuran gambar maksimal 10 MB.', true);
+        return;
+      }
+      clearPreviewUrl();
+      if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        previewObjUrl = URL.createObjectURL(f);
+        if (previewImg) previewImg.src = previewObjUrl;
+        if (previewWrap) previewWrap.hidden = false;
+      }
+      if (dropEl) dropEl.classList.add('has-file');
+      if (fileLbl) fileLbl.textContent = `✅ ${f.name} (${fmtBytes(f.size)})`;
+      if (reqHint) reqHint.hidden = true;
+      if (subBtn && !submitted) subBtn.disabled = false;
     });
 
     const form = overlay.querySelector('[data-tbq-form]');
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if (submitted) return;
       const file = fileIn?.files?.[0];
-      if (!file) { toast('Pilih screenshot bukti pembayaran terlebih dahulu.', true); return; }
+      if (!file) {
+        toast('Wajib lampirkan screenshot bukti pembayaran terlebih dahulu.', true);
+        if (subBtn) subBtn.disabled = true;
+        return;
+      }
       const noteVal = String(form.querySelector('[name="note"]')?.value || '').trim();
-      const subBtn = overlay.querySelector('[data-tbq-submit]');
-      const stBox = overlay.querySelector('[data-tbq-status]');
       if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Mengunggah bukti…'; }
       try {
         const uploadFile = await compressImageForUpload(file, { maxSide: 1600, quality: 0.82 });
-        const url = `/api/textbooks/orders/${encodeURIComponent(order.orderId)}/proof${noteVal ? `?note=${encodeURIComponent(noteVal)}` : ''}`;
+        let url;
+        if (order.orderId) {
+          url = `/api/textbooks/orders/${encodeURIComponent(order.orderId)}/proof${noteVal ? `?note=${encodeURIComponent(noteVal)}` : ''}`;
+        } else {
+          const qs = new URLSearchParams({ itemType: order.itemType || 'book' });
+          if (order.planId) qs.set('planId', order.planId);
+          if (order.textbookId) qs.set('textbookId', order.textbookId);
+          if (noteVal) qs.set('note', noteVal);
+          url = `/api/textbooks/qris/submit?${qs.toString()}`;
+        }
         const res = await uploadBinaryWithProgress(url, uploadFile);
+        const createdOrderId = res?.order?.orderId || order.orderId || '';
+        submitted = true;
+        if (createdOrderId) {
+          order.orderId = createdOrderId;
+          if (orderRefEl) orderRefEl.textContent = createdOrderId;
+          if (waLinkEl) waLinkEl.href = buildWaHref(createdOrderId);
+        }
         toast(res.message || 'Bukti pembayaran terkirim!');
         if (stBox) {
           stBox.hidden = false;
-          stBox.innerHTML = '⏳ <b>Bukti pembayaran terkirim!</b> Admin akan memverifikasi dan mengaktifkan akses kamu segera. Cek status di tab <b>Riwayat</b>.';
+          stBox.innerHTML = `⏳ <b>Pesanan &amp; bukti pembayaran terkirim!</b>${createdOrderId ? ` Kode: <code>${esc(createdOrderId)}</code>.` : ''} Admin akan memverifikasi dan mengaktifkan akses kamu segera. Cek status di tab <b>Riwayat</b>.`;
         }
         if (subBtn) subBtn.textContent = '✓ Bukti Terkirim';
       } catch (err) {
         toast(err.message, true);
-        if (subBtn) { subBtn.disabled = false; subBtn.innerHTML = '<span class="tb-nowrap">✓ Kirim Bukti Pembayaran</span>'; }
+        if (subBtn) {
+          subBtn.disabled = !fileIn?.files?.[0];
+          subBtn.innerHTML = `<span class="tb-nowrap">✓ ${isExistingOrder ? 'Kirim Bukti Pembayaran' : 'Kirim Bukti &amp; Pesan'}</span>`;
+        }
       }
     });
   }

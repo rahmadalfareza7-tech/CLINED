@@ -1085,5 +1085,114 @@ test('Textbook Admin Tools: summary metrics, delete/purge orders + proof cleanup
   }
 });
 
+test('QRIS Manual Checkout requires payment proof before creating order (no ghost pending orders)', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-tb-qris-req-'));
+  const insertedOrders = [];
+  const sampleBook = { id: 'tb_kardio', title: 'Ebook Kardiologi', price_idr: 35000, active: true };
+
+  const fakePool = {
+    async query(sql, params = []) {
+      if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+      if (/FROM textbook_entitlements/i.test(sql)) return { rows: [] };
+      if (/FROM textbooks WHERE id = \$1/i.test(sql)) return { rows: params[0] === 'tb_kardio' ? [sampleBook] : [] };
+      if (/INSERT INTO textbook_orders/i.test(sql)) {
+        const row = {
+          order_id: params[0],
+          user_id: params[1],
+          provider: 'qris_manual',
+          item_type: params[2],
+          plan_id: params[3],
+          textbook_id: params[4],
+          item_title: params[5],
+          duration_days: params[6],
+          gross_amount: params[7],
+          status: 'pending',
+          payment_type: 'qris_submitted',
+          proof_storage_key: params[8],
+          proof_mime: params[9],
+          proof_note: params[10],
+          proof_uploaded_at: new Date().toISOString(),
+          created_at: new Date().toISOString()
+        };
+        insertedOrders.push(row);
+        return { rows: [row] };
+      }
+      return { rows: [] };
+    }
+  };
+
+  const json = (res, code, data) => { res.statusCode = code; res.jsonBody = data; };
+  const fail = (res, code, msg) => json(res, code, { error: msg });
+  const buyer = { id: 'u-buyer-1', role: 'student', name: 'Budi', username: 'budi', email: 'budi@example.com' };
+
+  try {
+    const mod = createTextbooks({
+      getPool: () => fakePool,
+      body: async () => ({ itemType: 'book', textbookId: 'tb_kardio' }),
+      json,
+      fail,
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir }
+    });
+
+    // 1. POST /api/textbooks/checkout for qris_manual validates item & returns requiresProof WITHOUT creating any DB row
+    const resChk = {};
+    await mod.checkout({ method: 'POST', headers: {} }, resChk, buyer);
+    assert.equal(resChk.statusCode, 200);
+    assert.equal(resChk.jsonBody.requiresProof, true);
+    assert.equal(resChk.jsonBody.provider, 'qris_manual');
+    assert.equal(resChk.jsonBody.orderId, undefined);
+    assert.equal(insertedOrders.length, 0);
+
+    // 2. POST /api/textbooks/qris/submit with empty body -> 400 and 0 DB rows created
+    const emptyReq = Readable.from([]);
+    emptyReq.method = 'POST';
+    emptyReq.headers = {};
+    emptyReq.url = '/api/textbooks/qris/submit?itemType=book&textbookId=tb_kardio';
+    const resEmpty = {};
+    await mod.submitQrisOrder(emptyReq, resEmpty, buyer, new URL('http://localhost' + emptyReq.url));
+    assert.equal(resEmpty.statusCode, 400);
+    assert.equal(insertedOrders.length, 0);
+
+    // 3. POST /api/textbooks/qris/submit with non-image body -> 400 and 0 DB rows created
+    const badReq = Readable.from([Buffer.from('not an image file')]);
+    badReq.method = 'POST';
+    badReq.headers = {};
+    badReq.url = '/api/textbooks/qris/submit?itemType=book&textbookId=tb_kardio';
+    const resBad = {};
+    await mod.submitQrisOrder(badReq, resBad, buyer, new URL('http://localhost' + badReq.url));
+    assert.equal(resBad.statusCode, 400);
+    assert.equal(insertedOrders.length, 0);
+
+    // 4. POST /api/textbooks/qris/submit with valid JPEG image -> 201, writes proof file & inserts order with proof attached
+    const jpgBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
+    const okReq = Readable.from([jpgBytes]);
+    okReq.method = 'POST';
+    okReq.headers = {};
+    okReq.url = '/api/textbooks/qris/submit?itemType=book&textbookId=tb_kardio&note=BCA%20Budi';
+    const resOk = {};
+    await mod.submitQrisOrder(okReq, resOk, buyer, new URL('http://localhost' + okReq.url));
+    assert.equal(resOk.statusCode, 201);
+    assert.equal(insertedOrders.length, 1);
+    assert.equal(resOk.jsonBody.order.hasProof, true);
+    assert.equal(resOk.jsonBody.order.proofNote, 'BCA Budi');
+    assert.equal(fs.existsSync(path.join(tmpDir, 'proofs', insertedOrders[0].proof_storage_key)), true);
+
+    // 5. Frontend & route wiring: submit button starts disabled, routes to /api/textbooks/qris/submit, preview & required badge exist
+    const appMjs = fs.readFileSync(path.join(ROOT, 'lib/app.mjs'), 'utf8');
+    const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+    const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+    assert.match(appMjs, /\/api\/textbooks\/qris\/submit/);
+    assert.match(tbJs, /\/api\/textbooks\/qris\/submit/);
+    assert.match(tbJs, /data-tbq-submit\s+disabled/);
+    assert.match(tbJs, /data-tbq-preview/);
+    assert.match(tbCss, /\.tb-req-badge/);
+    assert.match(tbCss, /\.tb-proof-preview/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+
 
 
