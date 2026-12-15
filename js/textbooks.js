@@ -5,15 +5,8 @@
   const CATS = [
     { id: 'all', label: 'Semua', ico: '✨' },
     { id: 'catatan_blok', label: 'Catatan Blok', ico: '📝' },
-    { id: 'flashcard_blok', label: 'Flashcard Blok', ico: '🃏' },
-    { id: 'kedokteran_dasar', label: 'Kedokteran Dasar', ico: '🧬' },
-    { id: 'klinik', label: 'Klinik', ico: '🩺' },
-    { id: 'osce_ukmppd', label: 'OSCE & UKMPPD', ico: '📋' },
-    { id: 'atlas', label: 'Atlas', ico: '🩻' },
-    { id: 'farmakologi', label: 'Farmakologi', ico: '💊' },
-    { id: 'lainnya', label: 'Lainnya', ico: '📚' }
+    { id: 'flashcard_blok', label: 'Flashcard Blok', ico: '🃏' }
   ];
-  const EBOOK_CATS = CATS.filter(c => c.id !== 'flashcard_blok');
 
   const BLOCK_PAGE_MAP = {
     blokBm1Page: 'BM1',
@@ -46,7 +39,6 @@
     access: { hasAllAccess: false, isLifetime: false, expiresAt: null, unlockedBookIds: [], isAdmin: false },
     payment: { provider: 'qris_manual', providerLabel: 'QRIS CLINED', configured: true, mode: 'manual' },
     orders: [],
-    shopTab: 'ebook',
     activeCat: 'all',
     activeBlock: '',
     searchQuery: '',
@@ -424,7 +416,7 @@
     const hasFc = list.some(b => matchesShopTab(b, 'flashcard'));
     openLibraryModal('books', {
       blockCode: list.length > 0 ? norm : '',
-      shopTab: (!hasEbook && hasFc) ? 'flashcard' : 'ebook'
+      category: (!hasEbook && hasFc) ? 'flashcard_blok' : 'all'
     });
   }
 
@@ -444,7 +436,7 @@
       openAdminModal('books', { prefillBlockCode: norm, prefillCategory: 'flashcard_blok' });
       return;
     }
-    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '', shopTab: 'flashcard' });
+    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '', category: 'flashcard_blok' });
   }
 
   async function loadCatalog(force = false) {
@@ -4126,20 +4118,17 @@
     closeModal();
     S.libView = initialView;
     S.activeBlock = String(opts.blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
-    if (opts.shopTab === 'flashcard' || opts.category === 'flashcard_blok') {
-      S.shopTab = 'flashcard';
-      S.activeCat = 'all';
-    } else if (opts.shopTab === 'ebook') {
-      S.shopTab = 'ebook';
-      S.activeCat = opts.category && opts.category !== 'flashcard_blok' ? String(opts.category) : 'all';
-    } else if (opts.category) {
-      S.shopTab = 'ebook';
+    const validCatIds = new Set(CATS.map(c => c.id));
+    if (opts.category && validCatIds.has(String(opts.category))) {
       S.activeCat = String(opts.category);
-    } else if (S.activeBlock) {
-      S.shopTab = 'ebook';
+    } else if (opts.shopTab === 'flashcard') {
+      S.activeCat = 'flashcard_blok';
+    } else if (opts.shopTab === 'ebook') {
+      S.activeCat = 'catatan_blok';
+    } else {
       S.activeCat = 'all';
-      S.searchQuery = '';
     }
+    if (S.activeBlock) S.searchQuery = '';
 
     const layer = document.createElement('div');
     layer.className = 'tb-modal-layer';
@@ -4150,7 +4139,7 @@
             <span class="tb-modal-ico" aria-hidden="true">🛍️</span>
             <div class="tb-modal-head-title">
               <h3 data-tb-modal-title>${S.activeBlock ? `Shop · BLOK ${esc(S.activeBlock)}` : 'Shop'}</h3>
-              <small data-tb-modal-sub>Pilih Ebook PDF atau Flashcard Active Recall</small>
+              <small data-tb-modal-sub>Catatan Blok PDF &amp; Flashcard Blok CLINED</small>
             </div>
           </div>
           <div class="tb-head-acts">
@@ -4183,17 +4172,17 @@
       const fcItems = scopeList.filter(b => matchesShopTab(b, 'flashcard'));
       if (subEl) {
         subEl.textContent = S.activeBlock
-          ? `BLOK ${S.activeBlock} · ${ebookItems.length} Ebook & ${fcItems.length} Flashcard`
-          : (S.shopTab === 'flashcard'
-              ? `${fcItems.length} Deck Flashcard Active Recall siap dipakai di web`
-              : `${ebookItems.length} Ebook PDF & Catatan Blok siap dibaca di web`);
+          ? `BLOK ${S.activeBlock} · ${ebookItems.length} Catatan Blok & ${fcItems.length} Flashcard Blok`
+          : (scopeList.length > 0
+              ? `${ebookItems.length} Catatan Blok · ${fcItems.length} Flashcard Blok siap dipakai di web`
+              : 'Catatan Blok PDF & Flashcard Blok CLINED');
       }
       const acc = S.access;
       const accessHtml = acc.hasAllAccess
         ? `<div class="tb-access-strip">
             <div>
               <strong>✨ Akses Penuh Aktif</strong>
-              <small>${acc.isAdmin ? 'Mode Admin · Semua Ebook &amp; Flashcard terbuka' : (acc.isLifetime ? 'Akses Seumur Hidup' : `Aktif sampai ${esc(fmtDate(acc.expiresAt))}`)}</small>
+              <small>${acc.isAdmin ? 'Mode Admin · Semua item Shop terbuka' : (acc.isLifetime ? 'Akses Seumur Hidup' : `Aktif sampai ${esc(fmtDate(acc.expiresAt))}`)}</small>
             </div>
             <span class="tb-access-pill">AKTIF ✓</span>
           </div>`
@@ -4225,29 +4214,16 @@
         ? `<div class="tb-block-filter-bar">
             <div>
               <strong>🛍️ Shop · BLOK ${esc(S.activeBlock)}</strong>
-              <small>Pilih tab Ebook atau Flashcard untuk blok ini</small>
+              <small>Pilih Semua, Catatan Blok, atau Flashcard Blok</small>
             </div>
             <button type="button" class="tb-act tb-sm" data-tb-clear-block><span class="tb-nowrap">Lihat Semua</span></button>
           </div>`
         : '';
 
-      const shopSwitchHtml = `
-        <div class="tb-shop-switch" role="tablist" aria-label="Pilih tipe produk Shop">
-          <button type="button" class="tb-shop-tab ${S.shopTab === 'ebook' ? 'active' : ''}" data-tb-shop-tab="ebook" role="tab" aria-selected="${S.shopTab === 'ebook'}">
-            <span>📖 Ebook</span>
-            <span class="tb-shop-tab-cnt">${ebookItems.length}</span>
-          </button>
-          <button type="button" class="tb-shop-tab ${S.shopTab === 'flashcard' ? 'active' : ''}" data-tb-shop-tab="flashcard" role="tab" aria-selected="${S.shopTab === 'flashcard'}">
-            <span>🃏 Flashcard</span>
-            <span class="tb-shop-tab-cnt">${fcItems.length}</span>
-          </button>
-        </div>
-      `;
-
       const q = S.searchQuery.trim().toLowerCase();
-      const tabBase = S.shopTab === 'flashcard' ? fcItems : ebookItems;
-      const filtered = tabBase.filter(b => {
-        if (S.shopTab === 'ebook' && S.activeCat !== 'all' && b.category !== S.activeCat) return false;
+      const filtered = scopeList.filter(b => {
+        if (S.activeCat === 'catatan_blok' && !matchesShopTab(b, 'ebook')) return false;
+        if (S.activeCat === 'flashcard_blok' && !matchesShopTab(b, 'flashcard')) return false;
         if (q) {
           const hay = `${b.title} ${b.author} ${b.edition} ${b.description} ${b.blockCode || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -4259,7 +4235,7 @@
       const booksHtml = filtered.length
         ? `<div class="tb-books-grid${gridMod}">
             ${filtered.map(b => {
-              const isFc = S.shopTab === 'flashcard' ? (isFlashcardProduct(b) || b.hasDeck) : isFlashcardProduct(b);
+              const isFc = S.activeCat === 'flashcard_blok' ? (isFlashcardProduct(b) || b.hasDeck) : isFlashcardProduct(b);
               const cover = b.coverUrl
                 ? `<img src="${esc(b.coverUrl)}" alt="" loading="lazy">`
                 : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>${isFc ? '🃏' : '📖'}</span><small>${esc(isFc && b.deckCardCount ? `${b.deckCardCount} Kartu` : (b.blockCode ? `BLOK ${b.blockCode}` : catLabel(b.category)))}</small></div>`;
@@ -4267,7 +4243,7 @@
                 ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka ✓'}</span>`
                 : `<span class="tb-book-pill locked">${esc(fmtRp(b.priceIdr))}</span>`;
               const metaBits = [isFc && b.deckCardCount ? `${b.deckCardCount} Kartu` : '', b.author, b.edition].filter(Boolean);
-              const catInfo = CATS.find(c => c.id === b.category);
+              const catInfo = CATS.find(c => c.id === b.category) || (isFc ? CATS[2] : CATS[1]);
               const tagsHtml = `<div class="tb-book-tags">
                 ${b.blockCode ? `<span class="tb-block-tag">BLOK ${esc(b.blockCode)}</span>` : ''}
                 ${catInfo ? `<span class="tb-book-cat-pill">${catInfo.ico} ${esc(catInfo.label)}</span>` : ''}
@@ -4323,32 +4299,32 @@
             }).join('')}
           </div>`
         : `<div class="tb-empty">
-            ${tabBase.length === 0
+            ${scopeList.length === 0
               ? (S.activeBlock
-                  ? `Belum ada ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'} untuk BLOK ${esc(S.activeBlock)}. Coba pilih tab lain atau klik <b>Lihat Semua</b>.`
+                  ? `Belum ada produk untuk BLOK ${esc(S.activeBlock)}. Klik <b>Lihat Semua</b> untuk menjelajah koleksi lainnya.`
                   : (isAdmin()
-                      ? `Belum ada ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'}. Klik <b>⚙️ Kelola</b> di pojok kanan atas untuk menambahkan.`
-                      : `Koleksi ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'} sedang disiapkan. Nantikan segera!`))
-              : `Tidak ada ${S.shopTab === 'flashcard' ? 'Flashcard' : 'Ebook'} yang cocok dengan pencarian.`}
+                      ? 'Belum ada produk di Shop. Klik <b>⚙️ Kelola</b> di pojok kanan atas untuk menambahkan.'
+                      : 'Koleksi Shop sedang disiapkan. Nantikan segera!'))
+              : 'Tidak ada produk yang cocok dengan filter atau pencarian.'}
           </div>`;
 
+      const catsHtml = `<div class="tb-cats">
+        ${CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
+      </div>`;
+
       const toolbarHtml = S.activeBlock
-        ? ''
+        ? catsHtml
         : `<div class="tb-toolbar">
             <div class="tb-search-wrap">
               <span class="tb-search-ico" aria-hidden="true">🔍</span>
-              <input type="search" class="tb-search" data-tb-search placeholder="${S.shopTab === 'flashcard' ? 'Cari flashcard atau blok…' : 'Cari judul ebook, blok, atau penulis…'}" value="${esc(S.searchQuery)}">
+              <input type="search" class="tb-search" data-tb-search placeholder="Cari catatan blok atau flashcard…" value="${esc(S.searchQuery)}">
             </div>
-            ${S.shopTab === 'ebook'
-              ? `<div class="tb-cats">
-                  ${EBOOK_CATS.map(c => `<button type="button" class="tb-cat-chip ${S.activeCat === c.id ? 'active' : ''}" data-tb-cat="${c.id}"><span class="tb-nowrap">${c.ico} ${esc(c.label)}</span></button>`).join('')}
-                </div>`
-              : ''}
+            ${catsHtml}
           </div>`;
 
       bodyEl.innerHTML = S.activeBlock
-        ? `${blockFilterHtml}${shopSwitchHtml}${booksHtml}${accessHtml}`
-        : `${shopSwitchHtml}${toolbarHtml}${booksHtml}${accessHtml}`;
+        ? `${blockFilterHtml}${toolbarHtml}${booksHtml}${accessHtml}`
+        : `${toolbarHtml}${booksHtml}${accessHtml}`;
     }
 
     async function renderOrdersView() {
@@ -4415,13 +4391,6 @@
       if (qrisBtn) {
         const ord = S.orders.find(x => x.orderId === qrisBtn.dataset.tbOpenQris);
         if (ord) openQrisPayModal(ord);
-        return;
-      }
-      const shopTabBtn = e.target.closest('[data-tb-shop-tab]');
-      if (shopTabBtn) {
-        S.shopTab = shopTabBtn.dataset.tbShopTab === 'flashcard' ? 'flashcard' : 'ebook';
-        if (S.shopTab === 'flashcard') S.activeCat = 'all';
-        renderBooksView();
         return;
       }
       const catBtn = e.target.closest('[data-tb-cat]');
@@ -5514,12 +5483,12 @@
       if (!fcDecks.length && isAdmin()) {
         openAdminModal('books', { prefillCategory: 'flashcard_blok' });
       } else {
-        openLibraryModal('books', { shopTab: 'flashcard' });
+        openLibraryModal('books', { category: 'flashcard_blok' });
       }
       return;
     }
     if (e.target.closest('#homeTextbookBanner, #textbooksMenuBtn, [data-open-textbooks]')) {
-      openLibraryModal('books', { shopTab: 'ebook', category: 'all' });
+      openLibraryModal('books', { category: 'all' });
     }
   });
 
