@@ -111,7 +111,10 @@ test('buildAllTimeXpSql unifies all 5 authoritative XP sources and excludes user
   assert.match(sql.expr, /btrim\(COALESCE\(x\.state->'gaster_v11_xp'->>'value'/);
   assert.match(sql.expr, /lse_xp\.value/);
   assert.match(sql.expr, /COALESCE\(t\.xp,\s*0\)/);
-  assert.match(sql.expr, /COALESCE\(b\.base_xp,\s*0\)::bigint\s*\+\s*COALESCE\(n\.xp,\s*0\)::bigint/);
+  assert.match(sql.expr, /to_jsonb\(b\)->>'base_xp'/);
+  assert.match(sql.expr, /to_jsonb\(b\)->>'baseline_xp'/);
+  assert.doesNotMatch(sql.expr, /\bb\.base_xp\b/);
+  assert.match(sql.expr, /COALESCE\(n\.xp,\s*0\)::bigint/);
   assert.match(sql.expr, /COALESCE\(s_xp\.xp,\s*0\)/);
   assert.match(sql.joins, /LEFT JOIN learning_states x/);
   assert.match(sql.joins, /LEFT JOIN learning_state_entries lse_xp/);
