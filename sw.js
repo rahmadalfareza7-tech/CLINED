@@ -1,4 +1,4 @@
-const SW_VERSION = 'v284-pdf-toc-instant';
+const SW_VERSION = 'v285-textbook-ui-clined';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

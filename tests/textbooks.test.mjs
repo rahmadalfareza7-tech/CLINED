@@ -910,3 +910,24 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   assert.ok(threeRes.entries[5].leftPct + threeRes.entries[5].widthPct < threeRes.entries[10].leftPct);
 });
 
+test('Textbook Home & Modal UI aligns with CLINED Unified Design System (tokens, tactile depth, spotlight card, zero !important)', () => {
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+
+  // Must keep 0 !important and zero hardcoded off-theme dark overrides
+  const tbCssRules = tbCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(tbCssRules, /!important/i);
+  assert.doesNotMatch(tbCssRules, /#141c22|#1c1c1e|#1a242c/i);
+
+  // Must use CLINED design-system tokens for modal shell, buttons, chips, and spotlight layout
+  assert.match(tbCss, /\.tb-modal-card\s*\{[^}]*var\(--bg/);
+  assert.match(tbCss, /\.tb-act\.tb-main\s*\{[^}]*var\(--brand/);
+  assert.match(tbCss, /\.tb-act\.tb-buy\s*\{[^}]*var\(--sky/);
+  assert.match(tbCss, /\.tb-cat-chip\.active\s*\{[^}]*var\(--sky/);
+  assert.match(tbCss, /\.tb-books-grid\.is-single/);
+  assert.match(tbJs, /tb-modal-head-lead/);
+  assert.match(tbJs, /is-single/);
+  assert.match(tbJs, /tb-book-tags/);
+});
+
+

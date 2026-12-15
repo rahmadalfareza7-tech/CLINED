@@ -427,9 +427,12 @@
     overlay.innerHTML = `
       <div class="tb-modal-card tb-qris-card" role="dialog" aria-modal="true" aria-label="Pembayaran QRIS CLINED">
         <div class="tb-modal-head">
-          <div class="tb-modal-head-title">
-            <h3>Bayar via QRIS</h3>
-            <small>${esc(qris.merchantName || 'CLINED - BOOK & STATIONERY')}</small>
+          <div class="tb-modal-head-lead">
+            <span class="tb-modal-ico is-sky" aria-hidden="true">💳</span>
+            <div class="tb-modal-head-title">
+              <h3>Bayar via QRIS</h3>
+              <small>${esc(qris.merchantName || 'CLINED - BOOK & STATIONERY')}</small>
+            </div>
           </div>
           <div class="tb-head-acts">
             <button type="button" class="tb-close-btn" data-tbq-close aria-label="Tutup">✕</button>
@@ -3194,8 +3197,12 @@
     layer.innerHTML = `
       <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Perpustakaan Textbook">
         <div class="tb-modal-head">
-          <div class="tb-modal-head-title">
-            <h3 data-tb-modal-title>${S.activeBlock ? `Ebook · BLOK ${esc(S.activeBlock)}` : 'Textbook'}</h3>
+          <div class="tb-modal-head-lead">
+            <span class="tb-modal-ico" aria-hidden="true">📖</span>
+            <div class="tb-modal-head-title">
+              <h3 data-tb-modal-title>${S.activeBlock ? `Ebook · BLOK ${esc(S.activeBlock)}` : 'Perpustakaan Textbook'}</h3>
+              <small data-tb-modal-sub>Koleksi PDF kedokteran CLINED</small>
+            </div>
           </div>
           <div class="tb-head-acts">
             <button type="button" class="tb-head-btn" data-tb-toggle-view><span class="tb-nowrap">🧾 Riwayat</span></button>
@@ -3214,11 +3221,18 @@
 
     const bodyEl = layer.querySelector('[data-tb-body]');
     const titleEl = layer.querySelector('[data-tb-modal-title]');
+    const subEl = layer.querySelector('[data-tb-modal-sub]');
     const toggleViewBtn = layer.querySelector('[data-tb-toggle-view]');
 
     function renderBooksView() {
       toggleViewBtn.innerHTML = '<span class="tb-nowrap">🧾 Riwayat</span>';
-      if (titleEl) titleEl.textContent = S.activeBlock ? `Ebook · BLOK ${S.activeBlock}` : 'Textbook';
+      if (titleEl) titleEl.textContent = S.activeBlock ? `Ebook · BLOK ${S.activeBlock}` : 'Perpustakaan Textbook';
+      if (subEl) {
+        const totalBooks = S.textbooks.length;
+        subEl.textContent = S.activeBlock
+          ? `Catatan & buku khusus BLOK ${S.activeBlock}`
+          : (totalBooks > 0 ? `${totalBooks} textbook PDF siap dibaca di web` : 'Koleksi PDF kedokteran CLINED');
+      }
       const acc = S.access;
       const accessHtml = acc.hasAllAccess
         ? `<div class="tb-access-strip">
@@ -3273,22 +3287,29 @@
         return true;
       });
 
+      const gridMod = filtered.length === 1 ? ' is-single' : (filtered.length === 2 ? ' is-pair' : '');
       const booksHtml = filtered.length
-        ? `<div class="tb-books-grid">
+        ? `<div class="tb-books-grid${gridMod}">
             ${filtered.map(b => {
               const cover = b.coverUrl
                 ? `<img src="${esc(b.coverUrl)}" alt="" loading="lazy">`
                 : `<div class="tb-cover-fallback cat-${esc(b.category)}"><span>📖</span><small>${esc(b.blockCode ? `BLOK ${b.blockCode}` : catLabel(b.category))}</small></div>`;
               const statusPill = b.unlocked
-                ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka'}</span>`
+                ? `<span class="tb-book-pill open">${b.priceIdr === 0 ? 'Gratis' : 'Terbuka ✓'}</span>`
                 : `<span class="tb-book-pill locked">${esc(fmtRp(b.priceIdr))}</span>`;
-              const metaBits = [b.blockCode ? `BLOK ${b.blockCode}` : '', b.author, b.edition].filter(Boolean);
+              const metaBits = [b.author, b.edition].filter(Boolean);
+              const catInfo = CATS.find(c => c.id === b.category);
+              const tagsHtml = `<div class="tb-book-tags">
+                ${b.blockCode ? `<span class="tb-block-tag">BLOK ${esc(b.blockCode)}</span>` : ''}
+                ${catInfo ? `<span class="tb-book-cat-pill">${catInfo.ico} ${esc(catInfo.label)}</span>` : ''}
+              </div>`;
+              const descText = String(b.description || '').trim();
               const coverActionAttr = b.unlocked
                 ? (b.hasPdf ? ` data-tb-read="${esc(b.id)}"` : '')
                 : (b.hasPreview ? ` data-tb-preview="${esc(b.id)}"` : '');
               const cta = b.unlocked
                 ? (b.hasPdf
-                    ? `<button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca</span></button>`
+                    ? `<button type="button" class="tb-act tb-main" data-tb-read="${esc(b.id)}"><span class="tb-nowrap">📖 Baca${filtered.length === 1 ? ' Sekarang' : ''}</span></button>`
                     : `<button type="button" class="tb-act" disabled><span class="tb-nowrap">PDF segera</span></button>`)
                 : (b.hasPreview
                     ? `<div class="tb-book-cta-row">
@@ -3303,8 +3324,10 @@
                   ${b.badge ? `<span class="tb-book-ribbon">${esc(b.badge)}</span>` : ''}
                 </div>
                 <div class="tb-book-body">
+                  ${tagsHtml}
                   <h4>${esc(b.title)}</h4>
                   ${metaBits.length ? `<div class="tb-book-meta">${esc(metaBits.join(' · '))}</div>` : ''}
+                  ${descText ? `<p class="tb-book-desc">${esc(descText)}</p>` : ''}
                   <div class="tb-book-foot">${cta}</div>
                 </div>
               </article>`;
@@ -3324,7 +3347,7 @@
         ? ''
         : `<div class="tb-toolbar">
             <div class="tb-search-wrap">
-              <span class="tb-search-ico" aria-hidden="true">⌕</span>
+              <span class="tb-search-ico" aria-hidden="true">🔍</span>
               <input type="search" class="tb-search" data-tb-search placeholder="Cari judul, blok, atau penulis…" value="${esc(S.searchQuery)}">
             </div>
             <div class="tb-cats">
@@ -3339,6 +3362,7 @@
 
     async function renderOrdersView() {
       toggleViewBtn.innerHTML = '<span class="tb-nowrap">← Katalog</span>';
+      if (subEl) subEl.textContent = 'Riwayat transaksi & status pembayaran';
       bodyEl.innerHTML = '<div class="tb-loading-box">Memuat riwayat transaksi…</div>';
       try {
         const res = await api('/api/textbooks/orders');
@@ -3484,8 +3508,12 @@
     layer.innerHTML = `
       <div class="tb-modal-card" role="dialog" aria-modal="true" aria-label="Kelola Textbook">
         <div class="tb-modal-head">
-          <div class="tb-modal-head-title">
-            <h3>Kelola Textbook</h3>
+          <div class="tb-modal-head-lead">
+            <span class="tb-modal-ico is-warn" aria-hidden="true">⚙️</span>
+            <div class="tb-modal-head-title">
+              <h3>Kelola Textbook</h3>
+              <small>Katalog PDF, paket akses, &amp; verifikasi pesanan</small>
+            </div>
           </div>
           <div class="tb-head-acts">
             <button type="button" class="tb-head-btn" data-tba-preview><span class="tb-nowrap">👀 Katalog</span></button>
