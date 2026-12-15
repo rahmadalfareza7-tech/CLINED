@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // CLINED · Seed awal Paid Flashcard Deck per Blok (idempoten: hanya mengisi bila belum ada item flashcard_blok di DB)
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlashcardDeck } from '../lib/flashcard-tsv.mjs';
@@ -56,13 +56,34 @@ async function run() {
     await pool.query(`ALTER TABLE textbooks ADD COLUMN IF NOT EXISTS deck_card_count INT NOT NULL DEFAULT 0`).catch(() => {});
     await pool.query(`ALTER TABLE textbooks ADD COLUMN IF NOT EXISTS deck_preview_count INT NOT NULL DEFAULT 5`).catch(() => {});
 
+    const storageDir = resolve(process.env.TEXTBOOK_STORAGE_DIR || join(ROOT, 'storage', 'textbooks'));
+    const coversDir = join(storageDir, 'covers');
+    const seedCoverPath = join(ROOT, 'seed-data', 'flashcard-decks', 'cover-blok-multisistem-140.jpg');
+    const coverKey = 'cover_tb_fc_mulsis_140.jpg';
+    let hasSeedCover = false;
+    try {
+      await mkdir(coversDir, { recursive: true });
+      await copyFile(seedCoverPath, join(coversDir, coverKey));
+      hasSeedCover = true;
+    } catch {}
+
     const existing = await pool.query(`SELECT COUNT(*)::int AS cnt FROM textbooks WHERE category = 'flashcard_blok'`);
     if (Number(existing.rows[0]?.cnt || 0) > 0) {
+      if (hasSeedCover) {
+        const upd = await pool.query(
+          `UPDATE textbooks
+              SET cover_storage_key = $1, cover_mime = 'image/jpeg', updated_at = now()
+            WHERE id = 'tb_fc_mulsis_140' AND COALESCE(cover_storage_key, '') = ''`,
+          [coverKey]
+        );
+        if (upd.rowCount > 0) {
+          console.log('    ✓ Sampul resmi Flashcard Blok Multisistem berhasil dipasang.');
+        }
+      }
       console.log('    ✓ Flashcard blok berbayar sudah ada di database — seed dilewati.');
       return;
     }
 
-    const storageDir = resolve(process.env.TEXTBOOK_STORAGE_DIR || join(ROOT, 'storage', 'textbooks'));
     const decksDir = join(storageDir, 'decks');
     await mkdir(decksDir, { recursive: true });
 
@@ -78,8 +99,8 @@ async function run() {
     await pool.query(
       `INSERT INTO textbooks
          (id, title, author, edition, category, block_code, description, price_idr, page_count,
-          deck_storage_key, deck_card_count, deck_preview_count, badge, sort_order, active)
-       VALUES ($1, $2, $3, $4, 'flashcard_blok', 'MULSIS', $5, $6, $7, $8, $9, 5, 'BARU', -5, true)
+          cover_storage_key, cover_mime, deck_storage_key, deck_card_count, deck_preview_count, badge, sort_order, active)
+       VALUES ($1, $2, $3, $4, 'flashcard_blok', 'MULSIS', $5, $6, $7, $8, $9, $10, $11, 5, 'BARU', -5, true)
        ON CONFLICT (id) DO NOTHING`,
       [
         'tb_fc_mulsis_140',
@@ -89,6 +110,8 @@ async function run() {
         '140 kartu Active Recall kurasi UAB & RPS Blok Multisistem lengkap 13 departemen (IPD, Kardiologi, IKA, Anestesi, Bedah, Kulit, Mikro, PK, PA, Neurologi, Parasit, Farmako, Agama) dengan mode balik kartu, filter departemen, & sinkronisasi progres hafalan.',
         25000,
         parsed.cardCount,
+        hasSeedCover ? coverKey : '',
+        hasSeedCover ? 'image/jpeg' : '',
         deckKey,
         parsed.cardCount
       ]

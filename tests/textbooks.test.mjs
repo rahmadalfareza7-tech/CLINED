@@ -1355,7 +1355,9 @@ test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, 
   assert.match(tbJs, /data-open-shop-flashcards/);
   assert.match(tbJs, /data-tba-up-deck/);
   assert.match(tbCss, /\.tb-fc-card/);
+  assert.match(tbCss, /aspect-ratio:\s*1425\s*\/\s*990/);
   assert.match(tbCss, /\.tb-upi-fc-banner-wrap/);
+  assert.equal(fs.existsSync(path.join(ROOT, 'seed-data/flashcard-decks/cover-blok-multisistem-140.jpg')), true);
 });
 
 

@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v294-shop-3cats`**.
+   - Versi SW terakhir: **`v295-flashcard-cover-size`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -108,8 +108,8 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Ringkas kategori **Shop** menjadi tepat 3 pilihan bersih: **✨ Semua**, **📝 Catatan Blok**, dan **🃏 Flashcard Blok** (baik di katalog utama, halaman BLOK, maupun dropdown Admin *Kelola Shop*).
-- **`SW_VERSION`**: `v294-shop-3cats`
+- **Perubahan terakhir**: Pasang sampul resmi 3:4 (`seed-data/flashcard-decks/cover-blok-multisistem-140.jpg`) dari PDF Flashcard Blok Multisistem + auto-backfill di `tools/seed-flashcard-decks.mjs`, serta kunci ukuran kartu player Flashcard web (`.tb-fc-card` `aspect-ratio: 1425 / 990` seragam depan-belakang seperti proporsi PDF 142,5×99 mm).
+- **`SW_VERSION`**: `v295-flashcard-cover-size`
 - **Unit test**: **187/187 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.

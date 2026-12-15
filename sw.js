@@ -1,4 +1,4 @@
-const SW_VERSION = 'v294-shop-3cats';
+const SW_VERSION = 'v295-flashcard-cover-size';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
