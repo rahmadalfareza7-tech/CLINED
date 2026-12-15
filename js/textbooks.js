@@ -211,10 +211,10 @@
       }
       if (sub) {
         sub.textContent = S.access.isAdmin
-          ? `${count} textbook · Kelola koleksi & pesanan`
+          ? `${count} item Ebook & Flashcard · Kelola katalog & pesanan`
           : (S.access.isLifetime
-              ? `${count} textbook terbuka · Seumur Hidup`
-              : `${count} textbook terbuka · s.d. ${fmtDate(S.access.expiresAt)}`);
+              ? `${count} Ebook & Flashcard terbuka · Seumur Hidup`
+              : `${count} Ebook & Flashcard terbuka · s.d. ${fmtDate(S.access.expiresAt)}`);
       }
     } else {
       if (pill) {
@@ -223,8 +223,8 @@
       }
       if (sub) {
         sub.textContent = count > 0
-          ? `${count} textbook PDF kedokteran · Baca di web`
-          : 'Koleksi textbook PDF kedokteran · Baca di web';
+          ? `${count} Ebook PDF & Flashcard kedokteran · Baca & latihan di web`
+          : 'Koleksi Ebook PDF & Flashcard kedokteran · Baca & latihan di web';
       }
     }
     refreshActiveBlockBanner();
@@ -268,97 +268,70 @@
       }
     }
 
-    const list = booksForBlock(blockCode, { onlyEbooks: true });
+    const list = booksForBlock(blockCode);
+    const ebookList = list.filter(b => !isFlashcardProduct(b));
+    const fcList = list.filter(b => isFlashcardProduct(b));
     const unlockedList = list.filter(b => b.unlocked);
     const lockedList = list.filter(b => !b.unlocked);
-    let subText = 'Lihat koleksi Ebook & Textbook Kedokteran';
+    let headingText = `EBOOK CATATAN BLOK ${blockCode}`;
+    let iconChar = '📘';
+    if (ebookList.length > 0 && fcList.length > 0) {
+      headingText = `EBOOK & FLASHCARD BLOK ${blockCode}`;
+    } else if (fcList.length > 0 && ebookList.length === 0) {
+      headingText = `FLASHCARD BLOK ${blockCode}`;
+      iconChar = '🃏';
+    }
+
+    let subText = 'Lihat koleksi Ebook & Flashcard Kedokteran';
     let pillText = 'LIHAT';
     let isUnlocked = false;
 
     if (list.length === 1) {
       const b = list[0];
+      const isFc = isFlashcardProduct(b);
       if (b.unlocked) {
         isUnlocked = true;
-        subText = `${b.title} · ${b.hasPdf ? 'Ketuk untuk baca langsung' : 'PDF segera tersedia'}`;
-        pillText = 'BACA ✓';
+        subText = isFc
+          ? `${b.title} · ${b.deckCardCount ? `${b.deckCardCount} kartu · ` : ''}Ketuk untuk latihan`
+          : `${b.title} · ${b.hasPdf ? 'Ketuk untuk baca langsung' : 'PDF segera tersedia'}`;
+        pillText = isFc ? 'LATIHAN ✓' : 'BACA ✓';
       } else {
-        subText = `${b.title} · ${b.hasPreview ? 'Bisa preview dulu sebelum beli' : 'Beli akses baca di web'}`;
+        subText = isFc
+          ? `${b.title} · ${b.deckPreviewCount > 0 ? `Coba ${b.deckPreviewCount} kartu gratis` : 'Beli akses latihan di web'}`
+          : `${b.title} · ${b.hasPreview ? 'Bisa preview dulu sebelum beli' : 'Beli akses baca di web'}`;
         pillText = b.priceIdr > 0 ? fmtRp(b.priceIdr) : 'BELI';
       }
     } else if (list.length > 1) {
+      const parts = [];
+      if (ebookList.length) parts.push(`${ebookList.length} Ebook`);
+      if (fcList.length) parts.push(`${fcList.length} Flashcard`);
+      const summary = parts.join(' & ') || `${list.length} Item`;
       if (lockedList.length === 0) {
         isUnlocked = true;
-        subText = `${list.length} Ebook Catatan Blok terbuka · Ketuk untuk baca`;
-        pillText = 'BACA ✓';
+        subText = `${summary} terbuka · Ketuk untuk buka`;
+        pillText = 'BUKA ✓';
       } else {
         const minPrice = Math.min(...lockedList.map(b => b.priceIdr).filter(p => p > 0));
-        const anyPreview = lockedList.some(b => b.hasPreview);
-        subText = `${list.length} Ebook Catatan${anyPreview ? ' · Bisa preview' : ''}${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
-        pillText = unlockedList.length ? `${unlockedList.length}/${list.length} BUKA` : 'BELI';
+        const anyPreview = lockedList.some(b => b.hasPreview || (b.hasDeck && b.deckPreviewCount > 0));
+        subText = `${summary}${anyPreview ? ' · Bisa preview' : ''}${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
+        pillText = unlockedList.length ? `${unlockedList.length}/${list.length} BUKA` : 'LIHAT';
       }
     } else if (isAdmin()) {
-      subText = 'Belum ada catatan blok ini · Ketuk untuk tambah & jual';
+      subText = 'Belum ada ebook/flashcard blok ini · Ketuk untuk tambah';
       pillText = '+ TAMBAH';
     }
 
-    // Companion Paid Flashcard Deck banner for this BLOK
-    const fcList = booksForBlock(blockCode, { onlyFlashcards: true });
-    let fcBannerHtml = '';
-    if (fcList.length > 0 || isAdmin()) {
-      const fcUnlocked = fcList.filter(b => b.unlocked);
-      const fcLocked = fcList.filter(b => !b.unlocked);
-      let fcSub = 'Belum ada deck flashcard blok ini · Ketuk untuk tambah & jual';
-      let fcPill = '+ TAMBAH';
-      let fcOpen = false;
-      if (fcList.length === 1) {
-        const d = fcList[0];
-        const cardLbl = d.deckCardCount > 0 ? `${d.deckCardCount} kartu` : 'Active Recall';
-        if (d.unlocked) {
-          fcOpen = true;
-          const m = getDeckMasteredCount(d.id);
-          fcSub = `${d.title} · ${cardLbl}${m > 0 ? ` · Hafal ${m}/${d.deckCardCount || '?'}` : ' · Ketuk untuk latihan'}`;
-          fcPill = 'LATIHAN ✓';
-        } else {
-          fcSub = `${d.title} · ${cardLbl}${d.deckPreviewCount > 0 ? ` · Coba ${d.deckPreviewCount} kartu gratis` : ''}`;
-          fcPill = d.priceIdr > 0 ? fmtRp(d.priceIdr) : 'BELI';
-        }
-      } else if (fcList.length > 1) {
-        if (fcLocked.length === 0) {
-          fcOpen = true;
-          fcSub = `${fcList.length} Deck Flashcard terbuka · Ketuk untuk latihan`;
-          fcPill = 'LATIHAN ✓';
-        } else {
-          const minPrice = Math.min(...fcLocked.map(b => b.priceIdr).filter(p => p > 0));
-          fcSub = `${fcList.length} Deck Flashcard${Number.isFinite(minPrice) ? ` · Mulai ${fmtRp(minPrice)}` : ''}`;
-          fcPill = fcUnlocked.length ? `${fcUnlocked.length}/${fcList.length} BUKA` : 'BELI';
-        }
-      }
-      fcBannerHtml = `
-        <button type="button" class="block-ebook-banner block-fc-banner ${fcOpen ? 'is-unlocked' : ''}" data-open-block-fc="${esc(blockCode)}" aria-label="Buka Flashcard Blok ${esc(blockCode)}">
-          <span class="home-tb-lead">
-            <span class="home-tb-ico" aria-hidden="true">🃏</span>
-            <span class="home-tb-txt">
-              <b>FLASHCARD BLOK ${esc(blockCode)}</b>
-              <small>${esc(fcSub)}</small>
-            </span>
-          </span>
-          <span class="home-tb-pill ${fcOpen ? 'is-active' : ''}">${esc(fcPill)}</span>
-        </button>
-      `;
-    }
-
     host.innerHTML = `
-      <button type="button" class="block-ebook-banner ${isUnlocked ? 'is-unlocked' : ''}" data-open-block-ebook="${esc(blockCode)}" aria-label="Buka Ebook Catatan Blok ${esc(blockCode)}">
+      <button type="button" class="block-ebook-banner ${isUnlocked ? 'is-unlocked' : ''}" data-open-block-ebook="${esc(blockCode)}" aria-label="Buka ${esc(headingText)}">
         <span class="home-tb-lead">
-          <span class="home-tb-ico" aria-hidden="true">📘</span>
+          <span class="home-tb-ico" aria-hidden="true">${iconChar}</span>
           <span class="home-tb-txt">
-            <b>EBOOK CATATAN BLOK ${esc(blockCode)}</b>
+            <b>${esc(headingText)}</b>
             <small>${esc(subText)}</small>
           </span>
         </span>
         <span class="home-tb-pill ${isUnlocked ? 'is-active' : ''}">${esc(pillText)}</span>
       </button>
-      ${fcBannerHtml}
     `;
   }
 
@@ -372,50 +345,31 @@
       return;
     }
     if (!host) {
-      host = document.createElement('section');
-      host.className = 'card tb-upi-fc-section';
+      host = document.createElement('div');
+      host.className = 'block-ebook-section tb-upi-fc-banner-wrap';
       host.setAttribute('data-upi-paid-fc-host', '1');
       const selector = upiPage.querySelector('.upi-block-selector');
       if (selector && selector.parentElement === upiPage) upiPage.insertBefore(host, selector);
       else upiPage.appendChild(host);
     }
-    const itemsHtml = fcDecks.length
-      ? `<div class="tb-upi-fc-grid">${fcDecks.map(d => {
-          const mastered = d.unlocked ? getDeckMasteredCount(d.id) : 0;
-          const pct = d.deckCardCount > 0 ? Math.min(100, Math.round((mastered / d.deckCardCount) * 100)) : 0;
-          const actHtml = d.unlocked
-            ? (d.hasDeck
-                ? `<button type="button" class="tb-act tb-main tb-sm" data-upi-fc-play="${esc(d.id)}"><span class="tb-nowrap">🃏 Mulai Latihan</span></button>`
-                : `<button type="button" class="tb-act tb-sm" disabled><span class="tb-nowrap">Deck segera</span></button>`)
-            : `<div class="tb-upi-fc-btns">
-                ${d.hasDeck && d.deckPreviewCount > 0 ? `<button type="button" class="tb-act tb-sm" data-upi-fc-preview="${esc(d.id)}"><span class="tb-nowrap">👀 Coba ${d.deckPreviewCount} Kartu</span></button>` : ''}
-                <button type="button" class="tb-act tb-buy tb-sm" data-upi-fc-buy="${esc(d.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(d.priceIdr))}</span></button>
-              </div>`;
-          return `<article class="tb-upi-fc-card ${d.unlocked ? 'is-unlocked' : ''}">
-            <div class="tb-upi-fc-top">
-              <div class="tb-upi-fc-badges">
-                ${d.blockCode ? `<span class="tb-block-tag">BLOK ${esc(d.blockCode)}</span>` : ''}
-                <span class="tb-book-cat-pill">🃏 ${d.deckCardCount || d.pageCount || 0} Kartu</span>
-              </div>
-              <span class="tb-upi-fc-price ${d.unlocked ? 'is-open' : ''}">${d.unlocked ? (d.priceIdr === 0 ? 'Gratis' : 'Terbuka ✓') : esc(fmtRp(d.priceIdr))}</span>
-            </div>
-            <h4>${esc(d.title)}</h4>
-            ${d.description ? `<p>${esc(d.description)}</p>` : ''}
-            ${d.unlocked && d.deckCardCount > 0 ? `<div class="tb-upi-fc-prog"><span>Progres Hafalan: <b>${mastered}/${d.deckCardCount}</b> (${pct}%)</span><div class="tb-upi-fc-bar"><i style="width:${pct}%"></i></div></div>` : ''}
-            <div class="tb-upi-fc-foot">${actHtml}</div>
-          </article>`;
-        }).join('')}</div>`
-      : `<div class="tb-upi-fc-empty">Belum ada deck Flashcard Blok berbayar. <button type="button" class="tb-act tb-main tb-sm" data-upi-fc-admin><span class="tb-nowrap">＋ Tambah Flashcard Blok</span></button></div>`;
-
+    const unlockedCount = fcDecks.filter(d => d.unlocked).length;
+    const allOpen = fcDecks.length > 0 && unlockedCount === fcDecks.length;
+    const totalCards = fcDecks.reduce((sum, d) => sum + (Number(d.deckCardCount) || 0), 0);
+    const subText = fcDecks.length
+      ? `${fcDecks.length} Deck Active Recall${totalCards ? ` (${totalCards} kartu)` : ''} · Buka di Toko Ebook & Flashcard`
+      : 'Belum ada deck flashcard berbayar · Tambah di Toko Ebook & Flashcard';
+    const pillText = allOpen ? 'LATIHAN ✓' : (fcDecks.length ? 'LIHAT SHOP' : '+ TAMBAH');
     host.innerHTML = `
-      <div class="tb-upi-fc-head">
-        <div>
-          <div class="section-title">🃏 Flashcard Active Recall per Blok (PRO)</div>
-          <p class="upi-review-copy">Kartu kurasi UAB &amp; RPS lengkap filter departemen, mode balik kartu, dan sinkronisasi hafalan.</p>
-        </div>
-        ${isAdmin() ? '<button type="button" class="tb-act tb-sm" data-upi-fc-admin><span class="tb-nowrap">⚙️ Kelola</span></button>' : ''}
-      </div>
-      ${itemsHtml}
+      <button type="button" class="block-ebook-banner block-fc-banner ${allOpen ? 'is-unlocked' : ''}" data-open-shop-flashcards aria-label="Buka Flashcard Blok di Toko Ebook dan Flashcard">
+        <span class="home-tb-lead">
+          <span class="home-tb-ico" aria-hidden="true">🃏</span>
+          <span class="home-tb-txt">
+            <b>FLASHCARD ACTIVE RECALL PER BLOK (PRO)</b>
+            <small>${esc(subText)}</small>
+          </span>
+        </span>
+        <span class="home-tb-pill ${allOpen ? 'is-active' : ''}">${esc(pillText)}</span>
+      </button>
     `;
   }
 
@@ -430,21 +384,27 @@
   async function openForBlock(blockCode) {
     const norm = String(blockCode || '').replace(/\s+/g, ' ').trim().toUpperCase();
     if (!currentUser()) {
-      toast('Silakan masuk terlebih dahulu untuk mengakses Ebook Catatan Blok.', true);
+      toast('Silakan masuk terlebih dahulu untuk mengakses Ebook & Flashcard Blok.', true);
       return;
     }
     loadPdfJs().catch(() => {});
     if (!S.catalogLoaded) await loadCatalog(true);
-    const list = booksForBlock(norm, { onlyEbooks: true });
-    if (list.length === 1 && list[0].unlocked && list[0].hasPdf) {
-      openReaderModal(list[0]);
-      return;
+    const list = booksForBlock(norm);
+    if (list.length === 1 && list[0].unlocked) {
+      if (isFlashcardProduct(list[0]) && list[0].hasDeck) {
+        openFlashcardModal(list[0]);
+        return;
+      }
+      if (list[0].hasPdf) {
+        openReaderModal(list[0]);
+        return;
+      }
     }
     if (list.length === 0 && isAdmin()) {
       openAdminModal('books', { prefillBlockCode: norm, prefillCategory: 'catatan_blok' });
       return;
     }
-    openLibraryModal('books', { blockCode: booksForBlock(norm).length > 0 ? norm : '' });
+    openLibraryModal('books', { blockCode: list.length > 0 ? norm : '' });
   }
 
   async function openFlashcardsForBlock(blockCode) {
@@ -4160,8 +4120,8 @@
           <div class="tb-modal-head-lead">
             <span class="tb-modal-ico" aria-hidden="true">📖</span>
             <div class="tb-modal-head-title">
-              <h3 data-tb-modal-title>${S.activeBlock ? `Ebook · BLOK ${esc(S.activeBlock)}` : 'Perpustakaan Textbook'}</h3>
-              <small data-tb-modal-sub>Koleksi PDF kedokteran CLINED</small>
+              <h3 data-tb-modal-title>${S.activeBlock ? `Ebook &amp; Flashcard · BLOK ${esc(S.activeBlock)}` : 'Ebook &amp; Flashcard'}</h3>
+              <small data-tb-modal-sub>Koleksi Ebook PDF &amp; Flashcard Active Recall CLINED</small>
             </div>
           </div>
           <div class="tb-head-acts">
@@ -4186,12 +4146,12 @@
 
     function renderBooksView() {
       toggleViewBtn.innerHTML = '<span class="tb-nowrap">🧾 Riwayat</span>';
-      if (titleEl) titleEl.textContent = S.activeBlock ? `Ebook · BLOK ${S.activeBlock}` : 'Perpustakaan Textbook';
+      if (titleEl) titleEl.textContent = S.activeBlock ? `Ebook & Flashcard · BLOK ${S.activeBlock}` : 'Ebook & Flashcard';
       if (subEl) {
         const totalBooks = S.textbooks.length;
         subEl.textContent = S.activeBlock
-          ? `Catatan & buku khusus BLOK ${S.activeBlock}`
-          : (totalBooks > 0 ? `${totalBooks} textbook PDF siap dibaca di web` : 'Koleksi PDF kedokteran CLINED');
+          ? `Ebook & Flashcard khusus BLOK ${S.activeBlock}`
+          : (totalBooks > 0 ? `${totalBooks} Ebook PDF & Flashcard siap dipakai di web` : 'Koleksi Ebook PDF & Flashcard CLINED');
       }
       const acc = S.access;
       const accessHtml = acc.hasAllAccess
@@ -4229,10 +4189,10 @@
       const blockFilterHtml = S.activeBlock
         ? `<div class="tb-block-filter-bar">
             <div>
-              <strong>📘 Ebook Catatan · BLOK ${esc(S.activeBlock)}</strong>
-              <small>Beli satuan catatan blok ini atau buka semua lewat paket langganan</small>
+              <strong>📘 Ebook &amp; Flashcard · BLOK ${esc(S.activeBlock)}</strong>
+              <small>Beli satuan atau buka semua Ebook &amp; Flashcard lewat paket langganan</small>
             </div>
-            <button type="button" class="tb-act tb-sm" data-tb-clear-block><span class="tb-nowrap">Lihat Semua Textbook</span></button>
+            <button type="button" class="tb-act tb-sm" data-tb-clear-block><span class="tb-nowrap">Lihat Semua</span></button>
           </div>`
         : '';
 
@@ -4505,8 +4465,8 @@
           <div class="tb-modal-head-lead">
             <span class="tb-modal-ico is-warn" aria-hidden="true">⚙️</span>
             <div class="tb-modal-head-title">
-              <h3>Kelola Textbook</h3>
-              <small>Katalog PDF, paket akses, &amp; verifikasi pesanan</small>
+              <h3>Kelola Ebook &amp; Flashcard</h3>
+              <small>Katalog PDF, deck flashcard .tsv, paket akses, &amp; pesanan</small>
             </div>
           </div>
           <div class="tb-head-acts">
@@ -5492,29 +5452,17 @@
       openFlashcardsForBlock(blkFcBtn.dataset.openBlockFc);
       return;
     }
-    const upiPlay = e.target.closest('[data-upi-fc-play]');
-    if (upiPlay) {
-      const b = S.textbooks.find(x => x.id === upiPlay.dataset.upiFcPlay);
-      if (b) openFlashcardModal(b);
-      return;
-    }
-    const upiPrev = e.target.closest('[data-upi-fc-preview]');
-    if (upiPrev) {
-      const b = S.textbooks.find(x => x.id === upiPrev.dataset.upiFcPreview);
-      if (b) openFlashcardModal(b, { preview: true });
-      return;
-    }
-    const upiBuy = e.target.closest('[data-upi-fc-buy]');
-    if (upiBuy) {
-      startCheckout({ itemType: 'book', textbookId: upiBuy.dataset.upiFcBuy, btn: upiBuy });
-      return;
-    }
-    if (e.target.closest('[data-upi-fc-admin]')) {
-      openAdminModal('books', { prefillCategory: 'flashcard_blok' });
+    if (e.target.closest('[data-open-shop-flashcards]')) {
+      const fcDecks = S.textbooks.filter(b => isFlashcardProduct(b));
+      if (!fcDecks.length && isAdmin()) {
+        openAdminModal('books', { prefillCategory: 'flashcard_blok' });
+      } else {
+        openLibraryModal('books', { category: 'flashcard_blok' });
+      }
       return;
     }
     if (e.target.closest('#homeTextbookBanner, #textbooksMenuBtn, [data-open-textbooks]')) {
-      openLibraryModal('books');
+      openLibraryModal('books', { category: 'all' });
     }
   });
 
