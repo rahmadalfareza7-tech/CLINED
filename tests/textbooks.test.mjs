@@ -681,3 +681,157 @@ test('Fast PDF loading: linearization helper, burst Range caching/headers, prior
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, heading matcher, and TOC drawer wiring', async () => {
+  const vm = await import('node:vm');
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+
+  // Verify DOM & CSS wiring for on-page links, TOC drawer, and jump-back chip
+  assert.match(tbJs, /getAnnotations/);
+  assert.match(tbJs, /getOutline/);
+  assert.match(tbJs, /getPageLabels/);
+  assert.match(tbJs, /data-tbr-toc-toggle/);
+  assert.match(tbJs, /data-tbr-toc-drawer/);
+  assert.match(tbJs, /data-tbr-jump-back/);
+  assert.match(tbJs, /tb-link-layer/);
+  assert.match(tbJs, /tb-toc-hotspot/);
+  assert.match(tbCss, /\.tb-link-layer/);
+  assert.match(tbCss, /\.tb-pdf-link\.tb-toc-hotspot/);
+  assert.match(tbCss, /\.tb-toc-drawer/);
+  assert.match(tbCss, /\.tb-jump-back/);
+
+  // Execute js/textbooks.js in a minimal sandbox to test the exact production TOC helpers
+  const sandbox = {
+    window: {
+      addEventListener() {},
+      location: { origin: 'https://www.clined.web.id', search: '', pathname: '/app.html', hash: '' },
+      history: { replaceState() {} },
+      matchMedia: () => ({ matches: true })
+    },
+    document: {
+      readyState: 'loading',
+      addEventListener() {},
+      getElementById: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => []
+    },
+    navigator: { userAgent: 'NodeTest', platform: 'Linux', maxTouchPoints: 0 },
+    console,
+    setTimeout: () => 0,
+    clearTimeout() {},
+    URLSearchParams
+  };
+  sandbox.window.window = sandbox.window;
+  vm.runInNewContext(tbJs, sandbox);
+  const H = sandbox.window.CLINED_TEXTBOOKS?._tocHelpers;
+  assert.ok(H, 'CLINED_TEXTBOOKS._tocHelpers must be exposed');
+
+  // 1. normalizePdfRectToPct converts PDF bottom-left coords to top-left %
+  const vp1 = {
+    width: 600,
+    height: 800,
+    convertToViewportRectangle: ([x1, y1, x2, y2]) => [x1, 800 - y2, x2, 800 - y1]
+  };
+  const rc = H.normalizePdfRectToPct([60, 680, 540, 720], vp1);
+  assert.equal(Math.round(rc.leftPct), 10);
+  assert.equal(Math.round(rc.topPct), 10);
+  assert.equal(Math.round(rc.widthPct), 80);
+  assert.equal(Math.round(rc.heightPct), 5);
+
+  // 2. isTocHeadingText detects Indonesian, English, and Canva spaced headings
+  assert.equal(H.isTocHeadingText('DAFTAR ISI'), true);
+  assert.equal(H.isTocHeadingText('D A F T A R   I S I'), true);
+  assert.equal(H.isTocHeadingText('Table of Contents'), true);
+  assert.equal(H.isTocHeadingText('Daftar Materi Blok Kardiologi'), true);
+  assert.equal(H.isTocHeadingText('Bab 1 Anatomi Jantung'), false);
+
+  // 3. groupTextItemsToLines + parseTocLinesFromPage handles dotted leaders, sub-indentation & wrapped titles
+  const makeItem = (str, x, yTop, w, fontH = 12) => ({
+    str,
+    width: w,
+    transform: [fontH, 0, 0, fontH, x, 800 - yTop]
+  });
+  const tocItems = [
+    makeItem('DAFTAR ISI', 220, 70, 140, 18),
+    makeItem('Bab 1 Anatomi Sistem Kardiovaskular ................', 60, 130, 390, 12),
+    makeItem('4', 510, 130, 14, 12),
+    makeItem('1.1 Katup & Ruang Jantung ....................', 96, 155, 340, 11),
+    makeItem('7', 510, 155, 14, 11),
+    makeItem('Bab 2 Tatalaksana Kegawatdaruratan', 60, 185, 290, 12),
+    makeItem('Kardiovaskular di IGD ........................', 60, 202, 360, 12),
+    makeItem('18', 506, 202, 18, 12),
+    makeItem('Bab 3 Hipertensi Krisis', 60, 232, 180, 12),
+    makeItem('31', 506, 232, 18, 12)
+  ];
+  const grouped = H.groupTextItemsToLines(tocItems, { width: 600, height: 800 }, null);
+  const parsed = H.parseTocLinesFromPage(grouped.lines, 600, 800, 60, { hasHeading: true });
+  assert.equal(parsed.length, 4);
+  assert.equal(parsed[0].title, 'Bab 1 Anatomi Sistem Kardiovaskular');
+  assert.equal(parsed[0].printedPage, 4);
+  assert.equal(parsed[0].level, 0);
+  assert.equal(parsed[1].title, '1.1 Katup & Ruang Jantung');
+  assert.equal(parsed[1].printedPage, 7);
+  assert.equal(parsed[1].level, 1);
+  assert.match(parsed[2].title, /Tatalaksana Kegawatdaruratan Kardiovaskular di IGD/);
+  assert.equal(parsed[2].printedPage, 18);
+  assert.equal(parsed[3].title, 'Bab 3 Hipertensi Krisis');
+  assert.equal(parsed[3].printedPage, 31);
+
+  // 4. Two-column TOC splitting
+  const twoColItems = [
+    makeItem('DAFTAR ISI', 220, 60, 140, 18),
+    makeItem('1. Anatomi Jantung ...', 40, 130, 170, 11),
+    makeItem('4', 240, 130, 12, 11),
+    makeItem('4. Hipertensi ........', 320, 130, 170, 11),
+    makeItem('24', 520, 130, 16, 11)
+  ];
+  const twoColGrp = H.groupTextItemsToLines(twoColItems, { width: 600, height: 800 }, null);
+  const twoColParsed = H.parseTocLinesFromPage(twoColGrp.lines, 600, 800, 60, { hasHeading: true });
+  assert.equal(twoColParsed.length, 2);
+  assert.equal(twoColParsed[0].printedPage, 4);
+  assert.equal(twoColParsed[1].printedPage, 24);
+  assert.ok(twoColParsed[0].leftPct < twoColParsed[1].leftPct);
+
+  // 5. Canva Daftar Isi WITHOUT page numbers falls back to searchOnly entries
+  const noNumItems = [
+    makeItem('DAFTAR ISI', 220, 60, 140, 18),
+    makeItem('1. Anatomi Sistem Respirasi', 70, 130, 220, 12),
+    makeItem('2. Fisiologi Ventilasi Paru', 70, 160, 220, 12),
+    makeItem('3. Penyakit Paru Obstruktif Kronis', 70, 190, 260, 12)
+  ];
+  const noNumGrp = H.groupTextItemsToLines(noNumItems, { width: 600, height: 800 }, null);
+  const noNumParsed = H.parseTocLinesFromPage(noNumGrp.lines, 600, 800, 50, { hasHeading: true });
+  assert.equal(noNumParsed.length, 3);
+  assert.equal(noNumParsed[0].searchOnly, true);
+  assert.equal(noNumParsed[0].printedPage, null);
+
+  // 6. Normal body page with "Bab 1" & clinical text MUST NOT falsely trigger TOC hotspots
+  const normalItems = [
+    makeItem('Bab 1', 60, 80, 50, 16),
+    makeItem('Tekanan darah normal dewasa adalah 120/80 mmHg pada edisi 2026', 60, 140, 400, 11),
+    makeItem('Pertemuan 2 membahas pemeriksaan fisik toraks dan auskultasi', 60, 170, 390, 11)
+  ];
+  const normalGrp = H.groupTextItemsToLines(normalItems, { width: 600, height: 800 }, null);
+  const normalParsed = H.parseTocLinesFromPage(normalGrp.lines, 600, 800, 80, { hasHeading: false });
+  assert.equal(normalParsed.length, 0);
+
+  // 7. Heading matcher & page label map for offset calibration
+  const pageMatch = {
+    lower: 'bab 2 gagal jantung kongestif definisi dan patofisiologi gagal jantung...',
+    ph: 800,
+    items: [{ str: '15', ty: 760 }]
+  };
+  const pageMiss = {
+    lower: 'daftar pustaka dan indeks lampiran klinis...',
+    ph: 800,
+    items: [{ str: '99', ty: 760 }]
+  };
+  assert.ok(H.scoreTextMatchForHeading(pageMatch, 'Bab 2 Gagal Jantung Kongestif', 15) > 70);
+  assert.equal(H.scoreTextMatchForHeading(pageMiss, 'Bab 2 Gagal Jantung Kongestif', 15), 0);
+
+  const lblMap = H.buildPageLabelMap(['Cover', 'i', 'ii', '1', '2', '3']);
+  assert.deepEqual(Array.from(lblMap.get('1')), [4]);
+  assert.deepEqual(Array.from(lblMap.get('ii')), [3]);
+});
+

@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v280-pdf-reader-fast`**.
+   - Versi SW terakhir: **`v281-pdf-toc-clickable`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -82,6 +82,10 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
   - **Privacy Shield**: layar otomatis hitam penuh pada shortcut screenshot (`PrintScreen`, `Cmd+Shift+3/4/5/6`, `Ctrl/Cmd+Shift+S`, `Ctrl/Cmd+P/S/U`, DevTools), `beforeprint`, `visibilitychange`, dan `blur` (khusus desktop pointer agar scroll sentuh HP tidak berkedip hitam).
   - **Immersive Full-Screen Chrome (Tanpa Footer Bar)**: header 1 baris ramping (`.tb-reader-bar`, glassmorphism) otomatis sembunyi saat scroll ke bawah (`chrome-hidden`) dan muncul kembali saat ketuk layar / scroll ke atas / hover tepi atas desktop; bar bawah lama dihapus total dan diganti indikator halaman mengambang kecil (`.tb-page-pill`) yang otomatis memudar saat diam.
   - **Search Words (Cari Kata di Ebook)**: tombol `🔍` (atau `Ctrl+F` / `Cmd+F`) membuka `.tb-search-bar` dengan pencarian live across all pages lewat `page.getTextContent()`, highlight kuning/oranye akurat (`.tb-hl-layer` / `.tb-hl.is-active`) yang otomatis mengikuti zoom, counter `x / N`, dan tombol lompat `▲` / `▼` (`Enter` / `Shift+Enter`).
+  - **Interactive Daftar Isi (Clickable TOC On-Page + Drawer)**:
+    - **On-page PDF Link Layer (`.tb-link-layer`)**: merender semua PDF Link Annotations internal (`page.getAnnotations()`, `dest` & `action`) agar tautan daftar isi asli PDF langsung lompat ke halaman + posisi vertikal (`XYZ`/`FitH`) yang tepat.
+    - **Smart Text Daftar Isi Hotspots (`.tb-toc-hotspot`)**: untuk PDF tanpa hyperlink internal (seperti ekspor Canva/Word/Google Docs), otomatis mendeteksi halaman *Daftar Isi / Table of Contents* (termasuk heading berspasi, 2 kolom, judul multi-baris, maupun daftar materi tanpa nomor halaman), membuat setiap baris materi bisa diklik langsung, serta mengkalibrasi offset nomor halaman otomatis (memakai `getPageLabels()` + pencocokan judul materi).
+    - **Drawer `☰ Daftar Isi` (`.tb-toc-drawer`)**: panel geser kiri yang bisa dibuka dari halaman mana saja, memuat bookmark PDF (`getOutline()`) atau hasil deteksi Daftar Isi halaman awal, lengkap dengan filter pencarian cepat, sorotan bab aktif, dan tombol mengambang **`↩ Kembali ke hal. X`** (`.tb-jump-back`) untuk balik cepat ke halaman Daftar Isi.
   - **Fast Page Loading (Range Streaming + Linearization + Priority Queue)**:
     - `js/textbooks.js`: `disableStream: true`, `disableRange: false`, `disableAutoFetch: true`, `rangeChunkSize` 512 KB (8x lebih sedikit round-trip HTTP daripada default 64 KB), preload `PDF.js` saat modal katalog/blok dibuka, langsung buka di `savedPage`, priority render queue jarak-terdekat (`pickNextQueuedPage`) dengan pembatalan otomatis halaman di luar layar (`cancelOffscreenRender`), parallel neighbor `prefetchPage`, `page.cleanup()` saat eviksi, batas DPR/pixel optimal (3.5M Apple Touch / 8M Desktop), & progress bar muat live.
     - `lib/textbooks.mjs` & `lib/pdf-linearize.mjs`: cache in-memory 20 detik untuk metadata buku, `fs.stat`, & akses positif (hilangkan ratusan query DB berulang saat burst HTTP 206 Range), header `X-Accel-Buffering: no`, `Cache-Control: private, max-age=300, no-transform`, `ETag`, `highWaterMark: 256KB`, serta auto-linearisasi Fast Web View via `qpdf --linearize` saat upload & saat `npm run deploy` (`tools/optimize-textbook-pdfs.mjs`).
@@ -104,9 +108,9 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Percepatan muat halaman PDF Textbook end-to-end (HTTP 206 Range 512 KB + `disableStream: true`, bypass SW pada PDF stream, in-memory cache burst Range + `X-Accel-Buffering: no`, auto-linearize Fast Web View `qpdf` pada upload & `deploy.sh`, priority queue + cancel offscreen + prefetch paralel, serta percepatan CPU SMask Safari iOS).
-- **`SW_VERSION`**: `v280-pdf-reader-fast`
-- **Unit test**: **179/179 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
+- **Perubahan terakhir**: Daftar Isi Textbook interaktif (clickable langsung pada halaman Daftar Isi PDF baik via PDF Link Annotations maupun deteksi otomatis teks Daftar Isi + kalibrasi offset halaman, drawer `☰ Daftar Isi`, serta tombol cepat `↩ Kembali ke hal. X`).
+- **`SW_VERSION`**: `v281-pdf-toc-clickable`
+- **Unit test**: **180/180 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.
   - Penambahan konten Ebook Catatan Blok & file Preview PDF 3 halaman dari panel Admin.

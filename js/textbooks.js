@@ -549,6 +549,445 @@
     });
   }
 
+  // ── PDF Link & Smart Daftar Isi (TOC) Pure Helpers ───────────────────────
+
+  const TOC_STOP_WORDS = new Set([
+    'dan', 'atau', 'yang', 'pada', 'dari', 'untuk', 'dengan', 'dalam', 'oleh', 'bagi',
+    'the', 'and', 'for', 'with', 'from', 'into', 'over', 'about', 'part', 'bab', 'bagian',
+    'materi', 'topik', 'modul', 'kuliah', 'sub', 'sesi', 'chapter', 'section', 'unit'
+  ]);
+
+  const TOC_NON_PAGE_PREFIX_RE = /\b(?:bab|chapter|bagian|part|modul|blok|sesi|minggu|pertemuan|kuliah|edisi|tahun|no\.?|nomor|tabel|table|gambar|figure|fig\.?|lampiran|appendix|step|stage|grade|tipe|type|kelas|class|derajat|stadium|fase|phase)\s*$/i;
+
+  function normalizePdfRectToPct(rect, vp1) {
+    if (!Array.isArray(rect) || rect.length < 4 || !vp1) return null;
+    const pw = Math.max(1, Number(vp1.width) || 612);
+    const ph = Math.max(1, Number(vp1.height) || 792);
+    let vr;
+    if (typeof vp1.convertToViewportRectangle === 'function') {
+      vr = vp1.convertToViewportRectangle(rect);
+    } else {
+      vr = [rect[0], ph - rect[3], rect[2], ph - rect[1]];
+    }
+    if (!Array.isArray(vr) || vr.length < 4) return null;
+    const x0 = Math.min(vr[0], vr[2]);
+    const x1 = Math.max(vr[0], vr[2]);
+    const y0 = Math.min(vr[1], vr[3]);
+    const y1 = Math.max(vr[1], vr[3]);
+    if (!Number.isFinite(x0 + x1 + y0 + y1)) return null;
+    const leftPct = Math.max(0, Math.min(100, (x0 / pw) * 100));
+    const topPct = Math.max(0, Math.min(100, (y0 / ph) * 100));
+    const widthPct = Math.max(0.6, Math.min(100 - leftPct, ((x1 - x0) / pw) * 100));
+    const heightPct = Math.max(0.9, Math.min(100 - topPct, ((y1 - y0) / ph) * 100));
+    if (widthPct <= 0 || heightPct <= 0) return null;
+    return { leftPct, topPct, widthPct, heightPct };
+  }
+
+  function isTocHeadingText(text) {
+    const raw = String(text || '');
+    if (!raw.trim()) return false;
+    const norm = raw.replace(/\s+/g, ' ').trim();
+    if (/\b(?:daftar\s+isi|table\s+of\s+contents|daftar\s+(?:materi|bab|topik|modul|kuliah|bahasan)|isi\s+(?:buku|ebook|catatan|modul))\b/i.test(norm)) {
+      return true;
+    }
+    if (/(?:^|\n)\s*contents\s*(?:$|\n)/im.test(raw)) return true;
+    // Spaced-out Canva / decorative headings like "D A F T A R   I S I"
+    const squashed = norm.toLowerCase().replace(/[^a-z]+/g, '');
+    if (squashed.includes('daftarisi') || squashed.includes('tableofcontents') || squashed.includes('daftarmateri')) {
+      return true;
+    }
+    return false;
+  }
+
+  function groupTextItemsToLines(tcItems, vp1, utilTransform) {
+    const pw = Math.max(1, Number(vp1?.width) || 612);
+    const ph = Math.max(1, Number(vp1?.height) || 792);
+    const rawItems = [];
+    for (const it of (tcItems || [])) {
+      const str = String(it?.str || '');
+      if (!str || !str.trim()) continue;
+      const tr = Array.isArray(it.transform) ? it.transform : [12, 0, 0, 12, 0, 0];
+      const m = typeof utilTransform === 'function' && vp1?.transform
+        ? utilTransform(vp1.transform, tr)
+        : [tr[0], tr[1], tr[2], tr[3], tr[4], ph - tr[5]];
+      const x = Number(m[4]) || 0;
+      const y = Number(m[5]) || 0;
+      const fontH = Math.max(6, Math.hypot(m[2] || 0, m[3] || 0) || Math.abs(m[0] || 0) || 12);
+      const w = Math.max(1, Number(it.width) || (fontH * str.length * 0.5));
+      rawItems.push({
+        str,
+        x0: x,
+        x1: x + w,
+        y,
+        top: Math.max(0, y - fontH * 0.9),
+        bottom: Math.min(ph, y + fontH * 0.25),
+        fontH
+      });
+    }
+    rawItems.sort((a, b) => (a.y - b.y) || (a.x0 - b.x0));
+
+    const lines = [];
+    for (const item of rawItems) {
+      let targetLine = null;
+      let bestDy = Infinity;
+      for (let i = lines.length - 1; i >= Math.max(0, lines.length - 8); i--) {
+        const ln = lines[i];
+        const tol = Math.max(ln.fontH, item.fontH) * 0.48;
+        const dy = Math.abs(item.y - ln.y);
+        if (dy <= tol && dy < bestDy) {
+          bestDy = dy;
+          targetLine = ln;
+        }
+      }
+      if (!targetLine) {
+        lines.push({
+          y: item.y,
+          top: item.top,
+          bottom: item.bottom,
+          x0: item.x0,
+          x1: item.x1,
+          fontH: item.fontH,
+          items: [item],
+          text: ''
+        });
+      } else {
+        targetLine.items.push(item);
+        targetLine.top = Math.min(targetLine.top, item.top);
+        targetLine.bottom = Math.max(targetLine.bottom, item.bottom);
+        targetLine.x0 = Math.min(targetLine.x0, item.x0);
+        targetLine.x1 = Math.max(targetLine.x1, item.x1);
+        targetLine.fontH = Math.max(targetLine.fontH, item.fontH);
+      }
+    }
+
+    for (const ln of lines) {
+      ln.items.sort((a, b) => a.x0 - b.x0);
+      let txt = '';
+      for (let i = 0; i < ln.items.length; i++) {
+        const cur = ln.items[i];
+        if (i > 0) {
+          const prev = ln.items[i - 1];
+          const gap = cur.x0 - prev.x1;
+          if (gap > Math.min(prev.fontH, cur.fontH) * 0.16 && !/\s$/.test(txt) && !/^\s/.test(cur.str)) {
+            txt += ' ';
+          }
+        }
+        txt += cur.str;
+      }
+      ln.text = txt.replace(/\s+/g, ' ').trim();
+    }
+    lines.sort((a, b) => a.top - b.top);
+    return { lines, pw, ph };
+  }
+
+  function cleanTocTitle(raw) {
+    let s = String(raw || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/[\s._·…•\-–—:]+$/g, '').trim();
+    s = s.replace(/\s+(?:hal\.?|hlm\.?|halaman|p\.?|pp\.?)$/i, '').trim();
+    s = s.replace(/[\s._·…•\-–—:]+$/g, '').trim();
+    return s;
+  }
+
+  function buildLineSegment(items) {
+    let text = '';
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let top = Infinity;
+    let bottom = -Infinity;
+    let fontH = 10;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (i > 0) {
+        const prev = items[i - 1];
+        const gap = it.x0 - prev.x1;
+        if (gap > Math.min(prev.fontH, it.fontH) * 0.16 && !/\s$/.test(text) && !/^\s/.test(it.str)) {
+          text += ' ';
+        }
+      }
+      text += it.str;
+      if (it.x0 < x0) x0 = it.x0;
+      if (it.x1 > x1) x1 = it.x1;
+      if (it.top < top) top = it.top;
+      if (it.bottom > bottom) bottom = it.bottom;
+      if (it.fontH > fontH) fontH = it.fontH;
+    }
+    return { items, text: text.replace(/\s+/g, ' ').trim(), x0, x1, top, bottom, fontH };
+  }
+
+  function splitTwoColumnTocLine(line, pw) {
+    if (!line || !line.items || line.items.length < 4) return [line];
+    let bestSplit = -1;
+    let bestGap = 0;
+    for (let i = 1; i < line.items.length - 1; i++) {
+      const prev = line.items[i - 1];
+      const next = line.items[i];
+      const gap = next.x0 - prev.x1;
+      if (gap > pw * 0.055 && /\d{1,4}\s*$/.test(prev.str.trim()) && gap > bestGap) {
+        const leftText = line.items.slice(0, i).map(x => x.str).join(' ').trim();
+        const rightText = line.items.slice(i).map(x => x.str).join(' ').trim();
+        if (/[a-zA-Z]{3,}/.test(leftText) && /[a-zA-Z]{3,}/.test(rightText) && /\d{1,4}\s*$/.test(rightText)) {
+          bestGap = gap;
+          bestSplit = i;
+        }
+      }
+    }
+    if (bestSplit > 0) {
+      return [
+        buildLineSegment(line.items.slice(0, bestSplit)),
+        buildLineSegment(line.items.slice(bestSplit))
+      ];
+    }
+    return [line];
+  }
+
+  function parseTocSegment(seg, pw, ph, numPages) {
+    if (!seg || !seg.text) return null;
+    const text = seg.text;
+    const m = text.match(/^(.+?)(?:(\s*[._·…•\-–—]{2,}\s*)|(\s+(?:hal\.?|hlm\.?|halaman|p\.?|pp\.?)\s*)|(\s+))(\d{1,4})\s*$/i);
+    if (!m) return null;
+    const rawTitle = m[1];
+    const hasLeader = Boolean(m[2]);
+    const hasPagePrefix = Boolean(m[3]);
+    const pageNum = parseInt(m[5], 10);
+    if (!Number.isFinite(pageNum) || pageNum < 1 || pageNum > numPages) return null;
+    if (pageNum >= 1950 && pageNum <= 2099 && numPages < 1000) return null;
+
+    const title = cleanTocTitle(rawTitle);
+    if (title.length < 3 || title.length > 180) return null;
+    if (!/[a-zA-Z]{3,}/.test(title)) return null;
+    if (/^(?:daftar\s+isi|table\s+of\s+contents|contents|halaman|hal\.?|hlm\.?|page|bab|materi|topik|no\.?)$/i.test(title)) return null;
+
+    // Inspect horizontal gap before the trailing page number item
+    const items = seg.items || [];
+    let gapBeforeNum = 0;
+    let numRightFrac = seg.x1 / pw;
+    if (items.length >= 2) {
+      const last = items[items.length - 1];
+      const prev = items[items.length - 2];
+      if (/^\d{1,4}$/.test(last.str.trim())) {
+        gapBeforeNum = last.x0 - prev.x1;
+        numRightFrac = last.x1 / pw;
+      }
+    }
+
+    const strongGap = gapBeforeNum >= Math.max(seg.fontH * 1.35, pw * 0.03);
+    const rightAlignedNum = numRightFrac >= 0.62 && items.length >= 2;
+    if (!hasLeader && !hasPagePrefix && !strongGap && !rightAlignedNum) {
+      return null;
+    }
+    if (!hasLeader && !hasPagePrefix && !strongGap && TOC_NON_PAGE_PREFIX_RE.test(title)) {
+      return null;
+    }
+
+    const padY = Math.max(1.5, seg.fontH * 0.16);
+    const topPct = Math.max(0, ((seg.top - padY) / ph) * 100);
+    const bottomPct = Math.min(100, ((seg.bottom + padY) / ph) * 100);
+    const leftPct = Math.max(0, ((seg.x0 - 3) / pw) * 100);
+    const rightPct = Math.min(100, ((seg.x1 + 4) / pw) * 100);
+    return {
+      title,
+      printedPage: pageNum,
+      leftPct,
+      topPct,
+      widthPct: Math.max(4, rightPct - leftPct),
+      heightPct: Math.max(1.4, bottomPct - topPct),
+      x0: seg.x0,
+      x1: seg.x1,
+      top: seg.top,
+      bottom: seg.bottom,
+      fontH: seg.fontH,
+      hasLeader: hasLeader || hasPagePrefix || strongGap,
+      searchOnly: false
+    };
+  }
+
+  function parseTocLinesFromPage(lines, pw, ph, numPages, { hasHeading = false, isContinuation = false } = {}) {
+    if (!Array.isArray(lines) || !lines.length || numPages < 2) return [];
+    const entries = [];
+    let pendingLine = null;
+    let headingBottom = -1;
+
+    for (const line of lines) {
+      if (isTocHeadingText(line.text)) {
+        headingBottom = Math.max(headingBottom, line.bottom);
+        pendingLine = null;
+        continue;
+      }
+      const segments = splitTwoColumnTocLine(line, pw);
+      if (segments.length > 1) {
+        pendingLine = null;
+        for (const seg of segments) {
+          const parsed = parseTocSegment(seg, pw, ph, numPages);
+          if (parsed) entries.push(parsed);
+        }
+        continue;
+      }
+      const parsed = parseTocSegment(line, pw, ph, numPages);
+      if (parsed) {
+        // Merge wrapped previous line if it sits immediately above with matching indentation
+        if (pendingLine && (line.top - pendingLine.bottom) <= Math.max(line.fontH, pendingLine.fontH) * 1.85) {
+          const dx = Math.abs(pendingLine.x0 - line.x0);
+          const prevClean = cleanTocTitle(pendingLine.text);
+          if (dx <= pw * 0.16 && prevClean.length >= 3 && prevClean.length <= 120 && /[a-zA-Z]{3,}/.test(prevClean) && !/^\d+$/.test(prevClean)) {
+            const combined = `${prevClean} ${parsed.title}`.replace(/\s+/g, ' ').trim();
+            if (combined.length <= 185) {
+              const padY = Math.max(1.5, parsed.fontH * 0.16);
+              const newTop = Math.min(pendingLine.top, parsed.top);
+              const newBottom = Math.max(pendingLine.bottom, parsed.bottom);
+              const newX0 = Math.min(pendingLine.x0, parsed.x0);
+              const newX1 = Math.max(pendingLine.x1, parsed.x1);
+              parsed.title = combined;
+              parsed.top = newTop;
+              parsed.bottom = newBottom;
+              parsed.x0 = newX0;
+              parsed.x1 = newX1;
+              parsed.topPct = Math.max(0, ((newTop - padY) / ph) * 100);
+              parsed.heightPct = Math.max(1.4, Math.min(100, ((newBottom + padY) / ph) * 100) - parsed.topPct);
+              parsed.leftPct = Math.max(0, ((newX0 - 3) / pw) * 100);
+              parsed.widthPct = Math.max(4, Math.min(100, ((newX1 + 4) / pw) * 100) - parsed.leftPct);
+            }
+          }
+        }
+        entries.push(parsed);
+        pendingLine = null;
+      } else {
+        // Keep potential first line of a wrapped TOC title (ignore page headers/footers)
+        const yFrac = line.top / ph;
+        if (yFrac > 0.06 && yFrac < 0.94 && /[a-zA-Z]{3,}/.test(line.text) && line.text.length <= 120) {
+          pendingLine = line;
+        } else {
+          pendingLine = null;
+        }
+      }
+    }
+
+    // Validate TOC quality based on whether heading was seen
+    let accepted = [];
+    if (entries.length >= 1 && hasHeading) {
+      accepted = entries;
+    } else if (entries.length >= 2 && isContinuation) {
+      accepted = entries;
+    } else if (entries.length >= 4) {
+      const strongCount = entries.filter(e => e.hasLeader).length;
+      let nonDec = 0;
+      for (let i = 1; i < entries.length; i++) {
+        if (entries[i].printedPage >= entries[i - 1].printedPage) nonDec++;
+      }
+      const monoRatio = nonDec / Math.max(1, entries.length - 1);
+      if (strongCount >= Math.ceil(entries.length * 0.6) && monoRatio >= 0.7) {
+        accepted = entries;
+      }
+    }
+
+    // Fallback: explicit Daftar Isi heading with topic list WITHOUT page numbers (e.g. Canva template)
+    if (!accepted.length && hasHeading) {
+      const topicLines = [];
+      for (const line of lines) {
+        if (headingBottom >= 0 && line.top < headingBottom) continue;
+        const yFrac = line.top / ph;
+        if (yFrac < 0.07 || yFrac > 0.93) continue;
+        if (isTocHeadingText(line.text)) continue;
+        const cleaned = cleanTocTitle(line.text);
+        if (cleaned.length < 4 || cleaned.length > 130) continue;
+        if (!/[a-zA-Z]{3,}/.test(cleaned)) continue;
+        if (/^(?:halaman|hal\.?|hlm\.?|page|catatan|penulis|editor|edisi|cetakan|isbn|copyright|clined)\b/i.test(cleaned)) continue;
+        const padY = Math.max(1.5, line.fontH * 0.16);
+        const topPct = Math.max(0, ((line.top - padY) / ph) * 100);
+        const bottomPct = Math.min(100, ((line.bottom + padY) / ph) * 100);
+        const leftPct = Math.max(0, ((line.x0 - 3) / pw) * 100);
+        const rightPct = Math.min(100, ((line.x1 + 4) / pw) * 100);
+        topicLines.push({
+          title: cleaned,
+          printedPage: null,
+          leftPct,
+          topPct,
+          widthPct: Math.max(4, rightPct - leftPct),
+          heightPct: Math.max(1.4, bottomPct - topPct),
+          x0: line.x0,
+          x1: line.x1,
+          top: line.top,
+          bottom: line.bottom,
+          fontH: line.fontH,
+          hasLeader: false,
+          searchOnly: true
+        });
+      }
+      if (topicLines.length >= 3) {
+        accepted = topicLines;
+      }
+    }
+
+    if (!accepted.length) return [];
+    const minLeft = Math.min(...accepted.map(e => e.leftPct));
+    for (const e of accepted) {
+      const indent = e.leftPct - minLeft;
+      e.level = indent > 7.5 ? 2 : (indent > 3.2 ? 1 : 0);
+    }
+    return accepted;
+  }
+
+  function extractTitleKeywords(title) {
+    let core = String(title || '').toLowerCase();
+    core = core.replace(/^(?:bab\s+[ivxlcdm\d]+|chapter\s+\d+|bagian\s+[ivxlcdm\d]+|materi\s+\d+|topik\s+\d+|modul\s+\d+|pertemuan\s+\d+|sub[\s-]*bab\s+[\d.]+)\s*[:.\-–—]?\s*/i, '');
+    core = core.replace(/^(?:[ivxlcdm]{1,5}\.|[a-z]\.|[\d]{1,2}(?:\.[\d]{1,2}){0,3}\.?|[•\-–—*])\s+/i, '');
+    const normCore = core.replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = normCore.split(' ').filter(w => w.length >= 3 && !TOC_STOP_WORDS.has(w));
+    return { normCore, words };
+  }
+
+  function scoreTextMatchForHeading(pageEntry, title, printedPage = null) {
+    if (!pageEntry || !pageEntry.lower) return 0;
+    const { normCore, words } = extractTitleKeywords(title);
+    const pageNorm = pageEntry.lower.replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
+    let score = 0;
+    if (normCore.length >= 4) {
+      const idx = pageNorm.indexOf(normCore);
+      if (idx !== -1) {
+        score += 60;
+        if (idx < Math.max(220, pageNorm.length * 0.32)) score += 25;
+      }
+    }
+    if (words.length) {
+      let hits = 0;
+      let earlyHits = 0;
+      const headSlice = pageNorm.slice(0, Math.max(300, Math.floor(pageNorm.length * 0.38)));
+      for (const w of words) {
+        if (pageNorm.includes(w)) {
+          hits++;
+          if (headSlice.includes(w)) earlyHits++;
+        }
+      }
+      const ratio = hits / words.length;
+      if (ratio >= 0.6) {
+        score += Math.round(ratio * 42);
+        if (earlyHits / words.length >= 0.6) score += 16;
+      }
+    }
+    if (printedPage && Array.isArray(pageEntry.items) && pageEntry.ph) {
+      const targetStr = String(printedPage);
+      const hasEdgeNum = pageEntry.items.some(it => {
+        const s = String(it.str || '').trim();
+        if (s !== targetStr && s !== `- ${targetStr} -` && s !== `Hal. ${targetStr}` && s !== `Halaman ${targetStr}`) return false;
+        const yFrac = it.ty / pageEntry.ph;
+        return yFrac < 0.13 || yFrac > 0.87;
+      });
+      if (hasEdgeNum) score += 22;
+    }
+    return score;
+  }
+
+  function buildPageLabelMap(pageLabels) {
+    const map = new Map();
+    if (!Array.isArray(pageLabels)) return map;
+    for (let i = 0; i < pageLabels.length; i++) {
+      const lbl = String(pageLabels[i] ?? '').trim().toLowerCase();
+      if (!lbl) continue;
+      if (!map.has(lbl)) map.set(lbl, []);
+      map.get(lbl).push(i + 1);
+    }
+    return map;
+  }
+
   // ── Full-Screen Clean PDF Reader (Mozilla PDF.js self-hosted) ────────────
 
   async function loadPdfJs() {
@@ -602,6 +1041,7 @@
         <div class="tb-reader-bar">
           <div class="tb-reader-title-wrap">
             <button type="button" class="tb-r-btn" data-tbr-close aria-label="Tutup pembaca"><span class="tb-nowrap">←<span class="tb-r-close-lbl"> Tutup</span></span></button>
+            <button type="button" class="tb-r-btn" data-tbr-toc-toggle aria-label="Daftar Isi" title="Daftar Isi"><span class="tb-nowrap">☰<span class="tb-r-toc-lbl"> Daftar Isi</span></span></button>
             ${isPreview ? '<span class="tb-preview-badge">PREVIEW</span>' : ''}
             <strong class="tb-reader-title" title="${esc(book.title)}">${esc(book.title)}</strong>
           </div>
@@ -631,10 +1071,25 @@
         <div class="tb-reader-loading" data-tbr-loading>
           <div class="tb-spinner" aria-hidden="true"></div>
           <div data-tbr-loading-msg>${isPreview ? 'Memuat preview…' : 'Memuat textbook…'}</div>
-          <small>Scroll untuk berpindah halaman · Ketuk layar untuk sembunyikan menu</small>
+          <small>Scroll untuk berpindah halaman · Ketuk Daftar Isi untuk langsung ke materi</small>
         </div>
         <div class="tb-pages-col" data-tbr-pages hidden></div>
       </div>
+      <div class="tb-toc-backdrop" data-tbr-toc-backdrop hidden></div>
+      <aside class="tb-toc-drawer" data-tbr-toc-drawer hidden aria-label="Daftar Isi">
+        <div class="tb-toc-head">
+          <div class="tb-toc-head-title">
+            <strong>📑 Daftar Isi</strong>
+            <small data-tbr-toc-sub>Ketuk materi untuk langsung menuju halaman</small>
+          </div>
+          <button type="button" class="tb-r-btn" data-tbr-toc-close aria-label="Tutup daftar isi">✕</button>
+        </div>
+        <div class="tb-toc-search-wrap" data-tbr-toc-search-wrap hidden>
+          <input type="search" class="tb-r-search-in" data-tbr-toc-filter placeholder="Filter materi di daftar isi…" autocomplete="off" spellcheck="false" aria-label="Filter daftar isi">
+        </div>
+        <div class="tb-toc-body" data-tbr-toc-body></div>
+      </aside>
+      <button type="button" class="tb-jump-back" data-tbr-jump-back hidden aria-label="Kembali ke halaman sebelumnya"></button>
       <div class="tb-page-pill" data-tbr-pill aria-live="polite"></div>
       <div class="tb-privacy-shield" data-tbr-shield hidden>
         <div class="tb-privacy-box">
@@ -656,6 +1111,14 @@
     const pageIn = layer.querySelector('[data-tbr-page-in]');
     const totalEl = layer.querySelector('[data-tbr-total]');
     const themeBtn = layer.querySelector('[data-tbr-theme]');
+    const tocToggleBtn = layer.querySelector('[data-tbr-toc-toggle]');
+    const tocBackdropEl = layer.querySelector('[data-tbr-toc-backdrop]');
+    const tocDrawerEl = layer.querySelector('[data-tbr-toc-drawer]');
+    const tocSubEl = layer.querySelector('[data-tbr-toc-sub]');
+    const tocSearchWrapEl = layer.querySelector('[data-tbr-toc-search-wrap]');
+    const tocFilterIn = layer.querySelector('[data-tbr-toc-filter]');
+    const tocBodyEl = layer.querySelector('[data-tbr-toc-body]');
+    const jumpBackBtn = layer.querySelector('[data-tbr-jump-back]');
     const searchToggleBtn = layer.querySelector('[data-tbr-search-toggle]');
     const searchBarEl = layer.querySelector('[data-tbr-search-bar]');
     const searchIn = layer.querySelector('[data-tbr-search-in]');
@@ -683,6 +1146,8 @@
     let shieldManualLock = false;
     let shieldTimer = null;
     let pillTimer = null;
+    let jumpBackTimer = null;
+    let jumpBackPage = 0;
     let searchTimer = null;
     let searchGen = 0;
     let searchMatches = [];
@@ -690,6 +1155,18 @@
     let activeMatchIdx = -1;
     const pageTextCache = new Map();
     const pageProxyCache = new Map();
+    const pageLinksCache = new Map();
+    const tocPageNumbers = new Set();
+    const parsedTocByPage = new Map();
+    let pageLabelMap = new Map();
+    let detectedPageOffset = null;
+    let tocSource = '';
+    let tocItems = [];
+    let tocScanned = false;
+    let tocScanning = false;
+    let tocOpen = false;
+    let tocFilterQuery = '';
+    const tocCollapsedIds = new Set();
     let lastScrollTop = 0;
     let io = null;
     let scrollRaf = 0;
@@ -776,11 +1253,12 @@
       }
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (tocOpen) { closeTocDrawer(); return; }
         if (!searchBarEl.hidden) { closeSearchBar(); return; }
         doClose();
         return;
       }
-      if (document.activeElement === pageIn || document.activeElement === searchIn) return;
+      if (document.activeElement === pageIn || document.activeElement === searchIn || document.activeElement === tocFilterIn) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); scrollToPage(curPage + 1, true); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); scrollToPage(curPage - 1, true); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); adjustZoom(0.25); }
@@ -812,7 +1290,7 @@
 
     function setChromeHidden(hidden) {
       if (destroyed) return;
-      if (hidden && (document.activeElement === pageIn || !searchBarEl.hidden)) return;
+      if (hidden && (tocOpen || document.activeElement === pageIn || !searchBarEl.hidden)) return;
       layer.classList.toggle('chrome-hidden', Boolean(hidden));
     }
 
@@ -1039,6 +1517,7 @@
             slot.appendChild(canvas);
             renderedPages.add(num);
             renderPageHighlights(num);
+            renderPageLinks(num, page, vp1, myGen);
             evictFarPages();
           } catch (err) {
             activeRenderTask = null;
@@ -1084,6 +1563,7 @@
         curPage = best;
         if (document.activeElement !== pageIn) pageIn.value = String(curPage);
         flashPagePill();
+        if (tocOpen) highlightActiveTocItem();
         if (!isPreview) {
           try { localStorage.setItem(storageKey, String(curPage)); } catch {}
         }
@@ -1114,6 +1594,7 @@
         lastScrollTop = destTop;
         if (target === 1) setChromeHidden(false);
         flashPagePill();
+        if (tocOpen) highlightActiveTocItem();
         enqueuePage(target, true);
         if (target + 1 <= slots.length) enqueuePage(target + 1);
       }
@@ -1144,6 +1625,677 @@
       zoomMode = 'manual';
       scale = Math.max(0.5, Math.min(3.0, Number((scale + delta).toFixed(2))));
       rebuildScale();
+    }
+
+    // ── Interactive Daftar Isi (TOC) & On-Page Clickable PDF Links ─────────
+
+    function showJumpBack(fromPage) {
+      if (!jumpBackBtn || destroyed || !fromPage || fromPage === curPage) return;
+      jumpBackPage = fromPage;
+      jumpBackBtn.textContent = `↩ Kembali ke hal. ${fromPage}`;
+      jumpBackBtn.hidden = false;
+      clearTimeout(jumpBackTimer);
+      jumpBackTimer = setTimeout(() => {
+        if (!destroyed) hideJumpBack();
+      }, 8000);
+    }
+
+    function hideJumpBack() {
+      clearTimeout(jumpBackTimer);
+      jumpBackPage = 0;
+      if (jumpBackBtn) jumpBackBtn.hidden = true;
+    }
+
+    async function resolvePdfDest(dest) {
+      if (!pdfDoc || !dest) return null;
+      try {
+        const arr = typeof dest === 'string' ? await pdfDoc.getDestination(dest) : dest;
+        if (!Array.isArray(arr) || !arr.length) return null;
+        const ref = arr[0];
+        let pageNum = 0;
+        if (typeof ref === 'number' && Number.isFinite(ref)) {
+          pageNum = Math.trunc(ref) + 1;
+        } else if (ref && typeof ref === 'object') {
+          const idx = await pdfDoc.getPageIndex(ref);
+          if (Number.isFinite(idx)) pageNum = idx + 1;
+        }
+        if (pageNum < 1 || pageNum > pdfDoc.numPages) return null;
+        let pdfTop = null;
+        const viewName = arr[1]?.name || '';
+        if (viewName === 'XYZ' && typeof arr[3] === 'number' && Number.isFinite(arr[3])) {
+          pdfTop = arr[3];
+        } else if ((viewName === 'FitH' || viewName === 'FitBH') && typeof arr[2] === 'number' && Number.isFinite(arr[2])) {
+          pdfTop = arr[2];
+        } else if (viewName === 'FitR' && typeof arr[5] === 'number' && Number.isFinite(arr[5])) {
+          pdfTop = arr[5];
+        }
+        return { pageNum, pdfTop };
+      } catch {
+        return null;
+      }
+    }
+
+    async function jumpToDestination({ pageNum, topPct = null, pdfTop = null, recordBack = true } = {}) {
+      if (!pdfDoc || !slots.length || destroyed) return;
+      const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(pageNum) || 1)));
+      const originPage = curPage;
+      const smooth = Math.abs(target - originPage) <= 2;
+
+      let resolvedTopPct = topPct;
+      if (resolvedTopPct === null && pdfTop !== null) {
+        try {
+          const pg = await getCachedPage(target);
+          if (destroyed) return;
+          const vp1 = pg.getViewport({ scale: 1 });
+          if (typeof vp1.convertToViewportPoint === 'function') {
+            const pt = vp1.convertToViewportPoint(0, pdfTop);
+            if (Array.isArray(pt) && Number.isFinite(pt[1]) && vp1.height > 0) {
+              const pct = (pt[1] / vp1.height) * 100;
+              if (pct >= 4 && pct <= 96) resolvedTopPct = pct;
+            }
+          }
+        } catch {}
+      }
+
+      if (recordBack && originPage && target !== originPage) {
+        showJumpBack(originPage);
+      }
+
+      curPage = target;
+      pageIn.value = String(target);
+      if (!isPreview) {
+        try { localStorage.setItem(storageKey, String(target)); } catch {}
+      }
+      const slot = slots[target - 1];
+      if (slot) {
+        const extraY = resolvedTopPct !== null ? (resolvedTopPct / 100) * slot.offsetHeight : 0;
+        const destTop = (target === 1 && resolvedTopPct === null)
+          ? 0
+          : Math.max(0, slot.offsetTop + extraY - 62);
+        stageEl.scrollTo({ top: destTop, behavior: smooth ? 'smooth' : 'auto' });
+        lastScrollTop = destTop;
+        if (target === 1) setChromeHidden(false);
+        flashPagePill();
+        if (tocOpen) highlightActiveTocItem();
+        enqueuePage(target, true);
+        if (target + 1 <= slots.length) enqueuePage(target + 1);
+        if (target - 1 >= 1) enqueuePage(target - 1);
+      }
+    }
+
+    function applyOffsetToParsedToc(offset) {
+      if (!Number.isFinite(offset) || !pdfDoc) return;
+      detectedPageOffset = offset;
+      for (const list of parsedTocByPage.values()) {
+        for (const entry of list) {
+          if (entry.printedPage != null && !entry.explicitPage) {
+            entry.resolvedPage = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + offset));
+          }
+        }
+      }
+      if (tocSource !== 'outline') {
+        syncParsedTocItems();
+        if (tocOpen) renderTocDrawer();
+      }
+    }
+
+    async function resolveTocEntryTarget(entry) {
+      if (!entry || !pdfDoc || destroyed) return 0;
+      if (entry.resolvedPage && entry.resolvedPage >= 1 && entry.resolvedPage <= pdfDoc.numPages) {
+        return entry.resolvedPage;
+      }
+
+      const maxTocPage = Math.max(entry.tocPage || 1, ...tocPageNumbers, 1);
+
+      // 1. Direct PDF PageLabels match (zero extra page fetches!)
+      if (entry.printedPage != null && pageLabelMap.size) {
+        const matches = pageLabelMap.get(String(entry.printedPage).toLowerCase());
+        if (matches && matches.length) {
+          const picked = matches.find(p => p > maxTocPage) || matches[0];
+          entry.resolvedPage = picked;
+          return picked;
+        }
+      }
+
+      // 2. Printed page number + cached or auto-calibrated page offset
+      if (entry.printedPage != null) {
+        if (detectedPageOffset !== null) {
+          const target = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + detectedPageOffset));
+          entry.resolvedPage = target;
+          return target;
+        }
+
+        const allParsed = [...parsedTocByPage.values()].flat().filter(e => e.printedPage != null);
+        const minPrinted = allParsed.length
+          ? Math.min(...allParsed.map(e => e.printedPage))
+          : entry.printedPage;
+        const minOffset = minPrinted <= maxTocPage ? Math.max(0, (maxTocPage + 1) - minPrinted) : 0;
+
+        const rawCandidates = [
+          minOffset,
+          0,
+          minOffset + 1,
+          minOffset + 2,
+          minOffset - 1,
+          minOffset + 3,
+          minOffset + 4
+        ];
+        const offsets = [];
+        const seen = new Set();
+        for (const off of rawCandidates) {
+          if (seen.has(off)) continue;
+          const cand = entry.printedPage + off;
+          if (cand < 1 || cand > pdfDoc.numPages) continue;
+          if (minOffset > 0 && cand <= maxTocPage) continue;
+          seen.add(off);
+          offsets.push(off);
+          if (offsets.length >= 6) break;
+        }
+
+        let bestOff = minOffset;
+        let bestScore = -1;
+        for (const off of offsets) {
+          if (destroyed) return 0;
+          const cand = entry.printedPage + off;
+          try {
+            const pageEntry = await getPageTextIndex(cand);
+            const sc = scoreTextMatchForHeading(pageEntry, entry.title, entry.printedPage);
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestOff = off;
+            }
+            if (sc >= 65) break;
+          } catch {}
+        }
+
+        const chosenOff = bestScore >= 25 ? bestOff : minOffset;
+        applyOffsetToParsedToc(chosenOff);
+        return Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + chosenOff));
+      }
+
+      // 3. No page number printed on Daftar Isi -> search forward for the heading title
+      const startPage = Math.min(pdfDoc.numPages, maxTocPage + 1);
+      let bestPage = 0;
+      let bestScore = 0;
+      const slowToastTimer = setTimeout(() => {
+        if (!destroyed) toast('Mencari posisi materi…');
+      }, 280);
+      try {
+        for (let p = startPage; p <= pdfDoc.numPages; p++) {
+          if (destroyed) return 0;
+          try {
+            const pageEntry = await getPageTextIndex(p);
+            const sc = scoreTextMatchForHeading(pageEntry, entry.title, null);
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestPage = p;
+            }
+            if (sc >= 78) break;
+          } catch {}
+          if (p % 6 === 0) await new Promise(r => setTimeout(r, 0));
+        }
+      } finally {
+        clearTimeout(slowToastTimer);
+      }
+
+      if (bestPage && bestScore >= 32) {
+        entry.resolvedPage = bestPage;
+        if (tocSource !== 'outline') {
+          syncParsedTocItems();
+          if (tocOpen) renderTocDrawer();
+        }
+        return bestPage;
+      }
+      return 0;
+    }
+
+    async function handleLinkItemClick(item) {
+      if (!item || !pdfDoc || destroyed) return;
+      if (item.kind === 'dest' && item.dest) {
+        const resolved = await resolvePdfDest(item.dest);
+        if (resolved && !destroyed) {
+          await jumpToDestination({ pageNum: resolved.pageNum, pdfTop: resolved.pdfTop, recordBack: true });
+        }
+        return;
+      }
+      if (item.kind === 'action') {
+        if (item.action === 'FirstPage') await jumpToDestination({ pageNum: 1, recordBack: true });
+        else if (item.action === 'LastPage') await jumpToDestination({ pageNum: pdfDoc.numPages, recordBack: true });
+        else if (item.action === 'NextPage') await jumpToDestination({ pageNum: Math.min(pdfDoc.numPages, curPage + 1), recordBack: true });
+        else if (item.action === 'PrevPage') await jumpToDestination({ pageNum: Math.max(1, curPage - 1), recordBack: true });
+        else if (item.action === 'GoBack' && jumpBackPage) {
+          const prev = jumpBackPage;
+          hideJumpBack();
+          await jumpToDestination({ pageNum: prev, recordBack: false });
+        }
+        return;
+      }
+      if (item.kind === 'toc_text' && item.entry) {
+        const targetPage = await resolveTocEntryTarget(item.entry);
+        if (destroyed) return;
+        if (targetPage) {
+          await jumpToDestination({ pageNum: targetPage, recordBack: true });
+        } else {
+          toast('Halaman materi ini tidak dapat ditemukan otomatis. Gunakan 🔍 Cari Kata.', true);
+        }
+      }
+    }
+
+    function mountLinkLayer(pageNum, links) {
+      const slot = slots[pageNum - 1];
+      if (!slot || destroyed) return;
+      const prev = slot.querySelector('.tb-link-layer');
+      if (prev) prev.remove();
+      if (!links || !links.length) return;
+
+      const linkLayer = document.createElement('div');
+      linkLayer.className = 'tb-link-layer';
+      links.forEach((lnk, idx) => {
+        if (lnk.kind === 'url' && lnk.url) {
+          const a = document.createElement('a');
+          a.className = 'tb-pdf-link is-external';
+          a.href = lnk.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.title = lnk.url;
+          a.setAttribute('aria-label', lnk.title || 'Buka tautan');
+          a.style.left = `${lnk.leftPct.toFixed(3)}%`;
+          a.style.top = `${lnk.topPct.toFixed(3)}%`;
+          a.style.width = `${lnk.widthPct.toFixed(3)}%`;
+          a.style.height = `${lnk.heightPct.toFixed(3)}%`;
+          linkLayer.appendChild(a);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = lnk.isToc ? 'tb-pdf-link tb-toc-hotspot' : 'tb-pdf-link';
+        btn.dataset.tbrLinkPage = String(pageNum);
+        btn.dataset.tbrLinkIdx = String(idx);
+        const targetLabel = lnk.entry?.resolvedPage
+          ? `Ke hal. ${lnk.entry.resolvedPage}`
+          : (lnk.entry?.printedPage ? `Ke materi (hal. ${lnk.entry.printedPage})` : 'Langsung ke materi');
+        btn.title = lnk.title ? `${lnk.title} — ${targetLabel}` : targetLabel;
+        btn.setAttribute('aria-label', lnk.title ? `Langsung ke ${lnk.title}` : 'Buka tautan halaman');
+        btn.style.left = `${lnk.leftPct.toFixed(3)}%`;
+        btn.style.top = `${lnk.topPct.toFixed(3)}%`;
+        btn.style.width = `${lnk.widthPct.toFixed(3)}%`;
+        btn.style.height = `${lnk.heightPct.toFixed(3)}%`;
+        linkLayer.appendChild(btn);
+      });
+      slot.appendChild(linkLayer);
+    }
+
+    async function extractPageLinksData(pageNum, page, vp1) {
+      if (pageLinksCache.has(pageNum)) return pageLinksCache.get(pageNum);
+      const links = [];
+      let internalCount = 0;
+
+      try {
+        const annots = await page.getAnnotations({ intent: 'display' });
+        if (destroyed) return links;
+        for (const ann of (annots || [])) {
+          if (ann?.subtype !== 'Link' || !Array.isArray(ann.rect)) continue;
+          const rectPct = normalizePdfRectToPct(ann.rect, vp1);
+          if (!rectPct) continue;
+          if (ann.dest) {
+            internalCount++;
+            links.push({ kind: 'dest', dest: ann.dest, title: '', isToc: false, ...rectPct });
+          } else if (ann.action && ['FirstPage', 'LastPage', 'NextPage', 'PrevPage', 'GoBack'].includes(ann.action)) {
+            internalCount++;
+            links.push({ kind: 'action', action: ann.action, title: '', isToc: false, ...rectPct });
+          } else {
+            const url = String(ann.url || ann.unsafeUrl || '').trim();
+            if (/^https?:\/\//i.test(url)) {
+              links.push({ kind: 'url', url, title: '', isToc: false, ...rectPct });
+            }
+          }
+        }
+      } catch {}
+
+      // Front-matter smart Daftar Isi detection (pages 1..20)
+      if (pageNum <= 20 && !destroyed) {
+        if (internalCount >= 2) {
+          // Real PDF links exist on this front-matter page: check if it's a Daftar Isi page so we can also populate the TOC drawer!
+          try {
+            const tc = await page.getTextContent();
+            if (destroyed) return links;
+            const { lines, pw, ph } = groupTextItemsToLines(tc.items, vp1, pdfjsLibRef?.Util?.transform);
+            const fullText = lines.map(l => l.text).join('\n');
+            const isTocPg = isTocHeadingText(fullText) || tocPageNumbers.has(pageNum - 1);
+            if (isTocPg) {
+              tocPageNumbers.add(pageNum);
+              const extractedEntries = [];
+              for (const lnk of links) {
+                if (lnk.kind !== 'dest') continue;
+                lnk.isToc = true;
+                // Find visual lines overlapping this link annotation vertically
+                const lTop = (lnk.topPct / 100) * ph;
+                const lBot = ((lnk.topPct + lnk.heightPct) / 100) * ph;
+                const matchedLines = lines.filter(ln => {
+                  const midY = (ln.top + ln.bottom) / 2;
+                  return midY >= lTop - ln.fontH * 0.35 && midY <= lBot + ln.fontH * 0.35;
+                });
+                const rawLabel = matchedLines.map(ln => ln.text).join(' ').replace(/\s+/g, ' ').trim();
+                const cleaned = cleanTocTitle(rawLabel.replace(/\s+\d{1,4}\s*$/, ''));
+                if (cleaned.length >= 3 && /[a-zA-Z]{2,}/.test(cleaned) && !isTocHeadingText(cleaned)) {
+                  lnk.title = cleaned;
+                  const resolved = await resolvePdfDest(lnk.dest);
+                  if (resolved?.pageNum) {
+                    extractedEntries.push({
+                      title: cleaned,
+                      printedPage: resolved.pageNum,
+                      resolvedPage: resolved.pageNum,
+                      explicitPage: true,
+                      dest: lnk.dest,
+                      tocPage: pageNum,
+                      level: 0
+                    });
+                  }
+                }
+              }
+              if (extractedEntries.length && tocSource !== 'outline') {
+                parsedTocByPage.set(pageNum, extractedEntries);
+                syncParsedTocItems();
+                if (tocOpen) renderTocDrawer();
+              }
+            }
+          } catch {}
+        } else {
+          // No embedded PDF links on this page -> auto-detect printed Daftar Isi text lines!
+          try {
+            const tc = await page.getTextContent();
+            if (destroyed) return links;
+            const { lines, pw, ph } = groupTextItemsToLines(tc.items, vp1, pdfjsLibRef?.Util?.transform);
+            const fullText = lines.map(l => l.text).join('\n');
+            const hasHeading = isTocHeadingText(fullText);
+            const isContinuation = tocPageNumbers.has(pageNum - 1);
+            const tocEntries = parseTocLinesFromPage(lines, pw, ph, pdfDoc.numPages, { hasHeading, isContinuation });
+            if (tocEntries.length) {
+              tocPageNumbers.add(pageNum);
+              for (const ent of tocEntries) {
+                ent.tocPage = pageNum;
+                if (ent.printedPage != null && detectedPageOffset !== null) {
+                  ent.resolvedPage = Math.max(1, Math.min(pdfDoc.numPages, ent.printedPage + detectedPageOffset));
+                }
+                links.push({
+                  kind: 'toc_text',
+                  title: ent.title,
+                  isToc: true,
+                  entry: ent,
+                  leftPct: ent.leftPct,
+                  topPct: ent.topPct,
+                  widthPct: ent.widthPct,
+                  heightPct: ent.heightPct
+                });
+              }
+              parsedTocByPage.set(pageNum, tocEntries);
+              if (tocSource !== 'outline') {
+                syncParsedTocItems();
+                if (tocOpen) renderTocDrawer();
+              }
+            }
+          } catch {}
+        }
+      }
+
+      pageLinksCache.set(pageNum, links);
+      return links;
+    }
+
+    async function renderPageLinks(pageNum, page, vp1, myGen) {
+      if (destroyed || !pdfDoc) return;
+      if (pageLinksCache.has(pageNum)) {
+        mountLinkLayer(pageNum, pageLinksCache.get(pageNum));
+        return;
+      }
+      const links = await extractPageLinksData(pageNum, page, vp1);
+      if (destroyed || myGen !== renderGen || !renderedPages.has(pageNum)) return;
+      mountLinkLayer(pageNum, links);
+    }
+
+    function syncParsedTocItems() {
+      if (tocSource === 'outline') return;
+      const pages = [...parsedTocByPage.keys()].sort((a, b) => a - b);
+      const list = [];
+      let seq = 0;
+      for (const pg of pages) {
+        const entries = parsedTocByPage.get(pg) || [];
+        for (const ent of entries) {
+          list.push({
+            id: `ptoc_${++seq}`,
+            title: ent.title,
+            level: ent.level || 0,
+            pageNum: ent.resolvedPage || ent.printedPage || null,
+            isResolved: Boolean(ent.resolvedPage),
+            dest: ent.dest || null,
+            entry: ent,
+            children: []
+          });
+        }
+      }
+      if (list.length) {
+        tocSource = 'parsed';
+        tocItems = list;
+      }
+    }
+
+    async function loadOutlineToc() {
+      if (!pdfDoc || destroyed) return;
+      try {
+        const [outline, labels] = await Promise.all([
+          pdfDoc.getOutline().catch(() => null),
+          pdfDoc.getPageLabels().catch(() => null)
+        ]);
+        if (destroyed) return;
+        pageLabelMap = buildPageLabelMap(labels);
+        if (!Array.isArray(outline) || !outline.length) return;
+
+        let seq = 0;
+        async function mapNodes(nodes, level) {
+          const out = [];
+          for (const node of (nodes || [])) {
+            if (destroyed) return out;
+            const title = String(node?.title || '').replace(/\s+/g, ' ').trim();
+            if (!title) continue;
+            const resolved = node.dest ? await resolvePdfDest(node.dest) : null;
+            const children = Array.isArray(node.items) && node.items.length
+              ? await mapNodes(node.items, Math.min(level + 1, 3))
+              : [];
+            out.push({
+              id: `ol_${++seq}`,
+              title,
+              level,
+              pageNum: resolved?.pageNum || null,
+              pdfTop: resolved?.pdfTop ?? null,
+              isResolved: Boolean(resolved?.pageNum),
+              dest: node.dest || null,
+              url: !node.dest && /^https?:\/\//i.test(String(node.url || '')) ? node.url : '',
+              children
+            });
+          }
+          return out;
+        }
+
+        const mapped = await mapNodes(outline, 0);
+        if (destroyed || !mapped.length) return;
+        tocSource = 'outline';
+        tocItems = mapped;
+        if (tocOpen) renderTocDrawer();
+      } catch {}
+    }
+
+    async function scanFrontMatterToc() {
+      if (!pdfDoc || destroyed || tocSource === 'outline' || tocScanned || tocScanning) return;
+      tocScanning = true;
+      if (tocOpen) renderTocDrawer();
+      try {
+        const maxScan = Math.min(12, pdfDoc.numPages);
+        let foundAny = false;
+        let missAfterFound = 0;
+        for (let p = 1; p <= maxScan; p++) {
+          if (destroyed || tocSource === 'outline') break;
+          if (!pageLinksCache.has(p)) {
+            try {
+              const pg = await getCachedPage(p);
+              if (destroyed) break;
+              const vp1 = pg.getViewport({ scale: 1 });
+              await extractPageLinksData(p, pg, vp1);
+              if (renderedPages.has(p)) mountLinkLayer(p, pageLinksCache.get(p));
+            } catch {}
+          }
+          if (parsedTocByPage.has(p)) {
+            foundAny = true;
+            missAfterFound = 0;
+          } else if (foundAny) {
+            missAfterFound++;
+            if (missAfterFound >= 2) break;
+          }
+        }
+        tocScanned = true;
+        syncParsedTocItems();
+      } finally {
+        tocScanning = false;
+        if (tocOpen && !destroyed) renderTocDrawer();
+      }
+    }
+
+    function flattenTocForRender(nodes, filterQ = '', out = []) {
+      const q = filterQ.trim().toLowerCase();
+      for (const n of (nodes || [])) {
+        const hasKids = Array.isArray(n.children) && n.children.length > 0;
+        const selfMatch = !q || n.title.toLowerCase().includes(q);
+        if (q) {
+          if (selfMatch) out.push({ node: n, hasKids: false });
+          if (hasKids) flattenTocForRender(n.children, q, out);
+        } else {
+          out.push({ node: n, hasKids });
+          if (hasKids && !tocCollapsedIds.has(n.id)) {
+            flattenTocForRender(n.children, '', out);
+          }
+        }
+      }
+      return out;
+    }
+
+    function findTocNodeById(nodes, id) {
+      for (const n of (nodes || [])) {
+        if (n.id === id) return n;
+        if (n.children?.length) {
+          const hit = findTocNodeById(n.children, id);
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+
+    function findActiveTocId(flatRows) {
+      let activeId = '';
+      let activePage = -1;
+      for (const row of flatRows) {
+        const p = row.node.pageNum;
+        if (p && p <= curPage && p >= activePage) {
+          activePage = p;
+          activeId = row.node.id;
+        }
+      }
+      return activeId;
+    }
+
+    function highlightActiveTocItem() {
+      if (!tocBodyEl || !tocItems.length) return;
+      const flat = flattenTocForRender(tocItems, tocFilterQuery);
+      const activeId = findActiveTocId(flat);
+      tocBodyEl.querySelectorAll('[data-tbr-toc-item]').forEach(btn => {
+        btn.classList.toggle('is-current', btn.dataset.tbrTocItem === activeId);
+      });
+    }
+
+    function countTocNodes(nodes) {
+      let c = 0;
+      for (const n of (nodes || [])) {
+        c += 1 + countTocNodes(n.children);
+      }
+      return c;
+    }
+
+    function renderTocDrawer() {
+      if (!tocBodyEl || destroyed) return;
+      if (tocScanning && !tocItems.length) {
+        if (tocSearchWrapEl) tocSearchWrapEl.hidden = true;
+        if (tocSubEl) tocSubEl.textContent = 'Memindai halaman awal…';
+        tocBodyEl.innerHTML = `<div class="tb-toc-empty"><div class="tb-spinner" aria-hidden="true"></div><span>Mendeteksi daftar isi textbook…</span></div>`;
+        return;
+      }
+
+      const totalCount = countTocNodes(tocItems);
+      if (tocSearchWrapEl) tocSearchWrapEl.hidden = totalCount < 6;
+
+      if (!totalCount) {
+        if (tocSubEl) tocSubEl.textContent = `Halaman ${curPage} dari ${pdfDoc?.numPages || '…'}`;
+        tocBodyEl.innerHTML = `
+          <div class="tb-toc-empty">
+            <strong>Daftar isi otomatis tidak tersedia</strong>
+            <p>PDF ini tidak memiliki bookmark atau halaman daftar isi berbasis teks yang dapat dideteksi otomatis.</p>
+            <div class="tb-toc-empty-acts">
+              <button type="button" class="tb-r-btn" data-tbr-toc-goto="1"><span class="tb-nowrap">📖 Halaman 1</span></button>
+              <button type="button" class="tb-r-btn" data-tbr-toc-open-search><span class="tb-nowrap">🔍 Cari Kata</span></button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tocSubEl) {
+        tocSubEl.textContent = `${totalCount} materi · Ketuk untuk langsung menuju halaman`;
+      }
+      const flat = flattenTocForRender(tocItems, tocFilterQuery);
+      if (!flat.length) {
+        tocBodyEl.innerHTML = `<div class="tb-toc-empty"><span>Tidak ada materi yang cocok dengan "${esc(tocFilterQuery)}".</span></div>`;
+        return;
+      }
+
+      const activeId = findActiveTocId(flat);
+      tocBodyEl.innerHTML = `<div class="tb-toc-list">${flat.map(({ node, hasKids }) => {
+        const isCurrent = node.id === activeId;
+        const isCollapsed = tocCollapsedIds.has(node.id);
+        const pageBadge = node.pageNum ? `<span class="tb-toc-pg">${esc(String(node.pageNum))}</span>` : '';
+        const chev = hasKids
+          ? `<button type="button" class="tb-toc-chev" data-tbr-toc-expand="${esc(node.id)}" aria-label="${isCollapsed ? 'Buka sub-materi' : 'Tutup sub-materi'}">${isCollapsed ? '▸' : '▾'}</button>`
+          : '<span class="tb-toc-chev-sp" aria-hidden="true"></span>';
+        return `<div class="tb-toc-row" data-level="${node.level || 0}">
+          ${chev}
+          <button type="button" class="tb-toc-item ${isCurrent ? 'is-current' : ''}" data-tbr-toc-item="${esc(node.id)}">
+            <span class="tb-toc-title">${esc(node.title)}</span>
+            ${pageBadge}
+          </button>
+        </div>`;
+      }).join('')}</div>`;
+    }
+
+    function openTocDrawer() {
+      if (destroyed || !tocDrawerEl) return;
+      tocOpen = true;
+      setChromeHidden(false);
+      tocBackdropEl.hidden = false;
+      tocDrawerEl.hidden = false;
+      tocToggleBtn?.classList.add('is-active');
+      renderTocDrawer();
+      if (tocSource !== 'outline' && !tocScanned) {
+        scanFrontMatterToc();
+      } else {
+        setTimeout(() => {
+          const curEl = tocBodyEl?.querySelector('.tb-toc-item.is-current');
+          try { curEl?.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch {}
+        }, 30);
+      }
+    }
+
+    function closeTocDrawer() {
+      if (destroyed || !tocDrawerEl) return;
+      tocOpen = false;
+      tocBackdropEl.hidden = true;
+      tocDrawerEl.hidden = true;
+      tocToggleBtn?.classList.remove('is-active');
     }
 
     // ── In-PDF Word Search (Cari Kata) with exact highlight overlays ────────
@@ -1407,6 +2559,7 @@
       searchGen++;
       clearTimeout(shieldTimer);
       clearTimeout(pillTimer);
+      clearTimeout(jumpBackTimer);
       clearTimeout(searchTimer);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
       try { io?.disconnect(); } catch {}
@@ -1429,8 +2582,76 @@
       closeReader();
     }
 
+    tocFilterIn?.addEventListener('input', () => {
+      tocFilterQuery = tocFilterIn.value || '';
+      renderTocDrawer();
+    });
+
     layer.addEventListener('click', async e => {
       if (e.target.closest('[data-tbr-close]')) { doClose(); return; }
+      if (e.target.closest('[data-tbr-toc-toggle]')) {
+        if (tocOpen) closeTocDrawer();
+        else openTocDrawer();
+        return;
+      }
+      if (e.target.closest('[data-tbr-toc-close], [data-tbr-toc-backdrop]')) { closeTocDrawer(); return; }
+      const tocExp = e.target.closest('[data-tbr-toc-expand]');
+      if (tocExp) {
+        const id = tocExp.dataset.tbrTocExpand;
+        if (id) {
+          if (tocCollapsedIds.has(id)) tocCollapsedIds.delete(id);
+          else tocCollapsedIds.add(id);
+          renderTocDrawer();
+        }
+        return;
+      }
+      const tocGoto = e.target.closest('[data-tbr-toc-goto]');
+      if (tocGoto) {
+        closeTocDrawer();
+        await jumpToDestination({ pageNum: Number(tocGoto.dataset.tbrTocGoto || 1), recordBack: true });
+        return;
+      }
+      if (e.target.closest('[data-tbr-toc-open-search]')) {
+        closeTocDrawer();
+        openSearchBar();
+        return;
+      }
+      const tocBtn = e.target.closest('[data-tbr-toc-item]');
+      if (tocBtn) {
+        const node = findTocNodeById(tocItems, tocBtn.dataset.tbrTocItem);
+        if (node) {
+          closeTocDrawer();
+          if (node.dest) {
+            if (node.pageNum) {
+              await jumpToDestination({ pageNum: node.pageNum, pdfTop: node.pdfTop ?? null, recordBack: true });
+            } else {
+              await handleLinkItemClick({ kind: 'dest', dest: node.dest });
+            }
+          } else if (node.entry) {
+            await handleLinkItemClick({ kind: 'toc_text', entry: node.entry });
+          } else if (node.pageNum) {
+            await jumpToDestination({ pageNum: node.pageNum, recordBack: true });
+          } else if (node.url) {
+            window.open(node.url, '_blank', 'noopener,noreferrer');
+          }
+        }
+        return;
+      }
+      const pdfLinkBtn = e.target.closest('[data-tbr-link-page]');
+      if (pdfLinkBtn) {
+        e.preventDefault();
+        const pg = Number(pdfLinkBtn.dataset.tbrLinkPage || 0);
+        const idx = Number(pdfLinkBtn.dataset.tbrLinkIdx || -1);
+        const lnk = pageLinksCache.get(pg)?.[idx];
+        if (lnk) await handleLinkItemClick(lnk);
+        return;
+      }
+      if (e.target.closest('[data-tbr-jump-back]')) {
+        const prev = jumpBackPage;
+        hideJumpBack();
+        if (prev) await jumpToDestination({ pageNum: prev, recordBack: false });
+        return;
+      }
       if (e.target.closest('[data-tbr-search-toggle]')) {
         if (searchBarEl.hidden) openSearchBar();
         else closeSearchBar();
@@ -1553,6 +2774,8 @@
       enqueuePage(curPage, true);
       if (curPage + 1 <= pdfDoc.numPages) enqueuePage(curPage + 1);
       if (curPage - 1 >= 1) enqueuePage(curPage - 1);
+      // Load embedded PDF bookmarks & PageLabels from catalog in background (0 extra page fetches)
+      loadOutlineToc();
     } catch (err) {
       if (destroyed) return;
       loadingEl.innerHTML = `<div class="tb-reader-err">
@@ -2609,6 +3832,15 @@
     openLibrary: openLibraryModal,
     openForBlock,
     openAdmin: openAdminModal,
-    reload: () => loadCatalog(true)
+    reload: () => loadCatalog(true),
+    _tocHelpers: {
+      normalizePdfRectToPct,
+      isTocHeadingText,
+      groupTextItemsToLines,
+      parseTocLinesFromPage,
+      extractTitleKeywords,
+      scoreTextMatchForHeading,
+      buildPageLabelMap
+    }
   };
 })();
