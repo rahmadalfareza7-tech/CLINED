@@ -1,4 +1,4 @@
-const SW_VERSION = 'v281-pdf-toc-clickable';
+const SW_VERSION = 'v282-pdf-toc-precision';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

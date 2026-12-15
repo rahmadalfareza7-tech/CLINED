@@ -698,6 +698,7 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   assert.match(tbJs, /tb-toc-hotspot/);
   assert.match(tbCss, /\.tb-link-layer/);
   assert.match(tbCss, /\.tb-pdf-link\.tb-toc-hotspot/);
+  assert.doesNotMatch(tbCss, /border-bottom:\s*1px dashed/);
   assert.match(tbCss, /\.tb-toc-drawer/);
   assert.match(tbCss, /\.tb-jump-back/);
 
@@ -746,21 +747,23 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   assert.equal(H.isTocHeadingText('Daftar Materi Blok Kardiologi'), true);
   assert.equal(H.isTocHeadingText('Bab 1 Anatomi Jantung'), false);
 
-  // 3. groupTextItemsToLines + parseTocLinesFromPage handles dotted leaders, sub-indentation & wrapped titles
+  // 3. groupTextItemsToLines + parseTocLinesFromPage handles dotted leaders, sub-indentation, wrapped titles & does NOT merge section headers
   const makeItem = (str, x, yTop, w, fontH = 12) => ({
     str,
     width: w,
+    height: fontH,
     transform: [fontH, 0, 0, fontH, x, 800 - yTop]
   });
   const tocItems = [
     makeItem('DAFTAR ISI', 220, 70, 140, 18),
+    makeItem('BAGIAN I: KARDIOLOGI', 60, 108, 190, 13),
     makeItem('Bab 1 Anatomi Sistem Kardiovaskular ................', 60, 130, 390, 12),
     makeItem('4', 510, 130, 14, 12),
     makeItem('1.1 Katup & Ruang Jantung ....................', 96, 155, 340, 11),
     makeItem('7', 510, 155, 14, 11),
     makeItem('Bab 2 Tatalaksana Kegawatdaruratan', 60, 185, 290, 12),
-    makeItem('Kardiovaskular di IGD ........................', 60, 202, 360, 12),
-    makeItem('18', 506, 202, 18, 12),
+    makeItem('Kardiovaskular di IGD ........................', 60, 200, 360, 12),
+    makeItem('18', 506, 200, 18, 12),
     makeItem('Bab 3 Hipertensi Krisis', 60, 232, 180, 12),
     makeItem('31', 506, 232, 18, 12)
   ];
@@ -777,6 +780,10 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   assert.equal(parsed[2].printedPage, 18);
   assert.equal(parsed[3].title, 'Bab 3 Hipertensi Krisis');
   assert.equal(parsed[3].printedPage, 31);
+  // Zero vertical overlap guaranteed between consecutive hotspots
+  for (let i = 1; i < parsed.length; i++) {
+    assert.ok(parsed[i - 1].topPct + parsed[i - 1].heightPct <= parsed[i].topPct + 1e-6);
+  }
 
   // 4. Two-column TOC splitting
   const twoColItems = [
@@ -816,16 +823,33 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   const normalParsed = H.parseTocLinesFromPage(normalGrp.lines, 600, 800, 80, { hasHeading: false });
   assert.equal(normalParsed.length, 0);
 
-  // 7. Heading matcher & page label map for offset calibration
+  // 7. Printed page-number extraction, mid-page heading locator, heading scorer & page label map
+  assert.equal(H.extractPrintedPageNumber({ ph: 800, items: [{ str: '- 19 -', tx: 290, ty: 760, fontH: 10 }] }, 200), 19);
+  assert.equal(H.extractPrintedPageNumber({ ph: 800, items: [{ str: 'Hal. 42 / 120', tx: 480, ty: 765, fontH: 10 }] }, 200), 42);
+  assert.equal(H.extractPrintedPageNumber({ ph: 800, items: [{ str: 'Blok Kardiologi | 14', tx: 420, ty: 45, fontH: 10 }] }, 200), 14);
+  assert.equal(H.extractPrintedPageNumber({ ph: 800, items: [{ str: '2026', tx: 290, ty: 765, fontH: 10 }] }, 200), null);
+
+  const midPageEntry = {
+    ph: 800,
+    lower: 'ringkasan sebelumnya ... bab 3 hipertensi krisis tatalaksana emergensi',
+    items: [
+      { str: 'Ringkasan sebelumnya', tx: 60, ty: 120, fontH: 11 },
+      { str: 'Bab 3 Hipertensi Krisis', tx: 60, ty: 420, fontH: 15 },
+      { str: 'Tatalaksana emergensi', tx: 60, ty: 450, fontH: 11 }
+    ]
+  };
+  const topPct = H.findHeadingTopPctOnPage(midPageEntry, 'Bab 3 Hipertensi Krisis');
+  assert.ok(topPct > 40 && topPct < 55, `Expected mid-page topPct near ~48%, got ${topPct}`);
+
   const pageMatch = {
     lower: 'bab 2 gagal jantung kongestif definisi dan patofisiologi gagal jantung...',
     ph: 800,
-    items: [{ str: '15', ty: 760 }]
+    items: [{ str: '15', tx: 290, ty: 760, fontH: 10 }]
   };
   const pageMiss = {
     lower: 'daftar pustaka dan indeks lampiran klinis...',
     ph: 800,
-    items: [{ str: '99', ty: 760 }]
+    items: [{ str: '99', tx: 290, ty: 760, fontH: 10 }]
   };
   assert.ok(H.scoreTextMatchForHeading(pageMatch, 'Bab 2 Gagal Jantung Kongestif', 15) > 70);
   assert.equal(H.scoreTextMatchForHeading(pageMiss, 'Bab 2 Gagal Jantung Kongestif', 15), 0);

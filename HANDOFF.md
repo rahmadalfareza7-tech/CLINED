@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v281-pdf-toc-clickable`**.
+   - Versi SW terakhir: **`v282-pdf-toc-precision`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -108,8 +108,8 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Daftar Isi Textbook interaktif (clickable langsung pada halaman Daftar Isi PDF baik via PDF Link Annotations maupun deteksi otomatis teks Daftar Isi + kalibrasi offset halaman, drawer `☰ Daftar Isi`, serta tombol cepat `↩ Kembali ke hal. X`).
-- **`SW_VERSION`**: `v281-pdf-toc-clickable`
+- **Perubahan terakhir**: Daftar Isi Textbook interaktif yang bersih tanpa kotak/garis putus-putus di atas PDF, penyelarasan presisi bounding-box klik bebas overlap, kalibrasi offset nomor halaman otomatis dari footer/header (untuk offset berapa pun) + scroll tepat ke judul materi.
+- **`SW_VERSION`**: `v282-pdf-toc-precision`
 - **Unit test**: **180/180 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.

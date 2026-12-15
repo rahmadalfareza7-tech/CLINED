@@ -612,15 +612,23 @@
         : [tr[0], tr[1], tr[2], tr[3], tr[4], ph - tr[5]];
       const x = Number(m[4]) || 0;
       const y = Number(m[5]) || 0;
-      const fontH = Math.max(6, Math.hypot(m[2] || 0, m[3] || 0) || Math.abs(m[0] || 0) || 12);
-      const w = Math.max(1, Number(it.width) || (fontH * str.length * 0.5));
+      const rawFontH = Number(it.height) > 0
+        ? Number(it.height)
+        : (Math.hypot(m[2] || 0, m[3] || 0) || Math.abs(m[0] || 0) || 12);
+      const fontH = Math.max(5, rawFontH);
+      const rawW = Math.max(1, Number(it.width) || (fontH * str.length * 0.5));
+      const leadSp = str.length - str.trimStart().length;
+      const trailSp = str.length - str.trimEnd().length;
+      const charW = rawW / Math.max(1, str.length);
+      const x0 = Math.max(0, x + leadSp * charW);
+      const x1 = Math.min(pw, Math.max(x0 + 1, x + rawW - trailSp * charW));
       rawItems.push({
         str,
-        x0: x,
-        x1: x + w,
+        x0,
+        x1,
         y,
-        top: Math.max(0, y - fontH * 0.9),
-        bottom: Math.min(ph, y + fontH * 0.25),
+        top: Math.max(0, y - fontH * 0.85),
+        bottom: Math.min(ph, y + fontH * 0.20),
         fontH
       });
     }
@@ -632,7 +640,8 @@
       let bestDy = Infinity;
       for (let i = lines.length - 1; i >= Math.max(0, lines.length - 8); i--) {
         const ln = lines[i];
-        const tol = Math.max(ln.fontH, item.fontH) * 0.48;
+        // Use the smaller font size for baseline clustering so a tall badge never merges two adjacent rows
+        const tol = Math.min(ln.fontH, item.fontH) * 0.44;
         const dy = Math.abs(item.y - ln.y);
         if (dy <= tol && dy < bestDy) {
           bestDy = dy;
@@ -652,16 +661,24 @@
         });
       } else {
         targetLine.items.push(item);
-        targetLine.top = Math.min(targetLine.top, item.top);
-        targetLine.bottom = Math.max(targetLine.bottom, item.bottom);
         targetLine.x0 = Math.min(targetLine.x0, item.x0);
         targetLine.x1 = Math.max(targetLine.x1, item.x1);
-        targetLine.fontH = Math.max(targetLine.fontH, item.fontH);
       }
     }
 
     for (const ln of lines) {
       ln.items.sort((a, b) => a.x0 - b.x0);
+      // Compute clean glyph bounds from alphanumeric items when available so decorative symbols don't skew height
+      const textItems = ln.items.filter(it => /[a-zA-Z0-9]/.test(it.str));
+      const boundSrc = textItems.length ? textItems : ln.items;
+      const fontHs = boundSrc.map(it => it.fontH).sort((a, b) => a - b);
+      const medFontH = fontHs[Math.floor(fontHs.length / 2)] || ln.fontH;
+      const inliers = boundSrc.filter(it => it.fontH <= medFontH * 1.45);
+      const useItems = inliers.length ? inliers : boundSrc;
+      ln.fontH = medFontH;
+      ln.top = Math.min(...useItems.map(it => it.top));
+      ln.bottom = Math.max(...useItems.map(it => it.bottom));
+
       let txt = '';
       for (let i = 0; i < ln.items.length; i++) {
         const cur = ln.items[i];
@@ -743,7 +760,7 @@
   function parseTocSegment(seg, pw, ph, numPages) {
     if (!seg || !seg.text) return null;
     const text = seg.text;
-    const m = text.match(/^(.+?)(?:(\s*[._·…•\-–—]{2,}\s*)|(\s+(?:hal\.?|hlm\.?|halaman|p\.?|pp\.?)\s*)|(\s+))(\d{1,4})\s*$/i);
+    const m = text.match(/^(.+?)(?:(\s*[._·…•\-–—]{2,}\s*)|(\s*\(?\s*(?:hal\.?|hlm\.?|halaman|p\.?|pp\.?)\s*)|(\s+))(\d{1,4})\)?\s*$/i);
     if (!m) return null;
     const rawTitle = m[1];
     const hasLeader = Boolean(m[2]);
@@ -764,7 +781,7 @@
     if (items.length >= 2) {
       const last = items[items.length - 1];
       const prev = items[items.length - 2];
-      if (/^\d{1,4}$/.test(last.str.trim())) {
+      if (/^\(?\d{1,4}\)?$/.test(last.str.trim())) {
         gapBeforeNum = last.x0 - prev.x1;
         numRightFrac = last.x1 / pw;
       }
@@ -779,18 +796,18 @@
       return null;
     }
 
-    const padY = Math.max(1.5, seg.fontH * 0.16);
+    const padY = Math.min(2, Math.max(0.8, seg.fontH * 0.1));
     const topPct = Math.max(0, ((seg.top - padY) / ph) * 100);
     const bottomPct = Math.min(100, ((seg.bottom + padY) / ph) * 100);
-    const leftPct = Math.max(0, ((seg.x0 - 3) / pw) * 100);
-    const rightPct = Math.min(100, ((seg.x1 + 4) / pw) * 100);
+    const leftPct = Math.max(0, ((seg.x0 - 2) / pw) * 100);
+    const rightPct = Math.min(100, ((seg.x1 + 2) / pw) * 100);
     return {
       title,
       printedPage: pageNum,
       leftPct,
       topPct,
-      widthPct: Math.max(4, rightPct - leftPct),
-      heightPct: Math.max(1.4, bottomPct - topPct),
+      widthPct: Math.max(3, rightPct - leftPct),
+      heightPct: Math.max(1.1, bottomPct - topPct),
       x0: seg.x0,
       x1: seg.x1,
       top: seg.top,
@@ -799,6 +816,31 @@
       hasLeader: hasLeader || hasPagePrefix || strongGap,
       searchOnly: false
     };
+  }
+
+  function clampHotspotsNoOverlap(entries) {
+    if (!Array.isArray(entries) || entries.length < 2) return entries;
+    entries.sort((a, b) => (a.topPct - b.topPct) || (a.leftPct - b.leftPct));
+    for (let i = 0; i < entries.length; i++) {
+      const a = entries[i];
+      const aRight = a.leftPct + a.widthPct;
+      for (let j = i + 1; j < entries.length; j++) {
+        const b = entries[j];
+        if (b.topPct >= a.topPct + a.heightPct) break;
+        const bRight = b.leftPct + b.widthPct;
+        const horizOverlap = Math.min(aRight, bRight) - Math.max(a.leftPct, b.leftPct);
+        if (horizOverlap <= 1.5) continue;
+        const aBottom = a.topPct + a.heightPct;
+        if (aBottom > b.topPct) {
+          const mid = (aBottom + b.topPct) / 2;
+          const bBottom = b.topPct + b.heightPct;
+          a.heightPct = Math.max(0.7, mid - a.topPct);
+          b.topPct = mid;
+          b.heightPct = Math.max(0.7, bBottom - mid);
+        }
+      }
+    }
+    return entries;
   }
 
   function parseTocLinesFromPage(lines, pw, ph, numPages, { hasHeading = false, isContinuation = false } = {}) {
@@ -824,14 +866,19 @@
       }
       const parsed = parseTocSegment(line, pw, ph, numPages);
       if (parsed) {
-        // Merge wrapped previous line if it sits immediately above with matching indentation
-        if (pendingLine && (line.top - pendingLine.bottom) <= Math.max(line.fontH, pendingLine.fontH) * 1.85) {
+        // Only merge wrapped previous line when font size, indentation, and tight line spacing match a true line wrap
+        const minFontH = Math.min(line.fontH, pendingLine ? pendingLine.fontH : line.fontH);
+        const sameFontSize = pendingLine && Math.abs(pendingLine.fontH - line.fontH) <= minFontH * 0.14;
+        const tightGap = pendingLine && (line.top - pendingLine.bottom) <= minFontH * 0.65;
+        if (pendingLine && sameFontSize && tightGap) {
           const dx = Math.abs(pendingLine.x0 - line.x0);
           const prevClean = cleanTocTitle(pendingLine.text);
-          if (dx <= pw * 0.16 && prevClean.length >= 3 && prevClean.length <= 120 && /[a-zA-Z]{3,}/.test(prevClean) && !/^\d+$/.test(prevClean)) {
+          const prevIsSectionHdr = (prevClean === prevClean.toUpperCase() && /[A-Z]{4,}/.test(prevClean) && parsed.title !== parsed.title.toUpperCase())
+            || (/^(?:bagian|part|modul|blok)\b/i.test(prevClean) && /^(?:\d+|[a-z])\./i.test(parsed.title));
+          if (!prevIsSectionHdr && dx <= pw * 0.08 && prevClean.length >= 3 && prevClean.length <= 120 && /[a-zA-Z]{3,}/.test(prevClean) && !/^\d+$/.test(prevClean)) {
             const combined = `${prevClean} ${parsed.title}`.replace(/\s+/g, ' ').trim();
             if (combined.length <= 185) {
-              const padY = Math.max(1.5, parsed.fontH * 0.16);
+              const padY = Math.min(2, Math.max(0.8, parsed.fontH * 0.1));
               const newTop = Math.min(pendingLine.top, parsed.top);
               const newBottom = Math.max(pendingLine.bottom, parsed.bottom);
               const newX0 = Math.min(pendingLine.x0, parsed.x0);
@@ -842,9 +889,9 @@
               parsed.x0 = newX0;
               parsed.x1 = newX1;
               parsed.topPct = Math.max(0, ((newTop - padY) / ph) * 100);
-              parsed.heightPct = Math.max(1.4, Math.min(100, ((newBottom + padY) / ph) * 100) - parsed.topPct);
-              parsed.leftPct = Math.max(0, ((newX0 - 3) / pw) * 100);
-              parsed.widthPct = Math.max(4, Math.min(100, ((newX1 + 4) / pw) * 100) - parsed.leftPct);
+              parsed.heightPct = Math.max(1.1, Math.min(100, ((newBottom + padY) / ph) * 100) - parsed.topPct);
+              parsed.leftPct = Math.max(0, ((newX0 - 2) / pw) * 100);
+              parsed.widthPct = Math.max(3, Math.min(100, ((newX1 + 2) / pw) * 100) - parsed.leftPct);
             }
           }
         }
@@ -891,18 +938,18 @@
         if (cleaned.length < 4 || cleaned.length > 130) continue;
         if (!/[a-zA-Z]{3,}/.test(cleaned)) continue;
         if (/^(?:halaman|hal\.?|hlm\.?|page|catatan|penulis|editor|edisi|cetakan|isbn|copyright|clined)\b/i.test(cleaned)) continue;
-        const padY = Math.max(1.5, line.fontH * 0.16);
+        const padY = Math.min(2, Math.max(0.8, line.fontH * 0.1));
         const topPct = Math.max(0, ((line.top - padY) / ph) * 100);
         const bottomPct = Math.min(100, ((line.bottom + padY) / ph) * 100);
-        const leftPct = Math.max(0, ((line.x0 - 3) / pw) * 100);
-        const rightPct = Math.min(100, ((line.x1 + 4) / pw) * 100);
+        const leftPct = Math.max(0, ((line.x0 - 2) / pw) * 100);
+        const rightPct = Math.min(100, ((line.x1 + 2) / pw) * 100);
         topicLines.push({
           title: cleaned,
           printedPage: null,
           leftPct,
           topPct,
-          widthPct: Math.max(4, rightPct - leftPct),
-          heightPct: Math.max(1.4, bottomPct - topPct),
+          widthPct: Math.max(3, rightPct - leftPct),
+          heightPct: Math.max(1.1, bottomPct - topPct),
           x0: line.x0,
           x1: line.x1,
           top: line.top,
@@ -918,6 +965,7 @@
     }
 
     if (!accepted.length) return [];
+    clampHotspotsNoOverlap(accepted);
     const minLeft = Math.min(...accepted.map(e => e.leftPct));
     for (const e of accepted) {
       const indent = e.leftPct - minLeft;
@@ -933,6 +981,95 @@
     const normCore = core.replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
     const words = normCore.split(' ').filter(w => w.length >= 3 && !TOC_STOP_WORDS.has(w));
     return { normCore, words };
+  }
+
+  function extractPrintedPageNumber(pageEntry, numPages = 5000) {
+    if (!pageEntry || !Array.isArray(pageEntry.items) || !pageEntry.ph) return null;
+    const ph = pageEntry.ph;
+    const edgeRows = [];
+    for (const it of pageEntry.items) {
+      const s = String(it.str || '').trim();
+      if (!s) continue;
+      const yFrac = it.ty / ph;
+      const zone = yFrac > 0.88 ? 'bottom' : (yFrac < 0.12 ? 'top' : '');
+      if (!zone) continue;
+      let row = edgeRows.find(r => r.zone === zone && Math.abs(r.ty - it.ty) <= Math.max(r.fontH, it.fontH) * 0.55);
+      if (!row) {
+        row = { zone, ty: it.ty, fontH: it.fontH || 10, parts: [] };
+        edgeRows.push(row);
+      }
+      row.parts.push(it);
+    }
+
+    // Prefer footer (bottom) page numbers before header (top) page numbers
+    edgeRows.sort((a, b) => (a.zone === b.zone ? 0 : (a.zone === 'bottom' ? -1 : 1)));
+    for (const row of edgeRows) {
+      row.parts.sort((a, b) => a.tx - b.tx);
+      const lineTxt = row.parts.map(p => String(p.str || '').trim()).join(' ').replace(/\s+/g, ' ').trim();
+      let num = 0;
+      let m = lineTxt.match(/^[-–—•|\[\]()\s]*(\d{1,4})[-–—•|\[\]()\s]*$/);
+      if (m) num = parseInt(m[1], 10);
+      if (!num) {
+        m = lineTxt.match(/^(?:hal\.?|hlm\.?|halaman|page|p\.?)\s*(\d{1,4})(?:\s*(?:\/|dari|of)\s*\d{1,4})?$/i);
+        if (m) num = parseInt(m[1], 10);
+      }
+      if (!num) {
+        m = lineTxt.match(/^(\d{1,4})\s*(?:\/|dari|of)\s*\d{1,4}$/i);
+        if (m) num = parseInt(m[1], 10);
+      }
+      if (!num) {
+        m = lineTxt.match(/^(\d{1,4})\s*[|•·—–-]\s*[a-zA-Z]/) || lineTxt.match(/[a-zA-Z]\s*[|•·—–-]\s*(\d{1,4})$/);
+        if (m) num = parseInt(m[1], 10);
+      }
+      if (num >= 1 && num <= numPages && !(num >= 1950 && num <= 2099 && numPages < 1000)) {
+        return num;
+      }
+    }
+    return null;
+  }
+
+  function findHeadingTopPctOnPage(pageEntry, title) {
+    if (!pageEntry || !Array.isArray(pageEntry.items) || !pageEntry.ph) return null;
+    const { normCore, words } = extractTitleKeywords(title);
+    if (!normCore && !words.length) return null;
+
+    // Group pageEntry.items into quick visual lines to locate the exact heading line
+    const lines = [];
+    for (const it of pageEntry.items) {
+      const s = String(it.str || '').trim();
+      if (!s) continue;
+      let ln = lines.length ? lines[lines.length - 1] : null;
+      if (!ln || Math.abs(it.ty - ln.ty) > Math.min(ln.fontH, it.fontH) * 0.5) {
+        ln = { ty: it.ty, fontH: it.fontH || 12, text: s };
+        lines.push(ln);
+      } else {
+        ln.text += ' ' + s;
+        ln.fontH = Math.max(ln.fontH, it.fontH || 12);
+      }
+    }
+
+    let bestTopPct = null;
+    let bestScore = 0;
+    for (const ln of lines) {
+      const topPct = ((ln.ty - ln.fontH * 0.9) / pageEntry.ph) * 100;
+      if (topPct < 3 || topPct > 92) continue;
+      const lnNorm = ln.text.toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').replace(/\s+/g, ' ').trim();
+      let sc = 0;
+      if (normCore.length >= 4 && lnNorm.includes(normCore)) sc += 70;
+      else if (words.length) {
+        const hits = words.filter(w => lnNorm.includes(w)).length;
+        const ratio = hits / words.length;
+        if (ratio >= 0.7) sc += Math.round(ratio * 55);
+      }
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestTopPct = topPct;
+      }
+    }
+    if (bestTopPct === null || bestScore < 40) return null;
+    // If heading is already near top of page, snap to top of page (null)
+    if (bestTopPct < 10) return null;
+    return Math.max(0, bestTopPct - 2.5);
   }
 
   function scoreTextMatchForHeading(pageEntry, title, printedPage = null) {
@@ -963,15 +1100,9 @@
         if (earlyHits / words.length >= 0.6) score += 16;
       }
     }
-    if (printedPage && Array.isArray(pageEntry.items) && pageEntry.ph) {
-      const targetStr = String(printedPage);
-      const hasEdgeNum = pageEntry.items.some(it => {
-        const s = String(it.str || '').trim();
-        if (s !== targetStr && s !== `- ${targetStr} -` && s !== `Hal. ${targetStr}` && s !== `Halaman ${targetStr}`) return false;
-        const yFrac = it.ty / pageEntry.ph;
-        return yFrac < 0.13 || yFrac > 0.87;
-      });
-      if (hasEdgeNum) score += 22;
+    if (printedPage) {
+      const detectedNum = extractPrintedPageNumber(pageEntry, 5000);
+      if (detectedNum === printedPage) score += 30;
     }
     return score;
   }
@@ -1740,9 +1871,20 @@
     }
 
     async function resolveTocEntryTarget(entry) {
-      if (!entry || !pdfDoc || destroyed) return 0;
+      if (!entry || !pdfDoc || destroyed) return null;
+
+      async function finalizeWithHeadingTop(pageNum) {
+        if (!pageNum || destroyed) return null;
+        let topPct = null;
+        try {
+          const pageEntry = await getPageTextIndex(pageNum);
+          if (!destroyed) topPct = findHeadingTopPctOnPage(pageEntry, entry.title);
+        } catch {}
+        return { pageNum, topPct };
+      }
+
       if (entry.resolvedPage && entry.resolvedPage >= 1 && entry.resolvedPage <= pdfDoc.numPages) {
-        return entry.resolvedPage;
+        return await finalizeWithHeadingTop(entry.resolvedPage);
       }
 
       const maxTocPage = Math.max(entry.tocPage || 1, ...tocPageNumbers, 1);
@@ -1753,16 +1895,16 @@
         if (matches && matches.length) {
           const picked = matches.find(p => p > maxTocPage) || matches[0];
           entry.resolvedPage = picked;
-          return picked;
+          return await finalizeWithHeadingTop(picked);
         }
       }
 
-      // 2. Printed page number + cached or auto-calibrated page offset
+      // 2. Printed page number + cached or laser-precise auto-calibrated page offset
       if (entry.printedPage != null) {
         if (detectedPageOffset !== null) {
           const target = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + detectedPageOffset));
           entry.resolvedPage = target;
-          return target;
+          return await finalizeWithHeadingTop(target);
         }
 
         const allParsed = [...parsedTocByPage.values()].flat().filter(e => e.printedPage != null);
@@ -1771,15 +1913,45 @@
           : entry.printedPage;
         const minOffset = minPrinted <= maxTocPage ? Math.max(0, (maxTocPage + 1) - minPrinted) : 0;
 
-        const rawCandidates = [
-          minOffset,
-          0,
-          minOffset + 1,
-          minOffset + 2,
-          minOffset - 1,
-          minOffset + 3,
-          minOffset + 4
+        // 2a. Fast 2-probe subtraction using actual printed footer/header page numbers (works for ANY offset!)
+        const probePages = [
+          Math.max(maxTocPage + 1, Math.min(pdfDoc.numPages, entry.printedPage + minOffset)),
+          Math.min(pdfDoc.numPages, Math.max(maxTocPage + 4, entry.printedPage))
         ];
+        const triedProbes = new Set();
+        for (const probeP of probePages) {
+          if (destroyed || probeP < 1 || probeP > pdfDoc.numPages || triedProbes.has(probeP)) continue;
+          triedProbes.add(probeP);
+          try {
+            const probeEntry = await getPageTextIndex(probeP);
+            if (destroyed) return null;
+            const printedOnProbe = extractPrintedPageNumber(probeEntry, pdfDoc.numPages);
+            if (printedOnProbe != null) {
+              const inferredOff = probeP - printedOnProbe;
+              const verifiedPage = entry.printedPage + inferredOff;
+              if (verifiedPage >= 1 && verifiedPage <= pdfDoc.numPages) {
+                const verifyEntry = verifiedPage === probeP ? probeEntry : await getPageTextIndex(verifiedPage);
+                if (destroyed) return null;
+                const verifyNum = extractPrintedPageNumber(verifyEntry, pdfDoc.numPages);
+                const verifyHeadingScore = scoreTextMatchForHeading(verifyEntry, entry.title, entry.printedPage);
+                if (verifyNum === entry.printedPage || verifyHeadingScore >= 40) {
+                  applyOffsetToParsedToc(inferredOff);
+                  return {
+                    pageNum: verifiedPage,
+                    topPct: findHeadingTopPctOnPage(verifyEntry, entry.title)
+                  };
+                }
+              }
+            }
+          } catch {}
+        }
+
+        // 2b. Heading-based probe fallback (for PDFs without printed header/footer page numbers)
+        const rawCandidates = [minOffset, 0];
+        for (let d = 1; d <= 10; d++) {
+          rawCandidates.push(minOffset + d);
+          if (minOffset - d >= -2) rawCandidates.push(minOffset - d);
+        }
         const offsets = [];
         const seen = new Set();
         for (const off of rawCandidates) {
@@ -1789,13 +1961,14 @@
           if (minOffset > 0 && cand <= maxTocPage) continue;
           seen.add(off);
           offsets.push(off);
-          if (offsets.length >= 6) break;
+          if (offsets.length >= 10) break;
         }
 
         let bestOff = minOffset;
         let bestScore = -1;
+        let bestEntry = null;
         for (const off of offsets) {
-          if (destroyed) return 0;
+          if (destroyed) return null;
           const cand = entry.printedPage + off;
           try {
             const pageEntry = await getPageTextIndex(cand);
@@ -1803,6 +1976,7 @@
             if (sc > bestScore) {
               bestScore = sc;
               bestOff = off;
+              bestEntry = pageEntry;
             }
             if (sc >= 65) break;
           } catch {}
@@ -1810,25 +1984,31 @@
 
         const chosenOff = bestScore >= 25 ? bestOff : minOffset;
         applyOffsetToParsedToc(chosenOff);
-        return Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + chosenOff));
+        const finalPage = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + chosenOff));
+        const finalTopPct = bestOff === chosenOff && bestEntry
+          ? findHeadingTopPctOnPage(bestEntry, entry.title)
+          : null;
+        return { pageNum: finalPage, topPct: finalTopPct };
       }
 
       // 3. No page number printed on Daftar Isi -> search forward for the heading title
       const startPage = Math.min(pdfDoc.numPages, maxTocPage + 1);
       let bestPage = 0;
       let bestScore = 0;
+      let bestEntry = null;
       const slowToastTimer = setTimeout(() => {
         if (!destroyed) toast('Mencari posisi materi…');
       }, 280);
       try {
         for (let p = startPage; p <= pdfDoc.numPages; p++) {
-          if (destroyed) return 0;
+          if (destroyed) return null;
           try {
             const pageEntry = await getPageTextIndex(p);
             const sc = scoreTextMatchForHeading(pageEntry, entry.title, null);
             if (sc > bestScore) {
               bestScore = sc;
               bestPage = p;
+              bestEntry = pageEntry;
             }
             if (sc >= 78) break;
           } catch {}
@@ -1844,9 +2024,12 @@
           syncParsedTocItems();
           if (tocOpen) renderTocDrawer();
         }
-        return bestPage;
+        return {
+          pageNum: bestPage,
+          topPct: bestEntry ? findHeadingTopPctOnPage(bestEntry, entry.title) : null
+        };
       }
-      return 0;
+      return null;
     }
 
     async function handleLinkItemClick(item) {
@@ -1871,10 +2054,10 @@
         return;
       }
       if (item.kind === 'toc_text' && item.entry) {
-        const targetPage = await resolveTocEntryTarget(item.entry);
+        const target = await resolveTocEntryTarget(item.entry);
         if (destroyed) return;
-        if (targetPage) {
-          await jumpToDestination({ pageNum: targetPage, recordBack: true });
+        if (target?.pageNum) {
+          await jumpToDestination({ pageNum: target.pageNum, topPct: target.topPct ?? null, recordBack: true });
         } else {
           toast('Halaman materi ini tidak dapat ditemukan otomatis. Gunakan 🔍 Cari Kata.', true);
         }
@@ -1965,16 +2148,28 @@
             if (isTocPg) {
               tocPageNumbers.add(pageNum);
               const extractedEntries = [];
-              for (const lnk of links) {
-                if (lnk.kind !== 'dest') continue;
+              const destLinks = links.filter(l => l.kind === 'dest');
+              for (const lnk of destLinks) {
                 lnk.isToc = true;
                 // Find visual lines overlapping this link annotation vertically
                 const lTop = (lnk.topPct / 100) * ph;
                 const lBot = ((lnk.topPct + lnk.heightPct) / 100) * ph;
                 const matchedLines = lines.filter(ln => {
                   const midY = (ln.top + ln.bottom) / 2;
-                  return midY >= lTop - ln.fontH * 0.35 && midY <= lBot + ln.fontH * 0.35;
+                  return midY >= lTop - ln.fontH * 0.3 && midY <= lBot + ln.fontH * 0.3;
                 });
+                // If a real PDF link covers ONLY the page number on the right, expand it horizontally across its row (when sole link on that row)
+                if (matchedLines.length === 1 && lnk.widthPct < 16 && lnk.leftPct > 55) {
+                  const sameRowLinks = destLinks.filter(other => other !== lnk && Math.abs(other.topPct - lnk.topPct) < 1.2);
+                  if (!sameRowLinks.length) {
+                    const rowLeftPct = Math.max(0, ((matchedLines[0].x0 - 2) / pw) * 100);
+                    const rowRightPct = Math.min(100, Math.max(lnk.leftPct + lnk.widthPct, ((matchedLines[0].x1 + 2) / pw) * 100));
+                    if (rowLeftPct < lnk.leftPct) {
+                      lnk.leftPct = rowLeftPct;
+                      lnk.widthPct = Math.max(lnk.widthPct, rowRightPct - rowLeftPct);
+                    }
+                  }
+                }
                 const rawLabel = matchedLines.map(ln => ln.text).join(' ').replace(/\s+/g, ' ').trim();
                 const cleaned = cleanTocTitle(rawLabel.replace(/\s+\d{1,4}\s*$/, ''));
                 if (cleaned.length >= 3 && /[a-zA-Z]{2,}/.test(cleaned) && !isTocHeadingText(cleaned)) {
@@ -3838,7 +4033,10 @@
       isTocHeadingText,
       groupTextItemsToLines,
       parseTocLinesFromPage,
+      clampHotspotsNoOverlap,
       extractTitleKeywords,
+      extractPrintedPageNumber,
+      findHeadingTopPctOnPage,
       scoreTextMatchForHeading,
       buildPageLabelMap
     }
