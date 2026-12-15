@@ -1972,26 +1972,18 @@
       }
     }
 
-    async function jumpToDestination({ pageNum, topPct = null, pdfTop = null, recordBack = true } = {}) {
+    function jumpToDestination({ pageNum, topPct = null, pdfTop = null, recordBack = true } = {}) {
       if (!pdfDoc || !slots.length || destroyed) return;
       const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(pageNum) || 1)));
       const originPage = curPage;
-      const smooth = Math.abs(target - originPage) <= 2;
 
       let resolvedTopPct = topPct;
       if (resolvedTopPct === null && pdfTop !== null) {
-        try {
-          const pg = await getCachedPage(target);
-          if (destroyed) return;
-          const vp1 = pg.getViewport({ scale: 1 });
-          if (typeof vp1.convertToViewportPoint === 'function') {
-            const pt = vp1.convertToViewportPoint(0, pdfTop);
-            if (Array.isArray(pt) && Number.isFinite(pt[1]) && vp1.height > 0) {
-              const pct = (pt[1] / vp1.height) * 100;
-              if (pct >= 4 && pct <= 96) resolvedTopPct = pct;
-            }
-          }
-        } catch {}
+        const estH = pageDims.get(target)?.h || baseH || 792;
+        if (estH > 0 && Number.isFinite(pdfTop)) {
+          const pct = (1 - pdfTop / estH) * 100;
+          if (pct >= 4 && pct <= 96) resolvedTopPct = pct;
+        }
       }
 
       if (recordBack && originPage && target !== originPage) {
@@ -2003,13 +1995,20 @@
       if (!isPreview) {
         try { localStorage.setItem(storageKey, String(target)); } catch {}
       }
+
+      // Immediately cancel any offscreen render and drop stale queued pages so target renders first
+      cancelOffscreenRender();
+      for (const p of [...queuedSet]) {
+        if (Math.abs(p - target) > 2) queuedSet.delete(p);
+      }
+
       const slot = slots[target - 1];
       if (slot) {
         const extraY = resolvedTopPct !== null ? (resolvedTopPct / 100) * slot.offsetHeight : 0;
         const destTop = (target === 1 && resolvedTopPct === null)
           ? 0
           : Math.max(0, slot.offsetTop + extraY - 62);
-        const scrollOpts = { top: destTop, behavior: smooth ? 'smooth' : 'auto' };
+        const scrollOpts = { top: destTop, behavior: 'auto' };
         if (zoomMode === 'fit') scrollOpts.left = 0;
         stageEl.scrollTo(scrollOpts);
         lastScrollTop = destTop;
@@ -2052,125 +2051,117 @@
       return false;
     }
 
-    async function resolveTocEntryTarget(entry) {
-      if (!entry || !pdfDoc || destroyed) return null;
-      const wantHeadingTop = Boolean(entry.searchOnly) || isSharedTocPage(entry);
+    function computeMinTocOffset(entry) {
+      const maxTocPage = Math.max(entry?.tocPage || 1, ...tocPageNumbers, 1);
+      const allParsed = [...parsedTocByPage.values()].flat().filter(e => e.printedPage != null);
+      const minPrinted = allParsed.length
+        ? Math.min(...allParsed.map(e => e.printedPage))
+        : (entry?.printedPage ?? 1);
+      return minPrinted <= maxTocPage ? Math.max(0, (maxTocPage + 1) - minPrinted) : 0;
+    }
 
-      async function finalizeWithHeadingTop(pageNum, cachedEntry = null) {
-        if (!pageNum || destroyed) return null;
-        if (!wantHeadingTop) return { pageNum, topPct: null };
-        let topPct = null;
-        try {
-          const pageEntry = cachedEntry || await getPageTextIndex(pageNum);
-          if (!destroyed) topPct = findHeadingTopPctOnPage(pageEntry, entry.title);
-        } catch {}
-        return { pageNum, topPct };
-      }
-
+    function computeImmediateTocPage(entry) {
+      if (!entry || !pdfDoc) return 0;
       if (entry.resolvedPage && entry.resolvedPage >= 1 && entry.resolvedPage <= pdfDoc.numPages) {
-        return await finalizeWithHeadingTop(entry.resolvedPage);
+        return entry.resolvedPage;
       }
-
+      if (entry.printedPage == null) return 0;
       const maxTocPage = Math.max(entry.tocPage || 1, ...tocPageNumbers, 1);
-
-      // 1. Direct PDF PageLabels match (zero extra page fetches!)
-      if (entry.printedPage != null && pageLabelMap.size) {
+      if (pageLabelMap.size) {
         const matches = pageLabelMap.get(String(entry.printedPage).toLowerCase());
         if (matches && matches.length) {
           const picked = matches.find(p => p > maxTocPage) || matches[0];
           entry.resolvedPage = picked;
-          return await finalizeWithHeadingTop(picked);
+          return picked;
         }
       }
+      const off = detectedPageOffset !== null ? detectedPageOffset : computeMinTocOffset(entry);
+      return Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + off));
+    }
 
-      // 2. Printed page number + cached or laser-precise auto-calibrated page offset
-      if (entry.printedPage != null) {
-        if (detectedPageOffset !== null) {
-          const target = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + detectedPageOffset));
-          entry.resolvedPage = target;
-          return await finalizeWithHeadingTop(target);
+    let preCalibrating = false;
+    async function preCalibrateTocOffset() {
+      if (!pdfDoc || destroyed || detectedPageOffset !== null || preCalibrating) return;
+      const sample = [...parsedTocByPage.values()].flat().find(e => e.printedPage != null && !e.explicitPage);
+      if (!sample) return;
+      if (pageLabelMap.size) {
+        const maxTocPage = Math.max(sample.tocPage || 1, ...tocPageNumbers, 1);
+        const matches = pageLabelMap.get(String(sample.printedPage).toLowerCase());
+        if (matches && matches.length) {
+          const picked = matches.find(p => p > maxTocPage) || matches[0];
+          applyOffsetToParsedToc(picked - sample.printedPage);
+          return;
         }
+      }
+      preCalibrating = true;
+      try {
+        const minOff = computeMinTocOffset(sample);
+        const probeP = Math.max(1, Math.min(pdfDoc.numPages, sample.printedPage + minOff));
+        const probeEntry = await getPageTextIndex(probeP);
+        if (destroyed || detectedPageOffset !== null) return;
+        const printedOnProbe = extractPrintedPageNumber(probeEntry, pdfDoc.numPages);
+        if (printedOnProbe != null) {
+          const inferredOff = probeP - printedOnProbe;
+          const targetP = sample.printedPage + inferredOff;
+          if (targetP >= 1 && targetP <= pdfDoc.numPages) {
+            applyOffsetToParsedToc(inferredOff);
+            return;
+          }
+        }
+        const headingSc = scoreTextMatchForHeading(probeEntry, sample.title, sample.printedPage);
+        if (headingSc >= 40) {
+          applyOffsetToParsedToc(minOff);
+        }
+      } catch {
+      } finally {
+        preCalibrating = false;
+      }
+    }
 
-        const allParsed = [...parsedTocByPage.values()].flat().filter(e => e.printedPage != null);
-        const minPrinted = allParsed.length
-          ? Math.min(...allParsed.map(e => e.printedPage))
-          : entry.printedPage;
-        const minOffset = minPrinted <= maxTocPage ? Math.max(0, (maxTocPage + 1) - minPrinted) : 0;
+    async function verifyAfterInstantJump(entry, landedPage) {
+      if (!entry || !pdfDoc || destroyed || entry.printedPage == null) return;
+      const needOffsetCheck = detectedPageOffset === null && !entry.explicitPage;
+      const needHeadingRefine = isSharedTocPage(entry);
+      if (!needOffsetCheck && !needHeadingRefine) return;
 
-        // 2a. Fast 2-probe subtraction using actual printed footer/header page numbers (works for ANY offset!)
-        const probePages = [
-          Math.max(maxTocPage + 1, Math.min(pdfDoc.numPages, entry.printedPage + minOffset)),
-          Math.min(pdfDoc.numPages, Math.max(maxTocPage + 4, entry.printedPage)),
-          Math.max(maxTocPage + 1, Math.min(pdfDoc.numPages, entry.printedPage + minOffset + 1))
-        ];
-        const triedProbes = new Set();
-        for (const probeP of probePages) {
-          if (destroyed || probeP < 1 || probeP > pdfDoc.numPages || triedProbes.has(probeP)) continue;
-          triedProbes.add(probeP);
-          try {
-            const probeEntry = await getPageTextIndex(probeP);
-            if (destroyed) return null;
-            const printedOnProbe = extractPrintedPageNumber(probeEntry, pdfDoc.numPages);
-            if (printedOnProbe != null) {
-              const inferredOff = probeP - printedOnProbe;
-              const verifiedPage = entry.printedPage + inferredOff;
-              if (verifiedPage >= 1 && verifiedPage <= pdfDoc.numPages) {
-                const verifyEntry = verifiedPage === probeP ? probeEntry : await getPageTextIndex(verifiedPage);
-                if (destroyed) return null;
-                const verifyNum = extractPrintedPageNumber(verifyEntry, pdfDoc.numPages);
-                const verifyHeadingScore = scoreTextMatchForHeading(verifyEntry, entry.title, entry.printedPage);
-                if (verifyNum === entry.printedPage || verifyHeadingScore >= 40) {
-                  applyOffsetToParsedToc(inferredOff);
-                  return await finalizeWithHeadingTop(verifiedPage, verifyEntry);
-                }
-              }
+      try {
+        // Reuses the exact same getCachedPage(landedPage) already loading for render — 0 extra fetches!
+        const pageEntry = await getPageTextIndex(landedPage);
+        if (destroyed) return;
+
+        if (needOffsetCheck) {
+          const printedHere = extractPrintedPageNumber(pageEntry, pdfDoc.numPages);
+          if (printedHere != null) {
+            const inferredOff = landedPage - printedHere;
+            const corrected = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + inferredOff));
+            applyOffsetToParsedToc(inferredOff);
+            if (corrected !== landedPage && curPage === landedPage) {
+              jumpToDestination({ pageNum: corrected, recordBack: false });
+              return;
             }
-          } catch {}
-        }
-
-        // 2b. Heading-based probe fallback (for PDFs without printed header/footer page numbers)
-        const rawCandidates = [minOffset, 0];
-        for (let d = 1; d <= 10; d++) {
-          rawCandidates.push(minOffset + d);
-          if (minOffset - d >= -2) rawCandidates.push(minOffset - d);
-        }
-        const offsets = [];
-        const seen = new Set();
-        for (const off of rawCandidates) {
-          if (seen.has(off)) continue;
-          const cand = entry.printedPage + off;
-          if (cand < 1 || cand > pdfDoc.numPages) continue;
-          if (minOffset > 0 && cand <= maxTocPage) continue;
-          seen.add(off);
-          offsets.push(off);
-          if (offsets.length >= 10) break;
-        }
-
-        let bestOff = minOffset;
-        let bestScore = -1;
-        let bestEntry = null;
-        for (const off of offsets) {
-          if (destroyed) return null;
-          const cand = entry.printedPage + off;
-          try {
-            const pageEntry = await getPageTextIndex(cand);
+          } else {
             const sc = scoreTextMatchForHeading(pageEntry, entry.title, entry.printedPage);
-            if (sc > bestScore) {
-              bestScore = sc;
-              bestOff = off;
-              bestEntry = pageEntry;
+            if (sc >= 35) {
+              applyOffsetToParsedToc(landedPage - entry.printedPage);
             }
-            if (sc >= 65) break;
-          } catch {}
+          }
         }
 
-        const chosenOff = bestScore >= 25 ? bestOff : minOffset;
-        applyOffsetToParsedToc(chosenOff);
-        const finalPage = Math.max(1, Math.min(pdfDoc.numPages, entry.printedPage + chosenOff));
-        return await finalizeWithHeadingTop(finalPage, bestOff === chosenOff ? bestEntry : null);
-      }
+        if (needHeadingRefine && curPage === landedPage) {
+          const topPct = findHeadingTopPctOnPage(pageEntry, entry.title);
+          if (topPct !== null) {
+            jumpToDestination({ pageNum: landedPage, topPct, recordBack: false });
+          }
+        }
+      } catch {}
+    }
 
-      // 3. No page number printed on Daftar Isi -> search forward for the heading title
+    async function resolveSearchOnlyTocEntry(entry) {
+      if (!entry || !pdfDoc || destroyed) return null;
+      if (entry.resolvedPage && entry.resolvedPage >= 1 && entry.resolvedPage <= pdfDoc.numPages) {
+        return { pageNum: entry.resolvedPage, topPct: null };
+      }
+      const maxTocPage = Math.max(entry.tocPage || 1, ...tocPageNumbers, 1);
       const startPage = Math.min(pdfDoc.numPages, maxTocPage + 1);
       let bestPage = 0;
       let bestScore = 0;
@@ -2203,7 +2194,10 @@
           syncParsedTocItems();
           if (tocOpen) renderTocDrawer();
         }
-        return await finalizeWithHeadingTop(bestPage, bestEntry);
+        return {
+          pageNum: bestPage,
+          topPct: bestEntry ? findHeadingTopPctOnPage(bestEntry, entry.title) : null
+        };
       }
       return null;
     }
@@ -2211,29 +2205,42 @@
     async function handleLinkItemClick(item) {
       if (!item || !pdfDoc || destroyed) return;
       if (item.kind === 'dest' && item.dest) {
+        if (item.resolvedDest?.pageNum) {
+          jumpToDestination({ pageNum: item.resolvedDest.pageNum, pdfTop: item.resolvedDest.pdfTop, recordBack: true });
+          return;
+        }
         const resolved = await resolvePdfDest(item.dest);
         if (resolved && !destroyed) {
-          await jumpToDestination({ pageNum: resolved.pageNum, pdfTop: resolved.pdfTop, recordBack: true });
+          item.resolvedDest = resolved;
+          jumpToDestination({ pageNum: resolved.pageNum, pdfTop: resolved.pdfTop, recordBack: true });
         }
         return;
       }
       if (item.kind === 'action') {
-        if (item.action === 'FirstPage') await jumpToDestination({ pageNum: 1, recordBack: true });
-        else if (item.action === 'LastPage') await jumpToDestination({ pageNum: pdfDoc.numPages, recordBack: true });
-        else if (item.action === 'NextPage') await jumpToDestination({ pageNum: Math.min(pdfDoc.numPages, curPage + 1), recordBack: true });
-        else if (item.action === 'PrevPage') await jumpToDestination({ pageNum: Math.max(1, curPage - 1), recordBack: true });
+        if (item.action === 'FirstPage') jumpToDestination({ pageNum: 1, recordBack: true });
+        else if (item.action === 'LastPage') jumpToDestination({ pageNum: pdfDoc.numPages, recordBack: true });
+        else if (item.action === 'NextPage') jumpToDestination({ pageNum: Math.min(pdfDoc.numPages, curPage + 1), recordBack: true });
+        else if (item.action === 'PrevPage') jumpToDestination({ pageNum: Math.max(1, curPage - 1), recordBack: true });
         else if (item.action === 'GoBack' && jumpBackPage) {
           const prev = jumpBackPage;
           hideJumpBack();
-          await jumpToDestination({ pageNum: prev, recordBack: false });
+          jumpToDestination({ pageNum: prev, recordBack: false });
         }
         return;
       }
       if (item.kind === 'toc_text' && item.entry) {
-        const target = await resolveTocEntryTarget(item.entry);
+        // Instant 0ms jump for numbered Daftar Isi entries — never block scrolling on network I/O!
+        const immediatePage = computeImmediateTocPage(item.entry);
+        if (immediatePage) {
+          jumpToDestination({ pageNum: immediatePage, recordBack: true });
+          verifyAfterInstantJump(item.entry, immediatePage);
+          return;
+        }
+        // Fallback for Daftar Isi without printed page numbers (title search)
+        const target = await resolveSearchOnlyTocEntry(item.entry);
         if (destroyed) return;
         if (target?.pageNum) {
-          await jumpToDestination({ pageNum: target.pageNum, topPct: target.topPct ?? null, recordBack: true });
+          jumpToDestination({ pageNum: target.pageNum, topPct: target.topPct ?? null, recordBack: true });
         } else {
           toast('Halaman materi ini tidak dapat ditemukan otomatis. Gunakan 🔍 Cari Kata.', true);
         }
@@ -2346,9 +2353,10 @@
                 }
                 const rawLabel = matchedLines.map(ln => ln.text).join(' ').replace(/\s+/g, ' ').trim();
                 const cleaned = cleanTocTitle(rawLabel.replace(/\s+\d{1,4}\s*$/, ''));
+                const resolved = await resolvePdfDest(lnk.dest);
+                if (resolved?.pageNum) lnk.resolvedDest = resolved;
                 if (cleaned.length >= 3 && /[a-zA-Z]{2,}/.test(cleaned) && !isTocHeadingText(cleaned)) {
                   lnk.title = cleaned;
-                  const resolved = await resolvePdfDest(lnk.dest);
                   if (resolved?.pageNum) {
                     extractedEntries.push({
                       title: cleaned,
@@ -2399,6 +2407,10 @@
               if (tocSource !== 'outline') {
                 syncParsedTocItems();
                 if (tocOpen) renderTocDrawer();
+              }
+              // Pre-calibrate page offset silently in background (1 lightweight probe, never blocks taps!)
+              if (detectedPageOffset === null) {
+                setTimeout(() => preCalibrateTocOffset(), 80);
               }
             }
           } catch {}
@@ -2749,7 +2761,7 @@
 
     async function getPageTextIndex(num) {
       if (pageTextCache.has(num)) return pageTextCache.get(num);
-      const page = await pdfDoc.getPage(num);
+      const page = await getCachedPage(num);
       const vp1 = page.getViewport({ scale: 1 });
       const tc = await page.getTextContent();
       const pw = Math.max(1, vp1.width);

@@ -696,6 +696,10 @@ test('Interactive Daftar Isi (TOC): on-page PDF links, smart text TOC parser, he
   assert.match(tbJs, /data-tbr-jump-back/);
   assert.match(tbJs, /tb-link-layer/);
   assert.match(tbJs, /tb-toc-hotspot/);
+  assert.match(tbJs, /function jumpToDestination\(/);
+  assert.match(tbJs, /computeImmediateTocPage/);
+  assert.match(tbJs, /preCalibrateTocOffset/);
+  assert.match(tbJs, /verifyAfterInstantJump/);
   assert.match(tbCss, /\.tb-link-layer/);
   assert.match(tbCss, /\.tb-pdf-link\.tb-toc-hotspot/);
   assert.doesNotMatch(tbCss, /border-bottom:\s*1px dashed/);
