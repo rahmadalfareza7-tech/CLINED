@@ -2692,11 +2692,6 @@ body.dark .tb-upi-fc-price.is-open {
     font-size: 10.5px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tb-fc-inner {
-    transition-duration: 0.01ms;
-  }
-}
 .tb-fc-face-body .c-blue {
   color: #1d4ed8;
   font-weight: 800;
