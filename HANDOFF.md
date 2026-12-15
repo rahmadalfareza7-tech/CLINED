@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v297-shop-studio-grid`**.
+   - Versi SW terakhir: **`v298-fc-landscape-all-shop-top`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -108,8 +108,8 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Rapikan layout grid Shop (`.tb-book-cover` studio stage seragam `5:4` desktop / `1:1` mobile + `object-fit: contain` + drop shadow lembut) agar cover Flashcard lanskap & Catatan Blok potret sejajar simetris tanpa ruang kosong berlebih, sembari mempertahankan spotlight edge-to-edge saat 1 item.
-- **`SW_VERSION`**: `v297-shop-studio-grid`
+- **Perubahan terakhir**: Kunci rasio kartu player Flashcard web tetap lanskap **`1425:990`** seragam di semua perangkat (termasuk HP/iPhone, bukan jadi potret tinggi) dan naikkan tombol **Shop** di Beranda tepat di atas baris *Materi / Buat Soal / Mini Games*.
+- **`SW_VERSION`**: `v298-fc-landscape-all-shop-top`
 - **Unit test**: **187/187 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.

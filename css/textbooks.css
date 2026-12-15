@@ -2681,9 +2681,15 @@ body.dark .tb-upi-fc-price.is-open {
 }
 @media (max-width: 559px) {
   .tb-fc-card {
-    aspect-ratio: auto;
-    height: clamp(370px, 58dvh, 460px);
-    max-height: none;
+    aspect-ratio: 1425 / 990;
+    max-height: min(320px, 56dvh);
+  }
+  .tb-fc-face-body {
+    padding: 7px;
+  }
+  .tb-fc-face-hint {
+    padding: 6px 10px;
+    font-size: 10.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

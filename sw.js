@@ -1,4 +1,4 @@
-const SW_VERSION = 'v297-shop-studio-grid';
+const SW_VERSION = 'v298-fc-landscape-all-shop-top';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
