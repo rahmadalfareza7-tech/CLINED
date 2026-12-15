@@ -59,7 +59,7 @@ async function run() {
     const storageDir = resolve(process.env.TEXTBOOK_STORAGE_DIR || join(ROOT, 'storage', 'textbooks'));
     const coversDir = join(storageDir, 'covers');
     const seedCoverPath = join(ROOT, 'seed-data', 'flashcard-decks', 'cover-blok-multisistem-140.jpg');
-    const coverKey = 'cover_tb_fc_mulsis_140.jpg';
+    const coverKey = 'cover_tb_fc_mulsis_140_land.jpg';
     let hasSeedCover = false;
     try {
       await mkdir(coversDir, { recursive: true });
@@ -73,11 +73,11 @@ async function run() {
         const upd = await pool.query(
           `UPDATE textbooks
               SET cover_storage_key = $1, cover_mime = 'image/jpeg', updated_at = now()
-            WHERE id = 'tb_fc_mulsis_140' AND COALESCE(cover_storage_key, '') = ''`,
+            WHERE id = 'tb_fc_mulsis_140' AND COALESCE(cover_storage_key, '') IN ('', 'cover_tb_fc_mulsis_140.jpg')`,
           [coverKey]
         );
         if (upd.rowCount > 0) {
-          console.log('    ✓ Sampul resmi Flashcard Blok Multisistem berhasil dipasang.');
+          console.log('    ✓ Sampul lanskap resmi Flashcard Blok Multisistem berhasil dipasang.');
         }
       }
       console.log('    ✓ Flashcard blok berbayar sudah ada di database — seed dilewati.');

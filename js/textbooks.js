@@ -3860,6 +3860,32 @@
             ? '<span class="tb-fc-badge is-hard">🤔 Ragu</span>'
             : (st === 'again' ? '<span class="tb-fc-badge is-again">🔁 Ulangi</span>' : ''));
 
+      function renderDock() {
+        dockEl.hidden = false;
+        if (!flipped) {
+          dockEl.innerHTML = `
+            <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-prev ${curIdx <= 0 ? 'disabled' : ''} aria-label="Kartu sebelumnya">‹</button>
+            <button type="button" class="tb-act tb-main tb-fc-flip-btn" data-tbfc-flip><span class="tb-nowrap">🔄 Lihat Jawaban</span></button>
+            <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-next aria-label="Kartu berikutnya">›</button>
+          `;
+        } else if (isPreview) {
+          const isLastPreview = curIdx >= viewCards.length - 1;
+          dockEl.innerHTML = `
+            <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-prev ${curIdx <= 0 ? 'disabled' : ''} aria-label="Kartu sebelumnya">‹</button>
+            <button type="button" class="tb-r-btn tb-fc-flip-btn" data-tbfc-flip><span class="tb-nowrap">↩ Soal</span></button>
+            <button type="button" class="tb-act tb-main tb-fc-flip-btn" data-tbfc-next><span class="tb-nowrap">${isLastPreview ? '🔓 Buka Semua' : 'Kartu Berikutnya ›'}</span></button>
+          `;
+        } else {
+          dockEl.innerHTML = `
+            <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-prev ${curIdx <= 0 ? 'disabled' : ''} aria-label="Kartu sebelumnya">‹</button>
+            <button type="button" class="tb-fc-rate is-again" data-tbfc-rate="again"><span class="tb-nowrap">🔁 Ulangi</span><small>1</small></button>
+            <button type="button" class="tb-fc-rate is-hard" data-tbfc-rate="hard"><span class="tb-nowrap">🤔 Ragu</span><small>2</small></button>
+            <button type="button" class="tb-fc-rate is-mastered" data-tbfc-rate="mastered"><span class="tb-nowrap">✅ Hafal</span><small>3</small></button>
+            <button type="button" class="tb-r-btn tb-fc-nav" data-tbfc-next ${curIdx >= viewCards.length - 1 ? 'disabled' : ''} aria-label="Kartu berikutnya">›</button>
+          `;
+        }
+      }
+
       arenaEl.innerHTML = `
         <div class="tb-fc-meta-row">
           <span class="tb-fc-counter">Kartu ${curIdx + 1} / ${viewCards.length}</span>
@@ -3869,13 +3895,32 @@
           </div>
         </div>
         <div class="tb-fc-card ${flipped ? 'is-flipped' : ''}" data-tbfc-card role="button" tabindex="0" aria-label="${flipped ? 'Sisi jawaban, ketuk untuk kembali ke soal' : 'Sisi soal, ketuk untuk lihat jawaban'}">
-          <div class="tb-fc-face ${flipped ? 'is-back' : 'is-front'}">
-            <div class="tb-fc-face-body">${flipped ? card.backHtml : card.frontHtml}</div>
-            <div class="tb-fc-face-hint">${flipped ? '💡 Jawaban · Nilai tingkat penguasaanmu di bawah' : '👆 Ketuk kartu atau tekan Spasi untuk lihat jawaban'}</div>
+          <div class="tb-fc-inner">
+            <div class="tb-fc-face is-front">
+              <div class="tb-fc-face-body">${card.frontHtml}</div>
+              <div class="tb-fc-face-hint">👆 Ketuk kartu atau tekan Spasi untuk lihat jawaban</div>
+            </div>
+            <div class="tb-fc-face is-back">
+              <div class="tb-fc-face-body">${card.backHtml}</div>
+              <div class="tb-fc-face-hint">💡 Jawaban · Nilai tingkat penguasaanmu di bawah</div>
+            </div>
           </div>
         </div>
       `;
 
+      renderDock();
+    }
+
+    function toggleFlip() {
+      if (atPreviewGate || !viewCards.length) return;
+      flipped = !flipped;
+      const cardEl = arenaEl.querySelector('[data-tbfc-card]');
+      if (!cardEl) {
+        renderCard();
+        return;
+      }
+      cardEl.classList.toggle('is-flipped', flipped);
+      cardEl.setAttribute('aria-label', flipped ? 'Sisi jawaban, ketuk untuk kembali ke soal' : 'Sisi soal, ketuk untuk lihat jawaban');
       dockEl.hidden = false;
       if (!flipped) {
         dockEl.innerHTML = `
@@ -3964,8 +4009,7 @@
       if (e.key === ' ' || e.key === 'Enter') {
         if (atPreviewGate || !viewCards.length) return;
         e.preventDefault();
-        flipped = !flipped;
-        renderCard();
+        toggleFlip();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         goNext();
@@ -4064,9 +4108,7 @@
         return;
       }
       if (e.target.closest('[data-tbfc-flip]') || e.target.closest('[data-tbfc-card]')) {
-        if (atPreviewGate || !viewCards.length) return;
-        flipped = !flipped;
-        renderCard();
+        toggleFlip();
         return;
       }
       if (e.target.closest('[data-tbfc-prev]')) { goPrev(); return; }
@@ -4282,8 +4324,8 @@
               } else {
                 cta = `<button type="button" class="tb-act tb-buy" data-tb-buy-book="${esc(b.id)}"><span class="tb-nowrap">Beli ${esc(fmtRp(b.priceIdr))}</span></button>`;
               }
-              return `<article class="tb-book-card">
-                <div class="tb-book-cover${coverActionAttr ? ' is-clickable' : ''}"${coverActionAttr}>
+              return `<article class="tb-book-card${isFc ? ' is-flashcard' : ''}">
+                <div class="tb-book-cover${isFc ? ' is-flashcard' : ''}${coverActionAttr ? ' is-clickable' : ''}"${coverActionAttr}>
                   ${cover}
                   ${statusPill}
                   ${b.badge ? `<span class="tb-book-ribbon">${esc(b.badge)}</span>` : ''}
