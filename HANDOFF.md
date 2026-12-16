@@ -40,7 +40,7 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v299-fc-flip-windows`**.
+   - Versi SW terakhir: **`v300-fc-flip-win-verified`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -108,8 +108,8 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Kecualikan `.tb-fc-inner` dari aturan global `prefers-reduced-motion` (`css/clined-ui-fixes.css` & `css/motion.css`) agar animasi 3D flip flashcard tetap berjalan mulus di Desktop Windows sekalipun pengaturan *Animation effects* Windows dimatikan.
-- **`SW_VERSION`**: `v299-fc-flip-windows`
+- **Perubahan terakhir**: Kecualikan `.tb-fc-inner` dari ketiga selektor `*` di `css/style.css:1774` (melengkapi `clined-ui-fixes.css` & `motion.css`) dan diverifikasi langsung di Chrome Windows (`prefers-reduced-motion: true` → `transitionDuration: 0.54s`, `transitionStarted: true`).
+- **`SW_VERSION`**: `v300-fc-flip-win-verified`
 - **Unit test**: **187/187 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.
