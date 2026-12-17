@@ -457,6 +457,7 @@
   }
 
   function closeModal() {
+    S.refreshModalView = null;
     if (S.modalEl) {
       S.modalEl.remove();
       S.modalEl = null;
@@ -4107,6 +4108,20 @@
         renderCard();
         return;
       }
+      const zoomImg = e.target.closest('[data-tbfc-zoom]');
+      if (zoomImg) {
+        e.stopPropagation();
+        const src = zoomImg.getAttribute('data-tbfc-zoom') || zoomImg.getAttribute('src') || '';
+        const alt = zoomImg.getAttribute('alt') || 'Visual Klinis';
+        if (src) {
+          const z = document.createElement('div');
+          z.className = 'tb-fc-zoom-layer';
+          z.innerHTML = `<div class="tb-fc-zoom-box"><button type="button" class="tb-close-btn tb-fc-zoom-close" aria-label="Tutup">✕</button><img src="${esc(src)}" alt="${esc(alt)}" /><div class="tb-fc-zoom-cap">${esc(alt)} · Ketuk untuk tutup</div></div>`;
+          z.addEventListener('click', () => z.remove());
+          document.body.appendChild(z);
+        }
+        return;
+      }
       if (e.target.closest('[data-tbfc-flip]') || e.target.closest('[data-tbfc-card]')) {
         toggleFlip();
         return;
@@ -4412,6 +4427,9 @@
       if (S.libView === 'orders') await renderOrdersView();
       else renderBooksView();
     }
+    S.refreshModalView = () => {
+      if (S.modalEl === layer) renderCurrentView();
+    };
 
     layer.addEventListener('click', async e => {
       if (e.target === layer || e.target.closest('[data-tb-close]')) { closeModal(); return; }
@@ -5576,12 +5594,27 @@
     }, { once: true });
   }
 
+  async function onUnlocked(payload = {}) {
+    if (!currentUser()) return;
+    document.querySelectorAll('.tb-qris-layer').forEach(el => el.remove());
+    const itemTitle = String(payload?.itemTitle || '').trim();
+    const msg = itemTitle
+      ? `🎉 Pembayaran disetujui! Akses "${itemTitle}" sudah terbuka.`
+      : '🎉 Pembayaran disetujui! Akses Shop kamu sudah terbuka.';
+    toast(msg);
+    await loadCatalog(true);
+    if (typeof S.refreshModalView === 'function') {
+      try { S.refreshModalView(); } catch {}
+    }
+  }
+
   window.CLINED_TEXTBOOKS = {
     openLibrary: openLibraryModal,
     openForBlock,
     openFlashcardsForBlock,
     openFlashcard: openFlashcardModal,
     openAdmin: openAdminModal,
+    onUnlocked,
     reload: () => loadCatalog(true),
     _tocHelpers: {
       normalizePdfRectToPct,

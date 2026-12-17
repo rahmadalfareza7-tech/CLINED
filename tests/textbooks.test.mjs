@@ -8,6 +8,7 @@ import { Readable, Writable } from 'node:stream';
 import { isPdfLinearized, tryLinearizePdf } from '../lib/pdf-linearize.mjs';
 import { isValidSyncKey, mergeJsonKey } from '../lib/sync-merge.mjs';
 import { parseFlashcardDeck, sanitizeFlashcardHtml } from '../lib/flashcard-tsv.mjs';
+import { buildBackupFilename, pruneLocalBackups, uploadToGoogleDrive } from '../tools/backup-db.mjs';
 import {
   computeMidtransSignature,
   createSnapTransaction,
@@ -1362,6 +1363,191 @@ test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, 
   assert.match(tbCss, /\.tb-book-cover\.is-flashcard/);
   assert.match(tbCss, /\.tb-upi-fc-banner-wrap/);
   assert.equal(fs.existsSync(path.join(ROOT, 'seed-data/flashcard-decks/cover-blok-multisistem-140.jpg')), true);
+});
+
+test('Flashcard web visuals: all 140 Mulsis cards include verified clinical photos, ECGs, or diagrams with lightbox zoom', () => {
+  const tsv = fs.readFileSync(path.join(ROOT, 'seed-data/flashcard-decks/blok-multisistem-140.tsv'), 'utf8');
+  const parsed = parseFlashcardDeck(tsv);
+  assert.equal(parsed.error, undefined);
+  assert.equal(parsed.cardCount, 140);
+
+  let withVisual = 0;
+  let missingFiles = 0;
+  for (const card of parsed.cards) {
+    const imgs = [...card.backHtml.matchAll(/src="(assets\/flashcards\/[^"]+)"/g)].map(m => m[1]);
+    if (imgs.length > 0) withVisual++;
+    for (const rel of imgs) {
+      if (!fs.existsSync(path.join(ROOT, rel))) missingFiles++;
+    }
+  }
+  assert.equal(withVisual, 140);
+  assert.equal(missingFiles, 0);
+
+  // Sanitizer keeps safe local visual <img> while stripping XSS vectors
+  const safe = sanitizeFlashcardHtml('<div class="tb-fc-visual"><img src="assets/flashcards/ekg_pro_afib.jpg" onerror="alert(1)" data-tbfc-zoom="assets/flashcards/ekg_pro_afib.jpg"><script>evil()</script></div>');
+  assert.match(safe, /assets\/flashcards\/ekg_pro_afib\.jpg/);
+  assert.doesNotMatch(safe, /onerror|script|alert/i);
+
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  const tbCss = fs.readFileSync(path.join(ROOT, 'css/textbooks.css'), 'utf8');
+  assert.match(tbJs, /data-tbfc-zoom/);
+  assert.match(tbJs, /tb-fc-zoom-layer/);
+  assert.match(tbCss, /\.tb-fc-visual/);
+  assert.match(tbCss, /\.tb-fc-zoom-layer/);
+});
+
+test('Real-time SSE + Web Push notifications fire when Admin approves QRIS order', async () => {
+  const sseEvents = [];
+  const pushCalls = [];
+  const deletedEndpoints = [];
+  const ordRow = {
+    order_id: 'CLTB-QRIS-77',
+    user_id: 'u-buyer-77',
+    provider: 'qris_manual',
+    item_type: 'book',
+    plan_id: null,
+    textbook_id: 'tb_fc_mulsis_140',
+    item_title: 'Flashcard Active Recall · Blok Multisistem',
+    duration_days: 0,
+    gross_amount: 25000,
+    status: 'pending',
+    paid_at: null
+  };
+
+  const fakeClient = {
+    async query(sql) {
+      if (/^BEGIN|^COMMIT|^ROLLBACK/i.test(sql)) return { rows: [] };
+      if (/SELECT \* FROM textbook_orders WHERE order_id/i.test(sql)) return { rows: [ordRow] };
+      if (/UPDATE textbook_orders/i.test(sql)) return { rows: [{ ...ordRow, status: 'paid' }] };
+      if (/SELECT id FROM textbook_entitlements/i.test(sql)) return { rows: [] };
+      if (/INSERT INTO textbook_entitlements/i.test(sql)) return { rows: [] };
+      return { rows: [] };
+    },
+    release() {}
+  };
+  const fakePool = {
+    async query(sql, params) {
+      if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+      if (/FROM push_subscriptions WHERE user_id/i.test(sql)) {
+        return { rows: [
+          { endpoint: 'https://push.example/ok', p256dh: 'k1', auth: 'a1' },
+          { endpoint: 'https://push.example/gone', p256dh: 'k2', auth: 'a2' }
+        ] };
+      }
+      if (/DELETE FROM push_subscriptions/i.test(sql)) {
+        deletedEndpoints.push(params[0]);
+        return { rows: [] };
+      }
+      return { rows: [] };
+    },
+    async connect() { return fakeClient; }
+  };
+
+  const mod = createTextbooks({
+    getPool: () => fakePool,
+    body: async () => ({}),
+    json: (res, code, data) => { res.statusCode = code; res.jsonBody = data; },
+    fail: (res, code, msg) => { res.statusCode = code; res.jsonBody = { error: msg }; },
+    origin: () => {},
+    env: { VAPID_PUBLIC_KEY: 'pub_test', VAPID_PRIVATE_KEY: 'priv_test', VAPID_SUBJECT: 'mailto:test@clined.web.id' },
+    pushEvent: (uid, ev, data) => sseEvents.push({ uid, ev, data }),
+    sendWebPush: async (sub, payload) => {
+      pushCalls.push({ endpoint: sub.endpoint, payload });
+      return sub.endpoint.endsWith('/gone') ? { ok: false, gone: true, status: 410 } : { ok: true, gone: false, status: 201 };
+    }
+  });
+
+  const res = {};
+  await mod.admin(
+    { method: 'POST', url: '/api/admin/textbooks/orders/CLTB-QRIS-77/approve', headers: {} },
+    res,
+    { id: 'u-admin', role: 'admin' },
+    '/orders/CLTB-QRIS-77/approve'
+  );
+  // Allow async fire-and-forget Web Push promise to settle
+  await new Promise(r => setTimeout(r, 25));
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(sseEvents.length, 1);
+  assert.equal(sseEvents[0].uid, 'u-buyer-77');
+  assert.equal(sseEvents[0].ev, 'textbook_unlocked');
+  assert.equal(sseEvents[0].data.orderId, 'CLTB-QRIS-77');
+  assert.equal(pushCalls.length, 2);
+  assert.match(pushCalls[0].payload.title, /Pembayaran Disetujui/);
+  assert.deepEqual(deletedEndpoints, ['https://push.example/gone']);
+
+  // Client wiring in js/social.js & js/textbooks.js
+  const socJs = fs.readFileSync(path.join(ROOT, 'js/social.js'), 'utf8');
+  const tbJs = fs.readFileSync(path.join(ROOT, 'js/textbooks.js'), 'utf8');
+  assert.match(socJs, /addEventListener\('textbook_unlocked'/);
+  assert.match(tbJs, /async function onUnlocked/);
+});
+
+test('Daily DB backup utility: filename format, 7-day local rotation, and Google Drive upload (rclone + OAuth2)', async () => {
+  const name = buildBackupFilename('clined-db', new Date('2026-12-17T02:00:05Z'));
+  assert.equal(name, 'clined-db-20261217-020005.sql.gz');
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-bkp-'));
+  try {
+    const nowMs = Date.now();
+    const mk = (fn, ageDays) => {
+      const p = path.join(tmpDir, fn);
+      fs.writeFileSync(p, 'gzdata');
+      const t = new Date(nowMs - ageDays * 86_400_000);
+      fs.utimesSync(p, t, t);
+      return p;
+    };
+    const newest = mk('clined-db-20261217-020000.sql.gz', 0);
+    mk('clined-db-20261216-020000.sql.gz', 1);
+    mk('clined-db-20261215-020000.sql.gz', 2);
+    mk('clined-db-20261201-020000.sql.gz', 16);
+    mk('clined-db-20261125-020000.sql.gz', 22);
+    mk('other-note.txt', 30);
+
+    const pruned = await pruneLocalBackups(tmpDir, { retentionDays: 7, keepMin: 3, nowMs });
+    assert.equal(pruned.kept, 3);
+    assert.equal(pruned.removed.length, 2);
+    assert.equal(fs.existsSync(path.join(tmpDir, 'other-note.txt')), true);
+
+    // rclone upload mock
+    const calls = [];
+    const upRclone = await uploadToGoogleDrive(newest, 'clined-db-20261217-020000.sql.gz', {
+      BACKUP_GDRIVE_REMOTE: 'gdrive:CLINED-Backups',
+      BACKUP_GDRIVE_RETENTION_DAYS: '14'
+    }, {
+      execImpl: async (cmd, args) => {
+        calls.push([cmd, ...args]);
+        if (args[0] === 'listremotes') return { stdout: 'gdrive:\n' };
+        return { stdout: '' };
+      }
+    });
+    assert.equal(upRclone.uploaded, true);
+    assert.equal(upRclone.method, 'rclone');
+    assert.equal(calls.some(c => c[0] === 'rclone' && c[1] === 'copy'), true);
+
+    // OAuth2 Drive API v3 mock
+    const upApi = await uploadToGoogleDrive(newest, 'clined-db-20261217-020000.sql.gz', {
+      BACKUP_GDRIVE_CLIENT_ID: 'cid',
+      BACKUP_GDRIVE_CLIENT_SECRET: 'csec',
+      BACKUP_GDRIVE_REFRESH_TOKEN: 'rtok',
+      BACKUP_GDRIVE_FOLDER_ID: 'folder123'
+    }, {
+      fetchImpl: async (url) => {
+        if (String(url).includes('oauth2.googleapis.com')) {
+          return { ok: true, status: 200, async json() { return { access_token: 'tok_abc' }; } };
+        }
+        return { ok: true, status: 200, async json() { return { id: 'drive_file_1', name: 'clined-db-20261217-020000.sql.gz' }; } };
+      }
+    });
+    assert.equal(upApi.uploaded, true);
+    assert.equal(upApi.method, 'gdrive_api');
+    assert.equal(upApi.id, 'drive_file_1');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  assert.equal(fs.existsSync(path.join(ROOT, 'scripts/setup-backup-cron.sh')), true);
+  assert.match(fs.readFileSync(path.join(ROOT, 'deploy.sh'), 'utf8'), /setup-backup-cron\.sh/);
 });
 
 

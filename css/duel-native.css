@@ -57,7 +57,7 @@ html body #socialPage .duel-hero {
 }
 
 html body #socialPage .duel-hero-glow {
-  display: none !important;
+  display: none;
 }
 
 /* Banner atas Sky → Clinical Teal, selaras dgn .sp-cd-big / .ml-hero / .ub-hero */
@@ -142,13 +142,13 @@ html body #socialPage .duel-hero-banner .duel-tier-info-btn {
 }
 
 html body #socialPage .duel-hero-banner .duel-dia-pill {
-  background: rgba(15, 23, 42, .22) !important;
-  border: 1.5px solid rgba(255, 255, 255, .3) !important;
-  border-radius: 12px !important;
-  color: #ffffff !important;
-  padding: 6px 11px !important;
-  font-size: 13px !important;
-  font-weight: 800 !important;
+  background: rgba(15, 23, 42, .22);
+  border: 1.5px solid rgba(255, 255, 255, .3);
+  border-radius: 12px;
+  color: #ffffff;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 800;
   min-height: 36px;
   box-sizing: border-box;
 }
@@ -156,26 +156,26 @@ html body #socialPage .duel-hero-banner .duel-dia-pill {
 html body #socialPage .duel-hero-banner .duel-rp-box {
   position: relative;
   z-index: 1;
-  background: rgba(15, 23, 42, .18) !important;
-  border: 1.5px solid rgba(255, 255, 255, .22) !important;
-  border-radius: 13px !important;
-  padding: 9px 11px !important;
+  background: rgba(15, 23, 42, .18);
+  border: 1.5px solid rgba(255, 255, 255, .22);
+  border-radius: 13px;
+  padding: 9px 11px;
   gap: 6px;
 }
 
 html body #socialPage .duel-hero-banner .duel-rp-head {
-  color: rgba(255, 255, 255, .94) !important;
+  color: rgba(255, 255, 255, .94);
   font-size: 12px;
   font-weight: 700;
 }
 
 html body #socialPage .duel-hero-banner .duel-rp-head b {
-  color: #ffffff !important;
+  color: #ffffff;
   font-weight: 900;
 }
 
 html body #socialPage .duel-hero-banner .duel-rp-head small {
-  color: rgba(255, 255, 255, .9) !important;
+  color: rgba(255, 255, 255, .9);
   font-size: 11.5px;
   font-weight: 700;
 }
@@ -183,12 +183,12 @@ html body #socialPage .duel-hero-banner .duel-rp-head small {
 html body #socialPage .duel-hero-banner .duel-rp-track {
   height: 9px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, .24) !important;
-  border: 0 !important;
+  background: rgba(255, 255, 255, .24);
+  border: 0;
 }
 
 html body #socialPage .duel-hero-banner .duel-rp-track i {
-  background: linear-gradient(90deg, #d9f99d, #ffffff) !important;
+  background: linear-gradient(90deg, #d9f99d, #ffffff);
 }
 
 /* Strip 3 statistik karier — selaras dgn .ml-stats & .duo-reward-item */
@@ -197,18 +197,18 @@ html body #socialPage .duel-stat-grid {
 }
 
 html body #socialPage .duel-stat-box {
-  background: var(--surface) !important;
-  border: 2px solid var(--line) !important;
-  border-bottom-width: 4px !important;
-  border-radius: 16px !important;
-  padding: 10px 6px !important;
-  box-shadow: none !important;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  padding: 10px 6px;
+  box-shadow: none;
   gap: 2px;
   align-content: center;
 }
 
 html body #socialPage .duel-stat-box small {
-  color: var(--muted) !important;
+  color: var(--muted);
   font-size: 9.5px;
   font-weight: 800;
   letter-spacing: .04em;
@@ -220,15 +220,15 @@ html body #socialPage .duel-stat-box b {
   font-size: clamp(19px, 4.8vw, 22px);
   font-weight: 900;
   line-height: 1.15;
-  color: var(--text) !important;
+  color: var(--text);
 }
 
-html body #socialPage .duel-stat-box.win b { color: var(--ok-text) !important; }
-html body #socialPage .duel-stat-box.rate b { color: var(--sky-text) !important; }
-html body #socialPage .duel-stat-box.streak b { color: var(--warn-text) !important; }
+html body #socialPage .duel-stat-box.win b { color: var(--ok-text); }
+html body #socialPage .duel-stat-box.rate b { color: var(--sky-text); }
+html body #socialPage .duel-stat-box.streak b { color: var(--warn-text); }
 
 html body #socialPage .duel-stat-box span {
-  color: var(--muted) !important;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 700;
 }
@@ -243,7 +243,7 @@ html body #socialPage .duel-hero-card-strip {
 }
 
 html body #socialPage .duel-hero-card-txt small {
-  color: var(--med) !important;
+  color: var(--med);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -254,7 +254,7 @@ html body #socialPage .duel-hero-card-txt small {
 }
 
 html body #socialPage .duel-hero-card-txt b {
-  color: var(--text) !important;
+  color: var(--text);
   font-size: 13px;
   font-weight: 800;
 }
@@ -304,27 +304,27 @@ html body #socialPage .duel-quick-btn:active {
 }
 
 html body #socialPage .duel-quick-ico {
-  background: rgba(255, 255, 255, .22) !important;
+  background: rgba(255, 255, 255, .22);
   border-radius: 12px;
   color: #ffffff;
 }
 
 html body #socialPage .duel-quick-txt b {
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: 14.5px;
   font-weight: 900;
 }
 
 html body #socialPage .duel-quick-txt small {
-  color: rgba(255, 255, 255, .92) !important;
+  color: rgba(255, 255, 255, .92);
   font-size: 11.5px;
   font-weight: 700;
 }
 
 html body #socialPage .duel-quick-go {
-  background: rgba(255, 255, 255, .22) !important;
+  background: rgba(255, 255, 255, .22);
   border: 1.5px solid rgba(255, 255, 255, .34);
-  color: #ffffff !important;
+  color: #ffffff;
   border-radius: 10px;
   padding: 6px 10px;
   font-size: 12px;
@@ -350,9 +350,9 @@ html body #socialPage .soc-title.between {
 }
 
 html body #socialPage .duel-title-left {
-  flex: 1 1 0 !important;
-  min-width: 0 !important;
-  align-items: flex-start !important;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: flex-start;
 }
 
 html body #socialPage .soc-title > span,
@@ -366,9 +366,9 @@ html body #socialPage .duel-title-left > span {
   font-size: 20px;
 }
 
-html body #socialPage .duel-arena-card .duel-title-left > span { background: var(--med-soft) !important; }
+html body #socialPage .duel-arena-card .duel-title-left > span { background: var(--med-soft); }
 html body #socialPage .soc-setup .soc-title > span { background: var(--sky-soft) !important; }
-html body #socialPage .duel-lb-card .duel-title-left > span { background: var(--warn-soft) !important; }
+html body #socialPage .duel-lb-card .duel-title-left > span { background: var(--warn-soft); }
 
 html body #socialPage .soc-hint,
 html body #socialPage .soc-empty,
@@ -438,26 +438,26 @@ html body #socialPage .duel-open-room .duel-tags-row {
 }
 
 html body #socialPage .duel-open-empty {
-  background: var(--surface) !important;
-  border: 2px dashed var(--line) !important;
-  border-radius: 16px !important;
-  color: var(--muted) !important;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  color: var(--muted);
 }
 
 html body #socialPage .duel-open-empty b {
-  color: var(--text) !important;
+  color: var(--text);
 }
 
 html body #socialPage .duel-open-empty small {
-  color: var(--muted) !important;
-  opacity: 1 !important;
+  color: var(--muted);
+  opacity: 1;
 }
 
 html body #socialPage .duel-open-empty small b {
-  display: inline !important;
-  margin: 0 !important;
-  font-size: inherit !important;
-  font-weight: 800 !important;
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 800;
 }
 
 html body #socialPage .h2h-pill {
@@ -703,30 +703,30 @@ html body #duelPage .duel-board {
 }
 
 html body #duelPage .duel-side {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border: 2px solid var(--line) !important;
-  border-bottom-width: 3px !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 html body #duelPage .duel-side.me {
-  border-color: rgba(28, 176, 246, .42) !important;
+  border-color: rgba(28, 176, 246, .42);
 }
 
 html body #duelPage .duel-side.on-fire {
-  border-color: var(--warn) !important;
-  box-shadow: 0 0 0 3px var(--warn-soft) !important;
+  border-color: var(--warn);
+  box-shadow: 0 0 0 3px var(--warn-soft);
 }
 
 html body #duelPage .duel-fighter-info > b {
-  color: var(--text) !important;
+  color: var(--text);
 }
 
 html body #duelPage .duel-fighter-info > span {
-  color: var(--muted) !important;
-  opacity: 1 !important;
+  color: var(--muted);
+  opacity: 1;
 }
 
 html body #duelPage .duel-side .duel-streak-pill {
@@ -735,15 +735,15 @@ html body #duelPage .duel-side .duel-streak-pill {
 }
 
 html body #duelPage .duel-side > i {
-  background: var(--line) !important;
+  background: var(--line);
 }
 
 html body #duelPage .duel-side > i::after {
-  background: var(--brand) !important;
+  background: var(--brand);
 }
 
 html body #duelPage .duel-side.opp > i::after {
-  background: var(--warn) !important;
+  background: var(--warn);
 }
 
 html body #duelPage .duel-vs {
@@ -781,15 +781,15 @@ html body #duelPage .duel-tug-head {
   gap: 4px 8px;
 }
 
-html body #duelPage .duel-tug-head .me-side { color: var(--sky-text) !important; white-space: nowrap; }
-html body #duelPage .duel-tug-head .opp-side { color: var(--warn-text) !important; white-space: nowrap; }
-html body #duelPage .duel-tug-head b { color: var(--text) !important; white-space: nowrap; }
-html body #duelPage .duel-tug-head b.lead-me { color: var(--ok-text) !important; }
-html body #duelPage .duel-tug-head b.lead-opp { color: var(--danger-text) !important; }
+html body #duelPage .duel-tug-head .me-side { color: var(--sky-text); white-space: nowrap; }
+html body #duelPage .duel-tug-head .opp-side { color: var(--warn-text); white-space: nowrap; }
+html body #duelPage .duel-tug-head b { color: var(--text); white-space: nowrap; }
+html body #duelPage .duel-tug-head b.lead-me { color: var(--ok-text); }
+html body #duelPage .duel-tug-head b.lead-opp { color: var(--danger-text); }
 
 @media (max-width: 480px) {
   html body #duelPage .duel-tug-head {
-    display: grid !important;
+    display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2px 6px;
     text-align: left;
@@ -807,20 +807,20 @@ html body #duelPage .duel-tug-head b.lead-opp { color: var(--danger-text) !impor
 
 html body #duelPage .duel-tug-track {
   height: 11px;
-  border-radius: 99px !important;
-  border: 0 !important;
-  background: linear-gradient(90deg, #ff9600, #ff4b4b) !important;
+  border-radius: 99px;
+  border: 0;
+  background: linear-gradient(90deg, #ff9600, #ff4b4b);
 }
 
 html body #duelPage .duel-tug-fill {
-  background: linear-gradient(90deg, #1cb0f6, #58cc02) !important;
+  background: linear-gradient(90deg, #1cb0f6, #58cc02);
   border-radius: 99px 0 0 99px;
 }
 
 html body #duelPage .duel-tug-knot {
-  background: var(--card) !important;
-  border: 2px solid var(--line-d) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .18) !important;
+  background: var(--card);
+  border: 2px solid var(--line-d);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
 }
 
 /* Emote Bar — grid chip rapi, bukan pil lonjong */
@@ -866,9 +866,9 @@ html body #duelPage .duel-emote-btn small {
 }
 
 html body #duelPage .duel-emote-bubble {
-  background: var(--text) !important;
-  color: var(--card) !important;
-  border: 2px solid var(--sky) !important;
+  background: var(--text);
+  color: var(--card);
+  border: 2px solid var(--sky);
 }
 
 /* ───────── 5. Kartu Soal & Pilihan Jawaban (Identik dgn Latihan Materi & Kuis) ───────── */
@@ -1060,8 +1060,8 @@ html body #duelPage .duel-study-wait-box {
 }
 
 html body #duelPage .duel-study-wait-txt small {
-  color: var(--muted) !important;
-  opacity: 1 !important;
+  color: var(--muted);
+  opacity: 1;
 }
 
 html body #duelPage .soc-code {
@@ -1072,9 +1072,9 @@ html body #duelPage .soc-code {
 }
 
 html body #duelPage .duel-vs-cards-clash {
-  background: var(--surface) !important;
-  border: 2px solid var(--line) !important;
-  border-radius: 18px !important;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 18px;
 }
 
 html body #duelPage .soc-result.win {
@@ -1088,51 +1088,51 @@ html body #duelPage .soc-result.lose {
 }
 
 html body #duelPage .duel-rank-result-card {
-  background: linear-gradient(135deg, #1cb0f6 0%, #0d9488 100%) !important;
-  border: 2px solid #0f766e !important;
-  border-bottom-width: 4px !important;
-  border-radius: 18px !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, #1cb0f6 0%, #0d9488 100%);
+  border: 2px solid #0f766e;
+  border-bottom-width: 4px;
+  border-radius: 18px;
+  color: #ffffff;
 }
 
-html body #duelPage .duel-rank-result-left b { color: #ffffff !important; }
-html body #duelPage .duel-rank-result-left small { color: rgba(255, 255, 255, .88) !important; }
+html body #duelPage .duel-rank-result-left b { color: #ffffff; }
+html body #duelPage .duel-rank-result-left small { color: rgba(255, 255, 255, .88); }
 html body #duelPage .duel-rank-result-card .duel-rp-track {
-  background: rgba(255, 255, 255, .24) !important;
-  border: 0 !important;
+  background: rgba(255, 255, 255, .24);
+  border: 0;
 }
 html body #duelPage .duel-rank-result-card .duel-rp-track i {
-  background: linear-gradient(90deg, #d9f99d, #ffffff) !important;
+  background: linear-gradient(90deg, #d9f99d, #ffffff);
 }
 html body #duelPage .duel-rank-result-card .duel-rp-sub {
-  color: rgba(255, 255, 255, .92) !important;
+  color: rgba(255, 255, 255, .92);
 }
 
 html body #duelPage .duel-rank-result-card .duel-rp-delta {
-  background: rgba(15, 23, 42, .24) !important;
-  color: #ffffff !important;
-  border: 1.5px solid rgba(255, 255, 255, .36) !important;
+  background: rgba(15, 23, 42, .24);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, .36);
 }
 
 html body #duelPage .duel-rank-result-card .duel-rp-delta.rp-up {
-  background: rgba(88, 204, 2, .34) !important;
-  border-color: rgba(217, 249, 157, .65) !important;
+  background: rgba(88, 204, 2, .34);
+  border-color: rgba(217, 249, 157, .65);
 }
 
 html body #duelPage .duel-rank-result-card .duel-rp-delta.rp-down {
-  background: rgba(255, 75, 75, .32) !important;
-  border-color: rgba(254, 202, 202, .65) !important;
+  background: rgba(255, 75, 75, .32);
+  border-color: rgba(254, 202, 202, .65);
 }
 
 html body #duelPage .duel-reward-banner {
-  background: var(--clinical) !important;
-  border: 2px solid rgba(13, 148, 136, .35) !important;
-  border-radius: 16px !important;
-  color: var(--text) !important;
+  background: var(--clinical);
+  border: 2px solid rgba(13, 148, 136, .35);
+  border-radius: 16px;
+  color: var(--text);
 }
 
 html body #duelPage .duel-reward-title {
-  color: var(--med-dark) !important;
+  color: var(--med-dark);
 }
 
 :root.dark html body #duelPage .duel-reward-title {
@@ -1455,8 +1455,8 @@ html body #socialPage .duel-cap-row {
 }
 
 html body #socialPage .duel-cap-select {
-  min-height: 44px !important;
-  font-size: 14px !important;
+  min-height: 44px;
+  font-size: 14px;
 }
 
 html body .duel-tag.mp {
@@ -1974,13 +1974,13 @@ html body #socialPage .duel-cap-input-wrap {
 html body #socialPage .duel-cap-input {
   width: 52px;
   min-height: 36px;
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--text) !important;
+  border: 0;
+  background: transparent;
+  color: var(--text);
   font-size: 14px;
   font-weight: 900;
   text-align: center;
-  padding: 0 !important;
+  padding: 0;
   outline: none;
   font-variant-numeric: tabular-nums;
 }
@@ -2200,9 +2200,9 @@ html body #socialPage .duel-prize-hint {
 
 html body #socialPage .duel-tag.prize,
 html body #duelPage .duel-tag.prize {
-  background: linear-gradient(135deg, rgba(28, 176, 246, .16), rgba(250, 204, 21, .22)) !important;
-  border-color: rgba(28, 176, 246, .45) !important;
-  color: var(--sky-text) !important;
+  background: linear-gradient(135deg, rgba(28, 176, 246, .16), rgba(250, 204, 21, .22));
+  border-color: rgba(28, 176, 246, .45);
+  color: var(--sky-text);
 }
 
 html body #duelPage .duel-mp-dia {
@@ -2320,9 +2320,9 @@ html body #duelPage .duel-inspect-status.done {
 }
 
 html body #socialPage .duel-inspect-btn {
-  min-height: 38px !important;
-  padding: 0 13px !important;
-  font-size: 12.5px !important;
+  min-height: 38px;
+  padding: 0 13px;
+  font-size: 12.5px;
   white-space: nowrap;
 }
 

@@ -1,0 +1,20 @@
+<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" class="fc-custom-svg">
+    <rect x="2" y="2" width="276" height="144" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+    <rect x="12" y="8" width="256" height="17" rx="7" fill="#B81D24"/>
+    <text x="140" y="19.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#FFFFFF">PETA ANTIDOT TOKSIKOLOGI EMERGENSI</text>
+    <rect x="12" y="31" width="124" height="33" rx="7" fill="#FFFFFF" stroke="#217A4B" stroke-width="1.4"/>
+    <text x="74" y="44" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.4" fill="#15803D">Organofosfat (DUMBELS)</text>
+    <text x="74" y="57" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#166534">&rarr; Atropin IV + Pralidoksim!</text>
+    <rect x="144" y="31" width="124" height="33" rx="7" fill="#FFFFFF" stroke="#1B5E9E" stroke-width="1.4"/>
+    <text x="206" y="44" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.4" fill="#1D4ED8">Parasetamol (NAPQI)</text>
+    <text x="206" y="57" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#1E40AF">&rarr; N-Asetilsistein (NAC)!</text>
+    <rect x="12" y="69" width="124" height="33" rx="7" fill="#FFFFFF" stroke="#5E3588" stroke-width="1.4"/>
+    <text x="74" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.4" fill="#6D28D9">Metanol / Etilen Glikol</text>
+    <text x="74" y="95" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#5B21B6">&rarr; Fomepizol / Etanol + HD!</text>
+    <rect x="144" y="69" width="124" height="33" rx="7" fill="#FFFFFF" stroke="#C85517" stroke-width="1.4"/>
+    <text x="206" y="82" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.4" fill="#C2410C">Salisilat / TCA / Benzodiaz</text>
+    <text x="206" y="95" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#9A3412">&rarr; NaHCO3 IV / Flumazenil</text>
+    <rect x="12" y="108" width="256" height="32" rx="7" fill="#F6ECD1" stroke="#B46509" stroke-width="1.4"/>
+    <text x="140" y="121" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.4" fill="#713F12">PANTANGAN MUTLAK KOROSIF &amp; HIDROKARBON:</text>
+    <text x="140" y="133" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.2" fill="#B91C1C">DILARANG Rangsang Muntah / Bilas Lambung / Arang Aktif!</text>
+  </svg>

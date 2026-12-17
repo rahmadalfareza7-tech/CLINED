@@ -2719,6 +2719,128 @@ body.dark .tb-upi-fc-price.is-open {
 .tb-fc-face-body .t-lbl {
   color: #92400e;
 }
+.tb-fc-visual {
+  margin-top: 9px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tb-fc-visual.is-art {
+  border-color: #e2e8f0;
+  background: #f8fafc;
+  padding: 6px;
+}
+.tb-fc-vis-hdr {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.tb-fc-vis-img {
+  display: block;
+  max-width: 100%;
+  max-height: 165px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  padding: 5px;
+  box-sizing: border-box;
+  cursor: zoom-in;
+}
+.tb-fc-visual.is-ekg .tb-fc-vis-img {
+  width: 100%;
+  max-height: 130px;
+  background: #fff9fa;
+}
+.tb-fc-visual.is-diagram .tb-fc-vis-img {
+  width: 100%;
+  max-height: 195px;
+}
+.tb-fc-vis-img.is-blend {
+  mix-blend-mode: multiply;
+}
+.tb-fc-vis-tags {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 7px 6px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+.tb-fc-vis-tag {
+  flex: 1 1 120px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1.2px solid;
+  background: #ffffff;
+}
+.tb-fc-vis-cap {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #334155;
+  text-align: center;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+.tb-fc-zoom-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 110050;
+  background: rgba(15, 23, 42, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+  cursor: zoom-out;
+}
+.tb-fc-zoom-box {
+  position: relative;
+  max-width: min(94vw, 900px);
+  max-height: 90dvh;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.tb-fc-zoom-box img {
+  max-width: 100%;
+  max-height: calc(82dvh - 36px);
+  object-fit: contain;
+  display: block;
+}
+.tb-fc-zoom-cap {
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+  text-align: center;
+}
+.tb-fc-zoom-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
 .tb-fc-face-hint {
   flex: none;
   padding: 9px 14px;

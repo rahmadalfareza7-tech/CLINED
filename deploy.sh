@@ -47,6 +47,7 @@ if ! command -v qpdf >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1 && [ 
 fi
 node tools/optimize-textbook-pdfs.mjs || true
 node tools/seed-flashcard-decks.mjs || true
+bash scripts/setup-backup-cron.sh || true
 
 echo "==> [5/6] Restart layanan CLINED..."
 restarted=0

@@ -1,0 +1,21 @@
+<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" class="fc-custom-svg">
+    <rect x="2" y="2" width="276" height="144" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+    <rect x="12" y="8" width="124" height="18" rx="7" fill="#B81D24"/>
+    <text x="74" y="20" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">KAD (DKA)</text>
+    <rect x="144" y="8" width="124" height="18" rx="7" fill="#1B5E9E"/>
+    <text x="206" y="20" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">HHS (HONK)</text>
+    <rect x="12" y="30" width="124" height="82" rx="7" fill="#FFFFFF" stroke="#B81D24" stroke-width="1.2"/>
+    <text x="74" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.6" fill="#991B1B">GDS &gt;250 mg/dL</text>
+    <text x="74" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.3" fill="#1E293B">pH &lt;7,3 &bull; HCO3 &lt;18</text>
+    <text x="74" y="75" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.3" fill="#B91C1C">Keton (+++) &bull; AG &gt;12</text>
+    <text x="74" y="90" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#334155">Napas Kussmaul + Aseton</text>
+    <text x="74" y="104" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7.8" fill="#991B1B">DM Tipe 1 / Infeksi</text>
+    <rect x="144" y="30" width="124" height="82" rx="7" fill="#FFFFFF" stroke="#1B5E9E" stroke-width="1.2"/>
+    <text x="206" y="45" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.6" fill="#1E40AF">GDS &gt;600 mg/dL!</text>
+    <text x="206" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.3" fill="#1E293B">pH &gt;7,3 &bull; HCO3 &gt;18</text>
+    <text x="206" y="75" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.3" fill="#1D4ED8">Osmolalitas &gt;320!</text>
+    <text x="206" y="90" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#334155">Keton (-/+) &bull; Dehidrasi 9L</text>
+    <text x="206" y="104" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7.8" fill="#1E40AF">Lansia DM Tipe 2</text>
+    <rect x="12" y="118" width="256" height="22" rx="6" fill="#F6ECD1" stroke="#B46509" stroke-width="1.3"/>
+    <text x="140" y="132" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.6" fill="#713F12">URUTAN EMAS: 1. Cairan NaCl &rarr; 2. Cek K+ (&ge;3,3) &rarr; 3. Insulin!</text>
+  </svg>

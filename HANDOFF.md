@@ -34,13 +34,13 @@ Setiap perubahan **WAJIB** lulus perintah verifikasi berikut sebelum commit & pu
 set -o pipefail && node tools/build-bundles.mjs && node tools/check-quality.mjs && npm test
 ```
 Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
-1. **Batas CSS `!important`**: Ceiling saat ini **`6749/6750`** → **JANGAN PERNAH menambahkan `!important` baru** di file CSS mana pun.
+1. **Batas CSS `!important`**: Ceiling `6750` (saat ini **`6625/6750`** setelah pembersihan `duel-native.css`) → **JANGAN PERNAH menambahkan `!important` baru** di file CSS mana pun.
 2. **Strict CSP**: `script-src 'self'` (+ host Google AdSense). **DILARANG** menulis inline `<script>`, inline `<style>`, atau atribut `onclick=`/`onerror=`/`on*=` di HTML.
 3. **Tanpa dependensi `node_modules` baru**: Lingkungan dev/test lokal tidak memiliki `node_modules` terpasang. Unit test (`tests/*.test.mjs`) tidak boleh mengimpor modul yang langsung `import 'pg'` tanpa guard/mock.
 4. **Sinkronisasi Service Worker & Cache-Buster**:
    - Setiap perubahan frontend (CSS/JS/vendor), naikkan query `?v=...` di `app.html` (dan di import dinamis seperti `vendor/pdfjs/pdf.min.mjs?v=...`).
    - Naikkan `SW_VERSION` di `sw.js`, `APP_SW_VERSION` di `js/update-notice.js`, dan assertion exact string di `tests/meja-jaga-igd.test.mjs` (sekitar baris 565) — ketiganya **harus identik**.
-   - Versi SW terakhir: **`v300-fc-flip-win-verified`**.
+   - Versi SW terakhir: **`v301-backup-notif-visual-fc`**.
 5. **Pipa test**: Jangan pernah mem-pipe `npm test` tanpa `set -o pipefail`.
 
 ---
@@ -108,9 +108,9 @@ Perhatikan batasan ketat di `tools/check-quality.mjs` dan unit test:
 ---
 
 ## 5. Status Terakhir Repository
-- **Perubahan terakhir**: Kecualikan `.tb-fc-inner` dari ketiga selektor `*` di `css/style.css:1774` (melengkapi `clined-ui-fixes.css` & `motion.css`) dan diverifikasi langsung di Chrome Windows (`prefers-reduced-motion: true` → `transitionDuration: 0.54s`, `transitionStarted: true`).
-- **`SW_VERSION`**: `v300-fc-flip-win-verified`
-- **Unit test**: **187/187 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
+- **Perubahan terakhir**: (1) Backup harian PostgreSQL otomatis gratis (`tools/backup-db.mjs` + `scripts/setup-backup-cron.sh` di `deploy.sh`, rotasi lokal 7 hari + upload Google Drive via `rclone`/OAuth2); (2) Notifikasi real-time SSE (`textbook_unlocked`) & Web Push saat Admin approve QRIS/grant akses + auto-unlock katalog tanpa refresh; (3) Visual lengkap (12 strip EKG kertas pink, 22 diagram vektor klinis, 40 foto klinis, 66 ilustrasi) + lightbox zoom pada seluruh 140 kartu Flashcard web; (4) Bersihkan 22 file sampah/duplikat di root repo & kurangi utang `!important` CSS (`6749 → 6625`).
+- **`SW_VERSION`**: `v301-backup-notif-visual-fc`
+- **Unit test**: **190/190 lulus** (`npm test`), quality gate (`node tools/check-quality.mjs`) & bundle build (`node tools/build-bundles.mjs`) bersih.
 - **Hal opsional ke depan** (jika diminta user):
   - Aktivasi pembayaran otomatis **Mayar.id** di `.env` VPS setelah verifikasi akun Mayar.id disetujui.
   - Penambahan konten Ebook Catatan Blok & file Preview PDF 3 halaman dari panel Admin.

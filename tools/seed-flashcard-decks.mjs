@@ -68,6 +68,11 @@ async function run() {
     } catch {}
 
     const existing = await pool.query(`SELECT COUNT(*)::int AS cnt FROM textbooks WHERE category = 'flashcard_blok'`);
+    const decksDir = join(storageDir, 'decks');
+    const deckKey = 'deck_tb_fc_mulsis_140.json';
+    const deckPath = join(decksDir, deckKey);
+    const DECK_SCHEMA_VERSION = 2;
+
     if (Number(existing.rows[0]?.cnt || 0) > 0) {
       if (hasSeedCover) {
         const upd = await pool.query(
@@ -80,17 +85,30 @@ async function run() {
           console.log('    ✓ Sampul lanskap resmi Flashcard Blok Multisistem berhasil dipasang.');
         }
       }
-      console.log('    ✓ Flashcard blok berbayar sudah ada di database — seed dilewati.');
+      // Upgrade deck JSON v1 -> v2 (dengan visual foto klinis, strip EKG, & diagram vektor) bila masih versi lama
+      let curVer = 0;
+      try {
+        const curJson = JSON.parse(await readFile(deckPath, 'utf8'));
+        curVer = Number(curJson?.version || 0);
+      } catch {}
+      if (curVer < DECK_SCHEMA_VERSION) {
+        await mkdir(decksDir, { recursive: true });
+        await writeFile(deckPath, JSON.stringify({
+          version: DECK_SCHEMA_VERSION,
+          cardCount: parsed.cardCount,
+          departments: parsed.departments,
+          cards: parsed.cards
+        }), 'utf8');
+        console.log(`    ✓ Deck Flashcard Blok Multisistem di-upgrade ke v${DECK_SCHEMA_VERSION} (${parsed.cardCount} kartu dengan visual klinis & EKG).`);
+      } else {
+        console.log('    ✓ Flashcard blok berbayar sudah mutakhir di database — seed dilewati.');
+      }
       return;
     }
 
-    const decksDir = join(storageDir, 'decks');
     await mkdir(decksDir, { recursive: true });
-
-    const deckKey = 'deck_tb_fc_mulsis_140.json';
-    const deckPath = join(decksDir, deckKey);
     await writeFile(deckPath, JSON.stringify({
-      version: 1,
+      version: DECK_SCHEMA_VERSION,
       cardCount: parsed.cardCount,
       departments: parsed.departments,
       cards: parsed.cards

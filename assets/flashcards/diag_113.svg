@@ -1,0 +1,16 @@
+<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" class="fc-custom-svg">
+    <rect x="2" y="2" width="276" height="144" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+    <rect x="12" y="8" width="256" height="18" rx="7" fill="#C85517"/>
+    <text x="140" y="20" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">HIPERKALSEMIA: INTERVAL QTc MEMENDEK &amp; TERAPI</text>
+    <rect x="14" y="34" width="122" height="54" rx="7" fill="#FFFFFF" stroke="#C85517" stroke-width="1.5"/>
+    <text x="75" y="49" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#9A3412">CIRI EKG KHAS</text>
+    <text x="75" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#B81D24">QTc &lt;350 ms</text>
+    <text x="75" y="81" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#475569">Segmen ST Sangat Pendek</text>
+    <rect x="144" y="34" width="122" height="54" rx="7" fill="#FFFFFF" stroke="#1B5E9E" stroke-width="1.5"/>
+    <text x="205" y="49" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#1E40AF">TRIAS KLINIS</text>
+    <text x="205" y="65" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.6" fill="#1E293B">Bones &bull; Stones &bull; Groans</text>
+    <text x="205" y="79" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#475569">Psychic Moans &bull; Kanker/PTH</text>
+    <rect x="14" y="96" width="252" height="42" rx="7" fill="#F6ECD1" stroke="#B46509" stroke-width="1.3"/>
+    <text x="140" y="112" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="9.2" fill="#713F12">#1 REHIDRASI AGRESIF NaCl 0,9% (200&ndash;300 mL/jam)</text>
+    <text x="140" y="128" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.4" fill="#991B1B">Lalu Kalsitonin (cepat) + Bifosfonat IV (Zoledronat)!</text>
+  </svg>
