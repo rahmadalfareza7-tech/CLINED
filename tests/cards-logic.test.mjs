@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanCardId, cleanCardList, cleanStars, cleanDiamonds, mergeCardStates, canUseBanner, exclusiveBannersForUser } from '../lib/cards-logic.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { cleanCardId, cleanCardList, cleanStars, cleanDiamonds, mergeCardStates, canUseBanner, exclusiveBannersForUser, canUseDeco, exclusiveDecosForUser } from '../lib/cards-logic.mjs';
 
 test('cleanCardId accepts valid lowercase card IDs and rejects invalid', () => {
   assert.equal(cleanCardId('Cor'), 'cor');
@@ -103,6 +105,50 @@ test('personal exclusive banner luuk-helix-nameplate is restricted strictly to @
   );
   assert.equal(explicitSave.equippedBanner, '');
   assert.ok(explicitSave.ownedBanners.includes('luuk-helix-nameplate'));
+});
+
+test('personal exclusive avatar border crimson-aura-mc is restricted strictly to @lintengbantaibantai', () => {
+  assert.equal(canUseDeco('crimson-aura-mc', { username: 'lintengbantaibantai' }), true);
+  assert.equal(canUseDeco('crimson-aura-mc', { username: '@LintengBantaiBantai' }), true);
+  assert.equal(canUseDeco('crimson-aura-mc', { username: 'otheruser' }), false);
+  assert.equal(canUseDeco('crimson-aura-mc', { username: 'adminuser' }), false);
+  assert.deepEqual(exclusiveDecosForUser('lintengbantaibantai'), ['crimson-aura-mc']);
+  assert.deepEqual(exclusiveDecosForUser('someoneelse'), []);
+
+  // Other users (even admin) cannot sneak it in via PUT /api/cards
+  const blocked = mergeCardStates(
+    null,
+    { ownedDecos: ['crimson-aura-mc', '01-cat-ears'], equippedDeco: 'crimson-aura-mc' },
+    'save',
+    { isAdmin: true, username: 'adminuser' }
+  );
+  assert.deepEqual(blocked.ownedDecos, ['01-cat-ears']);
+  assert.equal(blocked.equippedDeco, '');
+
+  // Stale offline device merge does not unequip @lintengbantaibantai's exclusive avatar border
+  const keptOnMerge = mergeCardStates(
+    { ownedDecos: ['crimson-aura-mc', '01-cat-ears'], equippedDeco: 'crimson-aura-mc' },
+    { ownedDecos: ['01-cat-ears'], equippedDeco: '01-cat-ears' },
+    'merge',
+    { isAdmin: false, username: 'lintengbantaibantai' }
+  );
+  assert.equal(keptOnMerge.equippedDeco, 'crimson-aura-mc');
+  assert.ok(keptOnMerge.ownedDecos.includes('crimson-aura-mc'));
+
+  // Explicit save lets @lintengbantaibantai unequip or re-equip freely
+  const explicitSave = mergeCardStates(
+    { ownedDecos: ['crimson-aura-mc', '01-cat-ears'], equippedDeco: 'crimson-aura-mc' },
+    { ownedDecos: ['crimson-aura-mc', '01-cat-ears'], equippedDeco: '' },
+    'save',
+    { isAdmin: false, username: 'lintengbantaibantai' }
+  );
+  assert.equal(explicitSave.equippedDeco, '');
+  assert.ok(explicitSave.ownedDecos.includes('crimson-aura-mc'));
+
+  // SVG asset & DB migration exist
+  const root = path.resolve(import.meta.dirname, '..');
+  assert.ok(fs.existsSync(path.join(root, 'assets/decorations/crimson-aura-mc.svg')));
+  assert.ok(fs.existsSync(path.join(root, 'db/migrations/060_exclusive_deco_lintengbantaibantai.sql')));
 });
 
 test('mergeCardStates allows admin to equip any valid card while restricting non-admin to owned cards', () => {

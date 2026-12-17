@@ -125,6 +125,19 @@
       img: 'assets/banners/luuk-helix-nameplate.svg?v=2'
     }
   ];
+  // Dekorasi avatar eksklusif pribadi per akun — TIDAK muncul di shop untuk user lain.
+  const PERSONAL_EXCLUSIVE_DECOS = [
+    {
+      id: 'crimson-aura-mc',
+      name: 'Crimson Aura (MC)',
+      cat: 'Eksklusif',
+      icon: '⚡',
+      price: 0,
+      exclusiveFor: ['lintengbantaibantai'],
+      desc: 'Eksklusif Pribadi • Khusus @lintengbantaibantai',
+      img: 'assets/decorations/crimson-aura-mc.svg?v=2'
+    }
+  ];
   const currentUsername = () => {
     try {
       const u = typeof authCurrentUser === 'function' ? authCurrentUser() : null;
@@ -136,7 +149,13 @@
     if (!uname) return [];
     return PERSONAL_EXCLUSIVE_BANNERS.filter(b => Array.isArray(b.exclusiveFor) && b.exclusiveFor.includes(uname));
   };
+  const getPersonalExclusiveDecos = () => {
+    const uname = currentUsername();
+    if (!uname) return [];
+    return PERSONAL_EXCLUSIVE_DECOS.filter(d => Array.isArray(d.exclusiveFor) && d.exclusiveFor.includes(uname));
+  };
   const getVisibleBannerCatalog = () => [...getPersonalExclusiveBanners(), ...BANNER_CATALOG];
+  const getVisibleDecoCatalog = () => [...getPersonalExclusiveDecos(), ...DECO_CATALOG];
 
   // Threshold jumlah duplikat untuk naik bintang otomatis: ★1=1, ★2=2, ★3=4, ★4=7, ★5=10
   const STAR_COPY_THRESHOLDS = [1, 2, 4, 7, 10];
@@ -818,32 +837,54 @@
     const me = typeof authCurrentUser === 'function' ? authCurrentUser() : null;
     const myIni = String(me?.name || 'C').trim().charAt(0).toUpperCase() || 'C';
     const myAv = me?.avatarUrl ? `<img class="deco-shop-av-img" src="${esc(me.avatarUrl)}" alt="">` : `<span>${esc(myIni)}</span>`;
-    const list = DECO_CATALOG
+    const personalDecos = getPersonalExclusiveDecos();
+    const visibleDecos = getVisibleDecoCatalog();
+    const list = visibleDecos
       .filter(x => decoFilter === 'all' || x.cat === decoFilter)
       .slice()
       .sort((a, b) => {
+        const ea = a.exclusiveFor ? 0 : 1;
+        const eb = b.exclusiveFor ? 0 : 1;
+        if (ea !== eb) return ea - eb;
         const ua = (a.isNew && !seen.has('deco:' + a.id)) ? 0 : 1;
         const ub = (b.isNew && !seen.has('deco:' + b.id)) ? 0 : 1;
         return ua - ub;
       });
     const items = list.map(d => {
-      const isOwned = ownedSet.has(d.id);
+      const isPersonalExcl = Boolean(d.exclusiveFor);
+      const isOwned = isPersonalExcl || ownedSet.has(d.id);
       const isEquipped = eq === d.id;
       const canBuy = freeAvail || dia >= d.price;
       const isUnseenNew = Boolean(d.isNew && !seen.has('deco:' + d.id));
       const newAttr = isUnseenNew ? ` data-new-cosmetic="deco:${esc(d.id)}"` : '';
       const newBadge = isUnseenNew ? '<span class="cosmetic-new-badge">NEW</span>' : '';
-      const btnCls = isEquipped ? 'equipped' : isOwned ? 'equip' : freeAvail ? 'free-claim' : '';
-      const btnLabel = isEquipped ? '✓ Terpasang (Lepas)' : isOwned ? 'Pasang' : freeAvail ? '🎁 Klaim Gratis' : `💎 ${d.price} Beli`;
+      const btnCls = isEquipped ? 'equipped' : isOwned ? 'equip' : (freeAvail && !isPersonalExcl) ? 'free-claim' : '';
+      const btnLabel = isEquipped
+        ? '✓ Terpasang (Lepas)'
+        : isPersonalExcl
+          ? `${d.icon} Pasang (Eksklusif)`
+          : isOwned
+            ? 'Pasang'
+            : freeAvail
+              ? '🎁 Klaim Gratis'
+              : `💎 ${d.price} Beli`;
       return `<div class="deco-shop-card${isEquipped ? ' equipped' : ''}"${newAttr}>
         ${newBadge}
         <div class="deco-shop-av">${myAv}<img class="avatar-deco-img" src="${esc(d.img)}" alt="" aria-hidden="true"></div>
         <div class="deco-shop-title">${d.icon} ${esc(d.name)}</div>
-        <div class="deco-shop-sub">${esc(d.cat)}</div>
+        <div class="deco-shop-sub">${esc(isPersonalExcl ? d.desc : d.cat)}</div>
         <button type="button" class="banner-shop-btn ${btnCls}" data-deco-id="${esc(d.id)}" ${!isOwned && !canBuy ? 'disabled' : ''}>${btnLabel}</button>
       </div>`;
     }).join('');
-    const cats = [['all', `Semua (${DECO_CATALOG.length})`], ['Cute & Animal', '🐱 Cute'], ['Celestial', '🌙 Celestial'], ['Dark & Gothic', '🖤 Dark'], ['Elemental & Aura', '🔥 Elemental'], ['Aesthetic & Anime', '🌸 Anime']];
+    const cats = [
+      ['all', `Semua (${visibleDecos.length})`],
+      ...(personalDecos.length ? [['Eksklusif', `⚡ Eksklusif (${personalDecos.length})`]] : []),
+      ['Cute & Animal', '🐱 Cute'],
+      ['Celestial', '🌙 Celestial'],
+      ['Dark & Gothic', '🖤 Dark'],
+      ['Elemental & Aura', '🔥 Elemental'],
+      ['Aesthetic & Anime', '🌸 Anime']
+    ];
     const pills = cats.map(([k, lbl]) => `<button type="button" class="deco-filter-btn${decoFilter === k ? ' on' : ''}" data-deco-filter="${esc(k)}">${lbl}</button>`).join('');
     const freeDecoNotice = freeAvail ? `<div class="free-claim-banner">🎁 <span>Hadiah Akun: Kamu punya <b>1x Klaim Dekorasi Avatar Gratis</b>! Pilih salah satu di bawah tanpa memakai Diamond.</span></div>` : '';
     return `${buildProfileHeroCard()}${buildBadge100kToggleBox()}${freeDecoNotice}<div class="card-collection-head"><span>Dekorasi Avatar (${ownedSet.size}/${DECO_CATALOG.length})</span><b>5 Kategori</b></div>
@@ -1737,13 +1778,15 @@
     document.querySelectorAll('#cardShopContainer [data-deco-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-deco-id');
-        const item = DECO_CATALOG.find(x => x.id === id);
+        const item = getVisibleDecoCatalog().find(x => x.id === id);
         if (!item) return;
+        if (item.exclusiveFor && !item.exclusiveFor.includes(currentUsername())) { window.showToast?.('🔒 Dekorasi eksklusif ini tidak tersedia.'); return; }
         const owned = getOwnedDecos();
-        const isOwned = owned.includes(id);
+        const isPersonalExcl = Boolean(item.exclusiveFor);
+        const isOwned = isPersonalExcl || owned.includes(id);
         const me = typeof authCurrentUser === 'function' ? authCurrentUser() : null;
         if (!isOwned) {
-          const freeAvail = !isFreeDecoClaimed();
+          const freeAvail = !isFreeDecoClaimed() && !isPersonalExcl;
           if (freeAvail) {
             markFreeDecoClaimed();
             setOwnedDecos([...owned, id]);
@@ -1763,6 +1806,7 @@
           if (me) me.avatarDeco = '';
           window.showToast?.('Dekorasi avatar dilepas.');
         } else {
+          if (!owned.includes(id)) setOwnedDecos([...owned, id]);
           setEquippedDeco(id);
           if (me) me.avatarDeco = item.img;
           window.showToast?.(`${item.icon} ${item.name} dipasang!`);
