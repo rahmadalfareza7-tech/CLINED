@@ -1,4 +1,4 @@
-const SW_VERSION = 'v303-exclusive-deco-crimson-aura';
+const SW_VERSION = 'v304-crimson-aura-admin-access';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

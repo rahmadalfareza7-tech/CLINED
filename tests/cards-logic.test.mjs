@@ -107,23 +107,34 @@ test('personal exclusive banner luuk-helix-nameplate is restricted strictly to @
   assert.ok(explicitSave.ownedBanners.includes('luuk-helix-nameplate'));
 });
 
-test('personal exclusive avatar border crimson-aura-mc is restricted strictly to @lintengbantaibantai', () => {
+test('personal exclusive avatar border crimson-aura-mc is restricted strictly to @lintengbantaibantai and admin', () => {
   assert.equal(canUseDeco('crimson-aura-mc', { username: 'lintengbantaibantai' }), true);
   assert.equal(canUseDeco('crimson-aura-mc', { username: '@LintengBantaiBantai' }), true);
-  assert.equal(canUseDeco('crimson-aura-mc', { username: 'otheruser' }), false);
-  assert.equal(canUseDeco('crimson-aura-mc', { username: 'adminuser' }), false);
+  assert.equal(canUseDeco('crimson-aura-mc', { username: 'adminuser', isAdmin: true }), true);
+  assert.equal(canUseDeco('crimson-aura-mc', { username: 'otheruser', isAdmin: false }), false);
   assert.deepEqual(exclusiveDecosForUser('lintengbantaibantai'), ['crimson-aura-mc']);
+  assert.deepEqual(exclusiveDecosForUser('adminuser', { isAdmin: true }), ['crimson-aura-mc']);
   assert.deepEqual(exclusiveDecosForUser('someoneelse'), []);
 
-  // Other users (even admin) cannot sneak it in via PUT /api/cards
+  // Regular non-admin users cannot sneak it in via PUT /api/cards
   const blocked = mergeCardStates(
     null,
     { ownedDecos: ['crimson-aura-mc', '01-cat-ears'], equippedDeco: 'crimson-aura-mc' },
     'save',
-    { isAdmin: true, username: 'adminuser' }
+    { isAdmin: false, username: 'otheruser' }
   );
   assert.deepEqual(blocked.ownedDecos, ['01-cat-ears']);
   assert.equal(blocked.equippedDeco, '');
+
+  // Admin can access and equip crimson-aura-mc via PUT /api/cards
+  const adminAllowed = mergeCardStates(
+    null,
+    { ownedDecos: ['01-cat-ears'], equippedDeco: 'crimson-aura-mc' },
+    'save',
+    { isAdmin: true, username: 'adminuser' }
+  );
+  assert.ok(adminAllowed.ownedDecos.includes('crimson-aura-mc'));
+  assert.equal(adminAllowed.equippedDeco, 'crimson-aura-mc');
 
   // Stale offline device merge does not unequip @lintengbantaibantai's exclusive avatar border
   const keptOnMerge = mergeCardStates(

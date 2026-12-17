@@ -125,7 +125,7 @@
       img: 'assets/banners/luuk-helix-nameplate.svg?v=2'
     }
   ];
-  // Dekorasi avatar eksklusif pribadi per akun — TIDAK muncul di shop untuk user lain.
+  // Dekorasi avatar eksklusif pribadi per akun (+ Admin) — TIDAK muncul di shop untuk user lain.
   const PERSONAL_EXCLUSIVE_DECOS = [
     {
       id: 'crimson-aura-mc',
@@ -134,7 +134,8 @@
       icon: '⚡',
       price: 0,
       exclusiveFor: ['lintengbantaibantai'],
-      desc: 'Eksklusif Pribadi • Khusus @lintengbantaibantai',
+      allowAdmin: true,
+      desc: 'Eksklusif • Khusus @lintengbantaibantai & Admin',
       img: 'assets/decorations/crimson-aura-mc.svg?v=2'
     }
   ];
@@ -151,8 +152,11 @@
   };
   const getPersonalExclusiveDecos = () => {
     const uname = currentUsername();
-    if (!uname) return [];
-    return PERSONAL_EXCLUSIVE_DECOS.filter(d => Array.isArray(d.exclusiveFor) && d.exclusiveFor.includes(uname));
+    const admin = isAdmin();
+    if (!uname && !admin) return [];
+    return PERSONAL_EXCLUSIVE_DECOS.filter(d =>
+      (admin && d.allowAdmin) || (uname && Array.isArray(d.exclusiveFor) && d.exclusiveFor.includes(uname))
+    );
   };
   const getVisibleBannerCatalog = () => [...getPersonalExclusiveBanners(), ...BANNER_CATALOG];
   const getVisibleDecoCatalog = () => [...getPersonalExclusiveDecos(), ...DECO_CATALOG];
@@ -1780,7 +1784,7 @@
         const id = btn.getAttribute('data-deco-id');
         const item = getVisibleDecoCatalog().find(x => x.id === id);
         if (!item) return;
-        if (item.exclusiveFor && !item.exclusiveFor.includes(currentUsername())) { window.showToast?.('🔒 Dekorasi eksklusif ini tidak tersedia.'); return; }
+        if (item.exclusiveFor && !(item.allowAdmin && isAdmin()) && !item.exclusiveFor.includes(currentUsername())) { window.showToast?.('🔒 Dekorasi eksklusif ini tidak tersedia.'); return; }
         const owned = getOwnedDecos();
         const isPersonalExcl = Boolean(item.exclusiveFor);
         const isOwned = isPersonalExcl || owned.includes(id);
