@@ -157,7 +157,7 @@ body.auth-pending{overflow:hidden}
 .app{width:min(100%,720px)!important;min-width:0!important;padding-bottom:max(116px,calc(96px + env(safe-area-inset-bottom)))!important}
 .view,.view>*,.card,.nested-card,.exam-page-header,.materials-page-header,.account-header,.uab-duo-top{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 .account-modal{z-index:100000!important;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
-.account-modal-card,.upi-image-zoom-card,.normal-values-modal{width:min(100%,560px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;overscroll-behavior:contain!important}
+.account-modal-card,.upi-image-zoom-card,.normal-values-modal:not(.nv-interactive-modal){width:min(100%,560px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;overscroll-behavior:contain!important}
 .account-modal-card form,.account-form,.account-data-tools,.upi-create-card form{min-width:0!important}
 .account-modal-card input,.account-modal-card select,.account-modal-card textarea,.account-form input,.account-form select,.account-form textarea{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 .floating-dashboard-nav{bottom:max(12px,env(safe-area-inset-bottom))!important;z-index:5000!important}

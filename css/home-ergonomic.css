@@ -212,7 +212,8 @@ html body #home .player-card .daily-streak-card { display: none !important; }
 html body #home .player-card { padding: 14px !important; }
 
 /* Statistik ringkas: 4 kolom */
-html body #home .stats { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; padding: 0 !important; background: none !important; border: 0 !important; overflow: visible !important; }
+html body #home .stats:not(.home-stats-compact) { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; padding: 0 !important; background: none !important; border: 0 !important; overflow: visible !important; }
+html body #home .stats.home-stats-compact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 6px 4px; background: var(--card); border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
 html body #home .stats .stat { padding: 10px 2px !important; min-width: 0; text-align: center; }
 html body #home .stats .stat b { font-size: 17px !important; }
 html body #home .stats .stat span { font-size: 9.5px !important; white-space: normal !important; line-height: 1.15; }

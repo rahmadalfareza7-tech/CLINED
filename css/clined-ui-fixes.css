@@ -227,7 +227,7 @@
    ═══════════════════════════════════════ */
 
 /* Stats bar — lebih terbaca */
-.stats {
+.stats:not(.home-stats-compact) {
   gap: 8px !important;
   background: transparent !important;
   border: 0 !important;
@@ -235,7 +235,7 @@
   overflow: visible !important;
   grid-template-columns: repeat(4, minmax(0,1fr)) !important;
 }
-.stat {
+.stats:not(.home-stats-compact) .stat {
   border-radius: var(--clined-radius-md) !important;
   border: 2px solid var(--line) !important;
   background: var(--card) !important;
@@ -599,7 +599,7 @@
 }
 
 @media (max-width: 420px) {
-  .stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .stats:not(.home-stats-compact) { grid-template-columns: repeat(2, 1fr) !important; }
   .timer-mode-grid { grid-template-columns: 1fr !important; }
   .timer-mode-choice { flex-direction: row !important; justify-content: center !important; gap: 6px !important; }
 }
@@ -638,7 +638,7 @@
   grid-template-columns: 1fr 1fr !important;
   gap: 9px !important;
 }
-.menu-item {
+.menu-item:not([hidden]) {
   display: flex !important;
   align-items: center !important;
   gap: 9px !important;

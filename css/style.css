@@ -581,7 +581,7 @@ body:not(.quiz-context) #headerNavBtn,body:not(.quiz-context) #normalValuesHeade
 .quiz-card .topline.compact{margin-bottom:7px}
 .question-nav-toggle,.question-tool-btn{min-height:40px;border-radius:11px;font-size:11px;padding:8px 10px;border:0;background:var(--ios-fill)}
 button,.choice,.answer,.exam-launch-card,.block-card,.study-tool{touch-action:manipulation}
-.primary,.secondary{min-height:44px;border-radius:21px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.primary:not([hidden]),.secondary:not([hidden]){min-height:44px;border-radius:21px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 .header .icon-btn:active,.dashboard-mini-btn:active,.secondary:active,.primary:active,.exam-launch-card:active,.google-drive-section:active{transform:scale(.97) translateY(3px);opacity:.88}
 :root.dark .card{box-shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.18)}
 .exam-launcher .section-title{padding:8px 9px 5px;margin:0 0 10px;font-size:20px;font-weight:950}
@@ -592,7 +592,7 @@ button,.choice,.answer,.exam-launch-card,.block-card,.study-tool{touch-action:ma
 :root.dark .answer:hover{background:#343438!important;border-color:#5a5a5e!important}
 :root.dark .answer.correct .answer-letter{background:#30d158!important;color:#fff!important}
 :root.dark .answer.wrong .answer-letter{background:#ff453a!important;color:#fff!important}
-.menu-grid .menu-item{display:flex!important;align-items:center!important;justify-content:flex-start;gap:13px!important;text-align:left!important;background:var(--card)!important;border:2px solid var(--line)!important;box-shadow:0 4px 0 var(--line)!important;padding:12px 14px!important;min-height:72px!important;border-radius:17px!important;color:var(--text)!important;position:relative!important;isolation:isolate;overflow:hidden}
+.menu-grid .menu-item:not([hidden]){display:flex!important;align-items:center!important;justify-content:flex-start;gap:13px!important;text-align:left!important;background:var(--card)!important;border:2px solid var(--line)!important;box-shadow:0 4px 0 var(--line)!important;padding:12px 14px!important;min-height:72px!important;border-radius:17px!important;color:var(--text)!important;position:relative!important;isolation:isolate;overflow:hidden}
 .menu-grid .menu-item:hover,.menu-grid .menu-item:active{background:var(--ios-fill)!important}
 .menu-grid .menu-item>span:last-child{font-size:14px;font-weight:750;letter-spacing:-.1px;min-width:0}
 .menu-icon{width:42px;height:42px;min-width:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;line-height:1;background:rgba(120,120,128,.16);box-shadow:inset 0 0 0 1px rgba(120,120,128,.10)}
@@ -713,7 +713,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .home-clinical-dashboard,.exam-launcher,.feedback-card,.menu-card{padding:18px!important}
 .exam-launch-card{border:2px solid #dfe8eb!important;background:#fff!important;border-radius:19px!important;box-shadow:none!important;min-height:82px!important;border-bottom-width:5px!important;color:#24343b!important;padding:13px!important;min-width:0;grid-template-columns:auto minmax(0,1fr) auto!important}
 .feedback-card .feedback-icon{background:var(--brand)!important;border-radius:16px!important}
-.menu-item{min-height:68px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;text-align:left!important;border:2px solid var(--line)!important;background:var(--surface)!important;border-radius:15px!important;box-shadow:0 4px 0 rgba(0,0,0,.16)!important;font-size:15px!important;font-weight:850!important}
+.menu-item:not([hidden]){min-height:68px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;text-align:left!important;border:2px solid var(--line)!important;background:var(--surface)!important;border-radius:15px!important;box-shadow:0 4px 0 rgba(0,0,0,.16)!important;font-size:15px!important;font-weight:850!important}
 .menu-item .menu-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--brand-soft);font-size:22px;flex:0 0 42px}
 .menu-item:after{content:"›";margin-left:auto;font-size:28px;color:var(--muted);font-weight:900}
 .menu-item:active{transform:translateY(3px)!important;box-shadow:0 1px 0 rgba(0,0,0,.16)!important}
@@ -1620,7 +1620,7 @@ h1,h2,h3,h4,h5,h6,p,b,strong,small,label,span{max-width:100%}
 h1,h2,h3,h4,h5,h6{line-height:var(--clined-title-leading);text-wrap:balance}
 p{line-height:var(--clined-body-leading)}
 #home .exam-launcher,#home .home-materials-card,#home .daily-home-card,#home .stats,#home #menuSection,#home #feedback,#clinicalDashboard .dashboard-card,#achievementsPage .achievement-card,#materialsPage .materials-summary-card{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#menuSectionContent .menu-item,#menuSectionContent .menu-item:last-child{grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:56px!important;margin:0!important;padding:10px 12px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;text-align:left!important;overflow:hidden!important;box-sizing:border-box!important}
+#menuSectionContent .menu-item:not([hidden]),#menuSectionContent .menu-item:not([hidden]):last-child{grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:56px!important;margin:0!important;padding:10px 12px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;text-align:left!important;overflow:hidden!important;box-sizing:border-box!important}
 #menuSectionContent .menu-icon{flex:0 0 30px!important;width:30px!important;text-align:center!important}
 #menuSectionContent .menu-item>span:last-child{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.22!important}
 .achievement-item>div{min-width:0!important;overflow:hidden!important;display:grid!important;gap:3px!important}

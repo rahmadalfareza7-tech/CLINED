@@ -615,12 +615,24 @@ function initTheme(){
 }
 function updateThemeIcon(){
   const d=document.documentElement.classList.contains("dark");
-  $("themeBtn").textContent=d?"☀︎":"☾";
+  const tb=$("themeBtn");
+  if(tb){
+    const src=d?"assets/icons/duo/sun.svg":"assets/icons/duo/moon.svg";
+    tb.innerHTML=`<img class="duo-ico duo-ico-hdr" src="${src}" alt="" width="22" height="22">`;
+    tb.setAttribute("aria-label",d?"Mode terang":"Mode gelap");
+    tb.title=d?"Mode terang":"Mode gelap";
+  }
   const m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute("content",d?"#0f1513":"#f6f8f6");
 }
 function updateSoundIcon(){
-  if($("soundBtn"))$("soundBtn").textContent=soundEnabled?"🔊":"🔇";
+  const sb=$("soundBtn");
+  if(sb){
+    const src=soundEnabled?"assets/icons/duo/sound.svg":"assets/icons/duo/sound-muted.svg";
+    sb.innerHTML=`<img class="duo-ico duo-ico-hdr" src="${src}" alt="" width="22" height="22">`;
+    sb.setAttribute("aria-label",soundEnabled?"Matikan suara":"Aktifkan suara");
+    sb.title=soundEnabled?"Suara aktif":"Suara mati";
+  }
 }
 $("themeBtn").onclick=()=>{
   document.documentElement.classList.toggle("dark");
@@ -4231,7 +4243,9 @@ function openNormalValues(){
   const m=$("normalValuesModal");
   if(!m)return;
   m.hidden=false;
+  try{window.CLINED_EXAM_TOOLKIT?.onNormalValuesOpen?.();}catch{}
 }
+window.openNormalValues=openNormalValues;
 function closeNormalValues(){
   const m=$("normalValuesModal");
   if(m)m.hidden=true;

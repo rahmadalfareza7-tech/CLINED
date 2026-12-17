@@ -1,0 +1,601 @@
+/* ============================================================================
+   CLINED · Duolingo SVG Icon System, Decluttered Home & UWorld/AMBOSS Toolkit
+   Clean CSS without priority overrides. Light + Dark mode ready.
+   ============================================================================ */
+
+/* ── 1. Uniform Duolingo SVG Icons ──────────────────────────────────────── */
+.duo-ico {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.1));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.duo-ico-hdr { width: 22px; height: 22px; }
+.duo-ico-hud { width: 25px; height: 25px; }
+.duo-ico-banner { width: 30px; height: 30px; }
+.duo-ico-tile { width: 28px; height: 28px; }
+.duo-ico-menu { width: 28px; height: 28px; }
+.duo-ico-inline { width: 22px; height: 22px; }
+.duo-ico-tool { width: 18px; height: 18px; }
+.duo-ico-block { width: 42px; height: 42px; }
+
+.duo-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.duo-icon-btn:hover .duo-ico,
+.menu-item:hover .duo-ico,
+.home-quick-tile:hover .duo-ico {
+  transform: scale(1.08);
+}
+.duo-head-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── 2. Decluttered Home Polish ─────────────────────────────────────────── */
+/* Compact single-bar stats strip beneath HUD instead of 4 competing bulky boxes */
+html body #home .stats.home-stats-compact {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 6px 4px;
+  gap: 0;
+}
+html body #home .stats.home-stats-compact .stat {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  position: relative;
+}
+html body #home .stats.home-stats-compact .stat + .stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--line);
+}
+
+/* Menu declutter toggle ("Lihat pintasan lainnya") */
+.menu-more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 2px dashed var(--line);
+  background: transparent;
+  color: var(--muted, #64748b);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.menu-more-toggle:hover {
+  background: rgba(28, 176, 246, 0.08);
+  border-color: #1cb0f6;
+  color: #1899d6;
+}
+#menuSection.is-collapsed .menu-more-toggle {
+  display: none;
+}
+
+/* ── 3. UWorld / AMBOSS Exam Toolkit Toolbar (Quiz & CBT Tryout) ────────── */
+.ex-toolkit-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 10px 0 12px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  box-shadow: 0 3px 0 #e2e8f0;
+}
+:root.dark .ex-toolkit-bar {
+  background: #172026;
+  border-color: #293540;
+  box-shadow: 0 3px 0 #0f161b;
+}
+
+.ex-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 11px;
+  border: 2px solid #e2e8f0;
+  border-bottom-width: 3px;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.ex-tool-btn:active {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+:root.dark .ex-tool-btn {
+  background: #1e2933;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.ex-tool-btn.is-active[data-ex-tool="highlight"] {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #854d0e;
+}
+:root.dark .ex-tool-btn.is-active[data-ex-tool="highlight"] {
+  background: rgba(250, 204, 21, 0.22);
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.ex-tool-btn.is-active[data-ex-tool="strike"] {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+:root.dark .ex-tool-btn.is-active[data-ex-tool="strike"] {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.ex-tool-colors {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+}
+.ex-tool-colors[hidden] {
+  display: none;
+}
+.ex-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid rgba(15, 23, 42, 0.2);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.ex-color-dot[data-hl-color="yellow"] { background: #fde047; }
+.ex-color-dot[data-hl-color="mint"] { background: #86efac; }
+.ex-color-dot[data-hl-color="pink"] { background: #f9a8d4; }
+.ex-color-dot.active {
+  transform: scale(1.16);
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+:root.dark .ex-color-dot.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #0f172a;
+}
+
+.ex-tool-clear {
+  min-height: 30px;
+  padding: 3px 9px;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e1;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ex-tool-clear[hidden] {
+  display: none;
+}
+.ex-tool-clear:hover {
+  color: #ef4444;
+  border-color: #fca5a5;
+}
+.ex-tool-hint {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+:root.dark .ex-tool-hint {
+  color: #94a3b8;
+}
+@media (max-width: 560px) {
+  .ex-tool-hint {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ── 4. Vignette Highlighter Tokens & Marks ─────────────────────────────── */
+.ex-hl-surface.ex-hl-mode {
+  cursor: text;
+}
+.ex-hl-surface.ex-hl-mode .ex-tok {
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.12s ease;
+}
+.ex-hl-surface.ex-hl-mode .ex-tok:hover {
+  background: rgba(253, 224, 71, 0.35);
+}
+.ex-tok.ex-hl-yellow {
+  background: #fef08a;
+  color: #1e293b;
+  padding: 0 2px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.ex-tok.ex-hl-mint {
+  background: #bbf7d0;
+  color: #14532d;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+.ex-tok.ex-hl-pink {
+  background: #fbcfe8;
+  color: #831843;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+:root.dark .ex-tok.ex-hl-yellow {
+  background: rgba(250, 204, 21, 0.34);
+  color: #fef9c3;
+}
+:root.dark .ex-tok.ex-hl-mint {
+  background: rgba(74, 222, 128, 0.3);
+  color: #dcfce7;
+}
+:root.dark .ex-tok.ex-hl-pink {
+  background: rgba(244, 114, 182, 0.32);
+  color: #fce7f3;
+}
+
+/* ── 5. Option Strikethrough (Quiz .answer & CBT .cbt-opt-btn) ──────────── */
+.answer,
+.cbt-opt-btn {
+  position: relative;
+}
+.ex-opt-struck {
+  opacity: 0.48;
+  filter: grayscale(0.45);
+}
+.ex-opt-struck > span:not(.answer-letter):not(.cbt-opt-letter):not(.ex-strike-pill) {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #ef4444;
+}
+.ex-strike-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.1);
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.ex-strike-pill:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #dc2626;
+}
+.ex-opt-struck .ex-strike-pill {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+:root.dark .ex-opt-struck .ex-strike-pill {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #f87171;
+  color: #fecaca;
+}
+.ex-strike-mode-on .answer:not(:disabled),
+.ex-strike-mode-on .cbt-opt-btn {
+  border-style: dashed;
+}
+
+/* ── 6. Interactive Searchable Normal Values Lab Modal ──────────────────── */
+.normal-values-modal.nv-interactive-modal {
+  width: min(100%, 740px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 18px;
+}
+.nv-host {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.nv-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nv-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 210px;
+}
+.nv-search-ico {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 14px;
+  pointer-events: none;
+}
+.nv-search-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 36px 8px 34px;
+  border-radius: 13px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+.nv-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  display: none;
+}
+.nv-search-input:focus {
+  outline: none;
+  border-color: #1cb0f6;
+  box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.16);
+}
+:root.dark .nv-search-input {
+  background: #141c22;
+  border-color: #334155;
+  color: #f8fafc;
+}
+.nv-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(148, 163, 184, 0.22);
+  color: #475569;
+  font-weight: 900;
+  cursor: pointer;
+}
+.nv-search-clear[hidden] {
+  display: none;
+}
+
+.nv-view-toggle {
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 2px solid #cbd5e1;
+  border-bottom-width: 3px;
+  background: #f8fafc;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:root.dark .nv-view-toggle {
+  background: #1e2933;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.nv-view-toggle.is-classic {
+  background: #e0f2fe;
+  border-color: #1cb0f6;
+  color: #0369a1;
+}
+
+.nv-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+.nv-tab {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.nv-tab.active {
+  background: #00cd9c;
+  border-color: #00a37a;
+  color: #ffffff;
+}
+:root.dark .nv-tab {
+  background: #18222a;
+  border-color: #2f3e4b;
+  color: #cbd5e1;
+}
+:root.dark .nv-tab.active {
+  background: #00a37a;
+  border-color: #00cd9c;
+  color: #ffffff;
+}
+
+.nv-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+.nv-scroll {
+  flex: 1;
+  min-height: 220px;
+  max-height: 54vh;
+  overflow-y: auto;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+:root.dark .nv-scroll {
+  border-color: #2c3945;
+  background: #121a20;
+}
+
+.nv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.nv-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  text-align: left;
+  padding: 9px 11px;
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.nv-table td {
+  padding: 9px 11px;
+  border-bottom: 1px solid #eef2f6;
+  vertical-align: top;
+  line-height: 1.38;
+}
+:root.dark .nv-table td {
+  border-bottom-color: #22303c;
+  color: #e2e8f0;
+}
+.nv-table tr:nth-child(even) td {
+  background: #f8fafc;
+}
+:root.dark .nv-table tr:nth-child(even) td {
+  background: #162028;
+}
+.nv-name {
+  font-weight: 800;
+  color: #0f172a;
+  display: block;
+}
+:root.dark .nv-name {
+  color: #f8fafc;
+}
+.nv-cat-tag {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(28, 176, 246, 0.14);
+  color: #0284c7;
+}
+:root.dark .nv-cat-tag {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+.nv-val {
+  font-weight: 800;
+  color: #0f766e;
+  white-space: nowrap;
+}
+:root.dark .nv-val {
+  color: #5eead4;
+}
+.nv-si {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+.nv-note {
+  font-size: 11.5px;
+  color: #475569;
+}
+:root.dark .nv-note {
+  color: #94a3b8;
+}
+.nv-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: #64748b;
+  font-weight: 700;
+}
+.nv-note-mob {
+  display: none;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.35;
+}
+:root.dark .nv-note-mob {
+  color: #94a3b8;
+}
+@media (max-width: 560px) {
+  .nv-table th:nth-child(3),
+  .nv-table td:nth-child(3) {
+    display: none;
+  }
+  .nv-note-mob {
+    display: block;
+  }
+  .nv-val {
+    white-space: normal;
+  }
+}

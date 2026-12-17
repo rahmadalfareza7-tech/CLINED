@@ -1,4 +1,4 @@
-const SW_VERSION = 'v301-backup-notif-visual-fc';
+const SW_VERSION = 'v302-duo-icons-exam-toolkit';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -23,6 +23,7 @@ const CORE = [
   './css/rujuk-langka.css',
   './css/blok-lysis.css',
   './css/cbt-tryout.css',
+  './css/exam-toolkit.css',
   './js/error-monitor.js',
   './js/online-guard.js',
   './js/floating-nav.js',
@@ -45,6 +46,7 @@ const CORE = [
   './js/rujuk-langka.js',
   './js/blok-lysis.js',
   './js/cbt-tryout.js',
+  './js/exam-toolkit.js',
   './js/latihan-materi.js',
   './js/onboarding.js',
   './js/userbank-parser.js',

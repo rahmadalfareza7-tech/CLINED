@@ -187,8 +187,10 @@
     if (grid && !$('studyPlusBtn')) {
       const b = document.createElement('button');
       b.className = 'secondary menu-item'; b.id = 'studyPlusBtn'; b.type = 'button';
-      b.innerHTML = '<span class="menu-icon">🗓️</span><span>Rencana Belajar</span>';
-      grid.appendChild(b);
+      b.innerHTML = '<span class="menu-icon"><img class="duo-ico duo-ico-menu" src="assets/icons/duo/calendar-exam.svg" alt="" width="28" height="28"></span><span>Rencana Belajar</span>';
+      const firstSec = grid.querySelector('.menu-item-secondary');
+      if (firstSec) grid.insertBefore(b, firstSec);
+      else grid.appendChild(b);
     }
   }
 
@@ -199,7 +201,7 @@
     if (d && l) {
       const p = plan();
       const MO = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
-      if (ico) { if (p) { const dt = new Date(p.date + 'T00:00'); ico.innerHTML = `<i class="cal-mo">${MO[dt.getMonth()]}</i><i class="cal-dy">${dt.getDate()}</i>`; } else ico.textContent = '📅'; }
+      if (ico) { if (p) { const dt = new Date(p.date + 'T00:00'); ico.innerHTML = `<i class="cal-mo">${MO[dt.getMonth()]}</i><i class="cal-dy">${dt.getDate()}</i>`; } else ico.innerHTML = '<img class="duo-ico duo-ico-hud" src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24">'; }
       if (btn) { const n0 = p ? daysLeft(p) : null; btn.dataset.urg = n0 == null ? 'none' : n0 < 0 ? 'past' : n0 <= 7 ? 'soon' : n0 <= 30 ? 'near' : 'far'; }
       if (!p) { d.textContent = '＋'; l.textContent = 'Atur ujian'; if (btn) btn.title = 'Atur tanggal ujian'; }
       else {
