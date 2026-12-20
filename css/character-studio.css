@@ -186,6 +186,31 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
+.char-roster-strip.has-admin.has-exclusive {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.char-roster-pill.is-exclusive-pill {
+  border-color: #FCD34D;
+  background: #FFFBEB;
+  color: #B45309;
+}
+
+.char-roster-pill.is-exclusive-pill.is-active {
+  border-color: #D97706;
+  background: rgba(217, 119, 6, 0.14);
+  color: #92400E;
+}
+
+.char-roster-pill.is-exclusive-pill .char-roster-meta small {
+  color: #D97706;
+}
+
+.char-item-badge.is-premium {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
 .char-roster-pill.is-admin-pill {
   border-color: #FCA5A5;
   background: #FEF2F2;
@@ -928,6 +953,20 @@
   background: rgba(28, 176, 246, 0.18);
   border-color: #38BDF8;
   color: #E0F2FE;
+}
+:root.dark .char-roster-pill.is-exclusive-pill {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: #D97706;
+  color: #FDE68A;
+}
+:root.dark .char-roster-pill.is-exclusive-pill.is-active {
+  background: rgba(217, 119, 6, 0.28);
+  border-color: #FBBF24;
+  color: #FEF3C7;
+}
+:root.dark .char-item-badge.is-premium {
+  background: rgba(217, 119, 6, 0.24);
+  color: #FCD34D;
 }
 :root.dark .char-roster-pill.is-admin-pill {
   background: rgba(220, 38, 38, 0.16);

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CHARACTER_ROSTER,
   CHARACTER_SKINS,
+  EXCLUSIVE_SKINS,
   ADMIN_EXCLUSIVE_SKINS,
   CHARACTER_AURAS,
   CHARACTER_BACKDROPS,
@@ -153,6 +154,32 @@ test('Character Costumes: 5 Admin-Exclusive characters are strictly restricted t
     assert.equal(enfAdmin.lockedReasons.length, 0);
     assert.equal(enfAdmin.config.character, 'admin');
     assert.equal(enfAdmin.config.skin, s.id);
+  }
+});
+
+test('Character Costumes: 12 Exclusive premium characters are Diamond-only (no XP/Streak bypass)', () => {
+  assert.equal(EXCLUSIVE_SKINS.length, 12, 'Must have all 12 exclusive characters');
+  for (const s of EXCLUSIVE_SKINS) {
+    const abs = path.join(ROOT, s.image);
+    assert.ok(fs.existsSync(abs), `Missing exclusive PNG: ${s.image}`);
+    const hdr = fs.readFileSync(abs).subarray(0, 8);
+    assert.deepEqual([...hdr], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], `Invalid PNG header: ${s.image}`);
+    assert.ok(s.price >= 250 && s.price <= 500, `Exclusive skin ${s.name} price ${s.price} should be premium (250-500)`);
+    assert.equal(s.reqXp, 0);
+    assert.equal(s.reqStreak, 0);
+
+    const key = `skin:${s.id}`;
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, xp: 999999, streak: 999, ownedItems: [] }), false);
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, ownedItems: [key] }), true);
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: true }), true);
+
+    const lowBuy = validateCharacterPurchase(key, { isAdmin: false, diamonds: s.price - 1 });
+    assert.equal(lowBuy.ok, false);
+    assert.match(lowBuy.error, /Diamond kurang/);
+
+    const okBuy = validateCharacterPurchase(key, { isAdmin: false, diamonds: s.price + 50 });
+    assert.equal(okBuy.ok, true);
+    assert.equal(okBuy.nextDiamonds, 50);
   }
 });
 
