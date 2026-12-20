@@ -644,10 +644,12 @@ html.dark .ms-pop-hero {
 
 .ms-pop-char-box {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 8px 10px;
-  border-radius: 16px;
+  text-align: center;
+  gap: 10px;
+  padding: 12px 12px 11px;
+  border-radius: 18px;
   background: var(--surface, #f8fafc);
   border: 1.5px solid var(--line, #e2e8f0);
 }
@@ -659,17 +661,17 @@ html.dark .ms-pop-char-box {
 }
 
 .ms-pop-char-stage {
-  flex: 0 0 64px;
-  width: 64px;
-  height: 82px;
-  border-radius: 13px;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 224px;
+  border-radius: 16px;
   background: #FFF8EE;
   border: 1.5px solid rgba(15, 23, 42, 0.08);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   overflow: hidden;
-  padding: 2px;
+  padding: 4px 8px 0;
   box-sizing: border-box;
 }
 
@@ -680,28 +682,32 @@ html.dark .ms-pop-char-box {
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
+  transform: scale(1.06);
+  transform-origin: center bottom;
   display: block;
   user-select: none;
   pointer-events: none;
 }
 
 .ms-pop-char-meta {
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
 }
 
 .ms-pop-char-kicker {
   font-size: 9.5px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--muted, #64748b);
 }
 
 .ms-pop-char-name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 900;
   line-height: 1.2;
   color: var(--text, #1e293b);
@@ -709,6 +715,12 @@ html.dark .ms-pop-char-box {
 body.dark .ms-pop-char-name,
 html.dark .ms-pop-char-name {
   color: #f1f5f9;
+}
+
+@media (max-width: 480px) {
+  .ms-pop-char-stage {
+    height: 185px;
+  }
 }
 
 .ms-pop-char-badge {

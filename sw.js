@@ -1,4 +1,4 @@
-const SW_VERSION = 'v326-fix-bottom-spacing-all';
+const SW_VERSION = 'v327-big-member-popup-char';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
