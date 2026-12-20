@@ -296,6 +296,16 @@
           <button type="button" class="ms-pop-close" data-msp-close aria-label="Tutup">✕</button>
         </div>
         <div class="ms-pop-body">
+          <div class="ms-pop-char-box" data-msp-char hidden>
+            <div class="ms-pop-char-stage" data-msp-char-stage>
+              <img class="ms-pop-char-img" data-msp-char-img alt="Karakter member" draggable="false">
+            </div>
+            <div class="ms-pop-char-meta">
+              <span class="ms-pop-char-kicker">KARAKTER DIPAKAI</span>
+              <b class="ms-pop-char-name" data-msp-char-name>—</b>
+              <span class="ms-pop-char-badge" data-msp-char-badge hidden></span>
+            </div>
+          </div>
           <div class="ms-pop-choices">
             <button type="button" class="ms-pop-btn chat" data-msp-chat>💬 Chat</button>
             <button type="button" class="ms-pop-btn admin" data-msp-toggle-admin>🛡️ Fitur Admin</button>
@@ -322,6 +332,51 @@
     `;
     document.body.appendChild(layer);
     popLayer = layer;
+
+    // Fetch and display this member's equipped character inside the popup card
+    if (u.username) {
+      fetch(`/api/character/member?username=${encodeURIComponent(u.username)}`, { credentials: 'include' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (!data?.ok || !layer.isConnected) return;
+          const box = layer.querySelector('[data-msp-char]');
+          const stage = layer.querySelector('[data-msp-char-stage]');
+          const img = layer.querySelector('[data-msp-char-img]');
+          const nameEl = layer.querySelector('[data-msp-char-name]');
+          const badgeEl = layer.querySelector('[data-msp-char-badge]');
+          if (!box || !img || !nameEl) return;
+          img.src = data.image || '';
+          img.alt = data.skinName || 'Karakter';
+          if (stage && data.backdropBg) stage.style.background = data.backdropBg;
+          const charLabel = data.character === 'admin'
+            ? data.skinName
+            : data.character === 'exclusive'
+              ? data.skinName
+              : data.character === 'donator'
+                ? data.skinName
+                : `${String(data.character || '').replace(/^\w/, c => c.toUpperCase())} · ${data.skinName}`;
+          nameEl.textContent = charLabel;
+          if (badgeEl) {
+            if (data.adminOnly) {
+              badgeEl.textContent = '👑 VIP Admin';
+              badgeEl.className = 'ms-pop-char-badge is-admin';
+              badgeEl.hidden = false;
+            } else if (data.donorOnly) {
+              badgeEl.textContent = '💖 Donator';
+              badgeEl.className = 'ms-pop-char-badge is-donator';
+              badgeEl.hidden = false;
+            } else if (data.exclusive) {
+              badgeEl.textContent = '⭐ Eksklusif';
+              badgeEl.className = 'ms-pop-char-badge is-exclusive';
+              badgeEl.hidden = false;
+            } else {
+              badgeEl.hidden = true;
+            }
+          }
+          box.hidden = false;
+        })
+        .catch(() => {});
+    }
 
     const statusEl = layer.querySelector('[data-msp-status]');
     const setStatus = (msg, bad = false) => {
