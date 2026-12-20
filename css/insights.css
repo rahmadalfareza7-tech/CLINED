@@ -101,7 +101,7 @@
 #clinicalDashboard .weakness-radar-wrap { margin: 0; }
 
 /* ───── Glosarium ───── */
-.gl-body { display: grid; gap: 12px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.gl-body { display: grid; gap: 12px; padding-bottom: 18px; }
 .gl-search { position: sticky; top: 0; z-index: 10; padding: 6px 0; background: linear-gradient(to bottom, var(--bg, #fff) 85%, transparent); }
 .gl-search input { width: 100%; box-sizing: border-box; min-height: 50px; padding: 0 16px; font-size: 16px; border-radius: 16px; border: 2px solid var(--line, #e5e7eb); border-bottom-width: 4px; background: var(--card, #fff); color: inherit; font-family: inherit; }
 .gl-info { margin: 0; font-size: 12px; font-weight: 800; opacity: .6; text-align: center; }

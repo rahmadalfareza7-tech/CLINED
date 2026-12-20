@@ -779,7 +779,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
 .admin-section-head h3{font-size:17px!important;}
 .admin-section-head p{font-size:11px!important;line-height:1.45!important;}
 @media (max-width:640px){
-  .app{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;}
+  .app{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important;}
   button.primary,button.secondary,button.account-action,button.admin-panel-tab,
   button.admin-delete-btn,button.small-btn,button.clined-compact-action{
     min-height:44px;padding:9px 12px;font-size:11px;

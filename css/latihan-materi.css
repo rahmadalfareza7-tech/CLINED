@@ -12,7 +12,7 @@
 
 /* ── Halaman: header & wadah ── */
 #materiLatihanBody{display:flex;flex-direction:column;gap:12px;padding:0 2px calc(110px + env(safe-area-inset-bottom))}
-#materiLatihanPage.ml-running #materiLatihanBody{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#materiLatihanPage.ml-running #materiLatihanBody{padding-bottom:24px}
 #materiLatihanPage.ml-running .exam-page-header p{display:none}
 #materiLatihanPage .exam-page-header h2{overflow-wrap:anywhere}
 

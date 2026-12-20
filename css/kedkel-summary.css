@@ -1,6 +1,6 @@
 /* CLINED — Pembaca Editorial Ramah Mata + Signature 3D Tactile Buttons */
 #kedkelSummaryPage {
-  padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 24px;
 }
 
 /* ===== Palet Ramah Mata (Kertas Hangat = default, Terang, Malam) ===== */

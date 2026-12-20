@@ -1,6 +1,6 @@
 /* CLINED — Teman & Duel Arena (v3 Tactile 3D Edition) */
 #socialPage .ub-head, #duelPage .ub-head { padding: 6px 8px; }
-.soc-body { display: grid; gap: 14px; padding-bottom: calc(115px + env(safe-area-inset-bottom)); }
+.soc-body { display: grid; gap: 14px; padding-bottom: 18px; }
 .soc-card {
   padding: 16px !important;
   display: grid;
