@@ -3824,8 +3824,6 @@ window.addEventListener('clined:sync-applied',()=>{
           if(Array.isArray(rs.flagged)){
             for(const fid of rs.flagged){if(!flagged.has(fid)){flagged.add(fid);mergedQuizChange=true;}}
           }
-          const rPos=Math.max(0,Math.min(quiz.length-1,Number(rs.pos)||0));
-          if(rPos>pos){pos=rPos;mergedQuizChange=true;}
           if(mergedQuizChange){
             score=Math.max(score,Number(rs.score)||0);
             selectedAnswer=quiz[pos].selectedAnswer??null;

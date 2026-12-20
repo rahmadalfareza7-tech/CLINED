@@ -403,7 +403,9 @@
           else mergedAns.push(null);
         }
       }
-      const rawPos = Math.max(lPos, sPos);
+      const rawPos = lAnsCnt !== sAnsCnt
+        ? (preferLocal ? lPos : sPos)
+        : (lt > st ? lPos : (st > lt ? sPos : Math.max(lPos, sPos)));
       const mergedPos = Array.isArray(seq) && seq.length > 0 ? Math.min(seq.length - 1, rawPos) : rawPos;
       const mergedUpdated = Math.max(lt, st);
       const starts = [Number(lv?.startedAt) || 0, Number(sv?.startedAt) || 0].filter(n => n > 0);
@@ -515,7 +517,9 @@
         : 0;
       const mergedDone = Math.max(lDone, sDone, itemsDone);
       const total = Number(base?.total || sv?.total || lv?.total || (Array.isArray(mergedItems) ? mergedItems.length : 0)) || 0;
-      const rawPos = Math.max(lPos, sPos);
+      const rawPos = lDone !== sDone
+        ? (preferLocal ? lPos : sPos)
+        : (lt > st ? lPos : (st > lt ? sPos : Math.max(lPos, sPos)));
       const mergedPos = total > 0 ? Math.min(total - 1, rawPos) : rawPos;
       const flaggedSet = new Set([
         ...(Array.isArray(sv?.flagged) ? sv.flagged : []),
@@ -622,7 +626,9 @@
         mergedQuiz = base.quiz;
       }
       const total = Number(base?.total || srv?.total || loc?.total || (Array.isArray(mergedQuiz) ? mergedQuiz.length : 0)) || 0;
-      const rawPos = Math.max(lPos, sPos);
+      const rawPos = lDone !== sDone
+        ? (preferLocal ? lPos : sPos)
+        : (lt > st ? lPos : (st > lt ? sPos : Math.max(lPos, sPos)));
       const mergedPos = total > 0 ? Math.min(total - 1, rawPos) : rawPos;
       const flaggedSet = new Set([
         ...(Array.isArray(srv?.flagged) ? srv.flagged : []),

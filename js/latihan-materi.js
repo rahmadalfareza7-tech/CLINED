@@ -940,11 +940,6 @@
               }
             }
           }
-          const remotePos = Math.max(0, Math.min(R.qs.length - 1, Number(remote.pos) || 0));
-          if (remotePos > R.pos) {
-            R.pos = remotePos;
-            mergedAny = true;
-          }
           if (mergedAny) {
             renderQ();
             return;

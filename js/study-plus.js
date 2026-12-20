@@ -255,7 +255,7 @@
     if (t.matches('[data-sp-day]')) { SPV.pick = SPV.pick === t.dataset.spDay ? '' : t.dataset.spDay; return renderPage(); }
     if (t.matches('[data-sp-today]')) return startToday();
     if (t.matches('[data-sp-tour]')) { show('home'); return setTimeout(() => window.CLINED_ONBOARDING?.start(), 400); }
-    if (t.matches('[data-sp-open],#studyPlusBtn')) { renderPage(); return show('studyPlusPage'); }
+    if (t.matches('[data-sp-open],#studyPlusBtn')) { e.stopPropagation(); renderPage(); return show('studyPlusPage'); }
     if (t.matches('[data-sp-save]')) {
       const date = $('spExamDate').value, name = $('spExamName').value.trim();
       if (!date) return toast('Pilih tanggal ujian dulu.', true);
@@ -280,7 +280,13 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderTodayCard(); checkReminder(); } });
   window.addEventListener('clined:sync-applied', () => {
     renderTodayCard();
-    if (document.getElementById('studyPlusPage')?.classList.contains('active')) renderPage();
+    const pg = document.getElementById('studyPlusPage');
+    if (pg?.classList.contains('active')) {
+      const ae = document.activeElement;
+      const editing = (ae && pg.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName))
+        || Boolean(pg.querySelector('details.sp-edit[open]'));
+      if (!editing) renderPage();
+    }
   });
   setInterval(checkReminder, 60000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
