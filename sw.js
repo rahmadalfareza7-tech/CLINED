@@ -1,4 +1,4 @@
-const SW_VERSION = 'v309-real-default-characters';
+const SW_VERSION = 'v310-modular-svg-avatar';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

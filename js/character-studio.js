@@ -1,85 +1,115 @@
 /* ============================================================================
-   CLINED · Character & Costume Studio (Official 6 Default PNG Characters)
-   - Uses the exact 6 official transparent PNG characters — ZERO redrawn knockoffs!
-   - Layers: Backdrop SVG -> Aura SVG -> Official Character PNG -> Calibrated Accessory SVG
-   - Hybrid Unlocks: Free defaults + Diamond purchase OR XP/Streak milestones + Admin Grants
+   CLINED · Character & Costume Studio (Modular 62-SVG Layered Avatar Builder)
+   - 62 Traced Flat-Vector 500x500 SVG Layers (6 Bases, 10 Hair, 8 Hats,
+     6 Glasses, 12 Tops, 10 Bottoms, 10 Shoes) + 6 Auras + 7 Backdrops
+   - Strict z-index stack:
+       0: backdrop, 1: aura, 2: base, 3: shoes, 4: bottoms, 5: tops,
+       6: hair, 7: glasses, 8: hats
+   - 6 1-Click Default Character Presets (100% Free) + Mix & Match Wardrobe
+   - Hybrid Unlocks: Free defaults + Diamond purchase OR XP/Streak + Admin Grant
    - Displays on Home (#homeCharacterCard) & Profile (#profileCharacterCard)
    ============================================================================ */
 (function initClinedCharacterStudio() {
   'use strict';
 
-  const LS_KEY = 'clined_character_studio_v2';
+  const LS_KEY = 'clined_character_studio_v3';
 
-  const PRESETS = [
-    {
-      id: 'preset-budi',
-      name: 'Karakter 1',
-      subtitle: 'Sweater Kuning',
-      image: 'assets/characters/default-1-kuning.png',
-      anchors: { topY: 144, eyeCy: 323, eyeW: 158, neckY: 432, handX: 582, handY: 682 },
-      config: { preset: 'preset-budi', accessory: 'none', aura: 'none', backdrop: 'cream' },
-    },
-    {
-      id: 'preset-sari',
-      name: 'Karakter 2',
-      subtitle: 'Bob Navy',
-      image: 'assets/characters/default-2-bob-navy.png',
-      anchors: { topY: 140, eyeCy: 264, eyeW: 118, neckY: 400, handX: 522, handY: 646 },
-      config: { preset: 'preset-sari', accessory: 'none', aura: 'none', backdrop: 'cream' },
-    },
-    {
-      id: 'preset-hadi',
-      name: 'Karakter 3',
-      subtitle: 'Prof. Senior',
-      image: 'assets/characters/default-3-senior.png',
-      anchors: { topY: 132, eyeCy: 270, eyeW: 110, neckY: 386, handX: 512, handY: 636 },
-      config: { preset: 'preset-hadi', accessory: 'none', aura: 'none', backdrop: 'cream' },
-    },
-    {
-      id: 'preset-nadia',
-      name: 'Karakter 4',
-      subtitle: 'Space Buns',
-      image: 'assets/characters/default-4-space-buns.png',
-      anchors: { topY: 108, eyeCy: 305, eyeW: 148, neckY: 440, handX: 530, handY: 706 },
-      config: { preset: 'preset-nadia', accessory: 'none', aura: 'none', backdrop: 'cream' },
-    },
-    {
-      id: 'preset-raka',
-      name: 'Karakter 5',
-      subtitle: 'Kaos Merah',
-      image: 'assets/characters/default-5-atletis.png',
-      anchors: { topY: 104, eyeCy: 257, eyeW: 128, neckY: 412, handX: 546, handY: 678 },
-      config: { preset: 'preset-raka', accessory: 'none', aura: 'none', backdrop: 'cream' },
-    },
-    {
-      id: 'preset-ayu',
-      name: 'Karakter 6',
-      subtitle: 'Kaos Olive',
-      image: 'assets/characters/default-6-side-part.png',
-      anchors: { topY: 104, eyeCy: 284, eyeW: 152, neckY: 416, handX: 534, handY: 686 },
-      config: { preset: 'preset-ayu', accessory: 'none', aura: 'none', backdrop: 'cream' },
-    },
+  const BASES = [
+    { id: 'base-1', name: 'Base 1 · Peach',       svg: 'assets/characters/modular/bases/base-1.svg', free: true, price: 0, reqXp: 0, reqStreak: 0, exclusive: false },
+    { id: 'base-2', name: 'Base 2 · Tinggi',      svg: 'assets/characters/modular/bases/base-2.svg', free: true, price: 0, reqXp: 0, reqStreak: 0, exclusive: false },
+    { id: 'base-3', name: 'Base 3 · Senior',      svg: 'assets/characters/modular/bases/base-3.svg', free: true, price: 0, reqXp: 0, reqStreak: 0, exclusive: false },
+    { id: 'base-4', name: 'Base 4 · Coklat',      svg: 'assets/characters/modular/bases/base-4.svg', free: true, price: 0, reqXp: 0, reqStreak: 0, exclusive: false },
+    { id: 'base-5', name: 'Base 5 · Atletis',     svg: 'assets/characters/modular/bases/base-5.svg', free: true, price: 0, reqXp: 0, reqStreak: 0, exclusive: false },
+    { id: 'base-6', name: 'Base 6 · Sawo Matang', svg: 'assets/characters/modular/bases/base-6.svg', free: true, price: 0, reqXp: 0, reqStreak: 0, exclusive: false },
   ];
 
-  const ACCESSORIES = [
-    { id: 'none',          name: 'Original (Polos)', free: true,  price: 0,   reqXp: 0,      reqStreak: 0, exclusive: false },
-    { id: 'stethoscope',   name: 'Stetoskop Klasik', free: true,  price: 0,   reqXp: 0,      reqStreak: 0, exclusive: false },
-    { id: 'glasses-round', name: 'Kacamata Bulat',   free: true,  price: 0,   reqXp: 0,      reqStreak: 0, exclusive: false },
-    { id: 'mask-med',      name: 'Masker Medis',     free: false, price: 25,  reqXp: 300,    reqStreak: 0, exclusive: false },
-    { id: 'head-mirror',   name: 'Head Mirror THT',  free: false, price: 45,  reqXp: 1200,   reqStreak: 0, exclusive: false },
-    { id: 'coffee-night',  name: 'Kopi Jaga Malam',  free: false, price: 50,  reqXp: 0,      reqStreak: 5, exclusive: false },
-    { id: 'sunglasses',    name: 'Kacamata Hitam',   free: false, price: 65,  reqXp: 3500,   reqStreak: 0, exclusive: false },
-    { id: 'crown-champ',   name: 'Mahkota Juara',    free: false, price: 150, reqXp: 15000,  reqStreak: 0, exclusive: false },
-    { id: 'halo-legend',   name: 'Halo Legenda',     free: false, price: 0,   reqXp: 100000, reqStreak: 0, exclusive: true  },
+  const HAIRS = [
+    { id: 'none',            name: 'Polos',            svg: null,                                                  free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-spiky',      name: 'Spiky Hitam',      svg: 'assets/characters/modular/hair/hair-spiky.svg',       free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-bob-navy',   name: 'Bob Navy',         svg: 'assets/characters/modular/hair/hair-bob-navy.svg',    free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-senior',     name: 'Senior Abu',       svg: 'assets/characters/modular/hair/hair-senior.svg',      free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-space-buns', name: 'Space Buns',       svg: 'assets/characters/modular/hair/hair-space-buns.svg',  free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-flat-top',   name: 'Flat-Top',         svg: 'assets/characters/modular/hair/hair-flat-top.svg',    free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-side-part',  name: 'Belah Samping',    svg: 'assets/characters/modular/hair/hair-side-part.svg',   free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hair-braid',      name: 'Kepang Samping',   svg: 'assets/characters/modular/hair/hair-braid.svg',       free: false, price: 30, reqXp: 400,  reqStreak: 0, exclusive: false },
+    { id: 'hair-curly',      name: 'Keriting Afro',    svg: 'assets/characters/modular/hair/hair-curly.svg',       free: false, price: 35, reqXp: 700,  reqStreak: 0, exclusive: false },
+    { id: 'hair-wavy-bob',   name: 'Bob Bergelombang', svg: 'assets/characters/modular/hair/hair-wavy-bob.svg',    free: false, price: 45, reqXp: 0,    reqStreak: 3, exclusive: false },
+    { id: 'hair-ponytail',   name: 'Kuncir Tinggi',    svg: 'assets/characters/modular/hair/hair-ponytail.svg',    free: false, price: 55, reqXp: 1500, reqStreak: 0, exclusive: false },
+  ];
+
+  const TOPS = [
+    { id: 'none',                name: 'Tank Polos',        svg: null,                                                        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-sweater-yellow',  name: 'Sweater Kuning',    svg: 'assets/characters/modular/tops/top-sweater-yellow.svg',     free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-tee-coral',       name: 'Kaos Coral',        svg: 'assets/characters/modular/tops/top-tee-coral.svg',          free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-sweater-navy',    name: 'Sweater Navy',      svg: 'assets/characters/modular/tops/top-sweater-navy.svg',       free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-sweater-magenta', name: 'Sweater Magenta',   svg: 'assets/characters/modular/tops/top-sweater-magenta.svg',    free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-tee-red',         name: 'Kaos Merah',        svg: 'assets/characters/modular/tops/top-tee-red.svg',            free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-tee-olive',       name: 'Kaos Olive',        svg: 'assets/characters/modular/tops/top-tee-olive.svg',          free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'top-tee-stripe',      name: 'Kaos Garis Kuning', svg: 'assets/characters/modular/tops/top-tee-stripe.svg',         free: false, price: 25, reqXp: 300,  reqStreak: 0, exclusive: false },
+    { id: 'top-tee-lavender',    name: 'Kaos Lavender',     svg: 'assets/characters/modular/tops/top-tee-lavender.svg',       free: false, price: 30, reqXp: 500,  reqStreak: 0, exclusive: false },
+    { id: 'top-polo-blue',       name: 'Polo Biru',         svg: 'assets/characters/modular/tops/top-polo-blue.svg',          free: false, price: 40, reqXp: 900,  reqStreak: 0, exclusive: false },
+    { id: 'top-cardigan-teal',   name: 'Kardigan Teal',     svg: 'assets/characters/modular/tops/top-cardigan-teal.svg',      free: false, price: 55, reqXp: 0,    reqStreak: 4, exclusive: false },
+    { id: 'top-sweater-pink',    name: 'Sweater Pink',      svg: 'assets/characters/modular/tops/top-sweater-pink.svg',       free: false, price: 60, reqXp: 2000, reqStreak: 0, exclusive: false },
+    { id: 'top-hoodie-orange',   name: 'Hoodie Oranye',     svg: 'assets/characters/modular/tops/top-hoodie-orange.svg',      free: false, price: 80, reqXp: 4000, reqStreak: 0, exclusive: false },
+  ];
+
+  const BOTTOMS = [
+    { id: 'none',             name: 'Celana Polos',        svg: null,                                                        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-shorts-teal',  name: 'Celana Pendek Teal',  svg: 'assets/characters/modular/bottoms/bot-shorts-teal.svg',     free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-skirt-teal',   name: 'Rok Teal A-Line',     svg: 'assets/characters/modular/bottoms/bot-skirt-teal.svg',      free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-pants-brown',  name: 'Celana Coklat',       svg: 'assets/characters/modular/bottoms/bot-pants-brown.svg',     free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-shorts-denim', name: 'Celana Denim',        svg: 'assets/characters/modular/bottoms/bot-shorts-denim.svg',    free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-shorts-black', name: 'Celana Pendek Hitam', svg: 'assets/characters/modular/bottoms/bot-shorts-black.svg',    free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-pants-cuffed', name: 'Celana Lipat Abu',    svg: 'assets/characters/modular/bottoms/bot-pants-cuffed.svg',    free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'bot-jeans-navy',   name: 'Jeans Navy',          svg: 'assets/characters/modular/bottoms/bot-jeans-navy.svg',      free: false, price: 30, reqXp: 450,  reqStreak: 0, exclusive: false },
+    { id: 'bot-shorts-khaki', name: 'Cargo Khaki',         svg: 'assets/characters/modular/bottoms/bot-shorts-khaki.svg',    free: false, price: 40, reqXp: 1000, reqStreak: 0, exclusive: false },
+    { id: 'bot-skirt-pink',   name: 'Rok Lipit Pink',      svg: 'assets/characters/modular/bottoms/bot-skirt-pink.svg',      free: false, price: 50, reqXp: 0,    reqStreak: 3, exclusive: false },
+    { id: 'bot-pants-purple', name: 'Celana Ungu',         svg: 'assets/characters/modular/bottoms/bot-pants-purple.svg',    free: false, price: 65, reqXp: 2500, reqStreak: 0, exclusive: false },
+  ];
+
+  const SHOES = [
+    { id: 'none',              name: 'Sepatu Polos',    svg: null,                                                        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-blue',         name: 'Sneakers Biru',   svg: 'assets/characters/modular/shoes/shoe-blue.svg',             free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-pink-flat',    name: 'Flat Pink',       svg: 'assets/characters/modular/shoes/shoe-pink-flat.svg',        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-brown',        name: 'Pantofel Coklat', svg: 'assets/characters/modular/shoes/shoe-brown.svg',            free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-pink-sneaker', name: 'Sneakers Pink',   svg: 'assets/characters/modular/shoes/shoe-pink-sneaker.svg',     free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-white-red',    name: 'Sneakers Putih',  svg: 'assets/characters/modular/shoes/shoe-white-red.svg',        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-dark-flat',    name: 'Flat Hitam',      svg: 'assets/characters/modular/shoes/shoe-dark-flat.svg',        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'shoe-white-slip',   name: 'Slip-On Putih',   svg: 'assets/characters/modular/shoes/shoe-white-slip.svg',       free: false, price: 25, reqXp: 350,  reqStreak: 0, exclusive: false },
+    { id: 'shoe-yellow',       name: 'Sneakers Kuning', svg: 'assets/characters/modular/shoes/shoe-yellow.svg',           free: false, price: 40, reqXp: 1100, reqStreak: 0, exclusive: false },
+    { id: 'shoe-red-high',     name: 'High-Top Merah',  svg: 'assets/characters/modular/shoes/shoe-red-high.svg',         free: false, price: 60, reqXp: 0,    reqStreak: 5, exclusive: false },
+    { id: 'shoe-boots',        name: 'Boots Gelap',     svg: 'assets/characters/modular/shoes/shoe-boots.svg',            free: false, price: 75, reqXp: 3500, reqStreak: 0, exclusive: false },
+  ];
+
+  const GLASSES = [
+    { id: 'none',           name: 'Tanpa Kacamata', svg: null,                                                        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'glasses-black',  name: 'Kotak Hitam',    svg: 'assets/characters/modular/glasses/glasses-black.svg',       free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'glasses-teal',   name: 'Bulat Teal',     svg: 'assets/characters/modular/glasses/glasses-teal.svg',        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'glasses-brown',  name: 'Klasik Coklat',  svg: 'assets/characters/modular/glasses/glasses-brown.svg',       free: false, price: 25, reqXp: 400,  reqStreak: 0, exclusive: false },
+    { id: 'glasses-purple', name: 'Bulat Ungu',     svg: 'assets/characters/modular/glasses/glasses-purple.svg',      free: false, price: 35, reqXp: 900,  reqStreak: 0, exclusive: false },
+    { id: 'glasses-red',    name: 'Retro Merah',    svg: 'assets/characters/modular/glasses/glasses-red.svg',         free: false, price: 45, reqXp: 0,    reqStreak: 4, exclusive: false },
+    { id: 'glasses-sun',    name: 'Kacamata Hitam', svg: 'assets/characters/modular/glasses/glasses-sun.svg',         free: false, price: 65, reqXp: 3000, reqStreak: 0, exclusive: false },
+  ];
+
+  const HATS = [
+    { id: 'none',             name: 'Tanpa Topi',      svg: null,                                                        free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hat-headband',     name: 'Headband Sport',  svg: 'assets/characters/modular/hats/hat-headband.svg',           free: true,  price: 0,  reqXp: 0,    reqStreak: 0, exclusive: false },
+    { id: 'hat-cap-teal',     name: 'Topi Teal',       svg: 'assets/characters/modular/hats/hat-cap-teal.svg',           free: false, price: 30, reqXp: 500,  reqStreak: 0, exclusive: false },
+    { id: 'hat-cap-navy',     name: 'Topi Navy',       svg: 'assets/characters/modular/hats/hat-cap-navy.svg',           free: false, price: 35, reqXp: 800,  reqStreak: 0, exclusive: false },
+    { id: 'hat-visor-coral',  name: 'Visor Coral',     svg: 'assets/characters/modular/hats/hat-visor-coral.svg',        free: false, price: 40, reqXp: 0,    reqStreak: 3, exclusive: false },
+    { id: 'hat-beanie-gold',  name: 'Kupluk Kuning',   svg: 'assets/characters/modular/hats/hat-beanie-gold.svg',        free: false, price: 50, reqXp: 1500, reqStreak: 0, exclusive: false },
+    { id: 'hat-bucket-pink',  name: 'Bucket Hat Pink', svg: 'assets/characters/modular/hats/hat-bucket-pink.svg',        free: false, price: 60, reqXp: 0,    reqStreak: 5, exclusive: false },
+    { id: 'hat-beret-green',  name: 'Baret Hijau',     svg: 'assets/characters/modular/hats/hat-beret-green.svg',        free: false, price: 75, reqXp: 3500, reqStreak: 0, exclusive: false },
+    { id: 'hat-beret-purple', name: 'Baret Ungu',      svg: 'assets/characters/modular/hats/hat-beret-purple.svg',       free: false, price: 95, reqXp: 6000, reqStreak: 0, exclusive: false },
   ];
 
   const AURAS = [
-    { id: 'none',          name: 'Tanpa Aura',        free: true,  price: 0,   reqXp: 0,     reqStreak: 0, exclusive: false },
-    { id: 'mint-pulse',    name: 'Aura Klinik Mint',  free: false, price: 40,  reqXp: 500,   reqStreak: 0, exclusive: false },
-    { id: 'streak-flame',  name: 'Aura Api Streak',   free: false, price: 60,  reqXp: 0,     reqStreak: 3, exclusive: false },
-    { id: 'star-sparkle',  name: 'Bintang Prestasi',  free: false, price: 95,  reqXp: 3000,  reqStreak: 0, exclusive: false },
-    { id: 'chief-gold',    name: 'Cincin Chief Emas', free: false, price: 180, reqXp: 20000, reqStreak: 0, exclusive: false },
-    { id: 'royal-crimson', name: 'Royal Crimson Aura', free: false, price: 0,  reqXp: 0,     reqStreak: 0, exclusive: true  },
+    { id: 'none',          name: 'Tanpa Aura',         free: true,  price: 0,   reqXp: 0,     reqStreak: 0, exclusive: false },
+    { id: 'mint-pulse',    name: 'Aura Klinik Mint',   free: false, price: 40,  reqXp: 500,   reqStreak: 0, exclusive: false },
+    { id: 'streak-flame',  name: 'Aura Api Streak',    free: false, price: 60,  reqXp: 0,     reqStreak: 3, exclusive: false },
+    { id: 'star-sparkle',  name: 'Bintang Prestasi',   free: false, price: 95,  reqXp: 3000,  reqStreak: 0, exclusive: false },
+    { id: 'chief-gold',    name: 'Cincin Chief Emas',  free: false, price: 180, reqXp: 20000, reqStreak: 0, exclusive: false },
+    { id: 'royal-crimson', name: 'Royal Crimson Aura', free: false, price: 0,   reqXp: 0,     reqStreak: 0, exclusive: true  },
   ];
 
   const BACKDROPS = [
@@ -92,10 +122,130 @@
     { id: 'champion-gold', name: 'Podium Emas',   free: false, price: 120, reqXp: 20000, reqStreak: 0, exclusive: false, bg: '#FFF3C4', accent: '#F7C648' },
   ];
 
+  const PRESETS = [
+    {
+      id: 'preset-budi',
+      name: 'Karakter 1',
+      subtitle: 'Sweater Kuning',
+      config: { preset: 'preset-budi', base: 'base-1', hair: 'hair-spiky', top: 'top-sweater-yellow', bottom: 'bot-shorts-teal', shoe: 'shoe-blue', glasses: 'none', hat: 'none', aura: 'none', backdrop: 'cream' },
+    },
+    {
+      id: 'preset-sari',
+      name: 'Karakter 2',
+      subtitle: 'Bob Navy',
+      config: { preset: 'preset-sari', base: 'base-2', hair: 'hair-bob-navy', top: 'top-tee-coral', bottom: 'bot-skirt-teal', shoe: 'shoe-pink-flat', glasses: 'none', hat: 'none', aura: 'none', backdrop: 'cream' },
+    },
+    {
+      id: 'preset-hadi',
+      name: 'Karakter 3',
+      subtitle: 'Prof. Senior',
+      config: { preset: 'preset-hadi', base: 'base-3', hair: 'hair-senior', top: 'top-sweater-navy', bottom: 'bot-pants-brown', shoe: 'shoe-brown', glasses: 'none', hat: 'none', aura: 'none', backdrop: 'cream' },
+    },
+    {
+      id: 'preset-nadia',
+      name: 'Karakter 4',
+      subtitle: 'Space Buns',
+      config: { preset: 'preset-nadia', base: 'base-4', hair: 'hair-space-buns', top: 'top-sweater-magenta', bottom: 'bot-shorts-denim', shoe: 'shoe-pink-sneaker', glasses: 'none', hat: 'none', aura: 'none', backdrop: 'cream' },
+    },
+    {
+      id: 'preset-raka',
+      name: 'Karakter 5',
+      subtitle: 'Kaos Merah',
+      config: { preset: 'preset-raka', base: 'base-5', hair: 'hair-flat-top', top: 'top-tee-red', bottom: 'bot-shorts-black', shoe: 'shoe-white-red', glasses: 'none', hat: 'none', aura: 'none', backdrop: 'cream' },
+    },
+    {
+      id: 'preset-ayu',
+      name: 'Karakter 6',
+      subtitle: 'Kaos Olive',
+      config: { preset: 'preset-ayu', base: 'base-6', hair: 'hair-side-part', top: 'top-tee-olive', bottom: 'bot-pants-cuffed', shoe: 'shoe-dark-flat', glasses: 'none', hat: 'none', aura: 'none', backdrop: 'cream' },
+    },
+  ];
+
+  // Per-base anatomical fit calibration on the 1:1 500x500 modular SVG canvas
+  const BASE_FIT = {
+    'base-1': {
+      hair:    'translateY(3.6%) scale(0.96, 0.94)',
+      hat:     'translateY(7.8%) scale(0.95)',
+      glasses: 'translateY(9.0%) scale(0.90)',
+      top:     'translateY(4.4%) scale(1.22, 1.06)',
+      bottom:  'translateY(4.6%) scale(1.16, 1.06)',
+      shoe:    'translateY(0.2%) scale(0.86)',
+    },
+    'base-2': {
+      hair:    'translateY(-4.4%) scale(0.90)',
+      hat:     'translateY(-2.4%) scale(0.88)',
+      glasses: 'translateY(-1.8%) scale(0.84)',
+      top:     'translateY(-1.6%) scale(0.90, 0.96)',
+      bottom:  'translateY(-2.4%) scale(0.96, 1.05)',
+      shoe:    'translateY(0.4%) scale(0.82)',
+    },
+    'base-3': {
+      hair:    'translateY(1.8%) scale(0.95)',
+      hat:     'translateY(4.6%) scale(0.92)',
+      glasses: 'translateY(3.6%) scale(0.86)',
+      top:     'translateY(1.8%) scale(1.24, 1.08)',
+      bottom:  'translateY(1.6%) scale(1.18, 1.06)',
+      shoe:    'translateY(0.4%) scale(1.02)',
+    },
+    'base-4': {
+      hair:    'translateY(1.6%) scale(0.92)',
+      hat:     'translateY(5.0%) scale(0.90)',
+      glasses: 'translateY(2.6%) scale(0.84)',
+      top:     'translateY(3.0%) scale(0.96, 0.98)',
+      bottom:  'translateY(2.4%) scale(0.96, 1.02)',
+      shoe:    'translateY(0.2%) scale(0.84)',
+    },
+    'base-5': {
+      hair:    'translateY(-2.4%) scale(0.96)',
+      hat:     'translateY(1.2%) scale(0.94)',
+      glasses: 'translateY(-0.6%) scale(0.88)',
+      top:     'translateY(-1.6%) scale(1.10, 1.04)',
+      bottom:  'translateY(-1.8%) scale(1.08, 1.04)',
+      shoe:    'translateY(0.2%) scale(0.94)',
+    },
+    'base-6': {
+      hair:    'translateY(1.4%) scale(0.92)',
+      hat:     'translateY(4.4%) scale(0.90)',
+      glasses: 'translateY(2.4%) scale(0.85)',
+      top:     'translateY(2.6%) scale(0.98, 0.98)',
+      bottom:  'translateY(2.4%) scale(0.98, 1.02)',
+      shoe:    'translateY(0.2%) scale(0.86)',
+    },
+  };
+
+  // Thumbnail zoom-crop framing per modular slot (centers the isolated item on the 500x500 frame)
+  const THUMB_ZOOM = {
+    base:    'scale(1.06)',
+    hair:    'scale(2.15) translateY(16%)',
+    hat:     'scale(2.35) translateY(29%)',
+    glasses: 'scale(2.55) translateY(13%)',
+    top:     'scale(2.15) translateY(-10%)',
+    bottom:  'scale(2.15) translateY(-27%)',
+    shoe:    'scale(2.55) translateY(-38%)',
+  };
+
   const PRESET_MAP = new Map(PRESETS.map(x => [x.id, x]));
-  const ACCESSORY_MAP = new Map(ACCESSORIES.map(x => [x.id, x]));
+  const BASE_MAP = new Map(BASES.map(x => [x.id, x]));
+  const HAIR_MAP = new Map(HAIRS.map(x => [x.id, x]));
+  const TOP_MAP = new Map(TOPS.map(x => [x.id, x]));
+  const BOTTOM_MAP = new Map(BOTTOMS.map(x => [x.id, x]));
+  const SHOE_MAP = new Map(SHOES.map(x => [x.id, x]));
+  const GLASSES_MAP = new Map(GLASSES.map(x => [x.id, x]));
+  const HAT_MAP = new Map(HATS.map(x => [x.id, x]));
   const AURA_MAP = new Map(AURAS.map(x => [x.id, x]));
   const BACKDROP_MAP = new Map(BACKDROPS.map(x => [x.id, x]));
+
+  const SLOT_CATALOGS = {
+    base:     { list: BASES,     map: BASE_MAP,     title: 'Pilih Base Karakter (6 Gratis)',    lockable: false },
+    hair:     { list: HAIRS,     map: HAIR_MAP,     title: 'Rambut Modular (10 Variasi)',        lockable: true  },
+    top:      { list: TOPS,      map: TOP_MAP,      title: 'Baju & Atasan (12 Variasi)',         lockable: true  },
+    bottom:   { list: BOTTOMS,   map: BOTTOM_MAP,   title: 'Celana & Rok (10 Variasi)',          lockable: true  },
+    shoe:     { list: SHOES,     map: SHOE_MAP,     title: 'Sepatu (10 Variasi)',                lockable: true  },
+    glasses:  { list: GLASSES,   map: GLASSES_MAP,  title: 'Kacamata (6 Variasi)',               lockable: true  },
+    hat:      { list: HATS,      map: HAT_MAP,      title: 'Topi & Headband (8 Variasi)',        lockable: true  },
+    aura:     { list: AURAS,     map: AURA_MAP,     title: 'Aura Karakter',                      lockable: true  },
+    backdrop: { list: BACKDROPS, map: BACKDROP_MAP, title: 'Latar Kartu Karakter',               lockable: true  },
+  };
 
   function escHtml(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -104,46 +254,60 @@
   function sanitizeConfig(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
     const presetObj = PRESET_MAP.get(src.preset) || PRESETS[0];
+    const fb = presetObj.config;
+
+    let legacyGlasses = null;
+    if (src.glasses === undefined && typeof src.accessory === 'string') {
+      if (src.accessory === 'sunglasses') legacyGlasses = 'glasses-sun';
+      else if (src.accessory === 'glasses-round') legacyGlasses = 'glasses-teal';
+    }
+
     return {
       preset: presetObj.id,
-      accessory: ACCESSORY_MAP.has(src.accessory) ? src.accessory : 'none',
+      base: BASE_MAP.has(src.base) ? src.base : fb.base,
+      hair: HAIR_MAP.has(src.hair) ? src.hair : (src.hair === undefined ? fb.hair : 'none'),
+      top: TOP_MAP.has(src.top) ? src.top : (src.top === undefined ? fb.top : 'none'),
+      bottom: BOTTOM_MAP.has(src.bottom) ? src.bottom : (src.bottom === undefined ? fb.bottom : 'none'),
+      shoe: SHOE_MAP.has(src.shoe) ? src.shoe : (src.shoe === undefined ? fb.shoe : 'none'),
+      glasses: GLASSES_MAP.has(src.glasses) ? src.glasses : (legacyGlasses || 'none'),
+      hat: HAT_MAP.has(src.hat) ? src.hat : 'none',
       aura: AURA_MAP.has(src.aura) ? src.aura : 'none',
       backdrop: BACKDROP_MAP.has(src.backdrop) ? src.backdrop : 'cream',
     };
   }
 
-  // ── Backdrop, Aura, & Calibrated Accessory Overlays on 768×1024 Space ───
+  // ── Backdrop & Aura SVG Layers (z-index 0 & 1) ──────────────────────────
   function renderBackdropSvg(backdropId) {
     const bd = BACKDROP_MAP.get(backdropId) || BACKDROPS[0];
-    let decor = `<circle cx="384" cy="510" r="310" fill="${bd.accent}" opacity="0.52"/>`;
+    let decor = `<circle cx="250" cy="255" r="205" fill="${bd.accent}" opacity="0.52"/>`;
     if (bd.id === 'duo-river') {
       decor = `
-        <path d="M0 680 Q200 610 390 660 T768 640 L768 1024 L0 1024 Z" fill="#8CE052"/>
-        <path d="M230 0 Q150 380 330 620 T290 1024 L530 1024 Q590 660 440 440 T500 0 Z" fill="#F5E6B8"/>
-        <path d="M265 0 Q185 380 365 620 T325 1024 L495 1024 Q555 660 405 440 T465 0 Z" fill="#54C6F2"/>`;
+        <path d="M0 330 Q130 295 255 322 T500 310 L500 500 L0 500 Z" fill="#8CE052"/>
+        <path d="M150 0 Q100 185 215 305 T190 500 L345 500 Q385 320 285 215 T325 0 Z" fill="#F5E6B8"/>
+        <path d="M172 0 Q122 185 237 305 T212 500 L323 500 Q363 320 263 215 T303 0 Z" fill="#54C6F2"/>`;
     } else if (bd.id === 'night-shift') {
       decor = `
-        <circle cx="620" cy="165" r="62" fill="#FDE047"/>
-        <circle cx="645" cy="148" r="50" fill="#112A42"/>
-        <circle cx="135" cy="180" r="11" fill="#FDE047"/>
-        <circle cx="215" cy="110" r="8" fill="#BAE6FD"/>
-        <circle cx="560" cy="340" r="9" fill="#FDE047"/>
-        <ellipse cx="384" cy="915" rx="280" ry="70" fill="#1B3E5E"/>`;
+        <circle cx="404" cy="84" r="40" fill="#FDE047"/>
+        <circle cx="420" cy="74" r="32" fill="#112A42"/>
+        <circle cx="88" cy="92" r="7" fill="#FDE047"/>
+        <circle cx="140" cy="56" r="5" fill="#BAE6FD"/>
+        <circle cx="366" cy="170" r="6" fill="#FDE047"/>
+        <ellipse cx="250" cy="450" rx="184" ry="44" fill="#1B3E5E"/>`;
     } else if (bd.id === 'champion-gold') {
       decor = `
-        <circle cx="384" cy="490" r="320" fill="#FDE68A"/>
-        <circle cx="384" cy="490" r="235" fill="#FEF3C7"/>
-        <polygon points="145,190 158,220 188,225 162,244 170,275 145,258 120,275 128,244 102,225 132,220" fill="#F59E0B"/>
-        <polygon points="625,155 635,178 660,182 642,196 647,222 625,208 603,222 608,196 590,182 615,178" fill="#F59E0B"/>`;
+        <circle cx="250" cy="246" r="206" fill="#FDE68A"/>
+        <circle cx="250" cy="246" r="150" fill="#FEF3C7"/>
+        <polygon points="94,96 102,116 122,120 105,132 110,152 94,141 78,152 83,132 66,120 86,116" fill="#F59E0B"/>
+        <polygon points="406,78 413,94 429,97 417,106 420,122 406,113 392,122 395,106 383,97 399,94" fill="#F59E0B"/>`;
     } else if (bd.id === 'or-teal') {
       decor = `
-        <rect x="0" y="690" width="768" height="334" fill="#B6ECE4"/>
-        <circle cx="384" cy="500" r="285" fill="#B2EAE1" opacity="0.65"/>
-        <rect x="82" y="132" width="92" height="24" rx="12" fill="#0D9488" opacity="0.28"/>
-        <rect x="116" y="98" width="24" height="92" rx="12" fill="#0D9488" opacity="0.28"/>`;
+        <rect x="0" y="340" width="500" height="160" fill="#B6ECE4"/>
+        <circle cx="250" cy="248" r="185" fill="#B2EAE1" opacity="0.65"/>
+        <rect x="52" y="66" width="60" height="16" rx="8" fill="#0D9488" opacity="0.28"/>
+        <rect x="74" y="44" width="16" height="60" rx="8" fill="#0D9488" opacity="0.28"/>`;
     }
-    return `<svg class="char-layer-svg char-layer-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="768" height="1024" fill="${bd.bg}"/>${decor}
+    return `<svg class="char-layer-svg char-layer-bg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="500" height="500" fill="${bd.bg}"/>${decor}
     </svg>`;
   }
 
@@ -151,126 +315,72 @@
     if (!auraId || auraId === 'none') return '';
     let inner = '';
     if (auraId === 'mint-pulse') {
-      inner = `<circle cx="384" cy="530" r="265" fill="none" stroke="#10B981" stroke-width="14" opacity="0.34"/>
-        <circle cx="384" cy="530" r="305" fill="none" stroke="#34D399" stroke-width="8" stroke-dasharray="28 20" opacity="0.45"/>`;
+      inner = `<circle cx="250" cy="260" r="172" fill="none" stroke="#10B981" stroke-width="10" opacity="0.34"/>
+        <circle cx="250" cy="260" r="198" fill="none" stroke="#34D399" stroke-width="6" stroke-dasharray="20 14" opacity="0.45"/>`;
     } else if (auraId === 'streak-flame') {
-      inner = `<path d="M384 190 C540 310 640 480 590 710 C550 860 470 920 384 920 C298 920 218 860 178 710 C128 480 228 310 384 190 Z" fill="#F97316" opacity="0.18"/>
-        <path d="M384 260 C505 360 580 510 540 700 C510 820 448 880 384 880 C320 880 258 820 228 700 C188 510 263 360 384 260 Z" fill="#FACC15" opacity="0.22"/>`;
+      inner = `<path d="M250 86 C354 166 418 260 386 386 C358 456 306 482 250 482 C194 482 142 456 114 386 C82 260 146 166 250 86 Z" fill="#F97316" opacity="0.18"/>
+        <path d="M250 130 C330 194 378 272 352 374 C332 436 292 462 250 462 C208 462 168 436 148 374 C122 272 170 194 250 130 Z" fill="#FACC15" opacity="0.22"/>`;
     } else if (auraId === 'star-sparkle') {
-      inner = `<circle cx="384" cy="510" r="275" fill="none" stroke="#38BDF8" stroke-width="10" stroke-dasharray="16 18" opacity="0.55"/>
-        <polygon points="150,260 162,288 192,292 168,312 174,342 150,326 126,342 132,312 108,292 138,288" fill="#38BDF8"/>
-        <polygon points="622,310 632,334 658,338 638,354 643,380 622,366 601,380 606,354 586,338 612,334" fill="#F59E0B"/>
-        <polygon points="182,700 190,718 210,721 194,734 198,754 182,743 166,754 170,734 154,721 174,718" fill="#A855F7"/>`;
+      inner = `<circle cx="250" cy="252" r="178" fill="none" stroke="#38BDF8" stroke-width="7" stroke-dasharray="12 14" opacity="0.55"/>
+        <polygon points="96,128 104,146 124,149 108,162 112,182 96,171 80,182 84,162 68,149 88,146" fill="#38BDF8"/>
+        <polygon points="404,154 411,170 428,173 415,184 418,200 404,191 390,200 393,184 380,173 397,170" fill="#F59E0B"/>
+        <polygon points="118,354 123,366 136,368 126,376 128,390 118,383 108,390 110,376 100,368 113,366" fill="#A855F7"/>`;
     } else if (auraId === 'chief-gold') {
-      inner = `<circle cx="384" cy="510" r="285" fill="none" stroke="#F59E0B" stroke-width="16" opacity="0.48"/>
-        <circle cx="384" cy="510" r="325" fill="none" stroke="#FBBF24" stroke-width="7" stroke-dasharray="36 18" opacity="0.65"/>`;
+      inner = `<circle cx="250" cy="252" r="184" fill="none" stroke="#F59E0B" stroke-width="11" opacity="0.48"/>
+        <circle cx="250" cy="252" r="210" fill="none" stroke="#FBBF24" stroke-width="5" stroke-dasharray="24 12" opacity="0.65"/>`;
     } else if (auraId === 'royal-crimson') {
-      inner = `<polygon points="384,170 650,390 595,820 173,820 118,390" fill="#DC2626" opacity="0.18"/>
-        <circle cx="384" cy="520" r="285" fill="none" stroke="#DC2626" stroke-width="14" stroke-dasharray="30 16" opacity="0.62"/>
-        <circle cx="384" cy="520" r="322" fill="none" stroke="#F59E0B" stroke-width="6" opacity="0.58"/>`;
+      inner = `<polygon points="250,74 422,196 386,422 114,422 78,196" fill="#DC2626" opacity="0.18"/>
+        <circle cx="250" cy="256" r="184" fill="none" stroke="#DC2626" stroke-width="10" stroke-dasharray="20 12" opacity="0.62"/>
+        <circle cx="250" cy="256" r="208" fill="none" stroke="#F59E0B" stroke-width="4" opacity="0.58"/>`;
     }
-    return `<svg class="char-layer-svg char-layer-aura" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
-  }
-
-  function renderAccessorySvg(accId, anchors) {
-    if (!accId || accId === 'none') return '';
-    const { topY, eyeCy, eyeW, neckY, handX, handY } = anchors;
-    const cx = 384;
-    const halfEye = Math.round(eyeW * 0.34);
-    const lensR = Math.round(eyeW * 0.27);
-    let inner = '';
-
-    if (accId === 'stethoscope') {
-      const y0 = neckY - 8;
-      inner = `<g>
-        <path d="M${cx - 64} ${y0} C${cx - 72} ${y0 + 96} ${cx - 30} ${y0 + 132} ${cx} ${y0 + 132} C${cx + 30} ${y0 + 132} ${cx + 72} ${y0 + 96} ${cx + 64} ${y0}" fill="none" stroke="#334155" stroke-width="18" stroke-linecap="round"/>
-        <path d="M${cx + 62} ${y0 + 56} C${cx + 98} ${y0 + 82} ${cx + 96} ${y0 + 134} ${cx + 66} ${y0 + 160}" fill="none" stroke="#334155" stroke-width="15" stroke-linecap="round"/>
-        <circle cx="${cx + 62}" cy="${y0 + 168}" r="26" fill="#94A3B8" stroke="#475569" stroke-width="6"/>
-        <circle cx="${cx + 62}" cy="${y0 + 168}" r="12" fill="#E2E8F0"/>
-        <circle cx="${cx - 64}" cy="${y0 + 4}" r="11" fill="#CBD5E1"/>
-      </g>`;
-    } else if (accId === 'glasses-round') {
-      inner = `<g fill="none" stroke="#1E293B" stroke-width="11">
-        <circle cx="${cx - halfEye}" cy="${eyeCy}" r="${lensR}" fill="rgba(255,255,255,0.22)"/>
-        <circle cx="${cx + halfEye}" cy="${eyeCy}" r="${lensR}" fill="rgba(255,255,255,0.22)"/>
-        <line x1="${cx - halfEye + lensR}" y1="${eyeCy}" x2="${cx + halfEye - lensR}" y2="${eyeCy}"/>
-        <line x1="${cx - halfEye - lensR - 18}" y1="${eyeCy - 4}" x2="${cx - halfEye - lensR}" y2="${eyeCy}"/>
-        <line x1="${cx + halfEye + lensR}" y1="${eyeCy}" x2="${cx + halfEye + lensR + 18}" y2="${eyeCy - 4}"/>
-      </g>`;
-    } else if (accId === 'sunglasses') {
-      const w = Math.round(eyeW * 0.52);
-      const h = Math.round(eyeW * 0.34);
-      const y = eyeCy - Math.round(h / 2);
-      inner = `<g>
-        <rect x="${cx - halfEye - Math.round(w / 2)}" y="${y}" width="${w}" height="${h}" rx="16" fill="#111827"/>
-        <rect x="${cx + halfEye - Math.round(w / 2)}" y="${y}" width="${w}" height="${h}" rx="16" fill="#111827"/>
-        <rect x="${cx - 18}" y="${eyeCy - 8}" width="36" height="12" fill="#111827"/>
-        <line x1="${cx - halfEye - 14}" y1="${y + 10}" x2="${cx - halfEye + 8}" y2="${y + h - 10}" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
-        <line x1="${cx + halfEye - 14}" y1="${y + 10}" x2="${cx + halfEye + 8}" y2="${y + h - 10}" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
-      </g>`;
-    } else if (accId === 'mask-med') {
-      const mw = Math.round(eyeW * 1.06);
-      const mh = Math.round(eyeW * 0.52);
-      const my = eyeCy + Math.round(eyeW * 0.16);
-      inner = `<g>
-        <line x1="${cx - Math.round(mw / 2) - 34}" y1="${my + 12}" x2="${cx - Math.round(mw / 2)}" y2="${my + 22}" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round"/>
-        <line x1="${cx + Math.round(mw / 2) + 34}" y1="${my + 12}" x2="${cx + Math.round(mw / 2)}" y2="${my + 22}" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round"/>
-        <rect x="${cx - Math.round(mw / 2)}" y="${my}" width="${mw}" height="${mh}" rx="22" fill="#7DD3FC" stroke="#38BDF8" stroke-width="5"/>
-        <line x1="${cx - Math.round(mw * 0.36)}" y1="${my + Math.round(mh * 0.34)}" x2="${cx + Math.round(mw * 0.36)}" y2="${my + Math.round(mh * 0.34)}" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
-        <line x1="${cx - Math.round(mw * 0.36)}" y1="${my + Math.round(mh * 0.66)}" x2="${cx + Math.round(mw * 0.36)}" y2="${my + Math.round(mh * 0.66)}" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
-      </g>`;
-    } else if (accId === 'head-mirror') {
-      const fy = eyeCy - Math.round(eyeW * 0.44);
-      inner = `<g>
-        <rect x="${cx - Math.round(eyeW * 0.72)}" y="${fy - 10}" width="${Math.round(eyeW * 1.44)}" height="20" rx="10" fill="#475569"/>
-        <circle cx="${cx}" cy="${fy}" r="40" fill="#CBD5E1" stroke="#64748B" stroke-width="9"/>
-        <circle cx="${cx}" cy="${fy}" r="13" fill="#334155"/>
-      </g>`;
-    } else if (accId === 'coffee-night') {
-      inner = `<g transform="translate(${handX - 24},${handY - 68})">
-        <polygon points="0,16 68,16 56,96 12,96" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="6"/>
-        <rect x="5" y="42" width="58" height="26" fill="#B45309"/>
-        <rect x="-5" y="4" width="78" height="16" rx="8" fill="#334155"/>
-        <path d="M22 -12 Q30 -30 22 -44 M46 -12 Q54 -30 46 -44" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
-      </g>`;
-    } else if (accId === 'crown-champ') {
-      const cy = Math.max(46, topY - 10);
-      inner = `<g transform="translate(${cx},${cy})">
-        <polygon points="-86,28 -70,-52 -28,-8 0,-68 28,-8 70,-52 86,28" fill="#F59E0B" stroke="#D97706" stroke-width="6" stroke-linejoin="round"/>
-        <rect x="-86" y="16" width="172" height="22" rx="11" fill="#D97706"/>
-        <circle cx="0" cy="-14" r="12" fill="#EF4444"/>
-        <circle cx="-54" cy="-2" r="10" fill="#38BDF8"/>
-        <circle cx="54" cy="-2" r="10" fill="#38BDF8"/>
-      </g>`;
-    } else if (accId === 'halo-legend') {
-      const hy = Math.max(44, topY - 36);
-      inner = `<g>
-        <ellipse cx="${cx}" cy="${hy}" rx="108" ry="26" fill="none" stroke="#F59E0B" stroke-width="18"/>
-        <ellipse cx="${cx}" cy="${hy}" rx="108" ry="26" fill="none" stroke="#FEF08A" stroke-width="8"/>
-        <polygon points="${cx - 140},${hy + 12} ${cx - 132},${hy + 28} ${cx - 116},${hy + 32} ${cx - 132},${hy + 40} ${cx - 140},${hy + 56} ${cx - 148},${hy + 40} ${cx - 164},${hy + 32} ${cx - 148},${hy + 28}" fill="#F59E0B"/>
-        <polygon points="${cx + 140},${hy - 16} ${cx + 148},${hy} ${cx + 164},${hy + 4} ${cx + 148},${hy + 12} ${cx + 140},${hy + 28} ${cx + 132},${hy + 12} ${cx + 116},${hy + 4} ${cx + 132},${hy}" fill="#F59E0B"/>
-      </g>`;
-    }
-
-    return `<svg class="char-layer-svg char-layer-acc" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
+    return `<svg class="char-layer-svg char-layer-aura" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${inner}</svg>`;
   }
 
   /**
-   * Render the official transparent PNG character inside its backdrop, aura, & calibrated accessory layers.
+   * Stack all modular 500x500 SVG layers with position:absolute; inset:0; in strict z-index order:
+   * 0: backdrop -> 1: aura -> 2: base -> 3: shoes -> 4: bottoms -> 5: tops -> 6: hair -> 7: glasses -> 8: hats
    */
   function renderCharacterHtml(rawConfig, opts = {}) {
     const cfg = sanitizeConfig(rawConfig);
-    const presetObj = PRESET_MAP.get(cfg.preset) || PRESETS[0];
     const showBackdrop = opts.backdrop !== false;
     const animate = opts.animate !== false;
+    const baseObj = BASE_MAP.get(cfg.base) || BASES[0];
+    const fit = BASE_FIT[baseObj.id] || BASE_FIT['base-1'];
+
+    const layerDefs = [
+      { slot: 'base',    item: baseObj,                     tf: '' },
+      { slot: 'shoe',    item: SHOE_MAP.get(cfg.shoe),      tf: fit.shoe },
+      { slot: 'bottom',  item: BOTTOM_MAP.get(cfg.bottom),  tf: fit.bottom },
+      { slot: 'top',     item: TOP_MAP.get(cfg.top),        tf: fit.top },
+      { slot: 'hair',    item: HAIR_MAP.get(cfg.hair),      tf: fit.hair },
+      { slot: 'glasses', item: GLASSES_MAP.get(cfg.glasses), tf: fit.glasses },
+      { slot: 'hat',     item: HAT_MAP.get(cfg.hat),        tf: fit.hat },
+    ];
+
+    const layersHtml = layerDefs
+      .filter(l => l.item && l.item.svg)
+      .map(l => `<img class="char-mod-layer char-mod-${l.slot}" src="${l.item.svg}"${l.tf ? ` style="transform:${l.tf}"` : ''} alt="" draggable="false">`)
+      .join('');
 
     return `<span class="char-stage-layers${animate ? ' is-animated' : ''}">
       ${showBackdrop ? renderBackdropSvg(cfg.backdrop) : ''}
       ${renderAuraSvg(cfg.aura)}
       <span class="char-figure-wrap">
-        <img class="char-png-img" src="${presetObj.image}" alt="${escHtml(presetObj.name)}" draggable="false">
-        ${renderAccessorySvg(cfg.accessory, presetObj.anchors)}
+        <span class="char-mod-canvas">${layersHtml}</span>
       </span>
+    </span>`;
+  }
+
+  function renderIsolatedItemThumb(slot, item, draft) {
+    if (slot === 'aura' || slot === 'backdrop') {
+      return renderCharacterHtml({ ...draft, [slot]: item.id }, { animate: false });
+    }
+    if (!item.svg) {
+      return `<span class="char-none-thumb" aria-hidden="true">✕</span>`;
+    }
+    const tf = THUMB_ZOOM[slot] || '';
+    return `<span class="char-iso-thumb">
+      <img class="char-iso-img" src="${item.svg}"${tf ? ` style="transform:${tf}"` : ''} alt="" draggable="false">
     </span>`;
   }
 
@@ -293,7 +403,7 @@
 
   function readLocalCache() {
     try {
-      const raw = localStorage.getItem(LS_KEY);
+      const raw = localStorage.getItem(LS_KEY) || localStorage.getItem('clined_character_studio_v2');
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   }
@@ -342,14 +452,17 @@
   }
 
   function unlockedCountSummary() {
-    const all = [
-      ...ACCESSORIES.map(x => ['accessory', x]),
-      ...AURAS.map(x => ['aura', x]),
-      ...BACKDROPS.map(x => ['backdrop', x]),
-    ];
+    const lockableCats = ['hair', 'top', 'bottom', 'shoe', 'glasses', 'hat', 'aura', 'backdrop'];
     let unlocked = 0;
-    for (const [cat, item] of all) if (isItemUnlocked(cat, item)) unlocked++;
-    return { unlocked, total: all.length };
+    let total = 0;
+    for (const cat of lockableCats) {
+      for (const item of SLOT_CATALOGS[cat].list) {
+        if (item.id === 'none') continue;
+        total++;
+        if (isItemUnlocked(cat, item)) unlocked++;
+      }
+    }
+    return { unlocked, total };
   }
 
   function getItemUnlockHint(item) {
@@ -360,34 +473,40 @@
     return parts.length ? `atau ${parts.join(' / ')}` : '';
   }
 
+  function summarizeOutfit(cfg) {
+    const parts = [];
+    const top = TOP_MAP.get(cfg.top);
+    const hat = HAT_MAP.get(cfg.hat);
+    const gl = GLASSES_MAP.get(cfg.glasses);
+    const aura = AURA_MAP.get(cfg.aura);
+    if (top && top.id !== 'none') parts.push(top.name);
+    if (gl && gl.id !== 'none') parts.push(gl.name);
+    if (hat && hat.id !== 'none') parts.push(hat.name);
+    if (aura && aura.id !== 'none') parts.push(aura.name);
+    return parts.length ? parts.join(' · ') : '62 item modular siap dipadu-padankan';
+  }
+
   // ── Mount & Render Home + Profile Showcase Cards ────────────────────────
   function buildCardHtml(variant) {
-    const presetObj = PRESET_MAP.get(state.config.preset) || PRESETS[0];
-    const accObj = ACCESSORY_MAP.get(state.config.accessory) || ACCESSORIES[0];
-    const auraObj = AURA_MAP.get(state.config.aura) || AURAS[0];
+    const baseObj = BASE_MAP.get(state.config.base) || BASES[0];
     const bdObj = BACKDROP_MAP.get(state.config.backdrop) || BACKDROPS[0];
     const sum = unlockedCountSummary();
     const isProfile = variant === 'profile';
 
-    const subParts = [];
-    if (accObj.id !== 'none') subParts.push(accObj.name);
-    if (auraObj.id !== 'none') subParts.push(auraObj.name);
-    const subText = subParts.length ? subParts.join(' · ') : `${presetObj.subtitle} · 6 karakter default siap dipilih`;
-
     return `
-      <button type="button" class="char-avatar-stage" data-open-char-studio aria-label="Buka Editor Karakter & Kostum" style="background:${bdObj.bg}">
+      <button type="button" class="char-avatar-stage" data-open-char-studio aria-label="Buka Studio Karakter & Kostum" style="background:${bdObj.bg}">
         ${renderCharacterHtml(state.config)}
       </button>
       <div class="char-card-info">
         <span class="char-card-kicker">✨ KARAKTER CLINED</span>
-        <h3 class="char-card-title">${escHtml(presetObj.name)} · ${escHtml(presetObj.subtitle)}</h3>
-        <p class="char-card-sub">${escHtml(subText)}</p>
+        <h3 class="char-card-title">${escHtml(baseObj.name)}</h3>
+        <p class="char-card-sub">${escHtml(summarizeOutfit(state.config))}</p>
         <div class="char-card-pills">
           <span class="char-mini-pill">🎨 ${sum.unlocked}/${sum.total} Item Terbuka</span>
           <span class="char-mini-pill is-dia">💎 ${state.diamonds.toLocaleString('id-ID')}</span>
         </div>
         <div class="char-card-actions">
-          <button type="button" class="char-edit-btn" data-open-char-studio>${isProfile ? '🎨 Buka Lemari Karakter' : '👕 Ganti Karakter'}</button>
+          <button type="button" class="char-edit-btn" data-open-char-studio>${isProfile ? '🎨 Buka Lemari Karakter' : '👕 Ubah Kostum'}</button>
           ${isProfile && state.isAdmin ? '<button type="button" class="char-admin-btn" data-open-char-admin>👑 Grant Admin</button>' : ''}
         </div>
       </div>`;
@@ -416,38 +535,47 @@
     }
   }
 
+  function isDraftFullyUnlocked(d) {
+    const checkCats = ['hair', 'top', 'bottom', 'shoe', 'glasses', 'hat', 'aura', 'backdrop'];
+    for (const cat of checkCats) {
+      const item = SLOT_CATALOGS[cat].map.get(d[cat]);
+      if (!isItemUnlocked(cat, item)) return false;
+    }
+    return true;
+  }
+
   function renderStudioContent() {
     if (!modalLayer) return;
     const d = state.draft;
-    const presetObj = PRESET_MAP.get(d.preset) || PRESETS[0];
-    const accObj = ACCESSORY_MAP.get(d.accessory) || ACCESSORIES[0];
-    const auraObj = AURA_MAP.get(d.aura) || AURAS[0];
+    const baseObj = BASE_MAP.get(d.base) || BASES[0];
     const bdObj = BACKDROP_MAP.get(d.backdrop) || BACKDROPS[0];
-
-    const allDraftUnlocked =
-      isItemUnlocked('accessory', accObj) &&
-      isItemUnlocked('aura', auraObj) &&
-      isItemUnlocked('backdrop', bdObj);
+    const allDraftUnlocked = isDraftFullyUnlocked(d);
 
     const lp = readLocalProgress();
     const curXp = Math.max(state.xp, lp.xp);
     const curStreak = Math.max(state.streak, lp.streak);
 
     const tabs = [
-      { id: 'defaults',  label: '⭐ 6 Default' },
-      { id: 'accessory', label: '🩺 Aksesoris' },
-      { id: 'aura',      label: '✨ Aura' },
-      { id: 'backdrop',  label: '🏞️ Latar' },
+      { id: 'defaults', label: '⭐ 6 Default' },
+      { id: 'base',     label: '🧑 Base' },
+      { id: 'hair',     label: '💇 Rambut' },
+      { id: 'top',      label: '👕 Baju' },
+      { id: 'bottom',   label: '👖 Bawahan' },
+      { id: 'shoe',     label: '👟 Sepatu' },
+      { id: 'glasses',  label: '👓 Kacamata' },
+      { id: 'hat',      label: '🧢 Topi' },
+      { id: 'aura',     label: '✨ Aura' },
+      { id: 'backdrop', label: '🏞️ Latar' },
       ...(state.isAdmin ? [{ id: 'admin', label: '👑 Grant Admin' }] : []),
     ];
 
     let tabBody = '';
     if (state.activeTab === 'defaults') {
       tabBody = `
-        <div class="char-section-lbl">6 Karakter Default Resmi (Gratis)</div>
+        <div class="char-section-lbl">6 Karakter Default Resmi (1-Klik Gratis)</div>
         <div class="char-option-grid">
           ${PRESETS.map(p => {
-            const sel = d.preset === p.id;
+            const sel = d.base === p.config.base && d.hair === p.config.hair && d.top === p.config.top && d.bottom === p.config.bottom && d.shoe === p.config.shoe;
             return `<button type="button" class="char-item-card${sel ? ' is-selected' : ''}" data-char-preset="${p.id}">
               <span class="char-item-thumb">${renderCharacterHtml({ ...p.config, backdrop: 'cream' }, { animate: false })}</span>
               <span class="char-item-name">${escHtml(p.subtitle)}</span>
@@ -455,17 +583,16 @@
             </button>`;
           }).join('')}
         </div>`;
-    } else if (state.activeTab === 'accessory' || state.activeTab === 'aura' || state.activeTab === 'backdrop') {
+    } else if (SLOT_CATALOGS[state.activeTab]) {
       const cat = state.activeTab;
-      const list = cat === 'accessory' ? ACCESSORIES : (cat === 'aura' ? AURAS : BACKDROPS);
+      const spec = SLOT_CATALOGS[cat];
       const selectedVal = d[cat];
       tabBody = `
-        <div class="char-section-lbl">${cat === 'accessory' ? 'Aksesoris Medis & Langka' : (cat === 'aura' ? 'Aura Karakter' : 'Latar Kartu Karakter')}</div>
+        <div class="char-section-lbl">${escHtml(spec.title)}</div>
         <div class="char-option-grid">
-          ${list.map(item => {
-            const unlocked = isItemUnlocked(cat, item);
+          ${spec.list.map(item => {
+            const unlocked = spec.lockable ? isItemUnlocked(cat, item) : true;
             const sel = selectedVal === item.id;
-            const previewCfg = { ...d, [cat]: item.id };
             const itemKey = `${cat}:${item.id}`;
             const badge = item.free
               ? '<span class="char-item-badge is-free">Gratis</span>'
@@ -479,7 +606,7 @@
               ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${item.price} 💎</span>`
               : '';
             return `<button type="button" class="char-item-card${sel ? ' is-selected' : ''}${unlocked ? '' : ' is-locked'}" data-char-pick="${cat}:${item.id}">
-              <span class="char-item-thumb">${renderCharacterHtml(previewCfg, { animate: false })}</span>
+              <span class="char-item-thumb">${renderIsolatedItemThumb(cat, item, d)}</span>
               <span class="char-item-name">${escHtml(item.name)}</span>
               ${badge}
               ${reqText ? `<span class="char-item-req">${escHtml(reqText)}</span>` : ''}
@@ -488,11 +615,19 @@
           }).join('')}
         </div>`;
     } else if (state.activeTab === 'admin' && state.isAdmin) {
-      const grantableOpts = [
-        ...ACCESSORIES.filter(x => !x.free).map(x => ({ key: `accessory:${x.id}`, label: `Aksesoris: ${x.name}${x.exclusive ? ' (Eksklusif)' : ''}` })),
-        ...AURAS.filter(x => !x.free).map(x => ({ key: `aura:${x.id}`, label: `Aura: ${x.name}${x.exclusive ? ' (Eksklusif)' : ''}` })),
-        ...BACKDROPS.filter(x => !x.free).map(x => ({ key: `backdrop:${x.id}`, label: `Latar: ${x.name}` })),
+      const grantCats = [
+        ['hair', 'Rambut'], ['top', 'Baju'], ['bottom', 'Bawahan'],
+        ['shoe', 'Sepatu'], ['glasses', 'Kacamata'], ['hat', 'Topi'],
+        ['aura', 'Aura'], ['backdrop', 'Latar'],
       ];
+      const grantableOpts = [];
+      for (const [cat, label] of grantCats) {
+        for (const x of SLOT_CATALOGS[cat].list) {
+          if (!x.free) {
+            grantableOpts.push({ key: `${cat}:${x.id}`, label: `${label}: ${x.name}${x.exclusive ? ' (Eksklusif)' : ''}` });
+          }
+        }
+      }
       tabBody = `
         <div class="char-admin-box">
           <b>👑 Berikan Item Eksklusif / Langka ke Username</b>
@@ -524,8 +659,8 @@
       <div class="char-studio-modal" role="dialog" aria-modal="true" aria-labelledby="charStudioTitle">
         <div class="char-studio-head">
           <div class="char-studio-head-title">
-            <h3 id="charStudioTitle">🎨 Studio Karakter CLINED</h3>
-            <small>Pilih dari 6 karakter default &amp; lengkapi dengan aksesoris, aura, dan latar</small>
+            <h3 id="charStudioTitle">🎨 Studio Karakter Modular</h3>
+            <small>62 item flat-vector 500×500 siap mix &amp; match sesuai gaya kamu</small>
           </div>
           <div class="char-studio-head-right">
             <span class="char-wallet-pill">💎 ${state.diamonds.toLocaleString('id-ID')}</span>
@@ -537,13 +672,15 @@
             <div class="char-stage-box" style="background:${bdObj.bg}">
               ${renderCharacterHtml(d)}
             </div>
-            <div class="char-preview-meta">
-              <b>${escHtml(presetObj.name)} · ${escHtml(presetObj.subtitle)}</b>
-              <small>${accObj.id !== 'none' ? escHtml(accObj.name) : 'Original'} · ${escHtml(bdObj.name)}</small>
-            </div>
-            <div class="char-preview-stats">
-              <span class="char-stat-chip">⚡ ${curXp.toLocaleString('id-ID')} XP</span>
-              <span class="char-stat-chip">🔥 Streak ${curStreak}h</span>
+            <div class="char-preview-info">
+              <div class="char-preview-meta">
+                <b>${escHtml(baseObj.name)}</b>
+                <small>${escHtml(summarizeOutfit(d))}</small>
+              </div>
+              <div class="char-preview-stats">
+                <span class="char-stat-chip">⚡ ${curXp.toLocaleString('id-ID')} XP</span>
+                <span class="char-stat-chip">🔥 Streak ${curStreak}h</span>
+              </div>
             </div>
           </div>
           <div class="char-picker-pane">
@@ -701,7 +838,11 @@
     if (presetEl) {
       const p = PRESET_MAP.get(presetEl.dataset.charPreset);
       if (p) {
-        state.draft = { ...state.draft, preset: p.id };
+        state.draft = {
+          ...p.config,
+          aura: state.draft.aura,
+          backdrop: state.draft.backdrop,
+        };
         renderStudioContent();
       }
       return;
@@ -800,27 +941,24 @@
         const p = readLocalProgress();
         state.xp = Math.max(state.xp, p.xp);
         state.streak = Math.max(state.streak, p.streak);
-        state.diamonds = p.diamonds || state.diamonds;
         renderCards();
-        fetchCharacterState();
       }
     });
   }
 
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
-  }
-
-  window.CLINED_CHARACTER = {
-    PRESETS,
-    ACCESSORIES,
-    AURAS,
-    BACKDROPS,
-    renderCharacterHtml,
-    openStudio,
-    closeStudio,
+  window.ClinedCharacterStudio = {
+    open: openStudio,
+    close: closeStudio,
+    renderHtml: renderCharacterHtml,
     refresh: fetchCharacterState,
-    getState: () => ({ ...state, config: { ...state.config } }),
+    getConfig: () => ({ ...state.config }),
+    PRESETS,
+    BASES,
   };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
 })();
