@@ -1049,7 +1049,7 @@
   function parseTocSegment(seg, pw, ph, numPages, colOpts = null) {
     if (!seg || !seg.text) return null;
     const text = seg.text;
-    const m = text.match(/^(.+?)(?:(\s*[._·…•\-–—]{2,}\s*)|(\s*\(?\s*(?:hal\.?|hlm\.?|halaman|p\.?|pp\.?)\s*)|(\s+))(\d{1,4})\)?\s*$/i);
+    const m = text.match(/^(.+?)(?:(\s*[._·…•\-–—]{2,}\s*)|(\s*\(?\s*(?:hal\.?|hlm\.?|halaman|p\.?|pp\.?)\s*)|(\s+))(\d{1,4})(?:\s*[-–—]\s*\d{1,4})?\)?\s*$/i);
     if (!m) return null;
     const rawTitle = m[1];
     const hasLeader = Boolean(m[2]);
@@ -1281,6 +1281,131 @@
     return accepted;
   }
 
+  function parseLeftBadgeTocCards(rawItems, pw, ph, numPages) {
+    if (!Array.isArray(rawItems) || !rawItems.length || numPages < 2) return [];
+    const entries = [];
+
+    // 1. Detect left-column "HAL." + page-number card badges (e.g. CLINED Bagian 01..13 + Bonus cards)
+    const halLabels = rawItems
+      .filter(it => /^hal\.?$/i.test(it.str.trim()) && it.x0 < pw * 0.22 && it.top / ph >= 0.06 && it.bottom / ph <= 0.94)
+      .sort((a, b) => a.top - b.top);
+
+    const usedItems = new Set();
+    const cards = [];
+    for (let i = 0; i < halLabels.length; i++) {
+      const hal = halLabels[i];
+      const nextHalTop = i + 1 < halLabels.length ? halLabels[i + 1].top - 2 : ph * 0.94;
+      const halMidX = (hal.x0 + hal.x1) / 2;
+      // Find standalone integer directly beneath the "HAL." label
+      const numCand = rawItems
+        .filter(it => {
+          if (it === hal || usedItems.has(it)) return false;
+          const s = it.str.trim();
+          if (!/^\d{1,4}$/.test(s)) return false;
+          const n = parseInt(s, 10);
+          if (n < 1 || n > numPages) return false;
+          const midX = (it.x0 + it.x1) / 2;
+          return Math.abs(midX - halMidX) <= Math.max(24, pw * 0.045)
+            && it.top >= hal.top - 1
+            && it.top <= Math.min(nextHalTop, hal.bottom + Math.max(22, hal.fontH * 3.2));
+        })
+        .sort((a, b) => a.top - b.top)[0];
+      if (!numCand) continue;
+      usedItems.add(hal);
+      usedItems.add(numCand);
+
+      const bandTop = hal.top - Math.max(6, hal.fontH * 0.9);
+      const bandBot = Math.min(nextHalTop, numCand.bottom + Math.max(8, numCand.fontH * 0.75));
+      const badgeRight = Math.max(hal.x1, numCand.x1);
+      const rightItems = rawItems.filter(it =>
+        !usedItems.has(it)
+        && it.x0 >= badgeRight - 2
+        && it.top >= bandTop
+        && it.bottom <= bandBot
+      );
+      if (!rightItems.length) continue;
+
+      const subLines = groupRawItemsToLines(rightItems, pw, ph).lines;
+      if (!subLines.length) continue;
+      // Pick the primary heading line (largest fontH, excluding trailing "48 Hal" count badges)
+      const titleLine = [...subLines]
+        .filter(ln => !/^\d+\s*hal\.?$/i.test(ln.text.trim()))
+        .sort((a, b) => (b.fontH - a.fontH) || (a.top - b.top))[0];
+      if (!titleLine) continue;
+      const title = cleanTocTitle(titleLine.text.replace(/\s+\d+\s*hal\.?$/i, ''));
+      if (title.length < 3 || !/[a-zA-Z]{2,}/.test(title)) continue;
+
+      const cardLeft = Math.min(hal.x0, numCand.x0) - 6;
+      const cardRight = Math.max(...rightItems.map(it => it.x1)) + 6;
+      const cardTop = Math.min(hal.top, ...rightItems.map(it => it.top)) - 3;
+      const cardBot = Math.max(numCand.bottom, ...rightItems.map(it => it.bottom)) + 3;
+      cards.push({
+        title,
+        printedPage: parseInt(numCand.str.trim(), 10),
+        leftPct: Math.max(0, (cardLeft / pw) * 100),
+        topPct: Math.max(0, (cardTop / ph) * 100),
+        widthPct: Math.max(10, Math.min(100, (cardRight / pw) * 100) - Math.max(0, (cardLeft / pw) * 100)),
+        heightPct: Math.max(1.2, Math.min(100, (cardBot / ph) * 100) - Math.max(0, (cardTop / ph) * 100)),
+        x0: cardLeft,
+        x1: cardRight,
+        top: cardTop,
+        bottom: cardBot,
+        fontH: titleLine.fontH,
+        hasLeader: true,
+        searchOnly: false
+      });
+    }
+
+    if (cards.length < 3) return [];
+
+    // 2. Also detect inline top-bar pills like "Preface & Copyright Hal. 2 | Kamus Singkatan (A-Z) Hal. 3-4"
+    const firstCardTop = cards[0].top;
+    const topBandItems = rawItems.filter(it =>
+      !usedItems.has(it)
+      && it.top / ph >= 0.05
+      && it.bottom <= firstCardTop + 2
+    );
+    const topLines = groupRawItemsToLines(topBandItems, pw, ph).lines;
+    for (const ln of topLines) {
+      if (!/\bhal\.?\s*\d{1,4}/i.test(ln.text)) continue;
+      // Split line items into chunks ending at each "Hal. N" pill
+      let chunk = [];
+      for (const it of ln.items) {
+        chunk.push(it);
+        const joined = chunk.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim();
+        const pm = joined.match(/^(.+?)\s+(?:hal\.?|hlm\.?)\s*(\d{1,4})(?:\s*[-–—]\s*\d{1,4})?$/i);
+        if (pm) {
+          const pNum = parseInt(pm[2], 10);
+          const lbl = cleanTocTitle(pm[1]);
+          if (pNum >= 1 && pNum <= numPages && lbl.length >= 3 && /[a-zA-Z]{2,}/.test(lbl)) {
+            const x0 = Math.min(...chunk.map(x => x.x0)) - 3;
+            const x1 = Math.max(...chunk.map(x => x.x1)) + 3;
+            const y0 = Math.min(...chunk.map(x => x.top)) - 2;
+            const y1 = Math.max(...chunk.map(x => x.bottom)) + 2;
+            entries.push({
+              title: lbl,
+              printedPage: pNum,
+              leftPct: Math.max(0, (x0 / pw) * 100),
+              topPct: Math.max(0, (y0 / ph) * 100),
+              widthPct: Math.max(5, Math.min(100, (x1 / pw) * 100) - Math.max(0, (x0 / pw) * 100)),
+              heightPct: Math.max(1.0, Math.min(100, (y1 / ph) * 100) - Math.max(0, (y0 / ph) * 100)),
+              x0, x1, top: y0, bottom: y1,
+              fontH: ln.fontH,
+              hasLeader: true,
+              searchOnly: false
+            });
+          }
+          chunk = [];
+        }
+      }
+    }
+
+    entries.push(...cards);
+    clampHotspotsNoOverlap(entries);
+    for (const e of entries) e.level = 0;
+    return entries;
+  }
+
   function parseTocFromTextItems(tcItems, vp1, utilTransform, numPages, { isContinuation = false } = {}) {
     const { rawItems, pw, ph } = extractRawTextItems(tcItems, vp1, utilTransform);
     if (!rawItems.length || numPages < 2) return { entries: [], lines: [], pw, ph, hasHeading: false };
@@ -1320,6 +1445,14 @@
       }
       if (allEntries.length >= 4) {
         return { entries: allEntries, lines: fullGrouped.lines, pw, ph, hasHeading: true };
+      }
+    }
+
+    // Detect left-badge card Daftar Isi layouts ("HAL. N" on the left of each section card)
+    if (hasHeading) {
+      const cardEntries = parseLeftBadgeTocCards(rawItems, pw, ph, numPages);
+      if (cardEntries.length >= 3) {
+        return { entries: cardEntries, lines: fullGrouped.lines, pw, ph, hasHeading: true };
       }
     }
 
@@ -1731,6 +1864,9 @@
     let tocTab = 'outline';
     let jumpBackTimer = null;
     let jumpBackPage = 0;
+    let jumpGen = 0;
+    let jumpLockUntil = 0;
+    let lastJumpAt = 0;
     let searchTimer = null;
     let searchGen = 0;
     let searchMatches = [];
@@ -1932,7 +2068,8 @@
     stageEl.addEventListener('click', e => {
       if (panMoved > 6) { panMoved = 0; return; }
       panMoved = 0;
-      if (e.target.closest('button, a, input, select, textarea, .tb-preview-end-cta')) return;
+      if (performance.now() - lastJumpAt < 380) return;
+      if (e.target.closest('button, a, input, select, textarea, .tb-link-layer, .tb-preview-end-cta')) return;
       setChromeHidden(!layer.classList.contains('chrome-hidden'));
     });
 
@@ -2108,16 +2245,20 @@
             renderPageLinks(num, page, vp1, myGen);
             evictFarPages();
           } catch (err) {
-            activeRenderTask = null;
-            activeRenderPage = 0;
+            if (myGen === renderGen) {
+              activeRenderTask = null;
+              activeRenderPage = 0;
+            }
             if (err?.name !== 'RenderingCancelledException' && !destroyed && myGen === renderGen) {
               slot.innerHTML = `<div class="tb-page-ph">Gagal memuat halaman ${num}</div>`;
             }
           }
         }
       } finally {
-        queueRunning = false;
-        if (queuedSet.size && !destroyed) processRenderQueue();
+        if (myGen === renderGen) {
+          queueRunning = false;
+          if (queuedSet.size && !destroyed) processRenderQueue();
+        }
       }
     }
 
@@ -2127,6 +2268,7 @@
       const st = stageEl.scrollTop;
       const delta = st - lastScrollTop;
       lastScrollTop = st;
+      if (performance.now() < jumpLockUntil) return;
       if (st < 40) {
         setChromeHidden(false);
       } else if (delta > 16 && st > 72) {
@@ -2168,7 +2310,9 @@
 
     function scrollToPage(n, smooth = true) {
       if (!pdfDoc || !slots.length) return;
+      const prevPage = curPage;
       const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(n) || 1)));
+      const useSmooth = smooth && Math.abs(target - prevPage) <= 2;
       curPage = target;
       pageIn.value = String(target);
       updateBookmarkUi();
@@ -2176,7 +2320,11 @@
       const slot = slots[target - 1];
       if (slot) {
         const destTop = target === 1 ? 0 : Math.max(0, slot.offsetTop - 60);
-        stageEl.scrollTo({ top: destTop, behavior: smooth ? 'smooth' : 'auto' });
+        if (!useSmooth) {
+          jumpLockUntil = performance.now() + 420;
+          lastJumpAt = performance.now();
+        }
+        stageEl.scrollTo({ top: destTop, behavior: useSmooth ? 'smooth' : 'auto' });
         lastScrollTop = destTop;
         if (target === 1) setChromeHidden(false);
         flashPagePill();
@@ -2265,6 +2413,9 @@
       if (!pdfDoc || !slots.length || destroyed) return;
       const target = Math.max(1, Math.min(pdfDoc.numPages, Math.trunc(Number(pageNum) || 1)));
       const originPage = curPage;
+      const myJump = ++jumpGen;
+      jumpLockUntil = performance.now() + 460;
+      lastJumpAt = performance.now();
 
       let resolvedTopPct = topPct;
       if (resolvedTopPct === null && pdfTop !== null) {
@@ -2284,8 +2435,16 @@
       updateBookmarkUi();
       schedulePageSave(target, true);
 
-      // Immediately cancel any offscreen render and drop stale queued pages so target renders first
-      cancelOffscreenRender();
+      // Immediately preempt any slow offscreen fetch/render so target page begins loading in 0ms
+      if (!renderedPages.has(target)) {
+        renderGen++;
+        try { activeRenderTask?.cancel(); } catch {}
+        activeRenderTask = null;
+        activeRenderPage = 0;
+        queueRunning = false;
+      } else {
+        cancelOffscreenRender();
+      }
       for (const p of [...queuedSet]) {
         if (Math.abs(p - target) > 2) queuedSet.delete(p);
       }
@@ -2299,7 +2458,21 @@
         const scrollOpts = { top: destTop, behavior: 'auto' };
         if (zoomMode === 'fit') scrollOpts.left = 0;
         stageEl.scrollTo(scrollOpts);
+        stageEl.scrollTop = destTop;
         lastScrollTop = destTop;
+        // Guard against iOS/mobile residual momentum dragging scroll back to the old TOC page
+        requestAnimationFrame(() => {
+          if (destroyed || myJump !== jumpGen) return;
+          const curSlot = slots[target - 1];
+          if (!curSlot) return;
+          const checkTop = (target === 1 && resolvedTopPct === null)
+            ? 0
+            : Math.max(0, curSlot.offsetTop + (resolvedTopPct !== null ? (resolvedTopPct / 100) * curSlot.offsetHeight : 0) - 62);
+          if (Math.abs(stageEl.scrollTop - checkTop) > 40) {
+            stageEl.scrollTop = checkTop;
+            lastScrollTop = checkTop;
+          }
+        });
         if (target === 1) setChromeHidden(false);
         flashPagePill();
         if (tocOpen) highlightActiveTocItem();
@@ -2342,6 +2515,11 @@
     function computeMinTocOffset(entry) {
       const maxTocPage = Math.max(entry?.tocPage || 1, ...tocPageNumbers, 1);
       const allParsed = [...parsedTocByPage.values()].flat().filter(e => e.printedPage != null);
+      if (allParsed.length >= 4) {
+        // If most entries already refer to pages beyond the TOC itself, front-matter links (e.g. Preface Hal. 2) use exact PDF numbering (offset = 0)
+        const afterTocCount = allParsed.filter(e => e.printedPage > maxTocPage).length;
+        if (afterTocCount / allParsed.length >= 0.7) return 0;
+      }
       const minPrinted = allParsed.length
         ? Math.min(...allParsed.map(e => e.printedPage))
         : (entry?.printedPage ?? 1);
@@ -2449,19 +2627,21 @@
       if (entry.resolvedPage && entry.resolvedPage >= 1 && entry.resolvedPage <= pdfDoc.numPages) {
         return { pageNum: entry.resolvedPage, topPct: null };
       }
+      const myJump = ++jumpGen;
       const maxTocPage = Math.max(entry.tocPage || 1, ...tocPageNumbers, 1);
       const startPage = Math.min(pdfDoc.numPages, maxTocPage + 1);
       let bestPage = 0;
       let bestScore = 0;
       let bestEntry = null;
       const slowToastTimer = setTimeout(() => {
-        if (!destroyed) toast('Mencari posisi materi…');
+        if (!destroyed && myJump === jumpGen) toast('Mencari posisi materi…');
       }, 280);
       try {
         for (let p = startPage; p <= pdfDoc.numPages; p++) {
-          if (destroyed) return null;
+          if (destroyed || myJump !== jumpGen) return null;
           try {
             const pageEntry = await getPageTextIndex(p);
+            if (destroyed || myJump !== jumpGen) return null;
             const sc = scoreTextMatchForHeading(pageEntry, entry.title, null);
             if (sc > bestScore) {
               bestScore = sc;
@@ -2476,6 +2656,7 @@
         clearTimeout(slowToastTimer);
       }
 
+      if (myJump !== jumpGen) return null;
       if (bestPage && bestScore >= 32) {
         entry.resolvedPage = bestPage;
         if (tocSource !== 'outline') {
@@ -2692,11 +2873,23 @@
                 });
               }
               parsedTocByPage.set(pageNum, tocEntries);
+              // Self-calibrate offset in 0ms from this TOC page's own printed footer/header badge (0 extra fetches!)
+              if (detectedPageOffset === null) {
+                const { rawItems, ph } = extractRawTextItems(tc.items, vp1, pdfjsLibRef?.Util?.transform);
+                const selfEntry = {
+                  ph,
+                  items: rawItems.map(it => ({ str: it.str, tx: it.x0, ty: it.bottom, fontH: it.fontH }))
+                };
+                const printedSelf = extractPrintedPageNumber(selfEntry, pdfDoc.numPages);
+                if (printedSelf != null && Math.abs(pageNum - printedSelf) <= 12) {
+                  applyOffsetToParsedToc(pageNum - printedSelf);
+                }
+              }
               if (tocSource !== 'outline') {
                 syncParsedTocItems();
                 if (tocOpen) renderTocDrawer();
               }
-              // Pre-calibrate page offset silently in background (1 lightweight probe, never blocks taps!)
+              // Pre-calibrate page offset silently in background only if self-calibration couldn't determine it
               if (detectedPageOffset === null) {
                 setTimeout(() => preCalibrateTocOffset(), 80);
               }
@@ -2797,11 +2990,12 @@
       tocScanning = true;
       if (tocOpen) renderTocDrawer();
       try {
+        const myJumpAtStart = jumpGen;
         const maxScan = Math.min(12, pdfDoc.numPages);
         let foundAny = false;
         let missAfterFound = 0;
         for (let p = 1; p <= maxScan; p++) {
-          if (destroyed || tocSource === 'outline') break;
+          if (destroyed || tocSource === 'outline' || jumpGen !== myJumpAtStart) break;
           if (!pageLinksCache.has(p)) {
             try {
               const pg = await getCachedPage(p);

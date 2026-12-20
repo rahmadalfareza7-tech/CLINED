@@ -1885,6 +1885,7 @@
 .tb-pdf-link.tb-toc-hotspot {
   position: absolute;
   pointer-events: auto;
+  touch-action: manipulation;
   display: block;
   padding: 0;
   margin: 0;
