@@ -309,6 +309,7 @@
   }
 
   function getItemUnlockHint(item) {
+    if (item.adminOnly) return 'Hanya bisa dipakai Admin';
     if (item.exclusive) return 'Eksklusif Admin';
     const parts = [];
     if (item.reqXp > 0) parts.push(`${item.reqXp.toLocaleString('id-ID')} XP`);
@@ -378,7 +379,9 @@
     const sel = selectedId === skin.id;
     const itemKey = `skin:${skin.id}`;
     const badge = skin.adminOnly
-      ? '<span class="char-item-badge is-exclusive">👑 Khusus Admin</span>'
+      ? (unlocked
+          ? '<span class="char-item-badge is-exclusive">👑 Khusus Admin ✓</span>'
+          : '<span class="char-item-badge is-exclusive">🔒 Khusus Admin</span>')
       : (skin.free
           ? '<span class="char-item-badge is-free">Gratis</span>'
           : (unlocked
@@ -416,8 +419,8 @@
     const curXp = Math.max(state.xp, lp.xp);
     const curStreak = Math.max(state.streak, lp.streak);
 
-    const visibleRoster = state.isAdmin ? [...ROSTER, ADMIN_CHAR_GROUP] : ROSTER;
-    const activeChar = (!state.isAdmin && chObj.adminOnly) ? ROSTER[0] : chObj;
+    const visibleRoster = [...ROSTER, ADMIN_CHAR_GROUP];
+    const activeChar = chObj;
 
     const tabs = [
       { id: 'skins',    label: activeChar.adminOnly ? `👑 Eksklusif Admin (${activeChar.skins.length})` : `👕 Kostum ${activeChar.name} (${activeChar.skins.length})` },
@@ -427,14 +430,14 @@
     ];
 
     const rosterStripHtml = `
-      <div class="char-roster-strip${state.isAdmin ? ' has-admin' : ''}" role="radiogroup" aria-label="Pilih karakter">
+      <div class="char-roster-strip has-admin" role="radiogroup" aria-label="Pilih karakter">
         ${visibleRoster.map(c => {
           const active = c.id === activeChar.id;
           const unlockedForChar = c.skins.filter(s => isItemUnlocked('skin', s)).length;
           return `<button type="button" class="char-roster-pill${c.adminOnly ? ' is-admin-pill' : ''}${active ? ' is-active' : ''}" data-char-select="${c.id}" aria-pressed="${active}">
             <span class="char-roster-avi"><img src="${c.defaultImage}" alt="${escHtml(c.name)}" draggable="false"></span>
             <span class="char-roster-meta">
-              <b>${c.adminOnly ? '👑 Admin' : escHtml(c.name)}</b>
+              <b>${c.adminOnly ? (state.isAdmin ? '👑 Admin' : '🔒 Admin') : escHtml(c.name)}</b>
               <small>${c.adminOnly ? `${c.skins.length} VIP` : `${unlockedForChar}/${c.skins.length}`}</small>
             </span>
           </button>`;
@@ -443,9 +446,9 @@
 
     let tabBody = '';
     if (state.activeTab === 'skins') {
-      if (activeChar.adminOnly && state.isAdmin) {
+      if (activeChar.adminOnly) {
         tabBody = `
-          <div class="char-section-lbl">👑 Karakter Eksklusif Admin (${activeChar.skins.length}) — Hanya Bisa Diakses Admin</div>
+          <div class="char-section-lbl">${state.isAdmin ? '👑' : '🔒'} Karakter Eksklusif Admin (${activeChar.skins.length}) — Hanya Bisa Diakses Admin</div>
           <div class="char-option-grid">
             ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
           </div>`;
@@ -527,7 +530,9 @@
 
     const footNote = allDraftUnlocked
       ? 'Siap dipasang & otomatis tersinkron ke semua perangkat.'
-      : 'Pratinjau memakai item terkunci — klik Beli dengan Diamond atau capai target XP/Streak untuk memasang.';
+      : (skinObj.adminOnly
+          ? '🔒 Karakter ini eksklusif khusus Admin — terkunci dan tidak dapat dibeli atau dipasang.'
+          : 'Pratinjau memakai item terkunci — klik Beli dengan Diamond atau capai target XP/Streak untuk memasang.');
 
     modalLayer.innerHTML = `
       <div class="char-studio-modal" role="dialog" aria-modal="true" aria-labelledby="charStudioTitle">
@@ -710,7 +715,7 @@
     const charEl = e.target.closest('[data-char-select]');
     if (charEl) {
       const ch = CHAR_MAP.get(charEl.dataset.charSelect);
-      if (ch && (!ch.adminOnly || state.isAdmin)) {
+      if (ch) {
         const keepSkin = state.config.character === ch.id ? state.config.skin : ch.defaultSkin;
         state.draft = { ...state.draft, character: ch.id, skin: keepSkin };
         if (state.activeTab === 'admin') state.activeTab = 'skins';
@@ -721,7 +726,7 @@
     const skinEl = e.target.closest('[data-char-skin]');
     if (skinEl) {
       const s = SKIN_MAP.get(skinEl.dataset.charSkin);
-      if (s && (!s.adminOnly || state.isAdmin)) {
+      if (s) {
         state.draft = { ...state.draft, character: s.character, skin: s.id };
         renderStudioContent();
       }
