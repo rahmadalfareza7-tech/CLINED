@@ -2306,10 +2306,18 @@ function renderSmartReview(){
 // Keyboard shortcuts make desktop study sessions faster without changing mobile behavior.
 document.addEventListener("keydown",e=>{
   if(!$('quiz')?.classList.contains('active'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.target?.matches("input,textarea,select"))return;
-  const n=Number(e.key);
-  if(!answered && n>=1 && n<=9 && n<=quiz[pos].opsi.length){e.preventDefault();answer(n-1);return;}
-  if(e.key.toLowerCase()==="b"){e.preventDefault();toggleBookmark(quiz[pos].id);updateFlagUI();return;}
+  const q=quiz[pos];
+  if(!q)return;
+  const optsLen=Array.isArray(q.opsi)?q.opsi.length:0;
+  const numIdx=/^[1-9]$/.test(e.key)?Number(e.key)-1:-1;
+  const letterIdx='abcde'.indexOf(e.key.toLowerCase());
+  const pickIdx=numIdx>=0?numIdx:letterIdx;
+  if(pickIdx>=0 && pickIdx<optsLen && (!answered || quizMode==="exam")){e.preventDefault();answer(pickIdx);return;}
+  if(e.key==="ArrowLeft" && pos>0){e.preventDefault();$("prevBtn")?.click();return;}
+  if(e.key==="ArrowRight" && pos<quiz.length-1 && (answered || quizMode==="exam")){e.preventDefault();$("nextBtn")?.click();return;}
+  if(e.key.toLowerCase()==="b"){e.preventDefault();toggleBookmark(q.id);updateFlagUI();return;}
   if(e.key==="Enter" && answered){e.preventDefault();$("nextBtn").click();}
 });
 

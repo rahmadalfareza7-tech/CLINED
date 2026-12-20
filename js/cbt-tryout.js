@@ -806,6 +806,32 @@
     }
   });
 
+  // Keyboard shortcuts: 1-5 / A-E to pick answer, ArrowLeft/Right to navigate, Enter for next.
+  document.addEventListener('keydown', e => {
+    if (state.mode !== 'exam' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!document.getElementById('cbtTryoutPage')?.classList.contains('active')) return;
+    if (e.target?.matches?.('input,textarea,select')) return;
+    const host = document.getElementById('cbtTryoutHost');
+    if (!host) return;
+    const numIdx = /^[1-5]$/.test(e.key) ? Number(e.key) - 1 : -1;
+    const letterIdx = 'abcde'.indexOf(e.key.toLowerCase());
+    const idx = numIdx >= 0 ? numIdx : letterIdx;
+    if (idx >= 0) {
+      const btn = host.querySelector(`.cbt-opt-btn[data-cbt-opt="${idx}"]`);
+      if (btn) { e.preventDefault(); btn.click(); }
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      const prev = host.querySelector('#cbtPrevBtn');
+      if (prev && !prev.disabled) { e.preventDefault(); prev.click(); }
+      return;
+    }
+    if (e.key === 'ArrowRight' || (e.key === 'Enter' && e.target?.tagName !== 'BUTTON')) {
+      const next = host.querySelector('#cbtNextBtn');
+      if (next && !next.disabled) { e.preventDefault(); next.click(); }
+    }
+  });
+
   window.CLINED_CBT_TRYOUT = {
     open,
     buildExam,

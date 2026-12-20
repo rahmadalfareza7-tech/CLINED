@@ -2208,6 +2208,15 @@
     }
   });
   document.addEventListener('keydown', e => {
+    if (activeView() === 'duelPage' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target?.matches?.('input,textarea,select')) {
+      const numIdx = /^[1-5]$/.test(e.key) ? Number(e.key) - 1 : -1;
+      const letterIdx = 'abcde'.indexOf(e.key.toLowerCase());
+      const idx = numIdx >= 0 ? numIdx : letterIdx;
+      if (idx >= 0) {
+        const opt = $('duelBody')?.querySelector(`[data-soc-opt="${idx}"]`);
+        if (opt && !opt.disabled) { e.preventDefault(); opt.click(); return; }
+      }
+    }
     if (e.key !== 'Enter') return;
     if (e.target.matches?.('[data-soc-user]')) $('hubBody')?.querySelector('[data-soc-add]')?.click();
     if (e.target.matches?.('[data-soc-cinput]')) e.target.closest('.soc-cform')?.querySelector('[data-soc-csend]')?.click();
