@@ -82,4 +82,14 @@ test('UAB River: 4 theme palettes, 0 !important CSS, and all 20 BLOK nodes prese
   assert.equal(divMatches.length, 7, 'All 7 semester dividers must remain intact');
   assert.match(html, /css\/uab-river\.css/);
   assert.match(html, /js\/uab-river\.js/);
+
+  // Anti-regression: .uab-node positions via left: var(--river-x) and is excluded from global button:hover/active transform overrides
+  assert.match(css, /left:\s*var\(--river-x/);
+  const styleCss = readRel('css/style.css');
+  const motionCss = readRel('css/motion.css');
+  assert.match(styleCss, /button:not\(:disabled\):not\(\.uab-node\):active/);
+  assert.match(styleCss, /\.motion-pressed:not\(\.uab-node\)/);
+  assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):active/);
+  assert.match(motionCss, /\.motion-pressed:not\(\.uab-node\)/);
+  assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):hover/);
 });

@@ -543,18 +543,18 @@
     if (!nodes.length) return;
 
     const stageRect = stageEl.getBoundingClientRect();
-    const bm1Icon = nodes[0].querySelector('.uab-node-icon') || nodes[0];
-    const bm1Rect = bm1Icon.getBoundingClientRect();
-    const bm1Y = Math.max(80, (bm1Rect.top - stageRect.top) + bm1Rect.height / 2);
+    // Measure non-transforming .uab-node box so hover/press physics on .uab-node-icon never shifts X
+    const discCenterOffsetY = 10 + cfg.discH / 2;
+    const bm1Rect = nodes[0].getBoundingClientRect();
+    const bm1Y = Math.max(80, (bm1Rect.top - stageRect.top) + discCenterOffsetY);
 
     // Calibrate phase so BM1 sits smoothly in the left-upper river bend
     const phase = TARGET_BM1_THETA - (bm1Y / cfg.wavelength) * 2 * Math.PI;
 
     // 1. Position every .uab-node directly on the river centerline
     for (const node of nodes) {
-      const icon = node.querySelector('.uab-node-icon') || node;
-      const r = icon.getBoundingClientRect();
-      const centerY = (r.top - stageRect.top) + r.height / 2;
+      const r = node.getBoundingClientRect();
+      const centerY = (r.top - stageRect.top) + discCenterOffsetY;
       const offsetX = getRiverOffsetX(centerY, cfg.amplitude, cfg.wavelength, phase);
       node.style.setProperty('--river-x', `${round1(offsetX)}px`);
     }

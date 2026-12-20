@@ -505,6 +505,7 @@ html.uab-river-open main.app {
 /* ── 6. 3D Oval Perspective Block Buttons (Duolingo Water Discs) ────────── */
 #uabPage.uab-river-mode .uab-node {
   position: relative;
+  left: var(--river-x, 0px);
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -520,9 +521,14 @@ html.uab-river-open main.app {
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transform: translate3d(var(--river-x, 0px), 0, 0);
-  will-change: transform;
+  transform: none;
   outline: none;
+}
+
+#uabPage.uab-river-mode .uab-node:hover,
+#uabPage.uab-river-mode .uab-node:active,
+#uabPage.uab-river-mode .uab-node:focus {
+  transform: none;
 }
 
 #uabPage.uab-river-mode .uab-node.locked-node {

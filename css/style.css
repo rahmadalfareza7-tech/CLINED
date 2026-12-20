@@ -350,8 +350,8 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
 .xp-track,.hp-track,.progress,.mission-track{overflow:hidden;border:0;background:rgba(118,118,128,.14);border-radius:999px}
 .xp-track i,.hp-track i,.progress i,.mission-track i{border-radius:inherit}
 button,select,input,textarea{font-family:inherit}
-button:not(.icon-btn):not(.character-open){border-radius:14px;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
-button:not(.icon-btn):not(.character-open):active{transform:scale(.975) translateY(3px)}
+button:not(.icon-btn):not(.character-open):not(.uab-node){border-radius:14px;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+button:not(.icon-btn):not(.character-open):not(.uab-node):active{transform:scale(.975) translateY(3px)}
 .answer,.answer-btn,.option,.choice,.answer-option{min-height:48px;border-radius:16px!important;border:1px solid var(--ios-line)!important;background:rgba(255,255,255,.78)!important;box-shadow:0 2px 8px rgba(0,0,0,.035)!important}
 .answer:active,.answer-btn:active,.option:active,.choice:active,.answer-option:active{background:rgba(0,122,255,.08)!important}
 input,select,textarea{border-radius:13px!important;border:2px solid var(--line)!important;background:var(--card)!important;min-height:42px;box-sizing:border-box!important;color:var(--text)!important;box-shadow:none!important;max-width:100%!important;min-width:0!important;font-size:16px!important}
@@ -666,7 +666,7 @@ button,input,select,textarea{font-family:inherit!important;font-weight:700;font-
 .menu-grid .menu-icon{width:46px!important;height:46px!important;min-width:46px!important;border-radius:14px!important;display:grid!important;place-items:center!important;font-size:24px!important;border:0!important}
 :root.dark .menu-grid .menu-item{background:var(--card)!important}
 button,.choice,.answer,.exam-launch-card,.block-card,.study-tool,.menu-card,.feedback-card,.daily-home-card,.google-drive-section,.character-open,.dashboard-mini-btn,.question-tool-btn,.qnav-btn,.primary,.secondary,.small-btn,.action-btn,.btn-primary,.btn-secondary{transition:transform .09s ease,box-shadow .09s ease,filter .09s ease!important;-webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important}
-button:not(:disabled):active,.choice:not(:disabled):active,.answer:not(:disabled):active,.exam-launch-card:active,.block-card:active,.study-tool:active,.menu-card:active,.feedback-card:active,.daily-home-card:active,.google-drive-section:active,.character-open:active,.dashboard-mini-btn:active,.question-tool-btn:active,.qnav-btn:active,.primary:active,.secondary:active,.small-btn:active,.action-btn:active,.btn-primary:active,.btn-secondary:active{transform:translateY(3px)!important;filter:brightness(.96)!important}
+button:not(:disabled):not(.uab-node):active,.choice:not(:disabled):active,.answer:not(:disabled):active,.exam-launch-card:active,.block-card:active,.study-tool:active,.menu-card:active,.feedback-card:active,.daily-home-card:active,.google-drive-section:active,.character-open:active,.dashboard-mini-btn:active,.question-tool-btn:active,.qnav-btn:active,.primary:active,.secondary:active,.small-btn:active,.action-btn:active,.btn-primary:active,.btn-secondary:active{transform:translateY(3px)!important;filter:brightness(.96)!important}
 .primary,.btn-primary,.action-btn,.exam-launch-card,.block-card,.study-tool,.menu-card,.feedback-card,.daily-home-card,.google-drive-section,.secondary,.btn-secondary,.small-btn,.choice,.answer,.qnav-btn,.question-tool-btn,.dashboard-mini-btn{box-shadow:0 4px 0 rgba(0,0,0,.22)!important}
 .primary:active,.btn-primary:active,.action-btn:active,.exam-launch-card:active,.block-card:active,.study-tool:active,.menu-card:active,.feedback-card:active,.daily-home-card:active,.google-drive-section:active,.secondary:active,.btn-secondary:active,.small-btn:active,.choice:active,.answer:active,.qnav-btn:active,.question-tool-btn:active,.dashboard-mini-btn:active{box-shadow:0 1px 0 rgba(0,0,0,.22)!important}
 body.quiz-context #floatingDashboardNav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -970,7 +970,7 @@ html,body,#app,.app,main,.view{max-width:100%;overflow-x:clip}
 .account-modal-switch{width:100%;margin-top:10px;border:0;background:transparent;color:#149bd1;font-weight:900;padding:10px;cursor:pointer}
 button,.card,.exam-launch-card,.block-card,.menu-item,.answer,.choice,.duo-banner,.duo-unit-card,.duo-node,.floating-nav-item,.icon-btn,.materi-button,.back-link,.primary,.secondary,.feedback-card{-webkit-tap-highlight-color:transparent;transform:translateZ(0);will-change:transform}
 button:not(:disabled),a,.google-drive-section,[role="button"]{transition:transform var(--motion-fast) var(--motion-smooth),filter var(--motion-fast) var(--motion-smooth),box-shadow var(--motion-fast) var(--motion-smooth),background-color var(--motion-ui) var(--motion-smooth),border-color var(--motion-ui) var(--motion-smooth)}
-button:not(:disabled):active,.google-drive-section:active,[role="button"]:active{transform:translateY(2px) scale(.985);filter:saturate(1.03)}
+button:not(:disabled):not(.uab-node):active,.google-drive-section:active,[role="button"]:active{transform:translateY(2px) scale(.985);filter:saturate(1.03)}
 .exam-launch-card,.block-card,.menu-item,.feedback-card,.duo-unit-card,.google-drive-section,.daily-home-card{transition:transform 280ms var(--motion-smooth),box-shadow 280ms var(--motion-smooth),border-color 220ms var(--motion-smooth),background-color 220ms var(--motion-smooth)}
 .exam-launch-card:hover,.block-card:hover,.menu-item:hover,.feedback-card:hover,.duo-unit-card:hover,.google-drive-section:hover{transform:translateY(-3px)}
 .view.motion-enter{animation:clinedPremiumDashboard 360ms var(--motion-premium) both!important;transform-origin:50% 18%;will-change:transform,filter;backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:paint}
@@ -1062,7 +1062,7 @@ h1,h2,h3,h4,h5,h6,.hero h2,.section-title,.question,.brand h1,.primary,.secondar
 .smart-review-row b{font-size:12px;line-height:1.38}
 .smart-review-row small{margin-top:4px;color:var(--muted);font-size:9px;line-height:1.3}
 .smart-review-row>span{min-width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,59,48,.10);color:#d62f27;font-size:10px;font-weight:900}
-.motion-pressed{transform:scale(.985)!important;transition:transform 90ms var(--motion-spring)!important}
+.motion-pressed:not(.uab-node){transform:scale(.985)!important;transition:transform 90ms var(--motion-spring)!important}
 .dashboard-hero p{display:none!important}
 .exam-launch-card>span:nth-child(2){min-width:0;display:flex;align-items:center}
 .home-clinical-dashboard p,.dashboard-preview-head p{display:none!important}

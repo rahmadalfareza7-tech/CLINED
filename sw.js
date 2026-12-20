@@ -1,4 +1,4 @@
-const SW_VERSION = 'v305-uab-river-landscape';
+const SW_VERSION = 'v306-uab-river-click-fix';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

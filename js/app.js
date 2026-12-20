@@ -496,7 +496,7 @@ function setProgress(element, percent){
 // Tiny tactile motion on important controls; never interferes with click handling.
 document.addEventListener("pointerdown",(e)=>{
   const el=e.target.closest("button,.answer,.choice,.exam-launch-card,.block-card,.menu-item,.feedback-card,.materi-button");
-  if(!el || el.disabled) return;
+  if(!el || el.disabled || el.classList.contains("uab-node")) return;
   el.classList.add("motion-pressed");
   window.setTimeout(()=>el.classList.remove("motion-pressed"),180);
 },{passive:true});

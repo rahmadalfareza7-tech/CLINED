@@ -38,8 +38,8 @@
 
 :where(button,.answer,.choice,.bank-choice,.menu-item,.study-tool,.exam-launch-card,
 .feedback-card,.materi-button,.material-block-card,.dashboard-mini-btn,.floating-nav-item,
-.account-security-btn,.account-action,.back,.back-link,.bookmark,.qnav-btn):not([disabled]):active,
-.motion-pressed{
+.account-security-btn,.account-action,.back,.back-link,.bookmark,.qnav-btn):not([disabled]):not(.uab-node):active,
+.motion-pressed:not(.uab-node){
   transform:translateY(1px) scale(.985)!important;
   transition-duration:120ms!important;
 }
@@ -51,7 +51,7 @@
     transform:translateY(-2px);
   }
   :where(button,.menu-item,.floating-nav-item,.account-security-btn,.account-action,.bookmark,
-  .back,.back-link,.dashboard-mini-btn):not([disabled]):hover{
+  .back,.back-link,.dashboard-mini-btn):not([disabled]):not(.uab-node):hover{
     transform:translateY(-1px);
   }
   :where(.card,.nested-card,.menu-card,.dashboard-card,.achievement-card,.account-auth-card):hover{
