@@ -50,15 +50,7 @@
 /* Tombol tutup/kembali berlatar putih */
 :root.dark .ui-arrow.ui-arrow-back,
 :root.dark .account-modal-close.ui-arrow{background:var(--p-surface)!important;color:#7be07b!important;border-color:var(--p-line)!important;box-shadow:0 3px 0 var(--p-line-d)!important}
-/* Halaman UAB */
-:root.dark .uab-duo-mascot,
-:root.dark .uab-duo-tip{background:var(--p-card)!important;color:var(--p-text)!important;border-color:var(--p-line)!important}
-:root.dark .uab-duo-tip small,:root.dark .uab-duo-tip span{color:var(--p-muted)!important}
-:root.dark .semester-divider span{background:var(--p-card)!important;color:var(--p-muted)!important;border-color:var(--p-line)!important;box-shadow:0 3px 0 var(--p-line-d)!important}
-:root.dark .uab-node b{color:var(--p-text)!important}
-:root.dark .uab-node.locked-node b{color:var(--p-muted)!important}
-:root.dark .uab-node-icon{background:var(--p-surface)!important;border-color:var(--p-line)!important;box-shadow:0 5px 0 var(--p-line-d)!important}
-:root.dark .uab-node.active-node .uab-node-icon{background:#1c3a26!important;border-color:#58cc02!important;box-shadow:0 5px 0 #46a302!important}
+/* Halaman UAB: dikendalikan penuh oleh css/uab-river.css */
 /* Kontras teks rendah */
 :root.dark .study-kicker,:root.dark .flash-label{color:var(--p-purple)!important}
 :root.dark .timer-mode-choice{background:var(--p-surface)!important;color:var(--p-text)!important;border-color:var(--p-line)!important}
@@ -135,19 +127,6 @@
   #adminContentWorkspace .acm-grid{grid-template-columns:1fr 1fr}
 }
 
-/* Halaman UAB (mode gelap): selektor memakai #uabPage agar menang dari aturan lama yang ber-ID */
-:root.dark #uabPage .semester-divider span,
-:root.dark #uabPage .uab-duo-stats span{background:var(--p-card)!important;color:var(--p-muted)!important;border-color:var(--p-line)!important;box-shadow:0 3px 0 var(--p-line-d)!important}
-:root.dark #uabPage .uab-duo-stats span b,:root.dark #uabPage .uab-duo-stats span{color:var(--p-text)!important}
-:root.dark #uabPage .uab-node-icon{background:var(--p-surface)!important;border-color:var(--p-line)!important;box-shadow:0 5px 0 var(--p-line-d)!important}
-:root.dark #uabPage .uab-node.active-node .uab-node-icon{background:#1c3a26!important;border-color:#58cc02!important;box-shadow:0 5px 0 #46a302!important}
-:root.dark #uabPage .uab-node b{color:var(--p-text)!important}
-:root.dark #uabPage .uab-node.locked-node b{color:var(--p-muted)!important}
-:root.dark #uabPage .uab-duo-mascot,:root.dark #uabPage .uab-duo-tip{background:var(--p-card)!important;color:var(--p-text)!important;border-color:var(--p-line)!important}
 /* Kartu unit di beranda: putih di atas biru muda kontrasnya rendah di kedua mode */
 .duo-unit-card{background-color:#1899d6!important;color:#fff!important}
 .duo-unit-card .duo-unit-label,.duo-unit-card b,.duo-unit-card small,.duo-unit-card span:not(.ui-arrow){color:#fff!important}
-:root.dark #uabPage #uabBlockList .uab-node .uab-node-icon,
-:root.dark #uabBlockList .uab-node .uab-node-icon{background:var(--p-surface)!important;border-color:var(--p-line)!important;box-shadow:0 5px 0 var(--p-line-d)!important}
-:root.dark #uabPage #uabBlockList .uab-node.active-node .uab-node-icon,
-:root.dark #uabBlockList .uab-node.active-node .uab-node-icon{background:#1c3a26!important;border-color:#58cc02!important;box-shadow:0 5px 0 #46a302!important}

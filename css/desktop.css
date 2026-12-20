@@ -1,7 +1,7 @@
 /* CLINED — Tata letak desktop PC (≥1100px). Semua aturan di dalam media query ini; tampilan HP/tablet tidak berubah. */
 @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
   :root { --clined-content: 100%; }
-  html body main.app { width: min(100%, 1180px) !important; max-width: 1180px !important; padding-left: 32px !important; padding-right: 32px !important; }
+  html:not(.uab-river-open) body main.app { width: min(100%, 1180px) !important; max-width: 1180px !important; padding-left: 32px !important; padding-right: 32px !important; }
   html body .header { padding-top: 14px !important; }
 
   /* BERANDA: dua kolom (alur kolom mengikuti urutan), peta belajar & statistik atas selebar penuh */
@@ -15,7 +15,7 @@
   html body #home .duo-reward-item { min-height: 76px; }
 
   /* Halaman satu kolom: lebar baca nyaman, di tengah (halaman lebar dikecualikan di bawah) */
-  html body .view { width: min(100%, 860px) !important; }
+  html body .view:not(#uabPage) { width: min(100%, 860px) !important; }
   html body #quiz, html body #review { width: min(100%, 820px) !important; }
   html body #result { width: min(100%, 700px) !important; }
   html body #home, html body #clinicalDashboard, html body #wrong, html body #smartReview, html body #glossaryPage, html body #studyPlusPage,

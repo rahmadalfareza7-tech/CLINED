@@ -167,7 +167,7 @@ b, strong, .stat b, .cd-kpi b, .ins-kpi b, .us-kpis b, .ia-kpi b, .ap-stats b,
 }
 
 /* ───────── 2. App Top Header (Fixes 5-icon wrap bug!) ───────── */
-html body .header {
+html:not(.uab-river-open) body .header {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -231,7 +231,7 @@ html body .header .icon-btn:active {
 }
 
 @media (max-width: 400px) {
-  html body .header { gap: 4px !important; }
+  html:not(.uab-river-open) body .header { gap: 4px !important; }
   html body .header .brand .logo.logo-image { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; }
   html body .header .icon-btn {
     flex: 0 0 33px !important;

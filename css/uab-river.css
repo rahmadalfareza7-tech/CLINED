@@ -1,0 +1,781 @@
+/* ============================================================================
+   CLINED · BLOK Page 2D Flat-Vector River Landscape (Duolingo Style)
+   4 Themes (Siang, Malam, Salju, Musim Gugur) + 3D Oval Perspective Block Nodes
+   Responsive 3-Tier (Mobile <640px, iPad 640–1023px, Desktop >=1024px)
+   Clean modern CSS without priority overrides.
+   ============================================================================ */
+
+/* ── 1. Theme Tokens (100% Pure Flat Hex Palette) ───────────────────────── */
+#uabPage.uab-river-mode {
+  --rv-hill-1: #8CE052;
+  --rv-hill-2: #7AD445;
+  --rv-hill-3: #68C238;
+  --rv-water: #54C6F2;
+  --rv-bank: #F5E6B8;
+  --rv-bank-edge: #68C238;
+  --rv-ripple: #B8ECFF;
+  --rv-tree-1: #35A854;
+  --rv-tree-2: #58C443;
+  --rv-tree-shade: #288941;
+  --rv-trunk: #8B5A2B;
+  --rv-bush-fg: #2E8F43;
+  --rv-bush-fg-light: #44B453;
+  --rv-hut-wall: #C98A4B;
+  --rv-hut-wall-dark: #A56A33;
+  --rv-hut-roof: #F7C648;
+  --rv-hut-roof-shade: #DCA429;
+  --rv-hut-window: #6E431E;
+  --rv-hut-door: #6E431E;
+  --rv-rock-1: #C5D0D8;
+  --rv-rock-2: #9BAAB5;
+  --rv-lily: #6CC24A;
+  --rv-lily-shade: #519F34;
+  --rv-flower: #F48FB1;
+  --rv-flower-core: #FDE047;
+  --rv-reed: #519F34;
+  --rv-cattail: #7C4A21;
+  --rv-grass: #52AC2D;
+  --rv-sheep-wool: #FFFFFF;
+  --rv-sheep-shade: #E2E8F0;
+  --rv-sheep-face: #374151;
+  --rv-scarf: #EF4444;
+  --rv-ground-shadow: rgba(20, 62, 24, 0.14);
+  --rv-divider-line: rgba(255, 255, 255, 0.72);
+  --rv-disc-rim: #CBD5E1;
+  --rv-disc-ring: rgba(226, 232, 240, 0.9);
+  --rv-node-ripple: rgba(255, 255, 255, 0.56);
+  --rv-pill-bg: #FFFFFF;
+  --rv-pill-ink: #1E293B;
+  --rv-hud-bg: rgba(255, 255, 255, 0.92);
+  --rv-hud-border: rgba(15, 23, 42, 0.1);
+  --rv-hud-ink: #1E293B;
+  --rv-tip-bg: rgba(255, 255, 255, 0.94);
+  --rv-tip-border: rgba(15, 23, 42, 0.12);
+  --rv-tip-ink: #1E293B;
+  --rv-tip-sub: #475569;
+}
+
+#uabPage.uab-river-mode[data-river-theme="night"] {
+  --rv-hill-1: #16424B;
+  --rv-hill-2: #12363E;
+  --rv-hill-3: #0E2B32;
+  --rv-water: #0C2340;
+  --rv-bank: #4F6272;
+  --rv-bank-edge: #0A1F26;
+  --rv-ripple: #67D5F7;
+  --rv-tree-1: #1B5E4A;
+  --rv-tree-2: #15473A;
+  --rv-tree-shade: #0F352B;
+  --rv-trunk: #4A2E1B;
+  --rv-bush-fg: #0F3C34;
+  --rv-bush-fg-light: #195649;
+  --rv-hut-wall: #5C3820;
+  --rv-hut-wall-dark: #432614;
+  --rv-hut-roof: #734222;
+  --rv-hut-roof-shade: #552E16;
+  --rv-hut-window: #FDE047;
+  --rv-hut-door: #341D0F;
+  --rv-rock-1: #536878;
+  --rv-rock-2: #3B4D5B;
+  --rv-lily: #246A63;
+  --rv-lily-shade: #184E48;
+  --rv-flower: #FEF3C7;
+  --rv-flower-core: #FDE047;
+  --rv-reed: #1E5A52;
+  --rv-cattail: #4A2E1B;
+  --rv-grass: #1C555E;
+  --rv-sheep-wool: #F1F5F9;
+  --rv-sheep-shade: #CBD5E1;
+  --rv-sheep-face: #1F2937;
+  --rv-ground-shadow: rgba(5, 16, 24, 0.34);
+  --rv-divider-line: rgba(203, 213, 225, 0.45);
+  --rv-disc-rim: #94A3B8;
+  --rv-disc-ring: rgba(203, 213, 225, 0.85);
+  --rv-node-ripple: rgba(103, 213, 247, 0.42);
+  --rv-hud-bg: rgba(15, 29, 44, 0.88);
+  --rv-hud-border: rgba(148, 163, 184, 0.28);
+  --rv-hud-ink: #F1F5F9;
+  --rv-tip-bg: rgba(15, 29, 44, 0.9);
+  --rv-tip-border: rgba(148, 163, 184, 0.28);
+  --rv-tip-ink: #F8FAFC;
+  --rv-tip-sub: #CBD5E1;
+}
+
+#uabPage.uab-river-mode[data-river-theme="snow"] {
+  --rv-hill-1: #F8FCFF;
+  --rv-hill-2: #E4F2FC;
+  --rv-hill-3: #CBE6F7;
+  --rv-water: #4FC3F7;
+  --rv-bank: #FFFFFF;
+  --rv-bank-edge: #B6D8EE;
+  --rv-ripple: #D4F1FF;
+  --rv-tree-1: #38A169;
+  --rv-tree-2: #68C443;
+  --rv-tree-shade: #27794D;
+  --rv-trunk: #8B5A2B;
+  --rv-bush-fg: #3B8E7A;
+  --rv-bush-fg-light: #5EAFA0;
+  --rv-hut-wall: #C98A4B;
+  --rv-hut-wall-dark: #A56A33;
+  --rv-hut-roof: #FFFFFF;
+  --rv-hut-roof-shade: #DCEEF9;
+  --rv-hut-window: #FDE047;
+  --rv-hut-door: #6E431E;
+  --rv-rock-1: #94A3B8;
+  --rv-rock-2: #64748B;
+  --rv-lily: #7FB3A8;
+  --rv-lily-shade: #5F9EA0;
+  --rv-flower: #F8BBD0;
+  --rv-flower-core: #FDE047;
+  --rv-reed: #5F9EA0;
+  --rv-cattail: #7C4A21;
+  --rv-grass: #9AC6DF;
+  --rv-sheep-wool: #FFFFFF;
+  --rv-sheep-shade: #DCE8F2;
+  --rv-sheep-face: #374151;
+  --rv-scarf: #EF4444;
+  --rv-ground-shadow: rgba(51, 95, 130, 0.14);
+  --rv-divider-line: rgba(148, 163, 184, 0.52);
+  --rv-disc-rim: #CBD5E1;
+  --rv-disc-ring: rgba(226, 232, 240, 0.92);
+  --rv-node-ripple: rgba(255, 255, 255, 0.68);
+  --rv-hud-bg: rgba(255, 255, 255, 0.94);
+  --rv-hud-border: rgba(148, 163, 184, 0.32);
+  --rv-hud-ink: #1E293B;
+  --rv-tip-bg: rgba(255, 255, 255, 0.95);
+  --rv-tip-border: rgba(148, 163, 184, 0.34);
+  --rv-tip-ink: #1E293B;
+  --rv-tip-sub: #475569;
+}
+
+#uabPage.uab-river-mode[data-river-theme="autumn"] {
+  --rv-hill-1: #E8B43C;
+  --rv-hill-2: #DFA532;
+  --rv-hill-3: #D09428;
+  --rv-water: #48A9B8;
+  --rv-bank: #F2DFB6;
+  --rv-bank-edge: #C28620;
+  --rv-ripple: #A5DEE5;
+  --rv-tree-1: #D95D39;
+  --rv-tree-2: #C84B2A;
+  --rv-tree-shade: #9E361C;
+  --rv-trunk: #7C4A21;
+  --rv-bush-fg: #B84224;
+  --rv-bush-fg-light: #D95D39;
+  --rv-hut-wall: #B87D44;
+  --rv-hut-wall-dark: #935E2D;
+  --rv-hut-roof: #E69F2E;
+  --rv-hut-roof-shade: #C5811C;
+  --rv-hut-window: #6E431E;
+  --rv-hut-door: #623917;
+  --rv-rock-1: #9E9689;
+  --rv-rock-2: #7A7368;
+  --rv-lily: #8BA854;
+  --rv-lily-shade: #6E883E;
+  --rv-flower: #F3A683;
+  --rv-flower-core: #FDE047;
+  --rv-reed: #C68B3C;
+  --rv-cattail: #7C4A21;
+  --rv-grass: #B87D20;
+  --rv-sheep-wool: #FFFFFF;
+  --rv-sheep-shade: #E9DFCC;
+  --rv-sheep-face: #374151;
+  --rv-scarf: #EF4444;
+  --rv-ground-shadow: rgba(92, 54, 14, 0.16);
+  --rv-divider-line: rgba(255, 255, 255, 0.68);
+  --rv-disc-rim: #CBD5E1;
+  --rv-disc-ring: rgba(226, 232, 240, 0.9);
+  --rv-node-ripple: rgba(255, 255, 255, 0.54);
+  --rv-hud-bg: rgba(255, 251, 240, 0.92);
+  --rv-hud-border: rgba(146, 86, 20, 0.18);
+  --rv-hud-ink: #1E293B;
+  --rv-tip-bg: rgba(255, 251, 240, 0.95);
+  --rv-tip-border: rgba(146, 86, 20, 0.18);
+  --rv-tip-ink: #1E293B;
+  --rv-tip-sub: #5C4428;
+}
+
+/* Theme-specific SVG layers */
+#uabPage.uab-river-mode .rv-only-snow,
+#uabPage.uab-river-mode .rv-only-night,
+#uabPage.uab-river-mode .rv-only-autumn {
+  display: none;
+}
+#uabPage.uab-river-mode[data-river-theme="snow"] .rv-only-snow { display: inline; }
+#uabPage.uab-river-mode[data-river-theme="night"] .rv-only-night { display: inline; }
+#uabPage.uab-river-mode[data-river-theme="autumn"] .rv-only-autumn { display: inline; }
+
+/* ── 2. Full-Bleed App Shell When BLOK Page Is Active ───────────────────── */
+html.uab-river-open,
+html.uab-river-open body {
+  overflow-x: hidden;
+}
+html.uab-river-open .header {
+  display: none;
+}
+html.uab-river-open main.app {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Main BLOK page container */
+#uabPage.uab-river-mode {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: var(--rv-hill-1);
+  isolation: isolate;
+}
+
+/* ── 3. Scrollable River Stage & Background SVG (z-index: 0) ────────────── */
+.uab-river-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.uab-river-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.uab-river-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ── 4. Top Banner, Compact Nav & 4-Theme Switcher (z-index: 25) ────────── */
+.uab-river-top {
+  position: relative;
+  z-index: 25;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+#uabPage.uab-river-mode .uab-duo-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 20px;
+  background: #1CB0F6;
+  color: #FFFFFF;
+  border: 2px solid #1297D8;
+  border-bottom-width: 5px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  margin: 0;
+  box-sizing: border-box;
+}
+
+#uabPage.uab-river-mode .uab-duo-mascot {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #FFFFFF;
+  font-size: 24px;
+  box-shadow: 0 3px 0 #1084BD;
+}
+
+#uabPage.uab-river-mode .uab-duo-banner > div:not(.uab-duo-mascot) {
+  min-width: 0;
+  flex: 1;
+}
+
+#uabPage.uab-river-mode .uab-duo-banner b {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #FFFFFF;
+}
+
+#uabPage.uab-river-mode .uab-duo-banner span:not(.uab-banner-badge) {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.94);
+  margin-top: 2px;
+}
+
+#uabPage.uab-river-mode .uab-banner-badge {
+  flex: 0 0 auto;
+  background: #FFFFFF;
+  color: #1693D0;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #0F84BE;
+  letter-spacing: 0.02em;
+}
+
+/* Compact control bar directly below banner: Back + 4-Theme Switcher + XP/Gem */
+#uabPage.uab-river-mode .uab-duo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+#uabPage.uab-river-mode .uab-duo-top .back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--rv-hud-bg);
+  color: var(--rv-hud-ink);
+  border: 1.5px solid var(--rv-hud-border);
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#uabPage.uab-river-mode .uab-duo-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#uabPage.uab-river-mode .uab-duo-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--rv-hud-bg);
+  border: 1.5px solid var(--rv-hud-border);
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--rv-hud-ink);
+  white-space: nowrap;
+}
+#uabPage.uab-river-mode .uab-duo-stats span:nth-child(1) b { color: #F59E0B; }
+#uabPage.uab-river-mode .uab-duo-stats span:nth-child(2) b { color: #0EA5E9; }
+
+/* 4-Theme Compact Pill Switcher */
+.uab-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--rv-hud-bg);
+  border: 1.5px solid var(--rv-hud-border);
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+}
+
+.uab-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--rv-hud-ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.uab-theme-btn:hover {
+  background: rgba(148, 163, 184, 0.18);
+}
+.uab-theme-btn.is-active {
+  background: #1CB0F6;
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 #128AC4;
+}
+#uabPage.uab-river-mode[data-river-theme="night"] .uab-theme-btn.is-active {
+  background: #38BDF8;
+  color: #0B192C;
+  box-shadow: 0 2px 0 #0284C7;
+}
+#uabPage.uab-river-mode[data-river-theme="autumn"] .uab-theme-btn.is-active {
+  background: #D95D39;
+  color: #FFFFFF;
+  box-shadow: 0 2px 0 #A63E20;
+}
+
+/* ── 5. Block Path Layer & Semester Dividers (z-index: 10) ──────────────── */
+#uabPage.uab-river-mode .uab-path-viewport {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+
+#uabPage.uab-river-mode .uab-path {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0 calc(8rem + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* Semester Divider: wide crisp hairline + centered white pill */
+#uabPage.uab-river-mode .semester-divider {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(740px, calc(100% - 28px));
+  height: 48px;
+  margin: 6px auto 6px;
+  pointer-events: none;
+}
+
+#uabPage.uab-river-mode .semester-divider::before,
+#uabPage.uab-river-mode .semester-divider::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--rv-divider-line);
+}
+
+#uabPage.uab-river-mode .semester-divider span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--rv-pill-bg);
+  color: var(--rv-pill-ink);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+}
+
+/* ── 6. 3D Oval Perspective Block Buttons (Duolingo Water Discs) ────────── */
+#uabPage.uab-river-mode .uab-node {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 144px;
+  min-height: 112px;
+  padding: 10px 4px 8px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate3d(var(--river-x, 0px), 0, 0);
+  will-change: transform;
+  outline: none;
+}
+
+#uabPage.uab-river-mode .uab-node.locked-node {
+  cursor: pointer;
+}
+
+/* Two subtle water ripple rings behind the base of every 3D oval disc */
+#uabPage.uab-river-mode .uab-node::before,
+#uabPage.uab-river-mode .uab-node::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  box-sizing: border-box;
+}
+
+#uabPage.uab-river-mode .uab-node::before {
+  width: 96px;
+  height: 66px;
+  border: 2px solid var(--rv-node-ripple);
+}
+
+#uabPage.uab-river-mode .uab-node::after {
+  width: 112px;
+  height: 76px;
+  top: 7px;
+  border: 1.5px solid var(--rv-node-ripple);
+  opacity: 0.55;
+}
+
+/* 3D Oval Top Surface + Solid Lower Rim (NO rotateX so icons stay razor-sharp!) */
+#uabPage.uab-river-mode .uab-node-icon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 54px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 26px;
+  line-height: 1;
+  box-shadow:
+    inset 0 0 0 2px var(--rv-disc-ring),
+    0 6px 0 var(--rv-disc-rim),
+    0 9px 14px rgba(15, 23, 42, 0.16);
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
+}
+
+#uabPage.uab-river-mode .uab-node.active-node .uab-node-icon {
+  box-shadow:
+    inset 0 0 0 2.5px rgba(88, 204, 2, 0.45),
+    0 6px 0 var(--rv-disc-rim),
+    0 9px 16px rgba(15, 23, 42, 0.18);
+}
+
+#uabPage.uab-river-mode .uab-node.locked-node .uab-node-icon {
+  background: #F8FAFC;
+  color: #94A3B8;
+}
+
+#uabPage.uab-river-mode .uab-node-icon img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+#uabPage.uab-river-mode .uab-node.locked-node .uab-node-icon img {
+  filter: grayscale(0.45) opacity(0.82);
+}
+
+/* Native-feel hover & press physics */
+@media (hover: hover) {
+  #uabPage.uab-river-mode .uab-node:hover .uab-node-icon {
+    transform: translateY(-1px);
+  }
+}
+
+#uabPage.uab-river-mode .uab-node:active .uab-node-icon {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 0 0 2px var(--rv-disc-ring),
+    0 2px 0 var(--rv-disc-rim),
+    0 4px 8px rgba(15, 23, 42, 0.14);
+}
+
+#uabPage.uab-river-mode .uab-node:focus-visible .uab-node-icon {
+  outline: 3px solid #1CB0F6;
+  outline-offset: 4px;
+}
+
+/* Crisp Solid White Label Pill Below Button (100% contrast on all 4 themes) */
+#uabPage.uab-river-mode .uab-node > b {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+  margin-top: 11px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--rv-pill-bg);
+  color: var(--rv-pill-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+#uabPage.uab-river-mode .uab-node.locked-node > b {
+  color: #475569;
+}
+
+#uabPage.uab-river-mode .uab-node > small,
+#uabPage.uab-river-mode .uab-node .uab-node-desc,
+#uabPage.uab-river-mode .uab-node .uab-node-status {
+  display: none;
+}
+
+/* Bottom tip card neatly above floating nav */
+#uabPage.uab-river-mode .uab-duo-tip {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(520px, calc(100% - 28px));
+  margin: -96px auto calc(6.8rem + env(safe-area-inset-bottom, 0px));
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--rv-tip-bg);
+  border: 2px solid var(--rv-tip-border);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+#uabPage.uab-river-mode .uab-duo-tip > span { font-size: 20px; }
+#uabPage.uab-river-mode .uab-duo-tip b { display: block; font-size: 12.5px; font-weight: 900; color: var(--rv-tip-ink); }
+#uabPage.uab-river-mode .uab-duo-tip small { display: block; font-size: 11px; font-weight: 700; color: var(--rv-tip-sub); margin-top: 2px; }
+
+/* ── 7. Responsive 3-Tier Breakpoints ───────────────────────────────────── */
+
+/* Tier 1: Mobile (< 640px) */
+@media (max-width: 639px) {
+  .uab-river-top {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 4px;
+    gap: 7px;
+  }
+  #uabPage.uab-river-mode .uab-duo-banner {
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+  #uabPage.uab-river-mode .uab-duo-mascot {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+  #uabPage.uab-river-mode .uab-duo-banner b { font-size: 14px; }
+  #uabPage.uab-river-mode .uab-duo-banner span:not(.uab-banner-badge) { font-size: 10.5px; }
+  #uabPage.uab-river-mode .uab-banner-badge { padding: 6px 9px; font-size: 11px; }
+
+  #uabPage.uab-river-mode .uab-duo-top {
+    justify-content: space-between;
+  }
+  .uab-theme-switcher {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .uab-theme-btn {
+    flex: 1;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+  #uabPage.uab-river-mode .uab-path {
+    padding-bottom: calc(8.2rem + env(safe-area-inset-bottom, 0px));
+  }
+  html.uab-river-open .floating-dashboard-nav {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* Tier 2: iPad / Tablet (640px–1023px) */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .uab-river-top {
+    max-width: 660px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 6px;
+  }
+  #uabPage.uab-river-mode .uab-duo-top {
+    flex-wrap: nowrap;
+  }
+  #uabPage.uab-river-mode .uab-node {
+    min-height: 122px;
+  }
+  #uabPage.uab-river-mode .uab-node-icon {
+    width: 84px;
+    height: 60px;
+    font-size: 29px;
+    box-shadow:
+      inset 0 0 0 2px var(--rv-disc-ring),
+      0 6px 0 var(--rv-disc-rim),
+      0 9px 14px rgba(15, 23, 42, 0.16);
+  }
+  #uabPage.uab-river-mode .uab-node-icon img { width: 38px; height: 38px; }
+  #uabPage.uab-river-mode .uab-node::before { width: 106px; height: 74px; top: 11px; }
+  #uabPage.uab-river-mode .uab-node::after { width: 124px; height: 84px; top: 6px; }
+  #uabPage.uab-river-mode .semester-divider { height: 54px; }
+}
+
+/* Keep top controls cleanly below fixed "6 Online" pill on iPad Portrait (768px–980px) */
+@media (min-width: 768px) and (max-width: 980px) {
+  body:not(.ms-open) .uab-river-top {
+    padding-top: calc(58px + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Tier 3: Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .uab-river-top {
+    max-width: 680px;
+    padding-top: 14px;
+  }
+  #uabPage.uab-river-mode .uab-node {
+    min-height: 128px;
+  }
+  #uabPage.uab-river-mode .uab-node-icon {
+    width: 88px;
+    height: 64px;
+    font-size: 31px;
+    box-shadow:
+      inset 0 0 0 2px var(--rv-disc-ring),
+      0 7px 0 var(--rv-disc-rim),
+      0 10px 16px rgba(15, 23, 42, 0.17);
+  }
+  #uabPage.uab-river-mode .uab-node.active-node .uab-node-icon {
+    box-shadow:
+      inset 0 0 0 2.5px rgba(88, 204, 2, 0.48),
+      0 7px 0 var(--rv-disc-rim),
+      0 10px 18px rgba(15, 23, 42, 0.19);
+  }
+  #uabPage.uab-river-mode .uab-node-icon img { width: 40px; height: 40px; }
+  #uabPage.uab-river-mode .uab-node::before { width: 112px; height: 78px; top: 11px; }
+  #uabPage.uab-river-mode .uab-node::after { width: 132px; height: 90px; top: 5px; }
+  #uabPage.uab-river-mode .semester-divider { height: 58px; width: min(820px, calc(100% - 48px)); }
+}

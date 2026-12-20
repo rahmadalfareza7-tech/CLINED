@@ -1,4 +1,4 @@
-const SW_VERSION = 'v304-crimson-aura-admin-access';
+const SW_VERSION = 'v305-uab-river-landscape';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -24,6 +24,7 @@ const CORE = [
   './css/blok-lysis.css',
   './css/cbt-tryout.css',
   './css/exam-toolkit.css',
+  './css/uab-river.css',
   './js/error-monitor.js',
   './js/online-guard.js',
   './js/floating-nav.js',
@@ -47,6 +48,7 @@ const CORE = [
   './js/blok-lysis.js',
   './js/cbt-tryout.js',
   './js/exam-toolkit.js',
+  './js/uab-river.js',
   './js/latihan-materi.js',
   './js/onboarding.js',
   './js/userbank-parser.js',
