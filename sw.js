@@ -1,4 +1,4 @@
-const SW_VERSION = 'v327-big-member-popup-char';
+const SW_VERSION = 'v328-all-notif-webpush';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -240,7 +240,7 @@ self.addEventListener('push', e => {
   const title = d.title || 'CLINED';
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (wins.some(c => c.visibilityState === 'visible' && c.focused)) return;
+    if (!d.alwaysShow && wins.some(c => c.visibilityState === 'visible' && c.focused)) return;
     await self.registration.showNotification(title, {
       body: d.body || 'Pesan baru',
       tag: d.tag || 'chat',
@@ -262,7 +262,7 @@ self.addEventListener('notificationclick', e => {
     for (const c of wins) {
       if (c.url.startsWith(self.registration.scope)) {
         try { await c.focus(); } catch {}
-        c.postMessage({ type: 'open-chat', id });
+        if (id) c.postMessage({ type: 'open-chat', id });
         return;
       }
     }
