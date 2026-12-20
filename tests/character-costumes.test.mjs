@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   CHARACTER_ROSTER,
   CHARACTER_SKINS,
+  ADMIN_EXCLUSIVE_SKINS,
   CHARACTER_AURAS,
   CHARACTER_BACKDROPS,
   sanitizeCharacterConfig,
@@ -109,6 +110,50 @@ test('Character Costumes: atomic Diamond purchase validation', () => {
 
   const dup = validateCharacterPurchase('skin:tobi_13_detektif_trench_coat', { diamonds: 500, ownedItems: ['skin:tobi_13_detektif_trench_coat'] });
   assert.equal(dup.ok, false);
+});
+
+test('Character Costumes: 5 Admin-Exclusive characters are strictly restricted to Admin only', () => {
+  assert.equal(ADMIN_EXCLUSIVE_SKINS.length, 5, 'Must have all 5 Admin-Exclusive characters');
+  const expectedNames = ['Jason Duval', 'Arthur Morgan', 'Jimmy Hopkins', 'Carl Johnson', 'Heisenberg'];
+  assert.deepEqual(ADMIN_EXCLUSIVE_SKINS.map(s => s.name), expectedNames);
+
+  for (const s of ADMIN_EXCLUSIVE_SKINS) {
+    const abs = path.join(ROOT, s.image);
+    assert.ok(fs.existsSync(abs), `Missing admin-exclusive PNG: ${s.image}`);
+    const hdr = fs.readFileSync(abs).subarray(0, 8);
+    assert.deepEqual([...hdr], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], `Invalid PNG header: ${s.image}`);
+
+    const key = `skin:${s.id}`;
+    // Non-admin blocked even with max XP, streak, owned, and granted
+    assert.equal(
+      isCharacterItemUnlocked(key, { isAdmin: false, xp: 9999999, streak: 999, ownedItems: [key], grantedItems: [key] }),
+      false,
+      `${s.name} must stay strictly locked for non-admin`
+    );
+    // Purchase blocked for everyone
+    const buyCheck = validateCharacterPurchase(key, { isAdmin: false, diamonds: 999999 });
+    assert.equal(buyCheck.ok, false);
+    assert.match(buyCheck.error, /Admin/i);
+
+    // Enforcer resets non-admin attempt back to public default
+    const enfNonAdmin = enforceUnlockedConfig(
+      { character: 'admin', skin: s.id, aura: 'none', backdrop: 'cream' },
+      { isAdmin: false, xp: 9999999, streak: 999, ownedItems: [key], grantedItems: [key] }
+    );
+    assert.equal(enfNonAdmin.lockedReasons.includes(key), true);
+    assert.equal(enfNonAdmin.config.character, 'tobi');
+    assert.equal(enfNonAdmin.config.skin, 'tobi_00_default');
+
+    // Admin has full access
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: true }), true);
+    const enfAdmin = enforceUnlockedConfig(
+      { character: 'admin', skin: s.id, aura: 'royal-crimson', backdrop: 'night-shift' },
+      { isAdmin: true }
+    );
+    assert.equal(enfAdmin.lockedReasons.length, 0);
+    assert.equal(enfAdmin.config.character, 'admin');
+    assert.equal(enfAdmin.config.skin, s.id);
+  }
 });
 
 test('Character Costumes: zero !important CSS and complete app/server/DB wiring', () => {

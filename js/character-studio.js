@@ -78,7 +78,29 @@
     };
   });
 
-  const ALL_SKINS = ROSTER.flatMap(c => c.skins);
+  const ALL_PUBLIC_SKINS = ROSTER.flatMap(c => c.skins);
+
+  const ADMIN_EXCLUSIVE_SKINS = [
+    { id: 'admin_jason_duval',   character: 'admin', index: 1, set: 99, name: 'Jason Duval',   image: 'assets/characters/skins/07_admin_exclusive/admin_jason_duval.png',   free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
+    { id: 'admin_arthur_morgan', character: 'admin', index: 2, set: 99, name: 'Arthur Morgan', image: 'assets/characters/skins/07_admin_exclusive/admin_arthur_morgan.png', free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
+    { id: 'admin_jimmy_hopkins', character: 'admin', index: 3, set: 99, name: 'Jimmy Hopkins', image: 'assets/characters/skins/07_admin_exclusive/admin_jimmy_hopkins.png', free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
+    { id: 'admin_carl_johnson',  character: 'admin', index: 4, set: 99, name: 'Carl Johnson',  image: 'assets/characters/skins/07_admin_exclusive/admin_carl_johnson.png',  free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
+    { id: 'admin_heisenberg',    character: 'admin', index: 5, set: 99, name: 'Heisenberg',    image: 'assets/characters/skins/07_admin_exclusive/admin_heisenberg.png',    free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
+  ];
+
+  const ADMIN_CHAR_GROUP = {
+    id: 'admin',
+    name: 'Admin',
+    subtitle: 'Eksklusif Admin',
+    accent: '#DC2626',
+    legacy: [],
+    adminOnly: true,
+    defaultSkin: 'admin_jason_duval',
+    defaultImage: 'assets/characters/skins/07_admin_exclusive/admin_jason_duval.png',
+    skins: ADMIN_EXCLUSIVE_SKINS,
+  };
+
+  const ALL_SKINS = [...ALL_PUBLIC_SKINS, ...ADMIN_EXCLUSIVE_SKINS];
 
   const AURAS = [
     { id: 'none',          name: 'Tanpa Aura',         free: true,  price: 0,   reqXp: 0,     reqStreak: 0, exclusive: false },
@@ -99,7 +121,7 @@
     { id: 'champion-gold', name: 'Podium Emas',   free: false, price: 120, reqXp: 20000, reqStreak: 0, exclusive: false, bg: '#FFF3C4', accent: '#F7C648' },
   ];
 
-  const CHAR_MAP = new Map(ROSTER.map(c => [c.id, c]));
+  const CHAR_MAP = new Map([...ROSTER, ADMIN_CHAR_GROUP].map(c => [c.id, c]));
   const SKIN_MAP = new Map(ALL_SKINS.map(s => [s.id, s]));
   const AURA_MAP = new Map(AURAS.map(x => [x.id, x]));
   const BACKDROP_MAP = new Map(BACKDROPS.map(x => [x.id, x]));
@@ -267,6 +289,7 @@
 
   function isItemUnlocked(category, item) {
     if (!item) return false;
+    if (item.adminOnly) return Boolean(state.isAdmin);
     if (item.free) return true;
     if (state.isAdmin) return true;
     const key = `${category}:${item.id}`;
@@ -281,8 +304,8 @@
 
   function unlockedCountSummary() {
     let unlocked = 0;
-    for (const s of ALL_SKINS) if (isItemUnlocked('skin', s)) unlocked++;
-    return { unlocked, total: ALL_SKINS.length };
+    for (const s of ALL_PUBLIC_SKINS) if (isItemUnlocked('skin', s)) unlocked++;
+    return { unlocked, total: ALL_PUBLIC_SKINS.length };
   }
 
   function getItemUnlockHint(item) {
@@ -354,11 +377,13 @@
     const unlocked = isItemUnlocked('skin', skin);
     const sel = selectedId === skin.id;
     const itemKey = `skin:${skin.id}`;
-    const badge = skin.free
-      ? '<span class="char-item-badge is-free">Gratis</span>'
-      : (unlocked
-          ? '<span class="char-item-badge is-owned">Terbuka ✓</span>'
-          : `<span class="char-item-badge is-price">💎 ${skin.price}</span>`);
+    const badge = skin.adminOnly
+      ? '<span class="char-item-badge is-exclusive">👑 Khusus Admin</span>'
+      : (skin.free
+          ? '<span class="char-item-badge is-free">Gratis</span>'
+          : (unlocked
+              ? '<span class="char-item-badge is-owned">Terbuka ✓</span>'
+              : `<span class="char-item-badge is-price">💎 ${skin.price}</span>`));
     const reqText = !unlocked ? getItemUnlockHint(skin) : '';
     const buyBtn = (!unlocked && skin.price > 0)
       ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${skin.price} 💎</span>`
@@ -391,23 +416,26 @@
     const curXp = Math.max(state.xp, lp.xp);
     const curStreak = Math.max(state.streak, lp.streak);
 
+    const visibleRoster = state.isAdmin ? [...ROSTER, ADMIN_CHAR_GROUP] : ROSTER;
+    const activeChar = (!state.isAdmin && chObj.adminOnly) ? ROSTER[0] : chObj;
+
     const tabs = [
-      { id: 'skins',    label: `👕 Kostum ${chObj.name} (${chObj.skins.length})` },
+      { id: 'skins',    label: activeChar.adminOnly ? `👑 Eksklusif Admin (${activeChar.skins.length})` : `👕 Kostum ${activeChar.name} (${activeChar.skins.length})` },
       { id: 'aura',     label: '✨ Aura' },
       { id: 'backdrop', label: '🏞️ Latar' },
       ...(state.isAdmin ? [{ id: 'admin', label: '👑 Grant Admin' }] : []),
     ];
 
     const rosterStripHtml = `
-      <div class="char-roster-strip" role="radiogroup" aria-label="Pilih 1 dari 6 karakter">
-        ${ROSTER.map(c => {
-          const active = c.id === chObj.id;
+      <div class="char-roster-strip${state.isAdmin ? ' has-admin' : ''}" role="radiogroup" aria-label="Pilih karakter">
+        ${visibleRoster.map(c => {
+          const active = c.id === activeChar.id;
           const unlockedForChar = c.skins.filter(s => isItemUnlocked('skin', s)).length;
-          return `<button type="button" class="char-roster-pill${active ? ' is-active' : ''}" data-char-select="${c.id}" aria-pressed="${active}">
+          return `<button type="button" class="char-roster-pill${c.adminOnly ? ' is-admin-pill' : ''}${active ? ' is-active' : ''}" data-char-select="${c.id}" aria-pressed="${active}">
             <span class="char-roster-avi"><img src="${c.defaultImage}" alt="${escHtml(c.name)}" draggable="false"></span>
             <span class="char-roster-meta">
-              <b>${escHtml(c.name)}</b>
-              <small>${unlockedForChar}/${c.skins.length}</small>
+              <b>${c.adminOnly ? '👑 Admin' : escHtml(c.name)}</b>
+              <small>${c.adminOnly ? `${c.skins.length} VIP` : `${unlockedForChar}/${c.skins.length}`}</small>
             </span>
           </button>`;
         }).join('')}
@@ -415,17 +443,25 @@
 
     let tabBody = '';
     if (state.activeTab === 'skins') {
-      const casualSkins = chObj.skins.filter(s => s.set === 0 || s.set === 1);
-      const themeSkins = chObj.skins.filter(s => s.set === 2);
-      tabBody = `
-        <div class="char-section-lbl">Default &amp; Kasual — ${escHtml(chObj.name)} (${casualSkins.length})</div>
-        <div class="char-option-grid">
-          ${casualSkins.map(s => renderSkinCard(s, d.skin)).join('')}
-        </div>
-        <div class="char-section-lbl mt">Tema Profesi, Musim &amp; Aktivitas (${themeSkins.length})</div>
-        <div class="char-option-grid">
-          ${themeSkins.map(s => renderSkinCard(s, d.skin)).join('')}
-        </div>`;
+      if (activeChar.adminOnly && state.isAdmin) {
+        tabBody = `
+          <div class="char-section-lbl">👑 Karakter Eksklusif Admin (${activeChar.skins.length}) — Hanya Bisa Diakses Admin</div>
+          <div class="char-option-grid">
+            ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
+          </div>`;
+      } else {
+        const casualSkins = activeChar.skins.filter(s => s.set === 0 || s.set === 1);
+        const themeSkins = activeChar.skins.filter(s => s.set === 2);
+        tabBody = `
+          <div class="char-section-lbl">Default &amp; Kasual — ${escHtml(activeChar.name)} (${casualSkins.length})</div>
+          <div class="char-option-grid">
+            ${casualSkins.map(s => renderSkinCard(s, d.skin)).join('')}
+          </div>
+          <div class="char-section-lbl mt">Tema Profesi, Musim &amp; Aktivitas (${themeSkins.length})</div>
+          <div class="char-option-grid">
+            ${themeSkins.map(s => renderSkinCard(s, d.skin)).join('')}
+          </div>`;
+      }
     } else if (state.activeTab === 'aura' || state.activeTab === 'backdrop') {
       const cat = state.activeTab;
       const list = cat === 'aura' ? AURAS : BACKDROPS;
@@ -461,7 +497,7 @@
       const grantableOpts = [
         ...AURAS.filter(x => !x.free).map(x => ({ key: `aura:${x.id}`, label: `Aura: ${x.name}${x.exclusive ? ' (Eksklusif)' : ''}` })),
         ...BACKDROPS.filter(x => !x.free).map(x => ({ key: `backdrop:${x.id}`, label: `Latar: ${x.name}` })),
-        ...ALL_SKINS.filter(s => !s.free).map(s => {
+        ...ALL_PUBLIC_SKINS.filter(s => !s.free).map(s => {
           const ch = CHAR_MAP.get(s.character);
           return { key: `skin:${s.id}`, label: `${ch?.name || s.character}: ${s.name}` };
         }),
@@ -674,7 +710,7 @@
     const charEl = e.target.closest('[data-char-select]');
     if (charEl) {
       const ch = CHAR_MAP.get(charEl.dataset.charSelect);
-      if (ch) {
+      if (ch && (!ch.adminOnly || state.isAdmin)) {
         const keepSkin = state.config.character === ch.id ? state.config.skin : ch.defaultSkin;
         state.draft = { ...state.draft, character: ch.id, skin: keepSkin };
         if (state.activeTab === 'admin') state.activeTab = 'skins';
@@ -685,7 +721,7 @@
     const skinEl = e.target.closest('[data-char-skin]');
     if (skinEl) {
       const s = SKIN_MAP.get(skinEl.dataset.charSkin);
-      if (s) {
+      if (s && (!s.adminOnly || state.isAdmin)) {
         state.draft = { ...state.draft, character: s.character, skin: s.id };
         renderStudioContent();
       }

@@ -174,6 +174,26 @@
   flex: 0 0 auto;
 }
 
+.char-roster-strip.has-admin {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.char-roster-pill.is-admin-pill {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+.char-roster-pill.is-admin-pill.is-active {
+  border-color: #DC2626;
+  background: rgba(220, 38, 38, 0.14);
+  color: #991B1B;
+}
+
+.char-roster-pill.is-admin-pill .char-roster-meta small {
+  color: #DC2626;
+}
+
 .char-roster-pill {
   display: flex;
   flex-direction: column;
@@ -900,6 +920,16 @@
   background: rgba(28, 176, 246, 0.18);
   border-color: #38BDF8;
   color: #E0F2FE;
+}
+:root.dark .char-roster-pill.is-admin-pill {
+  background: rgba(220, 38, 38, 0.16);
+  border-color: #B91C1C;
+  color: #FECACA;
+}
+:root.dark .char-roster-pill.is-admin-pill.is-active {
+  background: rgba(220, 38, 38, 0.28);
+  border-color: #F87171;
+  color: #FEE2E2;
 }
 :root.dark .char-item-card.is-selected {
   background: rgba(88, 204, 2, 0.14);
