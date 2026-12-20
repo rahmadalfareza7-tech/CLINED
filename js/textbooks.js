@@ -1619,6 +1619,7 @@
           </div>
           <div class="tb-reader-controls">
             ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli</span></button>` : ''}
+            ${!isPreview ? '<button type="button" class="tb-r-btn tb-r-dl-btn" data-tbr-download aria-label="Download PDF ebook" title="Download PDF">⬇️</button>' : ''}
             ${!isPreview ? '<button type="button" class="tb-r-btn tb-r-bm-btn" data-tbr-bm-toggle aria-label="Tandai halaman ini" title="Bookmark halaman (B)">🔖</button>' : ''}
             <button type="button" class="tb-r-btn" data-tbr-search-toggle aria-label="Cari kata" title="Cari kata (Ctrl+F)">🔍</button>
             <label class="tb-r-page-box">
@@ -3393,6 +3394,34 @@
           renderTocDrawer();
           toast(`Bookmark halaman ${pg} dihapus.`);
         }
+        return;
+      }
+      if (e.target.closest('[data-tbr-download]')) {
+        if (isPreview) return;
+        const confirmFn = typeof window.clinedConfirm === 'function'
+          ? window.clinedConfirm
+          : ({ title, lines }) => Promise.resolve(window.confirm(`${title}\n\n${(lines || []).map(l => String(l).replace(/\*\*/g, '')).join('\n')}`));
+        const ok = await confirmFn({
+          title: 'Peringatan Sebelum Download',
+          icon: '⚠️',
+          tone: 'warn',
+          lines: [
+            `Ebook **${book.title}** ini hanya untuk **pemakaian pribadi** sebagai pembeli resmi CLINED.`,
+            '**Tolong jangan menyebarkan, mengunggah ulang, atau membagikan softfile PDF ini** ke grup, drive publik, atau pihak lain.',
+          ],
+          ok: 'Saya Mengerti & Download',
+          cancel: 'Batal',
+        });
+        if (!ok) return;
+        const safeFile = `${String(book.title || 'CLINED-Ebook').replace(/[^a-zA-Z0-9._\- ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'CLINED-Ebook'}.pdf`;
+        const a = document.createElement('a');
+        a.href = `/api/textbooks/${encodeURIComponent(book.id)}/file?download=1`;
+        a.download = safeFile;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast(`📥 Mengunduh "${book.title}"… Mohon jangan disebarkan ya.`);
         return;
       }
       if (e.target.closest('[data-tbr-bm-toggle]')) {
