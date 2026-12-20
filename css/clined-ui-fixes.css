@@ -789,7 +789,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
   .admin-ann-publish-check{font-size:10px!important;padding:5px 7px!important;}
 }
 @media (prefers-reduced-motion:reduce){
-  *:not(.tb-fc-inner),*:not(.uab-node)::before,*:not(.uab-node)::after{
+  *:not(.tb-fc-inner):not(.uab-walker-sprite),*:not(.uab-node)::before,*:not(.uab-node)::after{
     animation-duration:.01ms!important;animation-iteration-count:1!important;
     scroll-behavior:auto!important;transition-duration:.01ms!important;
   }

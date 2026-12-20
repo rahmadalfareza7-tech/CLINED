@@ -90,12 +90,12 @@ test('UAB River: 4 theme palettes, 0 !important CSS, and all 20 BLOK nodes prese
   const styleCss = readRel('css/style.css');
   const motionCss = readRel('css/motion.css');
   const uiFixesCss = readRel('css/clined-ui-fixes.css');
-  assert.match(styleCss, /button:not\(:disabled\):not\(\.uab-node\):active/);
-  assert.match(styleCss, /\.motion-pressed:not\(\.uab-node\)/);
-  assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):active/);
-  assert.match(motionCss, /\.motion-pressed:not\(\.uab-node\)/);
-  assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):hover/);
-  assert.match(uiFixesCss, /\*:not\(\.uab-node\)::before,\*:not\(\.uab-node\)::after/);
+  assert.match(styleCss, /button:not\(:disabled\):not\(\.uab-node\):not\(\.uab-walker\):active/);
+  assert.match(styleCss, /\.motion-pressed:not\(\.uab-node\):not\(\.uab-walker\)/);
+  assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):not\(\.uab-walker\):active/);
+  assert.match(motionCss, /\.motion-pressed:not\(\.uab-node\):not\(\.uab-walker\)/);
+  assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):not\(\.uab-walker\):hover/);
+  assert.match(uiFixesCss, /\*:not\(\.tb-fc-inner\):not\(\.uab-walker-sprite\),\*:not\(\.uab-node\)::before,\*:not\(\.uab-node\)::after/);
 });
 
 test('UAB River: online walking characters stay outside riverbanks & /api/character/online is wired', () => {

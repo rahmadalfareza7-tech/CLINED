@@ -473,7 +473,9 @@
   let rafId = 0;
   let lastLayout = null;
   let walkersData = [];
-  const walkerStates = new Map(); // id -> { el, side, baseY, x, y, timer, focused, skin, image, isSelf, isAdmin, name, username }
+  const walkerStates = new Map(); // id -> { el, side, baseY, x, y, tx, ty, pauseUntil, speed, hovered, focused, focusUntil, skin, image, isSelf, isAdmin, name, username }
+  let walkRafId = 0;
+  let lastWalkTs = 0;
   let pollTimer = 0;
   let fetchingWalkers = false;
 
@@ -530,70 +532,87 @@
     return first.length > 10 ? `${first.slice(0, 9)}…` : first;
   }
 
-  function stopWalkerTimer(st) {
-    if (st && st.timer) {
-      clearTimeout(st.timer);
-      st.timer = 0;
+  function stopWalkerLoop() {
+    if (walkRafId) {
+      cancelAnimationFrame(walkRafId);
+      walkRafId = 0;
     }
+    lastWalkTs = 0;
   }
 
-  function clearAllWalkerTimers() {
-    for (const st of walkerStates.values()) stopWalkerTimer(st);
+  function assignNextTarget(st, now) {
+    if (!lastLayout) return;
+    const nextY = st.baseY + (Math.random() * 110 - 55);
+    const jitter = 0.14 + Math.random() * 0.72;
+    const target = pickWalkerPoint(st.side, nextY, lastLayout, jitter);
+    st.tx = target.x;
+    st.ty = target.y;
+    st.speed = (lastLayout.cfg.tier === 'mobile' ? 18 : 26) + Math.random() * 8;
+    const dx = st.tx - st.x;
+    if (dx < -1.5) st.el?.classList.add('is-facing-left');
+    else if (dx > 1.5) st.el?.classList.remove('is-facing-left');
+    st.pauseUntil = now;
   }
 
-  function scheduleWalkerMove(st, immediate = false) {
-    stopWalkerTimer(st);
+  function tickWalkers(ts) {
+    walkRafId = 0;
     const page = document.getElementById('uabPage');
-    if (!page || !page.classList.contains('active') || !lastLayout || !st.el || !st.el.isConnected) return;
-    if (typeof document !== 'undefined' && document.hidden) return;
-    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      st.el.classList.remove('is-walking');
-      st.el.classList.add('is-idle');
+    if (!page || !page.classList.contains('active') || !lastLayout || (typeof document !== 'undefined' && document.hidden)) {
+      lastWalkTs = 0;
       return;
     }
+    if (!lastWalkTs) lastWalkTs = ts;
+    const dt = Math.min(0.08, Math.max(0.001, (ts - lastWalkTs) / 1000));
+    lastWalkTs = ts;
+    const now = ts;
 
-    const delay = immediate ? (400 + Math.random() * 900) : (1600 + Math.random() * 2400);
-    st.timer = setTimeout(() => {
-      st.timer = 0;
-      if (!lastLayout || !st.el || !st.el.isConnected || st.focused) {
-        if (st.focused) scheduleWalkerMove(st, false);
-        return;
+    for (const st of walkerStates.values()) {
+      if (!st.el || !st.el.isConnected) continue;
+      if (st.focused && now >= st.focusUntil) {
+        st.focused = false;
+        st.el.classList.remove('is-focused');
       }
-      const nextY = st.baseY + (Math.random() * 96 - 48);
-      const jitter = 0.14 + Math.random() * 0.72;
-      const target = pickWalkerPoint(st.side, nextY, lastLayout, jitter);
-      const dx = target.x - st.x;
-      const dy = target.y - st.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 10) {
+      if (st.hovered || st.focused) {
         st.el.classList.remove('is-walking');
         st.el.classList.add('is-idle');
-        scheduleWalkerMove(st, false);
-        return;
+        continue;
       }
-      const speed = lastLayout.cfg.tier === 'mobile' ? 18 : 26; // px/sec gentle stroll
-      const dur = clamp(2.4, dist / speed, 7.2);
-      if (dx < -1) st.el.classList.add('is-facing-left');
-      else if (dx > 1) st.el.classList.remove('is-facing-left');
-      st.el.style.setProperty('--walk-dur', `${dur.toFixed(2)}s`);
+      if (now < st.pauseUntil) {
+        st.el.classList.remove('is-walking');
+        st.el.classList.add('is-idle');
+        continue;
+      }
+      const dx = st.tx - st.x;
+      const dy = st.ty - st.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) {
+        st.el.classList.remove('is-walking');
+        st.el.classList.add('is-idle');
+        assignNextTarget(st, now + 900 + Math.random() * 1400);
+        continue;
+      }
+      const step = Math.min(dist, st.speed * dt);
+      st.x += (dx / dist) * step;
+      st.y += (dy / dist) * step;
+      st.el.style.left = `${st.x.toFixed(1)}px`;
+      st.el.style.top = `${st.y.toFixed(1)}px`;
+      if (dx < -1.5) st.el.classList.add('is-facing-left');
+      else if (dx > 1.5) st.el.classList.remove('is-facing-left');
       st.el.classList.remove('is-idle');
       st.el.classList.add('is-walking');
-      st.x = target.x;
-      st.y = target.y;
-      st.el.style.left = `${st.x}px`;
-      st.el.style.top = `${st.y}px`;
+    }
 
-      // Pause gently after arriving at the waypoint
-      st.timer = setTimeout(() => {
-        st.timer = 0;
-        if (st.el) {
-          st.el.classList.remove('is-walking');
-          st.el.classList.add('is-idle');
-        }
-        scheduleWalkerMove(st, false);
-      }, Math.round(dur * 1000) + 120);
-    }, Math.round(delay));
+    if (walkerStates.size > 0) {
+      walkRafId = requestAnimationFrame(tickWalkers);
+    }
+  }
+
+  function ensureWalkerLoop() {
+    if (walkRafId || typeof requestAnimationFrame === 'undefined') return;
+    const page = document.getElementById('uabPage');
+    if (!page || !page.classList.contains('active') || walkerStates.size === 0) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    walkRafId = requestAnimationFrame(tickWalkers);
   }
 
   function renderWalkers() {
@@ -605,7 +624,6 @@
     // Remove walkers that went offline or exceeded viewport cap
     for (const [id, st] of [...walkerStates.entries()]) {
       if (!activeIds.has(id)) {
-        stopWalkerTimer(st);
         st.el?.remove();
         walkerStates.delete(id);
       }
@@ -613,6 +631,7 @@
 
     const minY = lastLayout.cfg.tier === 'mobile' ? 210 : 210;
     const spanY = Math.max(420, Math.min(lastLayout.height - 260, 1400));
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
     list.forEach((w, idx) => {
       const side = idx % 2 === 0 ? 'left' : 'right';
@@ -641,6 +660,14 @@
           `</span>`;
         btn.style.left = `${pos.x}px`;
         btn.style.top = `${pos.y}px`;
+        btn.addEventListener('pointerenter', () => {
+          const cur = walkerStates.get(w.id);
+          if (cur) cur.hovered = true;
+        });
+        btn.addEventListener('pointerleave', () => {
+          const cur = walkerStates.get(w.id);
+          if (cur) cur.hovered = false;
+        });
         btn.addEventListener('click', e => {
           e.stopPropagation();
           const cur = walkerStates.get(w.id);
@@ -648,29 +675,24 @@
           const nextFocused = !cur.focused;
           for (const other of walkerStates.values()) {
             other.focused = false;
+            other.focusUntil = 0;
             other.el?.classList.remove('is-focused');
           }
           if (nextFocused) {
             cur.focused = true;
+            cur.focusUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 3500;
             cur.el.classList.add('is-focused');
-            cur.el.classList.remove('is-walking');
-            cur.el.classList.add('is-idle');
-            stopWalkerTimer(cur);
-            setTimeout(() => {
-              if (cur.focused) {
-                cur.focused = false;
-                cur.el?.classList.remove('is-focused');
-                scheduleWalkerMove(cur, true);
-              }
-            }, 3500);
-          } else {
-            scheduleWalkerMove(cur, true);
           }
         });
         walkersEl.appendChild(btn);
-        st = { el: btn, side, baseY, x: pos.x, y: pos.y, timer: 0, focused: false, image: w.image, name: w.name, username: w.username, isSelf: w.isSelf, isAdmin: w.isAdmin };
+        st = {
+          el: btn, side, baseY, x: pos.x, y: pos.y, tx: pos.x, ty: pos.y,
+          pauseUntil: now + (idx * 180), speed: 24, hovered: false,
+          focused: false, focusUntil: 0, image: w.image, name: w.name,
+          username: w.username, isSelf: w.isSelf, isAdmin: w.isAdmin,
+        };
+        assignNextTarget(st, st.pauseUntil);
         walkerStates.set(w.id, st);
-        scheduleWalkerMove(st, true);
       } else {
         st.side = side;
         st.baseY = baseY;
@@ -681,18 +703,20 @@
           const img = st.el.querySelector('.uab-walker-img');
           if (img) img.src = w.image;
         }
-        // Re-clamp smoothly if viewport resized
-        const clamped = pickWalkerPoint(side, st.y, lastLayout, clamp(0.14, initJitter, 0.86));
-        if (Math.abs(clamped.x - st.x) > 160 || st.x < 12 || st.x > lastLayout.width - 12) {
-          st.x = clamped.x;
-          st.y = clamped.y;
-          st.el.style.setProperty('--walk-dur', '0.4s');
+        // Re-clamp smoothly if viewport resized so nobody gets stranded in water
+        const halfBank = lastLayout.cfg.riverWidth / 2 + lastLayout.cfg.bankWidth;
+        const rcx = lastLayout.width / 2 + getRiverOffsetX(st.y, lastLayout.cfg.amplitude, lastLayout.cfg.wavelength, lastLayout.phase);
+        const badSide = (side === 'left' && st.x > rcx - halfBank - 10) || (side === 'right' && st.x < rcx + halfBank + 10);
+        if (badSide || st.x < 12 || st.x > lastLayout.width - 12) {
+          st.x = pos.x;
+          st.y = pos.y;
           st.el.style.left = `${st.x}px`;
           st.el.style.top = `${st.y}px`;
+          assignNextTarget(st, now + 200);
         }
-        if (!st.timer && !st.focused) scheduleWalkerMove(st, false);
       }
     });
+    ensureWalkerLoop();
   }
 
   async function fetchOnlineWalkers() {
@@ -729,7 +753,7 @@
       clearInterval(pollTimer);
       pollTimer = 0;
     }
-    clearAllWalkerTimers();
+    stopWalkerLoop();
   }
 
   function ensureRiverStructure() {
@@ -870,12 +894,10 @@
       if (page.classList.contains('active')) fetchOnlineWalkers();
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) clearAllWalkerTimers();
+      if (document.hidden) stopWalkerLoop();
       else if (page.classList.contains('active')) {
         fetchOnlineWalkers();
-        for (const st of walkerStates.values()) {
-          if (!st.timer && !st.focused) scheduleWalkerMove(st, true);
-        }
+        ensureWalkerLoop();
       }
     });
 

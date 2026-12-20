@@ -38,8 +38,8 @@
 
 :where(button,.answer,.choice,.bank-choice,.menu-item,.study-tool,.exam-launch-card,
 .feedback-card,.materi-button,.material-block-card,.dashboard-mini-btn,.floating-nav-item,
-.account-security-btn,.account-action,.back,.back-link,.bookmark,.qnav-btn):not([disabled]):not(.uab-node):active,
-.motion-pressed:not(.uab-node){
+.account-security-btn,.account-action,.back,.back-link,.bookmark,.qnav-btn):not([disabled]):not(.uab-node):not(.uab-walker):active,
+.motion-pressed:not(.uab-node):not(.uab-walker){
   transform:translateY(1px) scale(.985)!important;
   transition-duration:120ms!important;
 }
@@ -51,7 +51,7 @@
     transform:translateY(-2px);
   }
   :where(button,.menu-item,.floating-nav-item,.account-security-btn,.account-action,.bookmark,
-  .back,.back-link,.dashboard-mini-btn):not([disabled]):not(.uab-node):hover{
+  .back,.back-link,.dashboard-mini-btn):not([disabled]):not(.uab-node):not(.uab-walker):hover{
     transform:translateY(-1px);
   }
   :where(.card,.nested-card,.menu-card,.dashboard-card,.achievement-card,.account-auth-card):hover{
@@ -128,7 +128,7 @@
 
 /* Accessibility and lower-power devices get the same UI state with no motion. */
 @media (prefers-reduced-motion:reduce){
-  *:not(.tb-fc-inner),*:not(.uab-node)::before,*:not(.uab-node)::after{
+  *:not(.tb-fc-inner):not(.uab-walker-sprite),*:not(.uab-node)::before,*:not(.uab-node)::after{
     animation-duration:.001ms!important;
     animation-delay:0ms!important;
     animation-iteration-count:1!important;

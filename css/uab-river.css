@@ -830,7 +830,6 @@ html.uab-river-open main.app {
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: left var(--walk-dur, 4.5s) linear, top var(--walk-dur, 4.5s) linear;
   will-change: left, top;
   outline: none;
 }
@@ -1018,16 +1017,5 @@ html.uab-river-open main.app {
     width: 5px;
     height: 5px;
     flex-basis: 5px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .uab-walker {
-    transition: none;
-  }
-  .uab-walker.is-walking .uab-walker-sprite,
-  .uab-walker.is-idle .uab-walker-sprite,
-  .uab-walker.is-focused .uab-walker-sprite {
-    animation: none;
   }
 }
