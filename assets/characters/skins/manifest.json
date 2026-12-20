@@ -1,0 +1,779 @@
+{
+  "canvas_size": {
+    "width": 260,
+    "height": 400
+  },
+  "format": "PNG (RGBA Transparent)",
+  "total_characters": 6,
+  "total_files": 126,
+  "characters": [
+    {
+      "id": "tobi",
+      "name": "Tobi (Anak Laki-laki Rambut Spiky)",
+      "folder": "01_tobi_anak_laki_laki",
+      "default": "01_tobi_anak_laki_laki/tobi_00_default.png",
+      "variations": [
+        {
+          "index": 1,
+          "set": 1,
+          "slug": "topi_teal_kacamata_sweater_kuning",
+          "file": "01_tobi_anak_laki_laki/tobi_01_topi_teal_kacamata_sweater_kuning.png"
+        },
+        {
+          "index": 2,
+          "set": 1,
+          "slug": "beanie_kuning_jaket_merah",
+          "file": "01_tobi_anak_laki_laki/tobi_02_beanie_kuning_jaket_merah.png"
+        },
+        {
+          "index": 3,
+          "set": 1,
+          "slug": "headphone_hoodie_hijau",
+          "file": "01_tobi_anak_laki_laki/tobi_03_headphone_hoodie_hijau.png"
+        },
+        {
+          "index": 4,
+          "set": 1,
+          "slug": "headband_kaos_garis_biru",
+          "file": "01_tobi_anak_laki_laki/tobi_04_headband_kaos_garis_biru.png"
+        },
+        {
+          "index": 5,
+          "set": 1,
+          "slug": "kacamata_teal_jaket_varsity",
+          "file": "01_tobi_anak_laki_laki/tobi_05_kacamata_teal_jaket_varsity.png"
+        },
+        {
+          "index": 6,
+          "set": 1,
+          "slug": "topi_navy_kaos_ungu_tas",
+          "file": "01_tobi_anak_laki_laki/tobi_06_topi_navy_kaos_ungu_tas.png"
+        },
+        {
+          "index": 7,
+          "set": 1,
+          "slug": "baret_hijau_cardigan_teal",
+          "file": "01_tobi_anak_laki_laki/tobi_07_baret_hijau_cardigan_teal.png"
+        },
+        {
+          "index": 8,
+          "set": 1,
+          "slug": "kacamata_hitam_polo_coral",
+          "file": "01_tobi_anak_laki_laki/tobi_08_kacamata_hitam_polo_coral.png"
+        },
+        {
+          "index": 9,
+          "set": 1,
+          "slug": "syal_merah_sweater_garis",
+          "file": "01_tobi_anak_laki_laki/tobi_09_syal_merah_sweater_garis.png"
+        },
+        {
+          "index": 10,
+          "set": 1,
+          "slug": "bucket_hat_overall_mint",
+          "file": "01_tobi_anak_laki_laki/tobi_10_bucket_hat_overall_mint.png"
+        },
+        {
+          "index": 11,
+          "set": 2,
+          "slug": "jas_hujan_kuning",
+          "file": "01_tobi_anak_laki_laki/tobi_11_jas_hujan_kuning.png"
+        },
+        {
+          "index": 12,
+          "set": 2,
+          "slug": "jaket_musim_dingin_oranye",
+          "file": "01_tobi_anak_laki_laki/tobi_12_jaket_musim_dingin_oranye.png"
+        },
+        {
+          "index": 13,
+          "set": 2,
+          "slug": "detektif_trench_coat",
+          "file": "01_tobi_anak_laki_laki/tobi_13_detektif_trench_coat.png"
+        },
+        {
+          "index": 14,
+          "set": 2,
+          "slug": "jersey_sepak_bola_merah",
+          "file": "01_tobi_anak_laki_laki/tobi_14_jersey_sepak_bola_merah.png"
+        },
+        {
+          "index": 15,
+          "set": 2,
+          "slug": "celemek_pelukis",
+          "file": "01_tobi_anak_laki_laki/tobi_15_celemek_pelukis.png"
+        },
+        {
+          "index": 16,
+          "set": 2,
+          "slug": "petualang_safari",
+          "file": "01_tobi_anak_laki_laki/tobi_16_petualang_safari.png"
+        },
+        {
+          "index": 17,
+          "set": 2,
+          "slug": "koki_putih",
+          "file": "01_tobi_anak_laki_laki/tobi_17_koki_putih.png"
+        },
+        {
+          "index": 18,
+          "set": 2,
+          "slug": "helm_skateboard_ungu",
+          "file": "01_tobi_anak_laki_laki/tobi_18_helm_skateboard_ungu.png"
+        },
+        {
+          "index": 19,
+          "set": 2,
+          "slug": "piyama_biru_polkadot",
+          "file": "01_tobi_anak_laki_laki/tobi_19_piyama_biru_polkadot.png"
+        },
+        {
+          "index": 20,
+          "set": 2,
+          "slug": "pekebun_overall_hijau",
+          "file": "01_tobi_anak_laki_laki/tobi_20_pekebun_overall_hijau.png"
+        }
+      ]
+    },
+    {
+      "id": "flora",
+      "name": "Flora (Wanita Rambut Bob Biru Tua)",
+      "folder": "02_flora_wanita_bob",
+      "default": "02_flora_wanita_bob/flora_00_default.png",
+      "variations": [
+        {
+          "index": 1,
+          "set": 1,
+          "slug": "kacamata_teal_rok_teal",
+          "file": "02_flora_wanita_bob/flora_01_kacamata_teal_rok_teal.png"
+        },
+        {
+          "index": 2,
+          "set": 1,
+          "slug": "baret_ungu_turtleneck_mustard",
+          "file": "02_flora_wanita_bob/flora_02_baret_ungu_turtleneck_mustard.png"
+        },
+        {
+          "index": 3,
+          "set": 1,
+          "slug": "beanie_kuning_sweater_pink",
+          "file": "02_flora_wanita_bob/flora_03_beanie_kuning_sweater_pink.png"
+        },
+        {
+          "index": 4,
+          "set": 1,
+          "slug": "kacamata_cokelat_kalung_mutiara",
+          "file": "02_flora_wanita_bob/flora_04_kacamata_cokelat_kalung_mutiara.png"
+        },
+        {
+          "index": 5,
+          "set": 1,
+          "slug": "bucket_hat_pink_kaos_garis",
+          "file": "02_flora_wanita_bob/flora_05_bucket_hat_pink_kaos_garis.png"
+        },
+        {
+          "index": 6,
+          "set": 1,
+          "slug": "visor_coral_olahraga_teal",
+          "file": "02_flora_wanita_bob/flora_06_visor_coral_olahraga_teal.png"
+        },
+        {
+          "index": 7,
+          "set": 1,
+          "slug": "kacamata_hitam_rompi_olive_tas",
+          "file": "02_flora_wanita_bob/flora_07_kacamata_hitam_rompi_olive_tas.png"
+        },
+        {
+          "index": 8,
+          "set": 1,
+          "slug": "bando_merah_cardigan_merah",
+          "file": "02_flora_wanita_bob/flora_08_bando_merah_cardigan_merah.png"
+        },
+        {
+          "index": 9,
+          "set": 1,
+          "slug": "kacamata_ungu_kemeja_biru",
+          "file": "02_flora_wanita_bob/flora_09_kacamata_ungu_kemeja_biru.png"
+        },
+        {
+          "index": 10,
+          "set": 1,
+          "slug": "syal_mint_sweater_oranye",
+          "file": "02_flora_wanita_bob/flora_10_syal_mint_sweater_oranye.png"
+        },
+        {
+          "index": 11,
+          "set": 2,
+          "slug": "trench_coat_cokelat",
+          "file": "02_flora_wanita_bob/flora_11_trench_coat_cokelat.png"
+        },
+        {
+          "index": 12,
+          "set": 2,
+          "slug": "parka_musim_dingin_teal",
+          "file": "02_flora_wanita_bob/flora_12_parka_musim_dingin_teal.png"
+        },
+        {
+          "index": 13,
+          "set": 2,
+          "slug": "koki_celemek_putih",
+          "file": "02_flora_wanita_bob/flora_13_koki_celemek_putih.png"
+        },
+        {
+          "index": 14,
+          "set": 2,
+          "slug": "pelukis_celemek_palet",
+          "file": "02_flora_wanita_bob/flora_14_pelukis_celemek_palet.png"
+        },
+        {
+          "index": 15,
+          "set": 2,
+          "slug": "jas_hujan_kuning",
+          "file": "02_flora_wanita_bob/flora_15_jas_hujan_kuning.png"
+        },
+        {
+          "index": 16,
+          "set": 2,
+          "slug": "olahraga_tenis_putih",
+          "file": "02_flora_wanita_bob/flora_16_olahraga_tenis_putih.png"
+        },
+        {
+          "index": 17,
+          "set": 2,
+          "slug": "pendaki_gunung_ransel",
+          "file": "02_flora_wanita_bob/flora_17_pendaki_gunung_ransel.png"
+        },
+        {
+          "index": 18,
+          "set": 2,
+          "slug": "blazer_kantor_navy",
+          "file": "02_flora_wanita_bob/flora_18_blazer_kantor_navy.png"
+        },
+        {
+          "index": 19,
+          "set": 2,
+          "slug": "overall_denim_kaos_garis",
+          "file": "02_flora_wanita_bob/flora_19_overall_denim_kaos_garis.png"
+        },
+        {
+          "index": 20,
+          "set": 2,
+          "slug": "piyama_ungu_bintang",
+          "file": "02_flora_wanita_bob/flora_20_piyama_ungu_bintang.png"
+        }
+      ]
+    },
+    {
+      "id": "opa",
+      "name": "Opa (Pria Paruh Baya Berkumis)",
+      "folder": "03_opa_kakek_berkumis",
+      "default": "03_opa_kakek_berkumis/opa_00_default.png",
+      "variations": [
+        {
+          "index": 1,
+          "set": 1,
+          "slug": "topi_hijau_sweater_ungu",
+          "file": "03_opa_kakek_berkumis/opa_01_topi_hijau_sweater_ungu.png"
+        },
+        {
+          "index": 2,
+          "set": 1,
+          "slug": "kacamata_bulat_sweater_garis",
+          "file": "03_opa_kakek_berkumis/opa_02_kacamata_bulat_sweater_garis.png"
+        },
+        {
+          "index": 3,
+          "set": 1,
+          "slug": "dasi_kupu_rompi_abu",
+          "file": "03_opa_kakek_berkumis/opa_03_dasi_kupu_rompi_abu.png"
+        },
+        {
+          "index": 4,
+          "set": 1,
+          "slug": "syal_kuning_cardigan_hijau",
+          "file": "03_opa_kakek_berkumis/opa_04_syal_kuning_cardigan_hijau.png"
+        },
+        {
+          "index": 5,
+          "set": 1,
+          "slug": "topi_fedora_polo_coral",
+          "file": "03_opa_kakek_berkumis/opa_05_topi_fedora_polo_coral.png"
+        },
+        {
+          "index": 6,
+          "set": 1,
+          "slug": "topi_navy_jaket_olive",
+          "file": "03_opa_kakek_berkumis/opa_06_topi_navy_jaket_olive.png"
+        },
+        {
+          "index": 7,
+          "set": 1,
+          "slug": "kacamata_teal_sweater_mustard",
+          "file": "03_opa_kakek_berkumis/opa_07_kacamata_teal_sweater_mustard.png"
+        },
+        {
+          "index": 8,
+          "set": 1,
+          "slug": "baret_merah_turtleneck_abu",
+          "file": "03_opa_kakek_berkumis/opa_08_baret_merah_turtleneck_abu.png"
+        },
+        {
+          "index": 9,
+          "set": 1,
+          "slug": "kacamata_hitam_kemeja_hawaii",
+          "file": "03_opa_kakek_berkumis/opa_09_kacamata_hitam_kemeja_hawaii.png"
+        },
+        {
+          "index": 10,
+          "set": 1,
+          "slug": "kacamata_suspender_merah",
+          "file": "03_opa_kakek_berkumis/opa_10_kacamata_suspender_merah.png"
+        },
+        {
+          "index": 11,
+          "set": 2,
+          "slug": "nelayan_rompi_topi",
+          "file": "03_opa_kakek_berkumis/opa_11_nelayan_rompi_topi.png"
+        },
+        {
+          "index": 12,
+          "set": 2,
+          "slug": "mantel_musim_dingin_earmuffs",
+          "file": "03_opa_kakek_berkumis/opa_12_mantel_musim_dingin_earmuffs.png"
+        },
+        {
+          "index": 13,
+          "set": 2,
+          "slug": "pekebun_celemek_topi_jerami",
+          "file": "03_opa_kakek_berkumis/opa_13_pekebun_celemek_topi_jerami.png"
+        },
+        {
+          "index": 14,
+          "set": 2,
+          "slug": "setelan_tweed_formal",
+          "file": "03_opa_kakek_berkumis/opa_14_setelan_tweed_formal.png"
+        },
+        {
+          "index": 15,
+          "set": 2,
+          "slug": "koki_celemek_putih",
+          "file": "03_opa_kakek_berkumis/opa_15_koki_celemek_putih.png"
+        },
+        {
+          "index": 16,
+          "set": 2,
+          "slug": "petualang_safari",
+          "file": "03_opa_kakek_berkumis/opa_16_petualang_safari.png"
+        },
+        {
+          "index": 17,
+          "set": 2,
+          "slug": "jas_hujan_kuning",
+          "file": "03_opa_kakek_berkumis/opa_17_jas_hujan_kuning.png"
+        },
+        {
+          "index": 18,
+          "set": 2,
+          "slug": "pelukis_jaket_biru",
+          "file": "03_opa_kakek_berkumis/opa_18_pelukis_jaket_biru.png"
+        },
+        {
+          "index": 19,
+          "set": 2,
+          "slug": "tracksuit_olahraga_biru",
+          "file": "03_opa_kakek_berkumis/opa_19_tracksuit_olahraga_biru.png"
+        },
+        {
+          "index": 20,
+          "set": 2,
+          "slug": "cardigan_hijau_kotak",
+          "file": "03_opa_kakek_berkumis/opa_20_cardigan_hijau_kotak.png"
+        }
+      ]
+    },
+    {
+      "id": "zoe",
+      "name": "Zoe (Anak Perempuan Cepol Ganda)",
+      "folder": "04_zoe_anak_perempuan_cepol",
+      "default": "04_zoe_anak_perempuan_cepol/zoe_00_default.png",
+      "variations": [
+        {
+          "index": 1,
+          "set": 1,
+          "slug": "ikat_kuning_kaos_magenta_tas",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_01_ikat_kuning_kaos_magenta_tas.png"
+        },
+        {
+          "index": 2,
+          "set": 1,
+          "slug": "bucket_hat_pink_hoodie_pink",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_02_bucket_hat_pink_hoodie_pink.png"
+        },
+        {
+          "index": 3,
+          "set": 1,
+          "slug": "kacamata_ungu_rok_teal",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_03_kacamata_ungu_rok_teal.png"
+        },
+        {
+          "index": 4,
+          "set": 1,
+          "slug": "visor_coral_kaos_mint",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_04_visor_coral_kaos_mint.png"
+        },
+        {
+          "index": 5,
+          "set": 1,
+          "slug": "bando_merah_rok_pink",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_05_bando_merah_rok_pink.png"
+        },
+        {
+          "index": 6,
+          "set": 1,
+          "slug": "kacamata_hitam_overall_denim",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_06_kacamata_hitam_overall_denim.png"
+        },
+        {
+          "index": 7,
+          "set": 1,
+          "slug": "beanie_kuning_cardigan_teal",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_07_beanie_kuning_cardigan_teal.png"
+        },
+        {
+          "index": 8,
+          "set": 1,
+          "slug": "kacamata_hitam_sweater_coral",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_08_kacamata_hitam_sweater_coral.png"
+        },
+        {
+          "index": 9,
+          "set": 1,
+          "slug": "baret_ungu_kemeja_biru",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_09_baret_ungu_kemeja_biru.png"
+        },
+        {
+          "index": 10,
+          "set": 1,
+          "slug": "headphone_sweater_merah",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_10_headphone_sweater_merah.png"
+        },
+        {
+          "index": 11,
+          "set": 2,
+          "slug": "jas_hujan_kuning",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_11_jas_hujan_kuning.png"
+        },
+        {
+          "index": 12,
+          "set": 2,
+          "slug": "parka_musim_dingin_syal",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_12_parka_musim_dingin_syal.png"
+        },
+        {
+          "index": 13,
+          "set": 2,
+          "slug": "sepatu_roda_helm_pink",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_13_sepatu_roda_helm_pink.png"
+        },
+        {
+          "index": 14,
+          "set": 2,
+          "slug": "pelukis_celemek_teal",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_14_pelukis_celemek_teal.png"
+        },
+        {
+          "index": 15,
+          "set": 2,
+          "slug": "pekebun_overall_hijau",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_15_pekebun_overall_hijau.png"
+        },
+        {
+          "index": 16,
+          "set": 2,
+          "slug": "jersey_sepak_bola_biru",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_16_jersey_sepak_bola_biru.png"
+        },
+        {
+          "index": 17,
+          "set": 2,
+          "slug": "detektif_cilik_trench",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_17_detektif_cilik_trench.png"
+        },
+        {
+          "index": 18,
+          "set": 2,
+          "slug": "petualang_safari_oranye",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_18_petualang_safari_oranye.png"
+        },
+        {
+          "index": 19,
+          "set": 2,
+          "slug": "piyama_ungu_awan",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_19_piyama_ungu_awan.png"
+        },
+        {
+          "index": 20,
+          "set": 2,
+          "slug": "koki_celemek_putih",
+          "file": "04_zoe_anak_perempuan_cepol/zoe_20_koki_celemek_putih.png"
+        }
+      ]
+    },
+    {
+      "id": "kai",
+      "name": "Kai (Pria Muda Rambut Flat-Top)",
+      "folder": "05_kai_pria_muda_flat_top",
+      "default": "05_kai_pria_muda_flat_top/kai_00_default.png",
+      "variations": [
+        {
+          "index": 1,
+          "set": 1,
+          "slug": "kacamata_hitam_track_merah",
+          "file": "05_kai_pria_muda_flat_top/kai_01_kacamata_hitam_track_merah.png"
+        },
+        {
+          "index": 2,
+          "set": 1,
+          "slug": "topi_teal_sweater_kuning",
+          "file": "05_kai_pria_muda_flat_top/kai_02_topi_teal_sweater_kuning.png"
+        },
+        {
+          "index": 3,
+          "set": 1,
+          "slug": "headphone_hoodie_oranye",
+          "file": "05_kai_pria_muda_flat_top/kai_03_headphone_hoodie_oranye.png"
+        },
+        {
+          "index": 4,
+          "set": 1,
+          "slug": "kacamata_hitam_polo_biru",
+          "file": "05_kai_pria_muda_flat_top/kai_04_kacamata_hitam_polo_biru.png"
+        },
+        {
+          "index": 5,
+          "set": 1,
+          "slug": "headband_jersey_hijau",
+          "file": "05_kai_pria_muda_flat_top/kai_05_headband_jersey_hijau.png"
+        },
+        {
+          "index": 6,
+          "set": 1,
+          "slug": "beanie_kuning_sweater_garis",
+          "file": "05_kai_pria_muda_flat_top/kai_06_beanie_kuning_sweater_garis.png"
+        },
+        {
+          "index": 7,
+          "set": 1,
+          "slug": "kacamata_bulat_kemeja_olive_tas",
+          "file": "05_kai_pria_muda_flat_top/kai_07_kacamata_bulat_kemeja_olive_tas.png"
+        },
+        {
+          "index": 8,
+          "set": 1,
+          "slug": "topi_navy_sweater_ungu",
+          "file": "05_kai_pria_muda_flat_top/kai_08_topi_navy_sweater_ungu.png"
+        },
+        {
+          "index": 9,
+          "set": 1,
+          "slug": "syal_coral_cardigan_krem",
+          "file": "05_kai_pria_muda_flat_top/kai_09_syal_coral_cardigan_krem.png"
+        },
+        {
+          "index": 10,
+          "set": 1,
+          "slug": "kacamata_merah_kaos_coral",
+          "file": "05_kai_pria_muda_flat_top/kai_10_kacamata_merah_kaos_coral.png"
+        },
+        {
+          "index": 11,
+          "set": 2,
+          "slug": "jaket_puffer_hijau_beanie",
+          "file": "05_kai_pria_muda_flat_top/kai_11_jaket_puffer_hijau_beanie.png"
+        },
+        {
+          "index": 12,
+          "set": 2,
+          "slug": "montir_wearpack_navy",
+          "file": "05_kai_pria_muda_flat_top/kai_12_montir_wearpack_navy.png"
+        },
+        {
+          "index": 13,
+          "set": 2,
+          "slug": "koki_putih",
+          "file": "05_kai_pria_muda_flat_top/kai_13_koki_putih.png"
+        },
+        {
+          "index": 14,
+          "set": 2,
+          "slug": "pesepeda_helm_kuning",
+          "file": "05_kai_pria_muda_flat_top/kai_14_pesepeda_helm_kuning.png"
+        },
+        {
+          "index": 15,
+          "set": 2,
+          "slug": "pendaki_ransel_khaki",
+          "file": "05_kai_pria_muda_flat_top/kai_15_pendaki_ransel_khaki.png"
+        },
+        {
+          "index": 16,
+          "set": 2,
+          "slug": "jas_hujan_kuning",
+          "file": "05_kai_pria_muda_flat_top/kai_16_jas_hujan_kuning.png"
+        },
+        {
+          "index": 17,
+          "set": 2,
+          "slug": "blazer_semi_formal_hitam",
+          "file": "05_kai_pria_muda_flat_top/kai_17_blazer_semi_formal_hitam.png"
+        },
+        {
+          "index": 18,
+          "set": 2,
+          "slug": "pelukis_kemeja_olive",
+          "file": "05_kai_pria_muda_flat_top/kai_18_pelukis_kemeja_olive.png"
+        },
+        {
+          "index": 19,
+          "set": 2,
+          "slug": "jersey_basket_merah",
+          "file": "05_kai_pria_muda_flat_top/kai_19_jersey_basket_merah.png"
+        },
+        {
+          "index": 20,
+          "set": 2,
+          "slug": "hoodie_abu_santai",
+          "file": "05_kai_pria_muda_flat_top/kai_20_hoodie_abu_santai.png"
+        }
+      ]
+    },
+    {
+      "id": "maya",
+      "name": "Maya (Wanita Muda Rambut Belah Samping)",
+      "folder": "06_maya_wanita_belah_samping",
+      "default": "06_maya_wanita_belah_samping/maya_00_default.png",
+      "variations": [
+        {
+          "index": 1,
+          "set": 1,
+          "slug": "beanie_kuning_kamera_olive",
+          "file": "06_maya_wanita_belah_samping/maya_01_beanie_kuning_kamera_olive.png"
+        },
+        {
+          "index": 2,
+          "set": 1,
+          "slug": "kacamata_teal_sweater_coral",
+          "file": "06_maya_wanita_belah_samping/maya_02_kacamata_teal_sweater_coral.png"
+        },
+        {
+          "index": 3,
+          "set": 1,
+          "slug": "bucket_hat_pink_rok_pink",
+          "file": "06_maya_wanita_belah_samping/maya_03_bucket_hat_pink_rok_pink.png"
+        },
+        {
+          "index": 4,
+          "set": 1,
+          "slug": "kacamata_hitam_kaos_garis_tas",
+          "file": "06_maya_wanita_belah_samping/maya_04_kacamata_hitam_kaos_garis_tas.png"
+        },
+        {
+          "index": 5,
+          "set": 1,
+          "slug": "baret_ungu_cardigan_navy",
+          "file": "06_maya_wanita_belah_samping/maya_05_baret_ungu_cardigan_navy.png"
+        },
+        {
+          "index": 6,
+          "set": 1,
+          "slug": "kacamata_hitam_hoodie_oranye",
+          "file": "06_maya_wanita_belah_samping/maya_06_kacamata_hitam_hoodie_oranye.png"
+        },
+        {
+          "index": 7,
+          "set": 1,
+          "slug": "visor_coral_kaos_mint",
+          "file": "06_maya_wanita_belah_samping/maya_07_visor_coral_kaos_mint.png"
+        },
+        {
+          "index": 8,
+          "set": 1,
+          "slug": "jepit_syal_merah_sweater_pink",
+          "file": "06_maya_wanita_belah_samping/maya_08_jepit_syal_merah_sweater_pink.png"
+        },
+        {
+          "index": 9,
+          "set": 1,
+          "slug": "kacamata_cokelat_kemeja_biru",
+          "file": "06_maya_wanita_belah_samping/maya_09_kacamata_cokelat_kemeja_biru.png"
+        },
+        {
+          "index": 10,
+          "set": 1,
+          "slug": "bucket_hat_hijau_rompi_olive",
+          "file": "06_maya_wanita_belah_samping/maya_10_bucket_hat_hijau_rompi_olive.png"
+        },
+        {
+          "index": 11,
+          "set": 2,
+          "slug": "jas_hujan_kuning",
+          "file": "06_maya_wanita_belah_samping/maya_11_jas_hujan_kuning.png"
+        },
+        {
+          "index": 12,
+          "set": 2,
+          "slug": "jaket_musim_dingin_oranye",
+          "file": "06_maya_wanita_belah_samping/maya_12_jaket_musim_dingin_oranye.png"
+        },
+        {
+          "index": 13,
+          "set": 2,
+          "slug": "koki_celemek_putih",
+          "file": "06_maya_wanita_belah_samping/maya_13_koki_celemek_putih.png"
+        },
+        {
+          "index": 14,
+          "set": 2,
+          "slug": "pelukis_outer_biru",
+          "file": "06_maya_wanita_belah_samping/maya_14_pelukis_outer_biru.png"
+        },
+        {
+          "index": 15,
+          "set": 2,
+          "slug": "jersey_sepak_bola_biru",
+          "file": "06_maya_wanita_belah_samping/maya_15_jersey_sepak_bola_biru.png"
+        },
+        {
+          "index": 16,
+          "set": 2,
+          "slug": "pendaki_gunung_ransel",
+          "file": "06_maya_wanita_belah_samping/maya_16_pendaki_gunung_ransel.png"
+        },
+        {
+          "index": 17,
+          "set": 2,
+          "slug": "blazer_kantor_navy",
+          "file": "06_maya_wanita_belah_samping/maya_17_blazer_kantor_navy.png"
+        },
+        {
+          "index": 18,
+          "set": 2,
+          "slug": "sweater_mustard_syal_merah",
+          "file": "06_maya_wanita_belah_samping/maya_18_sweater_mustard_syal_merah.png"
+        },
+        {
+          "index": 19,
+          "set": 2,
+          "slug": "pekebun_overall_hijau",
+          "file": "06_maya_wanita_belah_samping/maya_19_pekebun_overall_hijau.png"
+        },
+        {
+          "index": 20,
+          "set": 2,
+          "slug": "jaket_denim_biru",
+          "file": "06_maya_wanita_belah_samping/maya_20_jaket_denim_biru.png"
+        }
+      ]
+    }
+  ]
+}
