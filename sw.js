@@ -1,4 +1,4 @@
-const SW_VERSION = 'v307-uab-water-ripple';
+const SW_VERSION = 'v308-character-costumes';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

@@ -92,6 +92,7 @@
     const OVERLAY_SEL = [
       '.tb-modal-layer',
       '.tb-reader-layer',
+      '.char-studio-layer',
       '.aff-modal-layer',
       '.cdlg-layer',
       '.ms-pop-layer',
