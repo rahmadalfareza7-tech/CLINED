@@ -190,6 +190,31 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
+.char-roster-strip.has-admin.has-exclusive.has-donator {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.char-roster-pill.is-donator-pill {
+  border-color: #C4B5FD;
+  background: #F5F3FF;
+  color: #6D28D9;
+}
+
+.char-roster-pill.is-donator-pill.is-active {
+  border-color: #7C3AED;
+  background: rgba(124, 58, 237, 0.14);
+  color: #5B21B6;
+}
+
+.char-roster-pill.is-donator-pill .char-roster-meta small {
+  color: #7C3AED;
+}
+
+.char-item-badge.is-donator {
+  background: #EDE9FE;
+  color: #6D28D9;
+}
+
 .char-roster-pill.is-exclusive-pill {
   border-color: #FCD34D;
   background: #FFFBEB;
@@ -953,6 +978,20 @@
   background: rgba(28, 176, 246, 0.18);
   border-color: #38BDF8;
   color: #E0F2FE;
+}
+:root.dark .char-roster-pill.is-donator-pill {
+  background: rgba(124, 58, 237, 0.18);
+  border-color: #8B5CF6;
+  color: #DDD6FE;
+}
+:root.dark .char-roster-pill.is-donator-pill.is-active {
+  background: rgba(124, 58, 237, 0.3);
+  border-color: #A78BFA;
+  color: #EDE9FE;
+}
+:root.dark .char-item-badge.is-donator {
+  background: rgba(124, 58, 237, 0.28);
+  color: #C4B5FD;
 }
 :root.dark .char-roster-pill.is-exclusive-pill {
   background: rgba(217, 119, 6, 0.16);

@@ -107,6 +107,22 @@
     skins: EXCLUSIVE_SKINS,
   };
 
+  const DONATOR_SKINS = [
+    { id: 'don_lamine_yamal', character: 'donator', index: 1, set: 97, name: 'Lamine Yamal', image: 'assets/characters/skins/09_donator/don_lamine_yamal.png', free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, donorOnly: true },
+  ];
+
+  const DONATOR_CHAR_GROUP = {
+    id: 'donator',
+    name: 'Donator',
+    subtitle: 'Khusus Donator',
+    accent: '#7C3AED',
+    legacy: [],
+    donorOnly: true,
+    defaultSkin: 'don_lamine_yamal',
+    defaultImage: 'assets/characters/skins/09_donator/don_lamine_yamal.png',
+    skins: DONATOR_SKINS,
+  };
+
   const ADMIN_EXCLUSIVE_SKINS = [
     { id: 'admin_jason_duval',   character: 'admin', index: 1, set: 99, name: 'Jason Duval',   image: 'assets/characters/skins/07_admin_exclusive/admin_jason_duval.png',   free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
     { id: 'admin_arthur_morgan', character: 'admin', index: 2, set: 99, name: 'Arthur Morgan', image: 'assets/characters/skins/07_admin_exclusive/admin_arthur_morgan.png', free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, adminOnly: true },
@@ -127,7 +143,7 @@
     skins: ADMIN_EXCLUSIVE_SKINS,
   };
 
-  const ALL_SKINS = [...ALL_PUBLIC_SKINS, ...EXCLUSIVE_SKINS, ...ADMIN_EXCLUSIVE_SKINS];
+  const ALL_SKINS = [...ALL_PUBLIC_SKINS, ...EXCLUSIVE_SKINS, ...DONATOR_SKINS, ...ADMIN_EXCLUSIVE_SKINS];
 
   const AURAS = [
     { id: 'none',          name: 'Tanpa Aura',         free: true,  price: 0,   reqXp: 0,     reqStreak: 0, exclusive: false },
@@ -148,7 +164,7 @@
     { id: 'champion-gold', name: 'Podium Emas',   free: false, price: 120, reqXp: 20000, reqStreak: 0, exclusive: false, bg: '#FFF3C4', accent: '#F7C648' },
   ];
 
-  const CHAR_MAP = new Map([...ROSTER, EXCLUSIVE_CHAR_GROUP, ADMIN_CHAR_GROUP].map(c => [c.id, c]));
+  const CHAR_MAP = new Map([...ROSTER, EXCLUSIVE_CHAR_GROUP, DONATOR_CHAR_GROUP, ADMIN_CHAR_GROUP].map(c => [c.id, c]));
   const SKIN_MAP = new Map(ALL_SKINS.map(s => [s.id, s]));
   const AURA_MAP = new Map(AURAS.map(x => [x.id, x]));
   const BACKDROP_MAP = new Map(BACKDROPS.map(x => [x.id, x]));
@@ -337,6 +353,7 @@
 
   function getItemUnlockHint(item) {
     if (item.adminOnly) return 'Hanya bisa dipakai Admin';
+    if (item.donorOnly) return 'Khusus Donator (Grant Admin)';
     if (item.exclusive && item.price > 0) return 'Khusus Diamond';
     if (item.exclusive) return 'Eksklusif Admin';
     const parts = [];
@@ -410,15 +427,19 @@
       ? (unlocked
           ? '<span class="char-item-badge is-exclusive">👑 Khusus Admin ✓</span>'
           : '<span class="char-item-badge is-exclusive">🔒 Khusus Admin</span>')
-      : (skin.exclusive && skin.price > 0
+      : (skin.donorOnly
           ? (unlocked
-              ? '<span class="char-item-badge is-premium">⭐ Eksklusif ✓</span>'
-              : `<span class="char-item-badge is-premium">⭐ 💎 ${skin.price}</span>`)
-          : (skin.free
-              ? '<span class="char-item-badge is-free">Gratis</span>'
-              : (unlocked
-                  ? '<span class="char-item-badge is-owned">Terbuka ✓</span>'
-                  : `<span class="char-item-badge is-price">💎 ${skin.price}</span>`)));
+              ? '<span class="char-item-badge is-donator">💖 Donator ✓</span>'
+              : '<span class="char-item-badge is-donator">💖 Khusus Donator</span>')
+          : (skin.exclusive && skin.price > 0
+              ? (unlocked
+                  ? '<span class="char-item-badge is-premium">⭐ Eksklusif ✓</span>'
+                  : `<span class="char-item-badge is-premium">⭐ 💎 ${skin.price}</span>`)
+              : (skin.free
+                  ? '<span class="char-item-badge is-free">Gratis</span>'
+                  : (unlocked
+                      ? '<span class="char-item-badge is-owned">Terbuka ✓</span>'
+                      : `<span class="char-item-badge is-price">💎 ${skin.price}</span>`))));
     const reqText = !unlocked ? getItemUnlockHint(skin) : '';
     const buyBtn = (!unlocked && skin.price > 0)
       ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${skin.price} 💎</span>`
@@ -451,7 +472,7 @@
     const curXp = Math.max(state.xp, lp.xp);
     const curStreak = Math.max(state.streak, lp.streak);
 
-    const visibleRoster = [...ROSTER, EXCLUSIVE_CHAR_GROUP, ADMIN_CHAR_GROUP];
+    const visibleRoster = [...ROSTER, EXCLUSIVE_CHAR_GROUP, DONATOR_CHAR_GROUP, ADMIN_CHAR_GROUP];
     const activeChar = chObj;
 
     const tabs = [
@@ -459,9 +480,11 @@
         id: 'skins',
         label: activeChar.adminOnly
           ? `👑 Eksklusif Admin (${activeChar.skins.length})`
-          : (activeChar.isPremiumGroup
-              ? `⭐ Eksklusif (${activeChar.skins.length})`
-              : `👕 Kostum ${activeChar.name} (${activeChar.skins.length})`),
+          : (activeChar.donorOnly
+              ? `💖 Donator (${activeChar.skins.length})`
+              : (activeChar.isPremiumGroup
+                  ? `⭐ Eksklusif (${activeChar.skins.length})`
+                  : `👕 Kostum ${activeChar.name} (${activeChar.skins.length})`)),
       },
       { id: 'aura',     label: '✨ Aura' },
       { id: 'backdrop', label: '🏞️ Latar' },
@@ -469,13 +492,13 @@
     ];
 
     const rosterStripHtml = `
-      <div class="char-roster-strip has-admin has-exclusive" role="radiogroup" aria-label="Pilih karakter">
+      <div class="char-roster-strip has-admin has-exclusive has-donator" role="radiogroup" aria-label="Pilih karakter">
         ${visibleRoster.map(c => {
           const active = c.id === activeChar.id;
           const unlockedForChar = c.skins.filter(s => isItemUnlocked('skin', s)).length;
-          const pillCls = c.adminOnly ? ' is-admin-pill' : (c.isPremiumGroup ? ' is-exclusive-pill' : '');
-          const pillName = c.adminOnly ? (state.isAdmin ? '👑 Admin' : '🔒 Admin') : (c.isPremiumGroup ? '⭐ Eksklusif' : escHtml(c.name));
-          const pillSub = c.adminOnly ? `${c.skins.length} VIP` : `${unlockedForChar}/${c.skins.length}`;
+          const pillCls = c.adminOnly ? ' is-admin-pill' : (c.donorOnly ? ' is-donator-pill' : (c.isPremiumGroup ? ' is-exclusive-pill' : ''));
+          const pillName = c.adminOnly ? (state.isAdmin ? '👑 Admin' : '🔒 Admin') : (c.donorOnly ? '💖 Donator' : (c.isPremiumGroup ? '⭐ Eksklusif' : escHtml(c.name)));
+          const pillSub = c.adminOnly ? `${c.skins.length} VIP` : (c.donorOnly ? `${unlockedForChar}/${c.skins.length}` : `${unlockedForChar}/${c.skins.length}`);
           return `<button type="button" class="char-roster-pill${pillCls}${active ? ' is-active' : ''}" data-char-select="${c.id}" aria-pressed="${active}">
             <span class="char-roster-avi"><img src="${c.defaultImage}" alt="${escHtml(c.name)}" draggable="false"></span>
             <span class="char-roster-meta">
@@ -491,6 +514,12 @@
       if (activeChar.adminOnly) {
         tabBody = `
           <div class="char-section-lbl">${state.isAdmin ? '👑' : '🔒'} Karakter Eksklusif Admin (${activeChar.skins.length}) — Hanya Bisa Diakses Admin</div>
+          <div class="char-option-grid">
+            ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
+          </div>`;
+      } else if (activeChar.donorOnly) {
+        tabBody = `
+          <div class="char-section-lbl">💖 Karakter Khusus Donator (${activeChar.skins.length}) — Diberikan oleh Admin</div>
           <div class="char-option-grid">
             ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
           </div>`;
@@ -546,6 +575,8 @@
         </div>`;
     } else if (state.activeTab === 'admin' && state.isAdmin) {
       const grantableOpts = [
+        ...DONATOR_SKINS.map(s => ({ key: `skin:${s.id}`, label: `💖 Donator: ${s.name}` })),
+        ...EXCLUSIVE_SKINS.map(s => ({ key: `skin:${s.id}`, label: `⭐ Eksklusif: ${s.name}` })),
         ...AURAS.filter(x => !x.free).map(x => ({ key: `aura:${x.id}`, label: `Aura: ${x.name}${x.exclusive ? ' (Eksklusif)' : ''}` })),
         ...BACKDROPS.filter(x => !x.free).map(x => ({ key: `backdrop:${x.id}`, label: `Latar: ${x.name}` })),
         ...ALL_PUBLIC_SKINS.filter(s => !s.free).map(s => {
@@ -580,16 +611,18 @@
       ? 'Siap dipasang & otomatis tersinkron ke semua perangkat.'
       : (skinObj.adminOnly
           ? '🔒 Karakter ini eksklusif khusus Admin — terkunci dan tidak dapat dibeli atau dipasang.'
-          : (skinObj.exclusive && skinObj.price > 0
-              ? `⭐ Karakter eksklusif — beli seharga ${skinObj.price} 💎 untuk memasang.`
-              : 'Pratinjau memakai item terkunci — klik Beli dengan Diamond atau capai target XP/Streak untuk memasang.'));
+          : (skinObj.donorOnly
+              ? '💖 Karakter ini khusus Donator — diberikan langsung oleh Admin.'
+              : (skinObj.exclusive && skinObj.price > 0
+                  ? `⭐ Karakter eksklusif — beli seharga ${skinObj.price} 💎 untuk memasang.`
+                  : 'Pratinjau memakai item terkunci — klik Beli dengan Diamond atau capai target XP/Streak untuk memasang.')));
 
     modalLayer.innerHTML = `
       <div class="char-studio-modal" role="dialog" aria-modal="true" aria-labelledby="charStudioTitle">
         <div class="char-studio-head">
           <div class="char-studio-head-title">
             <h3 id="charStudioTitle">🎨 Studio Karakter CLINED</h3>
-            <small>6 karakter (126 kostum) · 12 Eksklusif · 5 VIP Admin</small>
+            <small>6 karakter (126 kostum) · 12 Eksklusif · Donator · 5 VIP Admin</small>
           </div>
           <div class="char-studio-head-right">
             <span class="char-wallet-pill">💎 ${state.diamonds.toLocaleString('id-ID')}</span>

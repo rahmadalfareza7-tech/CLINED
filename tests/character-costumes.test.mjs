@@ -7,6 +7,7 @@ import {
   CHARACTER_ROSTER,
   CHARACTER_SKINS,
   EXCLUSIVE_SKINS,
+  DONATOR_SKINS,
   ADMIN_EXCLUSIVE_SKINS,
   CHARACTER_AURAS,
   CHARACTER_BACKDROPS,
@@ -181,6 +182,21 @@ test('Character Costumes: 12 Exclusive premium characters are Diamond-only (no X
     assert.equal(okBuy.ok, true);
     assert.equal(okBuy.nextDiamonds, 50);
   }
+});
+
+test('Character Costumes: Donator skin (Lamine Yamal) is Grant-only (not buyable, not XP/Streak bypass)', () => {
+  assert.equal(DONATOR_SKINS.length, 1);
+  const s = DONATOR_SKINS[0];
+  assert.equal(s.id, 'don_lamine_yamal');
+  assert.equal(s.name, 'Lamine Yamal');
+  const abs = path.join(ROOT, s.image);
+  assert.ok(fs.existsSync(abs), `Missing donator PNG: ${s.image}`);
+  const key = `skin:${s.id}`;
+  assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, xp: 999999, streak: 999, ownedItems: [], grantedItems: [] }), false);
+  assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, grantedItems: [key] }), true);
+  assert.equal(isCharacterItemUnlocked(key, { isAdmin: true }), true);
+  const buy = validateCharacterPurchase(key, { isAdmin: false, diamonds: 999999 });
+  assert.equal(buy.ok, false);
 });
 
 test('Character Costumes: zero !important CSS and complete app/server/DB wiring', () => {
