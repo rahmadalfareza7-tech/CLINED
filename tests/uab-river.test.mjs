@@ -85,11 +85,15 @@ test('UAB River: 4 theme palettes, 0 !important CSS, and all 20 BLOK nodes prese
 
   // Anti-regression: .uab-node positions via left: var(--river-x) and is excluded from global button:hover/active transform overrides
   assert.match(css, /left:\s*var\(--river-x/);
+  assert.match(css, /@keyframes\s+uabWaterRipple/);
+  assert.match(css, /animation:\s*uabWaterRipple/);
   const styleCss = readRel('css/style.css');
   const motionCss = readRel('css/motion.css');
+  const uiFixesCss = readRel('css/clined-ui-fixes.css');
   assert.match(styleCss, /button:not\(:disabled\):not\(\.uab-node\):active/);
   assert.match(styleCss, /\.motion-pressed:not\(\.uab-node\)/);
   assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):active/);
   assert.match(motionCss, /\.motion-pressed:not\(\.uab-node\)/);
   assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):hover/);
+  assert.match(uiFixesCss, /\*:not\(\.uab-node\)::before,\*:not\(\.uab-node\)::after/);
 });

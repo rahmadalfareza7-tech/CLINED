@@ -128,7 +128,7 @@
 
 /* Accessibility and lower-power devices get the same UI state with no motion. */
 @media (prefers-reduced-motion:reduce){
-  *:not(.tb-fc-inner),*::before,*::after{
+  *:not(.tb-fc-inner),*:not(.uab-node)::before,*:not(.uab-node)::after{
     animation-duration:.001ms!important;
     animation-delay:0ms!important;
     animation-iteration-count:1!important;

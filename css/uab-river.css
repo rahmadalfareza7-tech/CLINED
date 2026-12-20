@@ -43,7 +43,7 @@
   --rv-divider-line: rgba(255, 255, 255, 0.72);
   --rv-disc-rim: #CBD5E1;
   --rv-disc-ring: rgba(226, 232, 240, 0.9);
-  --rv-node-ripple: rgba(255, 255, 255, 0.56);
+  --rv-node-ripple: rgba(255, 255, 255, 0.72);
   --rv-pill-bg: #FFFFFF;
   --rv-pill-ink: #1E293B;
   --rv-hud-bg: rgba(255, 255, 255, 0.92);
@@ -91,7 +91,7 @@
   --rv-divider-line: rgba(203, 213, 225, 0.45);
   --rv-disc-rim: #94A3B8;
   --rv-disc-ring: rgba(203, 213, 225, 0.85);
-  --rv-node-ripple: rgba(103, 213, 247, 0.42);
+  --rv-node-ripple: rgba(125, 224, 255, 0.58);
   --rv-hud-bg: rgba(15, 29, 44, 0.88);
   --rv-hud-border: rgba(148, 163, 184, 0.28);
   --rv-hud-ink: #F1F5F9;
@@ -138,7 +138,7 @@
   --rv-divider-line: rgba(148, 163, 184, 0.52);
   --rv-disc-rim: #CBD5E1;
   --rv-disc-ring: rgba(226, 232, 240, 0.92);
-  --rv-node-ripple: rgba(255, 255, 255, 0.68);
+  --rv-node-ripple: rgba(255, 255, 255, 0.84);
   --rv-hud-bg: rgba(255, 255, 255, 0.94);
   --rv-hud-border: rgba(148, 163, 184, 0.32);
   --rv-hud-ink: #1E293B;
@@ -185,7 +185,7 @@
   --rv-divider-line: rgba(255, 255, 255, 0.68);
   --rv-disc-rim: #CBD5E1;
   --rv-disc-ring: rgba(226, 232, 240, 0.9);
-  --rv-node-ripple: rgba(255, 255, 255, 0.54);
+  --rv-node-ripple: rgba(255, 255, 255, 0.7);
   --rv-hud-bg: rgba(255, 251, 240, 0.92);
   --rv-hud-border: rgba(146, 86, 20, 0.18);
   --rv-hud-ink: #1E293B;
@@ -535,32 +535,49 @@ html.uab-river-open main.app {
   cursor: pointer;
 }
 
-/* Two subtle water ripple rings behind the base of every 3D oval disc */
+/* Two animated concentric water ripple rings expanding smoothly from every 3D oval disc */
+@keyframes uabWaterRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.85;
+  }
+  62% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.58);
+    opacity: 0;
+  }
+}
+
+#uabPage.uab-river-mode .uab-node:nth-of-type(4n + 2) { --ripple-delay: -0.75s; }
+#uabPage.uab-river-mode .uab-node:nth-of-type(4n + 3) { --ripple-delay: -1.45s; }
+#uabPage.uab-river-mode .uab-node:nth-of-type(4n + 4) { --ripple-delay: -2.25s; }
+
 #uabPage.uab-river-mode .uab-node::before,
 #uabPage.uab-river-mode .uab-node::after {
   content: "";
   position: absolute;
   left: 50%;
-  top: 12px;
-  transform: translateX(-50%);
+  top: 40px;
+  width: 82px;
+  height: 58px;
+  transform: translate(-50%, -50%) scale(0.92);
   border-radius: 50%;
+  border: 2px solid var(--rv-node-ripple);
   pointer-events: none;
   z-index: 0;
   box-sizing: border-box;
-}
-
-#uabPage.uab-river-mode .uab-node::before {
-  width: 96px;
-  height: 66px;
-  border: 2px solid var(--rv-node-ripple);
+  will-change: transform, opacity;
+  animation: uabWaterRipple 3.2s cubic-bezier(0.22, 0.61, 0.36, 1) var(--ripple-delay, 0s) infinite;
 }
 
 #uabPage.uab-river-mode .uab-node::after {
-  width: 112px;
-  height: 76px;
-  top: 7px;
-  border: 1.5px solid var(--rv-node-ripple);
-  opacity: 0.55;
+  border-width: 1.75px;
+  animation-delay: calc(var(--ripple-delay, 0s) - 1.6s);
 }
 
 /* 3D Oval Top Surface + Solid Lower Rim (NO rotateX so icons stay razor-sharp!) */
@@ -744,8 +761,8 @@ html.uab-river-open main.app {
       0 9px 14px rgba(15, 23, 42, 0.16);
   }
   #uabPage.uab-river-mode .uab-node-icon img { width: 38px; height: 38px; }
-  #uabPage.uab-river-mode .uab-node::before { width: 106px; height: 74px; top: 11px; }
-  #uabPage.uab-river-mode .uab-node::after { width: 124px; height: 84px; top: 6px; }
+  #uabPage.uab-river-mode .uab-node::before,
+  #uabPage.uab-river-mode .uab-node::after { width: 90px; height: 64px; top: 43px; }
   #uabPage.uab-river-mode .semester-divider { height: 54px; }
 }
 
@@ -781,7 +798,7 @@ html.uab-river-open main.app {
       0 10px 18px rgba(15, 23, 42, 0.19);
   }
   #uabPage.uab-river-mode .uab-node-icon img { width: 40px; height: 40px; }
-  #uabPage.uab-river-mode .uab-node::before { width: 112px; height: 78px; top: 11px; }
-  #uabPage.uab-river-mode .uab-node::after { width: 132px; height: 90px; top: 5px; }
+  #uabPage.uab-river-mode .uab-node::before,
+  #uabPage.uab-river-mode .uab-node::after { width: 94px; height: 68px; top: 45px; }
   #uabPage.uab-river-mode .semester-divider { height: 58px; width: min(820px, calc(100% - 48px)); }
 }
