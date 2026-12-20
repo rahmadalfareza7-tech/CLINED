@@ -5637,6 +5637,19 @@
     }
   }
 
+  async function onAdminNewOrder(payload = {}) {
+    const u = currentUser();
+    if (!u || (u.role !== 'admin' && u.role !== 'developer')) return;
+    const buyer = payload?.buyerUsername ? `@${payload.buyerUsername}` : (payload?.buyerName || 'Member');
+    const itemTitle = String(payload?.itemTitle || 'produk').trim();
+    const amt = Math.max(0, Math.round(Number(payload?.grossAmount) || 0));
+    const amtStr = amt > 0 ? ` • Rp ${amt.toLocaleString('id-ID')}` : '';
+    const icon = payload?.status === 'paid' ? '💰' : '🛒';
+    const tail = payload?.status === 'paid' ? ' (Lunas)' : ' — cek di Admin Shop!';
+    toast(`${icon} Pesanan baru! ${buyer} membeli "${itemTitle}"${amtStr}${tail}`);
+    await loadCatalog(true);
+  }
+
   window.CLINED_TEXTBOOKS = {
     openLibrary: openLibraryModal,
     openForBlock,
@@ -5644,6 +5657,7 @@
     openFlashcard: openFlashcardModal,
     openAdmin: openAdminModal,
     onUnlocked,
+    onAdminNewOrder,
     reload: () => loadCatalog(true),
     _tocHelpers: {
       normalizePdfRectToPct,

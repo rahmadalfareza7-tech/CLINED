@@ -2298,6 +2298,7 @@
     es.addEventListener('diamonds_grant', ev => { lastBeatAt = Date.now(); window.CLINED_CARDS?.onAdminGrant?.(JSON.parse(ev.data || '{}')); });
     es.addEventListener('xp_100k_unlock', ev => { lastBeatAt = Date.now(); window.CLINED_XP_100K?.onUnlock?.(JSON.parse(ev.data || '{}')); });
     es.addEventListener('textbook_unlocked', ev => { lastBeatAt = Date.now(); try { window.CLINED_TEXTBOOKS?.onUnlocked?.(JSON.parse(ev.data || '{}')); } catch {} });
+    es.addEventListener('admin_new_order', ev => { lastBeatAt = Date.now(); try { window.CLINED_TEXTBOOKS?.onAdminNewOrder?.(JSON.parse(ev.data || '{}')); } catch {} });
     es.addEventListener('champion_tags', ev => {
       lastBeatAt = Date.now();
       try {
