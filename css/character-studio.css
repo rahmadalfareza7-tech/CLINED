@@ -3,7 +3,80 @@
    Clean modern CSS — no priority overrides, responsive Desktop / iPad / Mobile
    ============================================================================ */
 
-/* ── 1. Home & Profile Character Showcase Cards ─────────────────────────── */
+/* ── 1. Inline Home Character Dock (Inside Clinical Progress Card) ─────── */
+.player-card-main {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.player-card-progress {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.char-inline-dock {
+  flex: 0 0 118px;
+  width: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-left: 14px;
+  border-left: 1.5px solid var(--line, #e2e8f0);
+  box-sizing: border-box;
+}
+
+.char-inline-dock[hidden] {
+  display: none;
+}
+
+.char-inline-stage {
+  position: relative;
+  width: 100%;
+  height: 118px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: block;
+  border: 2px solid rgba(15, 23, 42, 0.08);
+  background: #FFF8EE;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.char-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 31px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 11px;
+  background: #58CC02;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #46A302;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.char-inline-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #46A302;
+}
+
+/* ── 1b. Profile Character Showcase Card ───────────────────────────────── */
 .char-card {
   position: relative;
   display: flex;
@@ -796,6 +869,9 @@
 }
 
 /* Dark Mode Harmony */
+:root.dark .char-inline-dock {
+  border-left-color: #243846;
+}
 :root.dark .char-studio-modal,
 :root.dark .char-card {
   background: #14222b;
@@ -892,6 +968,25 @@
 }
 
 @media (max-width: 480px) {
+  .player-card-main {
+    gap: 10px;
+  }
+  .char-inline-dock {
+    flex: 0 0 90px;
+    width: 90px;
+    padding-left: 10px;
+    gap: 6px;
+  }
+  .char-inline-stage {
+    height: 94px;
+    border-radius: 14px;
+  }
+  .char-inline-btn {
+    min-height: 28px;
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 9px;
+  }
   .char-card {
     padding: 10px 11px;
     gap: 11px;

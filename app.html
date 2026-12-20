@@ -130,29 +130,32 @@
 
   <div class="card player-card">
     <div class="home-profile-strip" id="homeProfileShowcase" hidden></div>
-    <div class="player-top">
-      <div>
-        <div class="eyebrow">CLINICAL PROGRESS</div>
-        <div class="player-level"><span id="levelBadge">Lv. 1</span><b id="xpTitle">Mahasiswa Pre-Klinik</b></div>
+    <div class="player-card-main">
+      <div class="player-card-progress">
+        <div class="player-top">
+          <div>
+            <div class="eyebrow">CLINICAL PROGRESS</div>
+            <div class="player-level"><span id="levelBadge">Lv. 1</span><b id="xpTitle">Mahasiswa Pre-Klinik</b></div>
+          </div>
+          <div class="xp-total"><b id="xpTotal">0 XP</b><span>Total XP</span></div>
+        </div>
+        <div class="xp-track"><i id="xpBar"></i></div>
+        <div class="xp-meta"><span id="xpProgressText">0 / 100 XP</span><span id="xpNextText">100 XP ke Level 2</span></div>
+        <div class="player-badges" id="playerBadges"></div>
+        <div class="daily-streak-card" id="dailyStreakCard" aria-live="polite">
+          <div class="daily-streak-main">
+            <span class="streak-flame" id="streakFlame">🔥</span>
+            <div><b id="dailyStreakTitle">0 hari streak</b><small id="dailyStreakSub">Kerjakan 5 soal hari ini</small></div>
+          </div>
+          <div class="streak-progress-wrap">
+            <div class="streak-progress"><i id="dailyStreakBar"></i></div>
+            <span id="dailyStreakCount">0/5</span>
+          </div>
+        </div>
       </div>
-      <div class="xp-total"><b id="xpTotal">0 XP</b><span>Total XP</span></div>
-    </div>
-    <div class="xp-track"><i id="xpBar"></i></div>
-    <div class="xp-meta"><span id="xpProgressText">0 / 100 XP</span><span id="xpNextText">100 XP ke Level 2</span></div>
-    <div class="player-badges" id="playerBadges"></div>
-    <div class="daily-streak-card" id="dailyStreakCard" aria-live="polite">
-      <div class="daily-streak-main">
-        <span class="streak-flame" id="streakFlame">🔥</span>
-        <div><b id="dailyStreakTitle">0 hari streak</b><small id="dailyStreakSub">Kerjakan 5 soal hari ini</small></div>
-      </div>
-      <div class="streak-progress-wrap">
-        <div class="streak-progress"><i id="dailyStreakBar"></i></div>
-        <span id="dailyStreakCount">0/5</span>
-      </div>
+      <aside class="char-inline-dock" id="homeCharacterCard" aria-label="Karakter CLINED" hidden></aside>
     </div>
   </div>
-
-  <section class="char-card" id="homeCharacterCard" aria-label="Karakter CLINED" hidden></section>
 
   <section class="duo-reward-strip" aria-label="Ringkasan progres">
     <div class="duo-reward-item">

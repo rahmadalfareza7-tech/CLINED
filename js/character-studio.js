@@ -293,34 +293,36 @@
     return parts.length ? `atau ${parts.join(' / ')}` : '';
   }
 
-  // ── Mount & Render Home + Profile Showcase Cards ────────────────────────
+  // ── Mount & Render Home (Inline Dock) + Profile Showcase Cards ──────────
+  function buildHomeDockHtml() {
+    const bdObj = BACKDROP_MAP.get(state.config.backdrop) || BACKDROPS[0];
+    return `
+      <button type="button" class="char-inline-stage" data-open-char-studio aria-label="Pilih Karakter CLINED" style="background:${bdObj.bg}">
+        ${renderCharacterHtml(state.config)}
+      </button>
+      <button type="button" class="char-inline-btn" data-open-char-studio>Pilih Karakter</button>`;
+  }
+
   function buildCardHtml(variant) {
+    if (variant === 'home') return buildHomeDockHtml();
     const chObj = CHAR_MAP.get(state.config.character) || ROSTER[0];
     const skinObj = SKIN_MAP.get(state.config.skin) || chObj.skins[0];
-    const auraObj = AURA_MAP.get(state.config.aura) || AURAS[0];
     const bdObj = BACKDROP_MAP.get(state.config.backdrop) || BACKDROPS[0];
     const sum = unlockedCountSummary();
-    const isProfile = variant === 'profile';
-
-    const subParts = [skinObj.name];
-    if (auraObj.id !== 'none') subParts.push(auraObj.name);
-    else subParts.push('6 karakter · 126 kostum');
 
     return `
       <button type="button" class="char-avatar-stage" data-open-char-studio aria-label="Buka Studio Karakter & Kostum" style="background:${bdObj.bg}">
         ${renderCharacterHtml(state.config)}
       </button>
       <div class="char-card-info">
-        <span class="char-card-kicker">✨ KARAKTER CLINED</span>
         <h3 class="char-card-title">${escHtml(chObj.name)} · ${escHtml(skinObj.name)}</h3>
-        <p class="char-card-sub">${escHtml(subParts.join(' · '))}</p>
         <div class="char-card-pills">
           <span class="char-mini-pill">🎨 ${sum.unlocked}/${sum.total} Kostum</span>
           <span class="char-mini-pill is-dia">💎 ${state.diamonds.toLocaleString('id-ID')}</span>
         </div>
         <div class="char-card-actions">
-          <button type="button" class="char-edit-btn" data-open-char-studio>${isProfile ? '🎨 Buka Lemari Karakter' : '👕 Pilih Karakter'}</button>
-          ${isProfile && state.isAdmin ? '<button type="button" class="char-admin-btn" data-open-char-admin>👑 Grant Admin</button>' : ''}
+          <button type="button" class="char-edit-btn" data-open-char-studio>Pilih Karakter</button>
+          ${state.isAdmin ? '<button type="button" class="char-admin-btn" data-open-char-admin>👑 Grant Admin</button>' : ''}
         </div>
       </div>`;
   }
