@@ -662,6 +662,7 @@
       state.draft = { ...state.config };
       writeLocalCache();
       renderCards();
+      try { window.dispatchEvent(new CustomEvent('clined:character-updated', { detail: { config: state.config } })); } catch {}
       window.showToast?.('✨ Karakter berhasil disimpan!');
       closeStudio();
     } catch {

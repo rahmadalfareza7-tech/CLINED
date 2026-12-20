@@ -469,7 +469,268 @@
   // ── DOM Assembly (Preserves 100% of existing IDs, onclicks, & states) ───
   let stageEl = null;
   let bgEl = null;
+  let walkersEl = null;
   let rafId = 0;
+  let lastLayout = null;
+  let walkersData = [];
+  const walkerStates = new Map(); // id -> { el, side, baseY, x, y, timer, focused, skin, image, isSelf, isAdmin, name, username }
+  let pollTimer = 0;
+  let fetchingWalkers = false;
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function hashStr(s) {
+    let h = 2166136261;
+    const str = String(s || '');
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  /**
+   * Compute a safe grass-meadow coordinate strictly outside the riverbanks.
+   */
+  function pickWalkerPoint(side, y, layout, jitter = 0.5) {
+    const W = Math.max(320, Number(layout?.width) || 390);
+    const H = Math.max(640, Number(layout?.height) || 800);
+    const cfg = layout?.cfg || getRiverConfig(W);
+    const phase = Number(layout?.phase) || 0;
+    const safeY = clamp(cfg.tier === 'mobile' ? 190 : 175, y, Math.max(240, H - 150));
+    const centerX = W / 2;
+    const rcx = centerX + getRiverOffsetX(safeY, cfg.amplitude, cfg.wavelength, phase);
+    const halfBank = cfg.riverWidth / 2 + cfg.bankWidth;
+    const spritePad = cfg.tier === 'mobile' ? 20 : (cfg.tier === 'tablet' ? 28 : 34);
+    const bankGap = cfg.tier === 'mobile' ? 12 : (cfg.tier === 'tablet' ? 22 : 34);
+
+    if (side === 'left') {
+      const minX = spritePad;
+      const maxX = Math.max(minX + 6, rcx - halfBank - bankGap);
+      const t = clamp(0, jitter, 1);
+      return { x: round1(minX + (maxX - minX) * t), y: round1(safeY) };
+    }
+    const maxX = W - spritePad;
+    const minX = Math.min(maxX - 6, rcx + halfBank + bankGap);
+    const t = clamp(0, jitter, 1);
+    return { x: round1(minX + (maxX - minX) * t), y: round1(safeY) };
+  }
+
+  function formatWalkerLabel(w) {
+    if (w.isSelf) return 'Kamu';
+    const raw = String(w.name || w.username || 'Member').trim();
+    const first = raw.split(/\s+/)[0] || raw;
+    return first.length > 10 ? `${first.slice(0, 9)}…` : first;
+  }
+
+  function stopWalkerTimer(st) {
+    if (st && st.timer) {
+      clearTimeout(st.timer);
+      st.timer = 0;
+    }
+  }
+
+  function clearAllWalkerTimers() {
+    for (const st of walkerStates.values()) stopWalkerTimer(st);
+  }
+
+  function scheduleWalkerMove(st, immediate = false) {
+    stopWalkerTimer(st);
+    const page = document.getElementById('uabPage');
+    if (!page || !page.classList.contains('active') || !lastLayout || !st.el || !st.el.isConnected) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      st.el.classList.remove('is-walking');
+      st.el.classList.add('is-idle');
+      return;
+    }
+
+    const delay = immediate ? (400 + Math.random() * 900) : (1600 + Math.random() * 2400);
+    st.timer = setTimeout(() => {
+      st.timer = 0;
+      if (!lastLayout || !st.el || !st.el.isConnected || st.focused) {
+        if (st.focused) scheduleWalkerMove(st, false);
+        return;
+      }
+      const nextY = st.baseY + (Math.random() * 96 - 48);
+      const jitter = 0.14 + Math.random() * 0.72;
+      const target = pickWalkerPoint(st.side, nextY, lastLayout, jitter);
+      const dx = target.x - st.x;
+      const dy = target.y - st.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 10) {
+        st.el.classList.remove('is-walking');
+        st.el.classList.add('is-idle');
+        scheduleWalkerMove(st, false);
+        return;
+      }
+      const speed = lastLayout.cfg.tier === 'mobile' ? 18 : 26; // px/sec gentle stroll
+      const dur = clamp(2.4, dist / speed, 7.2);
+      if (dx < -1) st.el.classList.add('is-facing-left');
+      else if (dx > 1) st.el.classList.remove('is-facing-left');
+      st.el.style.setProperty('--walk-dur', `${dur.toFixed(2)}s`);
+      st.el.classList.remove('is-idle');
+      st.el.classList.add('is-walking');
+      st.x = target.x;
+      st.y = target.y;
+      st.el.style.left = `${st.x}px`;
+      st.el.style.top = `${st.y}px`;
+
+      // Pause gently after arriving at the waypoint
+      st.timer = setTimeout(() => {
+        st.timer = 0;
+        if (st.el) {
+          st.el.classList.remove('is-walking');
+          st.el.classList.add('is-idle');
+        }
+        scheduleWalkerMove(st, false);
+      }, Math.round(dur * 1000) + 120);
+    }, Math.round(delay));
+  }
+
+  function renderWalkers() {
+    if (!walkersEl || !lastLayout) return;
+    const maxCount = lastLayout.cfg.tier === 'mobile' ? 6 : (lastLayout.cfg.tier === 'tablet' ? 10 : 16);
+    const list = walkersData.slice(0, maxCount);
+    const activeIds = new Set(list.map(w => w.id));
+
+    // Remove walkers that went offline or exceeded viewport cap
+    for (const [id, st] of [...walkerStates.entries()]) {
+      if (!activeIds.has(id)) {
+        stopWalkerTimer(st);
+        st.el?.remove();
+        walkerStates.delete(id);
+      }
+    }
+
+    const minY = lastLayout.cfg.tier === 'mobile' ? 210 : 210;
+    const spanY = Math.max(420, Math.min(lastLayout.height - 260, 1400));
+
+    list.forEach((w, idx) => {
+      const side = idx % 2 === 0 ? 'left' : 'right';
+      const rowIdx = Math.floor(idx / 2);
+      const rowCount = Math.max(1, Math.ceil(list.length / 2));
+      const baseY = minY + (rowCount === 1 ? 110 : (rowIdx / Math.max(1, rowCount - 1)) * Math.min(spanY, rowCount * 165));
+      const h = hashStr(w.id || w.username);
+      const initJitter = 0.22 + ((h % 56) / 100);
+      const pos = pickWalkerPoint(side, baseY + ((h % 40) - 20), lastLayout, initJitter);
+
+      let st = walkerStates.get(w.id);
+      if (!st) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `uab-walker is-idle${w.isSelf ? ' is-self' : ''}${w.isAdmin ? ' is-admin' : ''}${side === 'right' ? ' is-facing-left' : ''}`;
+        const label = formatWalkerLabel(w);
+        const roleTag = w.isSelf ? ' · Kamu' : (w.isAdmin ? ' · 👑 Admin' : '');
+        const tipText = `${w.name}${w.username ? ` (@${w.username})` : ''}${roleTag}`;
+        btn.setAttribute('aria-label', tipText);
+        btn.innerHTML =
+          `<span class="uab-walker-tip">${escapeHtml(tipText)}</span>` +
+          `<span class="uab-walker-tag"><span class="uab-walker-dot" aria-hidden="true"></span><span>${escapeHtml(label)}</span></span>` +
+          `<span class="uab-walker-sprite">` +
+            `<span class="uab-walker-shadow" aria-hidden="true"></span>` +
+            `<span class="uab-walker-flip"><img class="uab-walker-img" src="${escapeHtml(w.image)}" alt="" loading="lazy" draggable="false"></span>` +
+          `</span>`;
+        btn.style.left = `${pos.x}px`;
+        btn.style.top = `${pos.y}px`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const cur = walkerStates.get(w.id);
+          if (!cur) return;
+          const nextFocused = !cur.focused;
+          for (const other of walkerStates.values()) {
+            other.focused = false;
+            other.el?.classList.remove('is-focused');
+          }
+          if (nextFocused) {
+            cur.focused = true;
+            cur.el.classList.add('is-focused');
+            cur.el.classList.remove('is-walking');
+            cur.el.classList.add('is-idle');
+            stopWalkerTimer(cur);
+            setTimeout(() => {
+              if (cur.focused) {
+                cur.focused = false;
+                cur.el?.classList.remove('is-focused');
+                scheduleWalkerMove(cur, true);
+              }
+            }, 3500);
+          } else {
+            scheduleWalkerMove(cur, true);
+          }
+        });
+        walkersEl.appendChild(btn);
+        st = { el: btn, side, baseY, x: pos.x, y: pos.y, timer: 0, focused: false, image: w.image, name: w.name, username: w.username, isSelf: w.isSelf, isAdmin: w.isAdmin };
+        walkerStates.set(w.id, st);
+        scheduleWalkerMove(st, true);
+      } else {
+        st.side = side;
+        st.baseY = baseY;
+        st.el.classList.toggle('is-self', Boolean(w.isSelf));
+        st.el.classList.toggle('is-admin', Boolean(w.isAdmin));
+        if (st.image !== w.image) {
+          st.image = w.image;
+          const img = st.el.querySelector('.uab-walker-img');
+          if (img) img.src = w.image;
+        }
+        // Re-clamp smoothly if viewport resized
+        const clamped = pickWalkerPoint(side, st.y, lastLayout, clamp(0.14, initJitter, 0.86));
+        if (Math.abs(clamped.x - st.x) > 160 || st.x < 12 || st.x > lastLayout.width - 12) {
+          st.x = clamped.x;
+          st.y = clamped.y;
+          st.el.style.setProperty('--walk-dur', '0.4s');
+          st.el.style.left = `${st.x}px`;
+          st.el.style.top = `${st.y}px`;
+        }
+        if (!st.timer && !st.focused) scheduleWalkerMove(st, false);
+      }
+    });
+  }
+
+  async function fetchOnlineWalkers() {
+    if (fetchingWalkers) return;
+    const page = document.getElementById('uabPage');
+    if (!page || !page.classList.contains('active')) return;
+    fetchingWalkers = true;
+    try {
+      const r = await fetch('/api/character/online', { credentials: 'include' });
+      if (!r.ok) return;
+      const data = await r.json().catch(() => null);
+      if (data && data.ok && Array.isArray(data.walkers)) {
+        walkersData = data.walkers;
+        renderWalkers();
+      }
+    } catch {
+      // Offline/transient error: keep current walkers silently
+    } finally {
+      fetchingWalkers = false;
+    }
+  }
+
+  function startWalkerPolling() {
+    stopWalkerPolling();
+    fetchOnlineWalkers();
+    pollTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      fetchOnlineWalkers();
+    }, 25000);
+  }
+
+  function stopWalkerPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = 0;
+    }
+    clearAllWalkerTimers();
+  }
 
   function ensureRiverStructure() {
     const page = document.getElementById('uabPage');
@@ -492,6 +753,12 @@
     bgEl.id = 'uabRiverBg';
     bgEl.setAttribute('aria-hidden', 'true');
     stageEl.appendChild(bgEl);
+
+    walkersEl = document.createElement('div');
+    walkersEl.className = 'uab-river-walkers';
+    walkersEl.id = 'uabRiverWalkers';
+    walkersEl.setAttribute('aria-label', 'Karakter member online');
+    stageEl.appendChild(walkersEl);
 
     // Top container: Blue banner first (matching references) + compact control row with 4-theme switcher
     const topWrap = document.createElement('div');
@@ -562,6 +829,10 @@
     // 2. Render full-height center-anchored flat-vector SVG matching the exact same curve
     const height = Math.max(stageEl.scrollHeight, window.innerHeight || 800);
     bgEl.innerHTML = buildRiverSvg({ width, height, cfg, phase });
+
+    // 3. Keep online walking characters anchored outside the winding riverbanks
+    lastLayout = { width, height, cfg, phase };
+    renderWalkers();
   }
 
   function scheduleSync() {
@@ -579,6 +850,9 @@
     if (isActive) {
       ensureRiverStructure();
       scheduleSync();
+      startWalkerPolling();
+    } else {
+      stopWalkerPolling();
     }
   }
 
@@ -592,6 +866,18 @@
     }
     window.addEventListener('resize', scheduleSync, { passive: true });
     window.addEventListener('orientationchange', () => setTimeout(scheduleSync, 120), { passive: true });
+    window.addEventListener('clined:character-updated', () => {
+      if (page.classList.contains('active')) fetchOnlineWalkers();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) clearAllWalkerTimers();
+      else if (page.classList.contains('active')) {
+        fetchOnlineWalkers();
+        for (const st of walkerStates.values()) {
+          if (!st.timer && !st.focused) scheduleWalkerMove(st, true);
+        }
+      }
+    });
 
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => syncActiveClass()).observe(page, { attributes: true, attributeFilter: ['class'] });
@@ -614,6 +900,11 @@
     getRiverConfig,
     getRiverOffsetX,
     buildRiverSvg,
+    pickWalkerPoint,
+    setWalkers: list => {
+      walkersData = Array.isArray(list) ? list : [];
+      renderWalkers();
+    },
     applyTheme,
     syncRiverLayout,
   };

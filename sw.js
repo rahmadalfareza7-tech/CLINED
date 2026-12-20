@@ -1,4 +1,4 @@
-const SW_VERSION = 'v315-bigger-inline-char';
+const SW_VERSION = 'v316-river-online-walkers';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

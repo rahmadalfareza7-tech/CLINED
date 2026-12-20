@@ -97,3 +97,26 @@ test('UAB River: 4 theme palettes, 0 !important CSS, and all 20 BLOK nodes prese
   assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):hover/);
   assert.match(uiFixesCss, /\*:not\(\.uab-node\)::before,\*:not\(\.uab-node\)::after/);
 });
+
+test('UAB River: online walking characters stay outside riverbanks & /api/character/online is wired', () => {
+  const api = loadRiverApi();
+  for (const w of [360, 768, 1440]) {
+    const cfg = api.getRiverConfig(w);
+    const layout = { width: w, height: 1800, cfg, phase: 0.4 };
+    const halfBank = cfg.riverWidth / 2 + cfg.bankWidth;
+    for (const y of [220, 480, 760, 1100]) {
+      const rcx = w / 2 + api.getRiverOffsetX(y, cfg.amplitude, cfg.wavelength, layout.phase);
+      const lp = api.pickWalkerPoint('left', y, layout, 0.9);
+      const rp = api.pickWalkerPoint('right', y, layout, 0.1);
+      assert.ok(lp.x < rcx - halfBank, `Left walker (${lp.x}) must stay left of riverbank (${rcx - halfBank}) at w=${w}, y=${y}`);
+      assert.ok(rp.x > rcx + halfBank, `Right walker (${rp.x}) must stay right of riverbank (${rcx + halfBank}) at w=${w}, y=${y}`);
+      assert.ok(lp.x >= 0 && rp.x <= w, `Walkers must stay within viewport at w=${w}`);
+    }
+  }
+  const charMjs = readRel('lib/character.mjs');
+  assert.match(charMjs, /sub === '\/online'/);
+  assert.match(charMjs, /onlineUserIds/);
+  const riverCss = readRel('css/uab-river.css');
+  assert.match(riverCss, /@keyframes\s+uabWalkBob/);
+  assert.match(riverCss, /\.uab-river-walkers/);
+});

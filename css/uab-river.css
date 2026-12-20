@@ -802,3 +802,232 @@ html.uab-river-open main.app {
   #uabPage.uab-river-mode .uab-node::after { width: 94px; height: 68px; top: 45px; }
   #uabPage.uab-river-mode .semester-divider { height: 58px; width: min(820px, calc(100% - 48px)); }
 }
+
+/* ── 10. Live Online Walking Characters Layer (z-index: 6) ──────────────── */
+.uab-river-walkers {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.uab-walker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60px;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: left var(--walk-dur, 4.5s) linear, top var(--walk-dur, 4.5s) linear;
+  will-change: left, top;
+  outline: none;
+}
+
+.uab-walker-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 96px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--rv-hud-bg);
+  border: 1.5px solid var(--rv-hud-border);
+  color: var(--rv-hud-ink);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  order: -1;
+}
+
+.uab-walker-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 999px;
+  background: #22C55E;
+}
+
+.uab-walker.is-admin .uab-walker-dot {
+  background: #F59E0B;
+}
+
+.uab-walker.is-self .uab-walker-tag {
+  border-color: #1CB0F6;
+  box-shadow: 0 2px 8px rgba(28, 176, 246, 0.28);
+}
+
+.uab-walker-sprite {
+  position: relative;
+  width: 54px;
+  height: 78px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center bottom;
+}
+
+.uab-walker-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 36px;
+  height: 9px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--rv-ground-shadow);
+  pointer-events: none;
+}
+
+.uab-walker-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: scaleX(1);
+  transition: transform 0.18s ease;
+}
+
+.uab-walker.is-facing-left .uab-walker-flip {
+  transform: scaleX(-1);
+}
+
+.uab-walker-img {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.12));
+}
+
+.uab-walker-tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--rv-tip-bg);
+  border: 1.5px solid var(--rv-tip-border);
+  color: var(--rv-tip-ink);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 2;
+}
+
+.uab-walker:hover .uab-walker-tip,
+.uab-walker:focus-visible .uab-walker-tip,
+.uab-walker.is-focused .uab-walker-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.uab-walker:hover,
+.uab-walker:focus-visible,
+.uab-walker.is-focused {
+  z-index: 3;
+}
+
+@keyframes uabWalkBob {
+  0%   { transform: translateY(0) rotate(-3deg); }
+  25%  { transform: translateY(-4px) rotate(0deg); }
+  50%  { transform: translateY(0) rotate(3deg); }
+  75%  { transform: translateY(-4px) rotate(0deg); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+
+@keyframes uabIdleBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(-1.5px) scaleY(1.015); }
+}
+
+.uab-walker.is-walking .uab-walker-sprite {
+  animation: uabWalkBob 0.56s ease-in-out infinite;
+}
+
+.uab-walker.is-idle .uab-walker-sprite {
+  animation: uabIdleBreathe 2.8s ease-in-out infinite;
+}
+
+.uab-walker.is-focused .uab-walker-sprite {
+  animation: uabIdleBreathe 1.4s ease-in-out infinite;
+}
+
+/* Tablet sizing */
+@media (max-width: 1023px) {
+  .uab-walker-sprite {
+    width: 44px;
+    height: 64px;
+  }
+  .uab-walker-shadow {
+    width: 30px;
+    height: 7.5px;
+  }
+  .uab-walker-tag {
+    font-size: 9px;
+    padding: 1.5px 6px;
+    max-width: 82px;
+  }
+}
+
+/* Mobile sizing — compact & airy beside the narrower riverbanks */
+@media (max-width: 639px) {
+  .uab-walker-sprite {
+    width: 34px;
+    height: 50px;
+  }
+  .uab-walker-shadow {
+    width: 22px;
+    height: 6px;
+  }
+  .uab-walker-tag {
+    font-size: 8px;
+    padding: 1px 5px;
+    max-width: 64px;
+    gap: 3px;
+  }
+  .uab-walker-dot {
+    width: 5px;
+    height: 5px;
+    flex-basis: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uab-walker {
+    transition: none;
+  }
+  .uab-walker.is-walking .uab-walker-sprite,
+  .uab-walker.is-idle .uab-walker-sprite,
+  .uab-walker.is-focused .uab-walker-sprite {
+    animation: none;
+  }
+}
