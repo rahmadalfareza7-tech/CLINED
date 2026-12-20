@@ -2341,17 +2341,53 @@ textarea{line-height:1.4}
 }
 
 @media (max-width: 560px) {
+  .empty-bank-state {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    padding: 12px;
+    gap: 8px;
+  }
+  .empty-bank-state > div {
+    width: 100%;
+    min-width: 0;
+  }
+  .empty-bank-state > .empty-bank-icon {
+    align-self: flex-start;
+  }
   .clinical-bank-row {
     grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+    gap: 0;
+    border-radius: 16px;
+    border: 2px solid var(--line, #e2e8f0);
+    border-bottom-width: 4px;
+    background: var(--card, #fff);
+    overflow: hidden;
+    padding: 0;
+  }
+  .clinical-bank-row > .bank-choice {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 12px 13px;
+  }
+  .clinical-bank-row > .bank-choice.selected {
+    background: rgba(28, 176, 246, .12);
   }
   .clinical-bank-actions {
-    justify-content: flex-end;
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--line, #e2e8f0);
+    background: var(--surface, #f8fafc);
   }
   .clinical-bank-actions > button {
     min-height: 36px;
     font-size: 11.5px;
-    padding: 0 10px;
+    padding: 0 12px;
   }
 }
 

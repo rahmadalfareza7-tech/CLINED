@@ -1083,18 +1083,48 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .player-card-main {
     gap: 10px;
+    align-items: center;
+  }
+  .player-card-progress .player-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .player-card-progress .xp-total {
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .player-card-progress .xp-total b {
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .player-card-progress .xp-total small {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .player-card-progress .home-card-slot {
+    padding: 6px 8px;
+  }
+  .player-card-progress .home-card-slot-title,
+  .player-card-progress .home-card-slot b {
+    font-size: 11px;
+    line-height: 1.2;
   }
   .char-inline-dock {
-    flex: 0 0 108px;
-    width: 108px;
+    flex: 0 0 96px;
+    width: 96px;
     padding-left: 10px;
     gap: 6px;
   }
   .char-inline-stage {
-    height: 126px;
+    height: 128px;
     border-radius: 15px;
   }
   .char-inline-btn {
@@ -1103,6 +1133,9 @@
     padding: 0 6px;
     border-radius: 10px;
   }
+}
+
+@media (max-width: 480px) {
   .char-card {
     padding: 10px 11px;
     gap: 11px;

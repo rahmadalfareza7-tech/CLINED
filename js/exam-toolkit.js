@@ -591,6 +591,44 @@
     syncToolbarVisual(bar, cbtCurrentKey);
   }
 
+  // ── Mount in Latihan Materi (#materiLatihanBody) ────────────────────────
+  let materiCurrentKey = '';
+  function hydrateMateri() {
+    const host = document.getElementById('materiLatihanBody');
+    if (!host) return;
+    const stem = host.querySelector('.ml-question');
+    const opts = host.querySelector('.ml-options');
+    if (!stem || !opts) return;
+
+    const card = host.querySelector('.ml-card');
+    const qid = card?.dataset?.mlQid || '';
+    const raw = stem.textContent || '';
+    if (!raw.trim()) return;
+    materiCurrentKey = qid ? `ml:${qid}` : questionKeyFromText('ml', raw);
+
+    let bar = host.querySelector('.ml-ex-toolkit-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'ex-toolkit-bar ml-ex-toolkit-bar';
+      bar.setAttribute('role', 'toolbar');
+      bar.setAttribute('aria-label', 'Alat bantu Latihan Materi');
+      bar.innerHTML = buildToolbarHTML('ml');
+      stem.parentNode.insertBefore(bar, stem);
+      bindToolbarEvents(bar, () => ({
+        scope: 'ml',
+        surface: host.querySelector('.ml-question'),
+        optionsContainer: host.querySelector('.ml-options'),
+        qKey: materiCurrentKey,
+      }));
+    }
+
+    tokenizeTextElement(stem, materiCurrentKey);
+    stem.classList.toggle('ex-hl-mode', state.hlMode);
+    bindHighlightSurface(stem, () => materiCurrentKey);
+    decorateOptions(opts, '.ml-opt', materiCurrentKey);
+    syncToolbarVisual(bar, materiCurrentKey);
+  }
+
   function updateAllToolbars() {
     const qHost = document.getElementById('question');
     const qBar = document.getElementById('quizExamToolkitBar');
@@ -606,6 +644,13 @@
       cbtHost.querySelector('.cbt-q-stem')?.classList.toggle('ex-hl-mode', state.hlMode);
       cbtHost.querySelector('.cbt-options')?.classList.toggle('ex-strike-mode-on', state.strikeMode);
       syncToolbarVisual(cbtBar, cbtCurrentKey);
+    }
+    const mlHost = document.getElementById('materiLatihanBody');
+    const mlBar = mlHost?.querySelector('.ml-ex-toolkit-bar');
+    if (mlHost && mlBar) {
+      mlHost.querySelector('.ml-question')?.classList.toggle('ex-hl-mode', state.hlMode);
+      mlHost.querySelector('.ml-options')?.classList.toggle('ex-strike-mode-on', state.strikeMode);
+      syncToolbarVisual(mlBar, materiCurrentKey);
     }
   }
 
@@ -648,6 +693,14 @@
     };
     const cbtHost = document.getElementById('cbtTryoutHost');
     if (cbtHost) new MutationObserver(scheduleCbt).observe(cbtHost, { childList: true });
+
+    let mlRaf = 0;
+    const scheduleMl = () => {
+      if (mlRaf) return;
+      mlRaf = requestAnimationFrame(() => { mlRaf = 0; hydrateMateri(); });
+    };
+    const mlHost = document.getElementById('materiLatihanBody');
+    if (mlHost) new MutationObserver(scheduleMl).observe(mlHost, { childList: true });
   }
 
   function boot() {
@@ -655,6 +708,7 @@
     initMenuMoreToggle();
     hydrateQuiz();
     hydrateCbt();
+    hydrateMateri();
     startObservers();
   }
 
@@ -671,6 +725,7 @@
     onNormalValuesOpen,
     hydrateQuiz,
     hydrateCbt,
+    hydrateMateri,
     state,
   };
   if (typeof window !== 'undefined') window.CLINED_EXAM_TOOLKIT = api;

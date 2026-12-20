@@ -1,4 +1,4 @@
-const SW_VERSION = 'v320-fix-back-and-sync-jumps';
+const SW_VERSION = 'v321-materi-toolkit-and-mobile-ui';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

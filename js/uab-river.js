@@ -629,7 +629,7 @@
       }
     }
 
-    const minY = lastLayout.cfg.tier === 'mobile' ? 210 : 210;
+    const minY = lastLayout.cfg.tier === 'mobile' ? 305 : (lastLayout.cfg.tier === 'tablet' ? 260 : 230);
     const spanY = Math.max(420, Math.min(lastLayout.height - 260, 1400));
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
