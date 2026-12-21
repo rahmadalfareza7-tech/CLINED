@@ -1,0 +1,21 @@
+<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" class="fc-custom-svg">
+    <rect x="2" y="2" width="276" height="144" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+    <rect x="12" y="8" width="256" height="17" rx="7" fill="#1B5E9E"/>
+    <text x="140" y="19.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#FFFFFF">ENSEFALOPATI METABOLIK &amp; ANTIDOT OTAK</text>
+    <rect x="12" y="31" width="124" height="51" rx="7" fill="#F8F9FA" stroke="#B46509" stroke-width="1.4"/>
+    <text x="74" y="44" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#B45309">WERNICKE (B1 &darr;)</text>
+    <text x="74" y="58" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7.8" fill="#1E293B">Ataksia + Oftalmoplegia</text>
+    <text x="74" y="72" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8" fill="#B91C1C">TIAMIN SEBELUM D5%!</text>
+    <rect x="144" y="31" width="124" height="51" rx="7" fill="#FFFFFF" stroke="#217A4B" stroke-width="1.4"/>
+    <text x="206" y="44" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#15803D">HEPATIKUM (NH3 &uarr;)</text>
+    <text x="206" y="58" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7.8" fill="#1E293B">Asterixis + West Haven</text>
+    <text x="206" y="72" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8" fill="#166534">Laktulosa (BAB 2&ndash;3&times;/hr)</text>
+    <rect x="12" y="88" width="124" height="51" rx="7" fill="#FFFFFF" stroke="#5E3588" stroke-width="1.4"/>
+    <text x="74" y="101" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#6D28D9">PRES (HTN/EKLAMPSIA)</text>
+    <text x="74" y="115" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7.8" fill="#1E293B">Edema Parieto-Oksipital</text>
+    <text x="74" y="129" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8" fill="#5B21B6">Turunkan TD &le;25% + MgSO4</text>
+    <rect x="144" y="88" width="124" height="51" rx="7" fill="#FFFFFF" stroke="#B81D24" stroke-width="1.4"/>
+    <text x="206" y="101" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#B91C1C">SEPSIS / UREMIK</text>
+    <text x="206" y="115" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="7.8" fill="#1E293B">qSOFA &ge;2 / BUN Tinggi</text>
+    <text x="206" y="129" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8" fill="#991B1B">Hour-1 Bundle / Cito HD!</text>
+  </svg>

@@ -1249,18 +1249,18 @@ test('PDF Reader page bookmarks and cross-device CRDT sync (clined_tb_reader_v1)
   assert.match(syncJs, /clined_tb_reader_v1/);
 });
 
-test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, paywall + preview API, CRDT mastery sync, and UI wiring', async () => {
+test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 148-card Mulsis seed, paywall + preview API, CRDT mastery sync, and UI wiring', async () => {
   // 1. HTML sanitizer blocks XSS vectors while preserving safe clinical formatting
   const dirty = '<div onclick="alert(1)" style="color:#0F766E;background:url(javascript:evil)"><script>alert(2)</script><strong>KAD</strong><a href="javascript:alert(3)">x</a></div>';
   const clean = sanitizeFlashcardHtml(dirty);
   assert.doesNotMatch(clean, /<script|onclick=|javascript:|url\(/i);
   assert.match(clean, /<strong>KAD<\/strong>/);
 
-  // 2. Real 140-card Blok Multisistem Anki TSV parses cleanly across 13 departments
-  const seedTsv = fs.readFileSync(path.join(ROOT, 'seed-data/flashcard-decks/blok-multisistem-140.tsv'), 'utf8');
+  // 2. Real 148-card Blok Multisistem Anki TSV parses cleanly across 13 departments
+  const seedTsv = fs.readFileSync(path.join(ROOT, 'seed-data/flashcard-decks/blok-multisistem-148.tsv'), 'utf8');
   const parsed = parseFlashcardDeck(seedTsv);
   assert.equal(parsed.error, undefined);
-  assert.equal(parsed.cardCount, 140);
+  assert.equal(parsed.cardCount, 148);
   assert.equal(parsed.departments.length, 13);
   assert.equal(parsed.cards[0].deptLabel, 'IPD');
   assert.equal(parsed.cards[0].skdi, 'SKDI 3B');
@@ -1286,7 +1286,7 @@ test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, 
       price_idr: 25000,
       active: true,
       deck_storage_key: 'deck_mulsis.json',
-      deck_card_count: 140,
+      deck_card_count: 148,
       deck_preview_count: 5
     };
     const mod = createTextbooks({
@@ -1311,21 +1311,21 @@ test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, 
     assert.equal(res403.statusCode, 403);
     assert.equal(res403.jsonBody.needsPayment, true);
 
-    // Unpaid -> 200 on preview, strictly capped at 5 cards (never leaks 140)
+    // Unpaid -> 200 on preview, strictly capped at 5 cards (never leaks 148)
     const resPrev = {};
     await mod.serveDeckPreview({ method: 'GET', headers: {} }, resPrev, { id: 'u-stu', role: 'student' }, 'tb_fc_mulsis_140');
     assert.equal(resPrev.statusCode, 200);
     assert.equal(resPrev.jsonBody.preview, true);
     assert.equal(resPrev.jsonBody.deck.cards.length, 5);
-    assert.equal(resPrev.jsonBody.deck.totalCards, 140);
+    assert.equal(resPrev.jsonBody.deck.totalCards, 148);
 
-    // Paid -> 200 with all 140 cards
+    // Paid -> 200 with all 148 cards
     entitlements = [{ id: 'e1', scope: 'book', textbook_id: 'tb_fc_mulsis_140', expires_at: null, revoked_at: null }];
     const resFull = {};
     await mod.serveDeck({ method: 'GET', headers: {} }, resFull, { id: 'u-stu', role: 'student' }, 'tb_fc_mulsis_140');
     assert.equal(resFull.statusCode, 200);
     assert.equal(resFull.jsonBody.preview, false);
-    assert.equal(resFull.jsonBody.deck.cards.length, 140);
+    assert.equal(resFull.jsonBody.deck.cards.length, 148);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -1362,14 +1362,14 @@ test('Paid Flashcard per Blok: Anki TSV parser/sanitizer, 140-card Mulsis seed, 
   assert.match(tbCss, /rotateY\(180deg\)/);
   assert.match(tbCss, /\.tb-book-cover\.is-flashcard/);
   assert.match(tbCss, /\.tb-upi-fc-banner-wrap/);
-  assert.equal(fs.existsSync(path.join(ROOT, 'seed-data/flashcard-decks/cover-blok-multisistem-140.jpg')), true);
+  assert.equal(fs.existsSync(path.join(ROOT, 'seed-data/flashcard-decks/cover-blok-multisistem-148.jpg')), true);
 });
 
-test('Flashcard web visuals: all 140 Mulsis cards include verified clinical photos, ECGs, or diagrams with lightbox zoom', () => {
-  const tsv = fs.readFileSync(path.join(ROOT, 'seed-data/flashcard-decks/blok-multisistem-140.tsv'), 'utf8');
+test('Flashcard web visuals: all 148 Mulsis cards include verified clinical photos, ECGs, or diagrams with lightbox zoom', () => {
+  const tsv = fs.readFileSync(path.join(ROOT, 'seed-data/flashcard-decks/blok-multisistem-148.tsv'), 'utf8');
   const parsed = parseFlashcardDeck(tsv);
   assert.equal(parsed.error, undefined);
-  assert.equal(parsed.cardCount, 140);
+  assert.equal(parsed.cardCount, 148);
 
   let withVisual = 0;
   let missingFiles = 0;
@@ -1380,7 +1380,7 @@ test('Flashcard web visuals: all 140 Mulsis cards include verified clinical phot
       if (!fs.existsSync(path.join(ROOT, rel))) missingFiles++;
     }
   }
-  assert.equal(withVisual, 140);
+  assert.equal(withVisual, 148);
   assert.equal(missingFiles, 0);
 
   // Sanitizer keeps safe local visual <img> while stripping XSS vectors

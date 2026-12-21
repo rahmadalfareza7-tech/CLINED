@@ -1,21 +1,18 @@
 <svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" class="fc-custom-svg">
     <rect x="2" y="2" width="276" height="144" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
-    <rect x="12" y="8" width="256" height="17" rx="7" fill="#C85517"/>
-    <text x="140" y="19.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#FFFFFF">4 JENIS SYOK &amp; PROFIL HEMODINAMIK</text>
-    <rect x="12" y="31" width="124" height="51" rx="8" fill="#FFFFFF" stroke="#B81D24" stroke-width="1.4"/>
-    <text x="74" y="45" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#B91C1C">HIPOVOLEMIK</text>
-    <text x="74" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#1E293B">CO &darr; &bull; PCWP &darr; &bull; SVR &uarr;</text>
-    <text x="74" y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#991B1B">Akral Dingin &bull; RL/PRC</text>
-    <rect x="144" y="31" width="124" height="51" rx="8" fill="#FFFFFF" stroke="#1B5E9E" stroke-width="1.4"/>
-    <text x="206" y="45" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#1D4ED8">KARDIOGENIK</text>
-    <text x="206" y="60" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#1E293B">CO &darr; &bull; PCWP &uarr;&uarr; &bull; SVR &uarr;</text>
-    <text x="206" y="74" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#1E40AF">Ronki + JVP &uarr; &bull; Dobutamin</text>
-    <rect x="12" y="88" width="124" height="51" rx="8" fill="#FFFFFF" stroke="#217A4B" stroke-width="1.4"/>
-    <text x="74" y="102" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#15803D">DISTRIBUTIF (SEPSIS)</text>
-    <text x="74" y="117" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#1E293B">CO &uarr; &bull; SVR &darr;&darr; (Warm!)</text>
-    <text x="74" y="131" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#166534">Norepinefrin / Epinefrin</text>
-    <rect x="144" y="88" width="124" height="51" rx="8" fill="#FFFFFF" stroke="#5E3588" stroke-width="1.4"/>
-    <text x="206" y="102" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#6D28D9">OBSTRUKTIF</text>
-    <text x="206" y="117" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#1E293B">Tamponade / Tension PTX</text>
-    <text x="206" y="131" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8" fill="#5B21B6">Dekompresi Segera!</text>
+    <rect x="12" y="8" width="256" height="17" rx="7" fill="#B81D24"/>
+    <text x="140" y="19.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#FFFFFF">KRITERIA BERLIN ARDS &amp; PROTEKSI PARU ICU</text>
+    <rect x="12" y="31" width="80" height="44" rx="7" fill="#F6ECD1" stroke="#B46509" stroke-width="1.4"/>
+    <text x="52" y="45" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#A16207">RINGAN</text>
+    <text x="52" y="61" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="10.5" fill="#713F12">P/F 200&ndash;300</text>
+    <rect x="100" y="31" width="80" height="44" rx="7" fill="#FFFFFF" stroke="#C85517" stroke-width="1.4"/>
+    <text x="140" y="45" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#C2410C">SEDANG</text>
+    <text x="140" y="61" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="10.5" fill="#9A3412">P/F 100&ndash;200</text>
+    <rect x="188" y="31" width="80" height="44" rx="7" fill="#FFFFFF" stroke="#B81D24" stroke-width="1.5"/>
+    <text x="228" y="45" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#B91C1C">BERAT (PRONE!)</text>
+    <text x="228" y="61" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#991B1B">P/F &le; 100</text>
+    <rect x="12" y="81" width="256" height="58" rx="8" fill="#FFFFFF" stroke="#1B5E9E" stroke-width="1.4"/>
+    <text x="140" y="96" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10.5" fill="#1D4ED8">TARGET VENTILATOR ARDSNet (WAJIB HAFAL!)</text>
+    <text x="140" y="111" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="8.6" fill="#1E3A8A">VT Rendah 6 mL/kg PBW &bull; Pplat &le;30 cmH2O</text>
+    <text x="140" y="126" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.2" fill="#1E40AF">PEEP &ge;5 &bull; SpO2 88&ndash;95% &bull; Posisi Prone &ge;16 jam/hr</text>
   </svg>

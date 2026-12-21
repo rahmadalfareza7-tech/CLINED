@@ -1,0 +1,16 @@
+<svg viewBox="0 0 280 148" xmlns="http://www.w3.org/2000/svg" class="fc-custom-svg">
+    <rect x="2" y="2" width="276" height="144" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+    <rect x="12" y="8" width="256" height="18" rx="7" fill="#1B5E9E"/>
+    <text x="140" y="20.5" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#FFFFFF">BATAS AMAN KOREKSI NATRIUM (ANTI ODS / EDEMA)</text>
+    <rect x="14" y="34" width="122" height="58" rx="8" fill="#FFFFFF" stroke="#217A4B" stroke-width="1.6"/>
+    <text x="75" y="49" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#15803D">TARGET AMAN</text>
+    <text x="75" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="17" fill="#166534">&le; 8 mEq/L</text>
+    <text x="75" y="84" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#166534">per 24 jam (Kronis)</text>
+    <rect x="144" y="34" width="122" height="58" rx="8" fill="#FFFFFF" stroke="#B81D24" stroke-width="1.6"/>
+    <text x="205" y="49" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="11" fill="#B91C1C">OVERKOREKSI!</text>
+    <text x="205" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#991B1B">&gt; 10&ndash;12 mEq</text>
+    <text x="205" y="84" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="8.5" fill="#991B1B">Risiko CPM / ODS Pons!</text>
+    <rect x="14" y="100" width="252" height="38" rx="8" fill="#F6ECD1" stroke="#B46509" stroke-width="1.4" />
+    <text x="140" y="116" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="#713F12">Kejang / Koma Na+ Berat?</text>
+    <text x="140" y="131" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="9.5" fill="#B91C1C">Bolus NaCl 3% 100&ndash;150 mL IV (20 mnt)!</text>
+  </svg>

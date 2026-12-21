@@ -1,4 +1,4 @@
-const SW_VERSION = 'v329-instant-pdf-toc-jump';
+const SW_VERSION = 'v330-mulsis-v1226-148fc';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
