@@ -1632,3 +1632,109 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
     height: 34px;
   }
 }
+
+/* Completed bank soal column highlight (biru dengan kontras teks tinggi) */
+.bank-picker .block-bank-choice.is-done,
+.clinical-bank-row > .bank-choice.is-done {
+  background: #1cb0f6;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.bank-picker .block-bank-choice.is-done .bank-name,
+.clinical-bank-row > .bank-choice.is-done .bank-name {
+  color: #ffffff;
+}
+.bank-picker .block-bank-choice.is-done .bank-desc,
+.clinical-bank-row > .bank-choice.is-done .bank-desc {
+  color: #e0f2fe;
+}
+.bank-picker .block-bank-choice.is-done i,
+.clinical-bank-row > .bank-choice.is-done i {
+  color: #ffffff;
+}
+.bank-picker .block-bank-choice.is-done .bank-prog-badge,
+.clinical-bank-row > .bank-choice.is-done .bank-prog-badge {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0369a1;
+}
+.bank-picker .block-bank-choice.is-done .bank-best-badge.good,
+.clinical-bank-row > .bank-choice.is-done .bank-best-badge.good {
+  background: rgba(255, 255, 255, 0.95);
+  color: #15803d;
+}
+.bank-picker .block-bank-choice.is-done .bank-best-badge.mid,
+.clinical-bank-row > .bank-choice.is-done .bank-best-badge.mid {
+  background: rgba(255, 255, 255, 0.95);
+  color: #b45309;
+}
+.bank-picker .block-bank-choice.is-done .bank-best-badge.low,
+.clinical-bank-row > .bank-choice.is-done .bank-best-badge.low {
+  background: rgba(255, 255, 255, 0.95);
+  color: #b91c1c;
+}
+.bank-picker .block-bank-choice.is-done .bank-prog-track,
+.clinical-bank-row > .bank-choice.is-done .bank-prog-track {
+  background: rgba(255, 255, 255, 0.3);
+}
+.bank-picker .block-bank-choice.is-done.selected,
+.clinical-bank-row > .bank-choice.is-done.selected {
+  background: #0284c7;
+  border-color: #0369a1;
+  box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.35), 0 4px 0 #075985;
+}
+:root.dark .bank-picker .block-bank-choice.is-done,
+:root.dark .clinical-bank-row > .bank-choice.is-done {
+  background: #1d4ed8;
+  border-color: #1e40af;
+  color: #f8fafc;
+}
+:root.dark .bank-picker .block-bank-choice.is-done .bank-name,
+:root.dark .clinical-bank-row > .bank-choice.is-done .bank-name {
+  color: #f8fafc;
+}
+:root.dark .bank-picker .block-bank-choice.is-done .bank-desc,
+:root.dark .clinical-bank-row > .bank-choice.is-done .bank-desc {
+  color: #dbeafe;
+}
+:root.dark .bank-picker .block-bank-choice.is-done .bank-prog-badge,
+:root.dark .clinical-bank-row > .bank-choice.is-done .bank-prog-badge {
+  background: rgba(15, 23, 42, 0.42);
+  color: #bae6fd;
+}
+:root.dark .bank-picker .block-bank-choice.is-done .bank-best-badge.good,
+:root.dark .clinical-bank-row > .bank-choice.is-done .bank-best-badge.good {
+  background: rgba(15, 23, 42, 0.42);
+  color: #86efac;
+}
+:root.dark .bank-picker .block-bank-choice.is-done .bank-best-badge.mid,
+:root.dark .clinical-bank-row > .bank-choice.is-done .bank-best-badge.mid {
+  background: rgba(15, 23, 42, 0.42);
+  color: #fde68a;
+}
+:root.dark .bank-picker .block-bank-choice.is-done .bank-best-badge.low,
+:root.dark .clinical-bank-row > .bank-choice.is-done .bank-best-badge.low {
+  background: rgba(15, 23, 42, 0.42);
+  color: #fca5a5;
+}
+:root.dark .bank-picker .block-bank-choice.is-done.selected,
+:root.dark .clinical-bank-row > .bank-choice.is-done.selected {
+  background: #2563eb;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3), 0 4px 0 #1e3a8a;
+}
+@media (max-width: 640px) {
+  .clinical-bank-row > .bank-choice.is-done {
+    background: #1cb0f6;
+  }
+  .clinical-bank-row > .bank-choice.is-done.selected {
+    background: #0284c7;
+    box-shadow: none;
+  }
+  :root.dark .clinical-bank-row > .bank-choice.is-done {
+    background: #1d4ed8;
+  }
+  :root.dark .clinical-bank-row > .bank-choice.is-done.selected {
+    background: #2563eb;
+    box-shadow: none;
+  }
+}
