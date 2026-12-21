@@ -184,19 +184,22 @@ test('Character Costumes: 12 Exclusive premium characters are Diamond-only (no X
   }
 });
 
-test('Character Costumes: Donator skin (Lamine Yamal) is Grant-only (not buyable, not XP/Streak bypass)', () => {
-  assert.equal(DONATOR_SKINS.length, 1);
-  const s = DONATOR_SKINS[0];
-  assert.equal(s.id, 'don_lamine_yamal');
-  assert.equal(s.name, 'Lamine Yamal');
-  const abs = path.join(ROOT, s.image);
-  assert.ok(fs.existsSync(abs), `Missing donator PNG: ${s.image}`);
-  const key = `skin:${s.id}`;
-  assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, xp: 999999, streak: 999, ownedItems: [], grantedItems: [] }), false);
-  assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, grantedItems: [key] }), true);
-  assert.equal(isCharacterItemUnlocked(key, { isAdmin: true }), true);
-  const buy = validateCharacterPurchase(key, { isAdmin: false, diamonds: 999999 });
-  assert.equal(buy.ok, false);
+test('Character Costumes: Donator skins (Lamine Yamal, Invincible) are Grant-only (not buyable, not XP/Streak bypass)', () => {
+  assert.equal(DONATOR_SKINS.length, 2);
+  assert.deepEqual(DONATOR_SKINS.map(s => s.id), ['don_lamine_yamal', 'don_invincible']);
+  assert.deepEqual(DONATOR_SKINS.map(s => s.name), ['Lamine Yamal', 'Invincible']);
+  for (const s of DONATOR_SKINS) {
+    const abs = path.join(ROOT, s.image);
+    assert.ok(fs.existsSync(abs), `Missing donator PNG: ${s.image}`);
+    const hdr = fs.readFileSync(abs).subarray(0, 8);
+    assert.deepEqual([...hdr], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], `Invalid PNG header: ${s.image}`);
+    const key = `skin:${s.id}`;
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, xp: 999999, streak: 999, ownedItems: [], grantedItems: [] }), false);
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: false, grantedItems: [key] }), true);
+    assert.equal(isCharacterItemUnlocked(key, { isAdmin: true }), true);
+    const buy = validateCharacterPurchase(key, { isAdmin: false, diamonds: 999999 });
+    assert.equal(buy.ok, false);
+  }
 });
 
 test('Character Costumes: zero !important CSS and complete app/server/DB wiring', () => {

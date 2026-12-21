@@ -109,6 +109,7 @@
 
   const DONATOR_SKINS = [
     { id: 'don_lamine_yamal', character: 'donator', index: 1, set: 97, name: 'Lamine Yamal', image: 'assets/characters/skins/09_donator/don_lamine_yamal.png', free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, donorOnly: true },
+    { id: 'don_invincible',   character: 'donator', index: 2, set: 97, name: 'Invincible',   image: 'assets/characters/skins/09_donator/don_invincible.png',   free: false, price: 0, reqXp: 0, reqStreak: 0, exclusive: true, donorOnly: true },
   ];
 
   const DONATOR_CHAR_GROUP = {

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v336-sw-network-resilience';
+const SW_VERSION = 'v337-donator-invincible';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
