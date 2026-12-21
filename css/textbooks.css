@@ -1645,6 +1645,14 @@
 .tb-r-btn:hover {
   background: rgba(255, 255, 255, 0.16);
 }
+.tb-r-dl-btn {
+  padding: 0 11px;
+  white-space: nowrap;
+}
+.tb-r-dl-lbl {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
 .tb-r-bm-btn.is-bookmarked {
   background: rgba(245, 158, 11, 0.28);
   border-color: rgba(251, 191, 36, 0.72);
@@ -2310,7 +2318,15 @@
   }
   .tb-reader-bar {
     gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 8px calc(10px + env(safe-area-inset-left, 0px));
+  }
+  .tb-reader-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .tb-r-dl-btn {
+    padding: 0 9px;
   }
   .tb-r-btn {
     height: 30px;

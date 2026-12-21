@@ -1761,7 +1761,7 @@
           </div>
           <div class="tb-reader-controls">
             ${canBuyFromPreview ? `<button type="button" class="tb-r-buy-btn" data-tbr-buy><span class="tb-nowrap">🔓 Beli</span></button>` : ''}
-            ${!isPreview ? '<button type="button" class="tb-r-btn tb-r-dl-btn" data-tbr-download aria-label="Download PDF ebook" title="Download PDF">⬇️</button>' : ''}
+            ${!isPreview ? '<button type="button" class="tb-r-btn tb-r-dl-btn" data-tbr-download aria-label="Unduh PDF ebook" title="Unduh PDF"><span class="tb-nowrap">⬇️ <span class="tb-r-dl-lbl">Unduh</span></span></button>' : ''}
             ${!isPreview ? '<button type="button" class="tb-r-btn tb-r-bm-btn" data-tbr-bm-toggle aria-label="Tandai halaman ini" title="Bookmark halaman (B)">🔖</button>' : ''}
             <button type="button" class="tb-r-btn" data-tbr-search-toggle aria-label="Cari kata" title="Cari kata (Ctrl+F)">🔍</button>
             <label class="tb-r-page-box">

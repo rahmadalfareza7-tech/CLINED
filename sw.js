@@ -1,4 +1,4 @@
-const SW_VERSION = 'v334-qris-instant-access';
+const SW_VERSION = 'v335-textbook-unduh-label';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
