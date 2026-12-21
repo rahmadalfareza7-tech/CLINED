@@ -1,4 +1,4 @@
-const SW_VERSION = 'v333-nav-social-label';
+const SW_VERSION = 'v334-qris-instant-access';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

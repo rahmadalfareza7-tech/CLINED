@@ -711,12 +711,21 @@
           if (orderRefEl) orderRefEl.textContent = createdOrderId;
           if (waLinkEl) waLinkEl.href = buildWaHref(createdOrderId);
         }
-        toast(res.message || 'Bukti pembayaran terkirim!');
+        toast(res.message || 'Bukti pembayaran terkirim & akses langsung terbuka!');
         if (stBox) {
           stBox.hidden = false;
-          stBox.innerHTML = `⏳ <b>Pesanan &amp; bukti pembayaran terkirim!</b>${createdOrderId ? ` Kode: <code>${esc(createdOrderId)}</code>.` : ''} Admin akan memverifikasi dan mengaktifkan akses kamu segera. Cek status di tab <b>Riwayat</b>.`;
+          stBox.innerHTML = res.unlocked
+            ? `🎉 <b>Bukti pembayaran terkirim &amp; akses langsung terbuka!</b>${createdOrderId ? ` Kode: <code>${esc(createdOrderId)}</code>.` : ''} Kamu sudah bisa langsung membuka ebook/flashcard sekarang. Admin akan tetap melakukan crosscheck bukti transfermu.`
+            : `⏳ <b>Pesanan &amp; bukti pembayaran terkirim!</b>${createdOrderId ? ` Kode: <code>${esc(createdOrderId)}</code>.` : ''} Admin akan memverifikasi dan mengaktifkan akses kamu segera. Cek status di tab <b>Riwayat</b>.`;
         }
-        if (subBtn) subBtn.textContent = '✓ Bukti Terkirim';
+        if (subBtn) subBtn.textContent = res.unlocked ? '✓ Terkirim & Terbuka' : '✓ Bukti Terkirim';
+        if (res.unlocked) {
+          loadCatalog(true).then(() => {
+            if (typeof S.refreshModalView === 'function') {
+              try { S.refreshModalView(); } catch {}
+            }
+          }).catch(() => {});
+        }
       } catch (err) {
         toast(err.message, true);
         if (subBtn) {
@@ -5188,7 +5197,7 @@
         <div class="tb-section-bar">
           <div>
             <b>Pesanan &amp; Bukti Bayar (${filteredOrders.length}${filteredOrders.length !== orders.length ? ` / ${orders.length}` : ''})</b>
-            <small>Cek bukti transfer lalu klik Setujui untuk membuka akses</small>
+            <small>Pembeli mendapat akses langsung setelah kirim bukti · Crosscheck lalu ACC atau Tolak &amp; Cabut Akses</small>
           </div>
           <div class="tb-admin-acts">
             ${orders.length ? '<button type="button" class="tb-act tb-sm" data-tba-export-csv><span class="tb-nowrap">📥 Export CSV</span></button>' : ''}
@@ -5213,7 +5222,7 @@
           ${filteredOrders.length ? filteredOrders.map(o => {
             const isQrisOrd = o.provider === 'qris_manual';
             const st = (o.status === 'pending' && isQrisOrd && o.hasProof)
-              ? { text: 'Bukti Masuk', cls: 'pending' }
+              ? { text: 'Perlu Crosscheck', cls: 'pending' }
               : statusLabel(o.status);
             const pLabel = isQrisOrd ? 'QRIS' : (o.provider === 'midtrans' ? 'Midtrans' : 'Mayar.id');
             return `<div class="tb-admin-row">
@@ -5224,8 +5233,8 @@
               <div class="tb-admin-acts">
                 <span class="tb-st-pill ${st.cls}">${esc(st.text)}</span>
                 ${o.proofUrl ? `<button type="button" class="tb-act tb-sm" data-tba-view-proof="${esc(o.proofUrl)}" data-tba-proof-cap="@${esc(o.userUsername || '?')} · ${esc(o.itemTitle)} (${esc(fmtRp(o.grossAmount))})"><span class="tb-nowrap">🖼️ Bukti</span></button>` : ''}
-                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-main tb-sm" data-tba-approve="${esc(o.orderId)}"><span class="tb-nowrap">✓ Setujui</span></button>` : ''}
-                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-danger tb-sm" data-tba-reject="${esc(o.orderId)}"><span class="tb-nowrap">Tolak</span></button>` : ''}
+                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-main tb-sm" data-tba-approve="${esc(o.orderId)}"><span class="tb-nowrap">✓ Valid</span></button>` : ''}
+                ${o.status === 'pending' && isQrisOrd ? `<button type="button" class="tb-act tb-danger tb-sm" data-tba-reject="${esc(o.orderId)}"><span class="tb-nowrap">Tolak &amp; Cabut</span></button>` : ''}
                 ${o.status === 'pending' && !isQrisOrd ? `<button type="button" class="tb-act tb-sm" data-tba-sync="${esc(o.orderId)}"><span class="tb-nowrap">🔄 Sync</span></button>` : ''}
                 <button type="button" class="tb-act tb-danger tb-sm" data-tba-del-order="${esc(o.orderId)}" data-tba-del-status="${esc(o.status)}" title="Hapus riwayat pesanan" aria-label="Hapus pesanan">🗑️</button>
               </div>
@@ -5591,7 +5600,7 @@
       const approveBtn = e.target.closest('[data-tba-approve]');
       if (approveBtn) {
         const oid = approveBtn.dataset.tbaApprove;
-        if (typeof window.confirm === 'function' && !window.confirm(`Setujui pembayaran QRIS untuk pesanan ${oid} dan aktifkan akses textbook user?`)) return;
+        if (typeof window.confirm === 'function' && !window.confirm(`Konfirmasi pembayaran QRIS ${oid} valid & sudah masuk rekening?`)) return;
         approveBtn.disabled = true;
         try {
           const r = await api(`/api/admin/textbooks/orders/${encodeURIComponent(oid)}/approve`, { method: 'POST' });
@@ -5606,11 +5615,11 @@
       const rejectBtn = e.target.closest('[data-tba-reject]');
       if (rejectBtn) {
         const oid = rejectBtn.dataset.tbaReject;
-        if (typeof window.confirm === 'function' && !window.confirm(`Tolak / batalkan pesanan ${oid}?`)) return;
+        if (typeof window.confirm === 'function' && !window.confirm(`Tolak pesanan ${oid} dan CABUT akses sementara pengguna ini?`)) return;
         rejectBtn.disabled = true;
         try {
-          await api(`/api/admin/textbooks/orders/${encodeURIComponent(oid)}/reject`, { method: 'POST' });
-          toast('Pesanan dibatalkan.');
+          const r = await api(`/api/admin/textbooks/orders/${encodeURIComponent(oid)}/reject`, { method: 'POST' });
+          toast(r.message || 'Pesanan dibatalkan & akses pengguna dicabut.');
           await refreshAdmin();
         } catch (err) {
           toast(err.message, true);
@@ -5831,6 +5840,20 @@
     }
   }
 
+  async function onRevoked(payload = {}) {
+    if (!currentUser()) return;
+    const itemTitle = String(payload?.itemTitle || '').trim();
+    const reason = String(payload?.reason || 'Bukti pembayaran belum terverifikasi.').trim();
+    const msg = itemTitle
+      ? `⚠️ Akses "${itemTitle}" dicabut: ${reason}`
+      : `⚠️ Akses Shop sementara dicabut: ${reason}`;
+    toast(msg, true);
+    await loadCatalog(true);
+    if (typeof S.refreshModalView === 'function') {
+      try { S.refreshModalView(); } catch {}
+    }
+  }
+
   async function onAdminNewOrder(payload = {}) {
     const u = currentUser();
     if (!u || (u.role !== 'admin' && u.role !== 'developer')) return;
@@ -5839,7 +5862,7 @@
     const amt = Math.max(0, Math.round(Number(payload?.grossAmount) || 0));
     const amtStr = amt > 0 ? ` • Rp ${amt.toLocaleString('id-ID')}` : '';
     const icon = payload?.status === 'paid' ? '💰' : '🛒';
-    const tail = payload?.status === 'paid' ? ' (Lunas)' : ' — cek di Admin Shop!';
+    const tail = payload?.status === 'paid' ? ' (Lunas)' : ' (Akses langsung terbuka — crosscheck di Admin Shop!)';
     toast(`${icon} Pesanan baru! ${buyer} membeli "${itemTitle}"${amtStr}${tail}`);
     await loadCatalog(true);
   }
@@ -5851,6 +5874,7 @@
     openFlashcard: openFlashcardModal,
     openAdmin: openAdminModal,
     onUnlocked,
+    onRevoked,
     onAdminNewOrder,
     reload: () => loadCatalog(true),
     _tocHelpers: {
