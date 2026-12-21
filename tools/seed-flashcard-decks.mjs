@@ -71,9 +71,9 @@ async function run() {
     const decksDir = join(storageDir, 'decks');
     const deckKey = 'deck_tb_fc_mulsis_140.json';
     const deckPath = join(decksDir, deckKey);
-    const DECK_SCHEMA_VERSION = 3;
+    const DECK_SCHEMA_VERSION = 4;
     const latestTitle = `Flashcard Active Recall · Blok Multisistem (${parsed.cardCount} Kartu)`;
-    const latestDesc = `${parsed.cardCount} kartu Active Recall kurasi 34 CPMK Rev.7, UAB & Endokrin-Metabolik Lanjut Blok Multisistem lengkap 13 departemen (IPD, Kardiologi, IKA, Anestesi, Bedah, Kulit, Mikro, PK, PA, Neurologi, Parasit, Farmako, Agama) dengan mode balik kartu 3D, visual klinis/EKG, filter departemen, & sinkronisasi progres hafalan.`;
+    const latestDesc = `${parsed.cardCount} kartu Active Recall v12.28 (Sinkron Pedoman 2024–2026, KDIGO 2024, 34 CPMK Rev.7 & UAB) lengkap 13 departemen dengan mode balik kartu 3D, visual klinis/EKG, filter departemen, & sinkronisasi progres hafalan.`;
 
     if (Number(existing.rows[0]?.cnt || 0) > 0) {
       if (hasSeedCover) {
