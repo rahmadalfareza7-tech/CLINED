@@ -1550,6 +1550,174 @@ test('Daily DB backup utility: filename format, 7-day local rotation, and Google
   assert.match(fs.readFileSync(path.join(ROOT, 'deploy.sh'), 'utf8'), /setup-backup-cron\.sh/);
 });
 
+test('QRIS instant access: migration 063 allows qris_pending, submitQrisOrder is atomic & rolls back on DB failure', async () => {
+  const mig63 = fs.readFileSync(path.join(ROOT, 'db/migrations/063_textbooks_qris_pending_source.sql'), 'utf8');
+  assert.match(mig63, /textbook_entitlements_source_check/);
+  assert.match(mig63, /'qris_pending'/);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-tb-qris-'));
+  const sampleJpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0xff, 0xd9]);
+  try {
+    let failEnt = false;
+    let rolledBack = false;
+    let committed = false;
+    const savedOrders = [];
+    const savedEnts = [];
+    const sseEvents = [];
+
+    const makeClient = () => {
+      const stagedOrders = [];
+      const stagedEnts = [];
+      return {
+        async query(sql, params) {
+          if (/^BEGIN/i.test(sql)) return { rows: [] };
+          if (/^COMMIT/i.test(sql)) {
+            committed = true;
+            savedOrders.push(...stagedOrders);
+            savedEnts.push(...stagedEnts);
+            return { rows: [] };
+          }
+          if (/^ROLLBACK/i.test(sql)) {
+            rolledBack = true;
+            stagedOrders.length = 0;
+            stagedEnts.length = 0;
+            return { rows: [] };
+          }
+          if (/INSERT INTO textbook_orders/i.test(sql)) {
+            const row = {
+              order_id: params[0],
+              user_id: params[1],
+              provider: 'qris_manual',
+              item_type: params[2],
+              plan_id: params[3],
+              textbook_id: params[4],
+              item_title: params[5],
+              duration_days: params[6],
+              gross_amount: params[7],
+              status: 'pending',
+              payment_type: 'qris_submitted',
+              proof_storage_key: params[8],
+              proof_mime: params[9],
+              proof_note: params[10]
+            };
+            stagedOrders.push(row);
+            return { rows: [row] };
+          }
+          if (/SELECT id, source FROM textbook_entitlements/i.test(sql)) return { rows: [] };
+          if (/INSERT INTO textbook_entitlements/i.test(sql)) {
+            if (failEnt) {
+              const e = new Error('violates check constraint "textbook_entitlements_source_check"');
+              e.code = '23514';
+              throw e;
+            }
+            stagedEnts.push({ id: params[0], user_id: params[1], textbook_id: params[2], source: params[3], order_id: params[4] });
+            return { rows: [] };
+          }
+          if (/SELECT \* FROM textbook_orders WHERE order_id/i.test(sql)) {
+            const ord = savedOrders.find(o => o.order_id === params[0]);
+            return { rows: ord ? [ord] : [] };
+          }
+          if (/UPDATE textbook_orders/i.test(sql)) {
+            const ord = savedOrders.find(o => o.order_id === params[0]);
+            if (ord) ord.status = params[1];
+            return { rows: ord ? [ord] : [] };
+          }
+          if (/UPDATE textbook_entitlements SET revoked_at/i.test(sql)) {
+            for (const e of savedEnts) {
+              if (e.order_id === params[0]) e.revoked_at = new Date().toISOString();
+            }
+            return { rows: [] };
+          }
+          return { rows: [] };
+        },
+        release() {}
+      };
+    };
+
+    const fakePool = {
+      async query(sql, params) {
+        if (/CREATE TABLE|ALTER TABLE/i.test(sql)) return { rows: [] };
+        if (/FROM textbooks WHERE id/i.test(sql)) {
+          return { rows: [{ id: 'tb_mulsis', title: 'Ebook Mulsis v12.28', price_idr: 25000, active: true }] };
+        }
+        if (/FROM textbook_entitlements/i.test(sql)) {
+          return { rows: savedEnts.filter(e => !e.revoked_at) };
+        }
+        if (/UPDATE textbook_orders/i.test(sql)) {
+          const ord = savedOrders.find(o => o.order_id === params[0] && o.status === 'pending');
+          if (!ord) return { rows: [] };
+          ord.status = 'cancelled';
+          return { rows: [ord] };
+        }
+        if (/UPDATE textbook_entitlements/i.test(sql)) {
+          for (const e of savedEnts) {
+            if (e.order_id === params[0]) e.revoked_at = new Date().toISOString();
+          }
+          return { rows: [] };
+        }
+        return { rows: [] };
+      },
+      async connect() { return makeClient(); }
+    };
+
+    const mod = createTextbooks({
+      getPool: () => fakePool,
+      body: async () => ({ reason: 'Nominal tidak cocok' }),
+      json: (res, code, data) => { res.statusCode = code; res.jsonBody = data; },
+      fail: (res, code, msg) => { res.statusCode = code; res.jsonBody = { error: msg }; },
+      origin: () => {},
+      env: { TEXTBOOK_STORAGE_DIR: tmpDir },
+      pushEvent: (uid, ev, data) => sseEvents.push({ uid, ev, data })
+    });
+
+    const mkReq = () => {
+      const r = Readable.from([sampleJpg]);
+      r.method = 'POST';
+      r.url = '/api/textbooks/qris/submit?itemType=book&textbookId=tb_mulsis&note=hanna';
+      r.headers = {};
+      return r;
+    };
+
+    // 1. If entitlement insert throws, transaction rolls back AND proof file is cleaned up (no ghost order!)
+    failEnt = true;
+    await assert.rejects(
+      () => mod.submitQrisOrder(mkReq(), {}, { id: 'u-qila', role: 'student', username: 'qila', name: 'hanna' }),
+      /textbook_entitlements_source_check/
+    );
+    assert.equal(rolledBack, true);
+    assert.equal(savedOrders.length, 0);
+    assert.equal(fs.readdirSync(path.join(tmpDir, 'proofs')).length, 0);
+
+    // 2. Normal submit commits order + qris_pending entitlement & keeps proof file intact
+    failEnt = false;
+    const resOk = {};
+    await mod.submitQrisOrder(mkReq(), resOk, { id: 'u-qila', role: 'student', username: 'qila', name: 'hanna' });
+    assert.equal(resOk.statusCode, 201);
+    assert.equal(resOk.jsonBody.unlocked, true);
+    assert.equal(committed, true);
+    assert.equal(savedOrders.length, 1);
+    assert.equal(savedEnts.length, 1);
+    assert.equal(savedEnts[0].source, 'qris_pending');
+    assert.equal(fs.existsSync(path.join(tmpDir, 'proofs', savedOrders[0].proof_storage_key)), true);
+
+    // 3. Admin reject cancels order, revokes qris_pending entitlement, and emits textbook_revoked SSE
+    const ordId = savedOrders[0].order_id;
+    const resRej = {};
+    await mod.admin(
+      { method: 'POST', url: `/api/admin/textbooks/orders/${ordId}/reject`, headers: {} },
+      resRej,
+      { id: 'u-admin', role: 'admin' },
+      `/orders/${ordId}/reject`
+    );
+    assert.equal(resRej.statusCode, 200);
+    assert.equal(savedOrders[0].status, 'cancelled');
+    assert.ok(savedEnts[0].revoked_at);
+    assert.equal(sseEvents.some(e => e.uid === 'u-qila' && e.ev === 'textbook_revoked'), true);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 
 
 
