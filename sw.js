@@ -1,4 +1,4 @@
-const SW_VERSION = 'v335-textbook-unduh-label';
+const SW_VERSION = 'v336-sw-network-resilience';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -85,11 +85,26 @@ const ONLINE_REQUIRED_HTML = `<!doctype html>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f172a;color:#f8fafc;font:600 15px/1.55 system-ui,-apple-system,sans-serif;text-align:center}.card{max-width:420px;background:#1e293b;border:1px solid rgba(148,163,184,.28);border-radius:20px;padding:26px 22px;box-shadow:0 18px 40px rgba(0,0,0,.35)}h1{margin:0 0 8px;font-size:21px;color:#38bdf8}p{margin:0 0 18px;color:#cbd5e1;font-size:14px}a{display:inline-block;padding:11px 20px;border-radius:12px;background:#22c55e;color:#052e16;font-weight:800;text-decoration:none}</style>
 </head><body><main class="card"><h1>📡 Koneksi Internet Diperlukan</h1><p>CLINED adalah aplikasi belajar online dan tidak tersedia dalam mode offline. Sambungkan internet untuk membuka soal, progres akun, dan leaderboard.</p><a href="./app.html">Coba Muat Ulang</a></main></body></html>`;
 
-function fetchWithTimeout(req, opts, timeoutMs = 3500) {
-  if (typeof AbortController === 'undefined') return fetch(req, opts);
+function fetchWithTimeout(req, opts, timeoutMs = 10000) {
+  const isNav = typeof req === 'object' && req !== null && req.mode === 'navigate';
+  const target = isNav ? req.url : req;
+  const baseOpts = isNav
+    ? { method: 'GET', cache: opts?.cache || 'no-cache', credentials: 'same-origin', redirect: 'follow' }
+    : opts;
+  if (typeof AbortController === 'undefined') return fetch(target, baseOpts);
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), timeoutMs);
-  return fetch(req, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(id));
+  return fetch(target, { ...baseOpts, signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
+
+async function fetchLiveWithRetry(req, opts, timeoutMs = 10000, retryTimeoutMs = 8000) {
+  try {
+    return await fetchWithTimeout(req, opts, timeoutMs);
+  } catch (err) {
+    if (typeof self.navigator !== 'undefined' && self.navigator.onLine === false) throw err;
+    await new Promise(r => setTimeout(r, 350));
+    return fetchWithTimeout(req, opts, retryTimeoutMs);
+  }
 }
 
 async function trimAssetCache() {
@@ -102,14 +117,14 @@ async function trimAssetCache() {
   } catch {}
 }
 
-// Fast install: ONLY fetch the tiny entry shell (app.html) with a short timeout
-// and immediately skipWaiting() so updates activate in <200ms instead of blocking
+// Fast install: ONLY fetch the tiny entry shell (app.html) with a reasonable timeout
+// and immediately skipWaiting() so updates activate quickly without blocking
 // on 70+ files (~2.5 MB) over mobile networks.
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {
       const c = await caches.open(CACHE);
-      const res = await fetchWithTimeout(new Request('./app.html', { cache: 'no-cache' }), undefined, 2000);
+      const res = await fetchWithTimeout(new Request('./app.html', { cache: 'no-cache' }), undefined, 6000);
       if (res && res.ok) await c.put('./app.html', res);
     } catch {}
     await self.skipWaiting();
@@ -121,6 +136,23 @@ self.addEventListener('activate', e => {
     // Keep persistent versioned asset cache (ASSET_CACHE) across SW upgrades
     // so unchanged ?v=... JS/CSS, fonts, and icons load in 0ms right after reload.
     const keys = await caches.keys();
+    // If install couldn't precache ./app.html (slow/transient network), carry over
+    // the previous shell before deleting old caches to avoid false offline screens.
+    try {
+      const cur = await caches.open(CACHE);
+      const hasShell = await cur.match('./app.html');
+      if (!hasShell) {
+        for (const k of keys) {
+          if (k === CACHE || k === ASSET_CACHE || !k.startsWith('clined-web-')) continue;
+          const old = await caches.open(k);
+          const oldShell = await old.match('./app.html');
+          if (oldShell) {
+            await cur.put('./app.html', oldShell.clone());
+            break;
+          }
+        }
+      }
+    } catch {}
     await Promise.all(keys.filter(k => k !== CACHE && k !== ASSET_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -177,7 +209,7 @@ self.addEventListener('fetch', e => {
         const hit = await c.match(req);
         if (hit) return hit;
         try {
-          const timeoutMs = url.pathname.startsWith('/vendor/') ? 20000 : 5000;
+          const timeoutMs = url.pathname.startsWith('/vendor/') ? 20000 : 10000;
           const res = await fetchWithTimeout(req, { cache: 'default' }, timeoutMs);
           if (res.ok) c.put(req, res.clone()).catch(() => {});
           return res;
@@ -194,7 +226,10 @@ self.addEventListener('fetch', e => {
   const liveAsset = isHtmlNav || isCodeAsset || /\.webmanifest$/i.test(url.pathname) || url.pathname === '/sw.js';
   if (liveAsset) {
     e.respondWith(
-      fetchWithTimeout(req, { cache: 'no-cache' }, 3500).then(res => {
+      (isHtmlNav
+        ? fetchLiveWithRetry(req, { cache: 'no-cache' }, 10000, 8000)
+        : fetchWithTimeout(req, { cache: 'no-cache' }, 8000)
+      ).then(res => {
         if (res.ok && url.pathname !== '/sw.js') {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
@@ -206,6 +241,8 @@ self.addEventListener('fetch', e => {
         const ignored = await caches.match(req, { ignoreSearch: true });
         if (ignored) return ignored;
         if (isHtmlNav) {
+          const shell = await caches.match('./app.html');
+          if (shell && (url.pathname === '/' || url.pathname === '/app.html')) return shell;
           return new Response(ONLINE_REQUIRED_HTML, {
             status: 503,
             headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }

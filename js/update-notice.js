@@ -3,7 +3,7 @@
   'use strict';
   if (!('serviceWorker' in navigator)) return;
 
-  const APP_SW_VERSION = 'v335-textbook-unduh-label';
+  const APP_SW_VERSION = 'v336-sw-network-resilience';
   const BUSY_VIEWS = new Set(['quiz', 'duelPage', 'flashcards', 'clinicalQuestPage', 'mejaJagaIgdPage', 'rujukLangkaPage', 'blokLysisPage', 'cbtTryoutPage', 'studyTimerPage', 'userBankPage']);
   let seenController = !!navigator.serviceWorker.controller;
   let pending = false, dismissed = false, reloading = false, banner = null, poll = null, reloadTimer = null, lastCheck = 0;
@@ -96,10 +96,12 @@
         sessionStorage.setItem('clined_upd_tries', String(prevTries + 1));
       }
     } catch {}
-    // Jika ini percobaan manual ("Muat ulang") atau percobaan ulang kedua, bersihkan cache SW dulu agar tidak terjebak versi lama.
+    // Jika ini percobaan manual ("Muat ulang") atau percobaan ulang kedua, bersihkan hanya cache SW lama
+    // (pertahankan clined-assets-v1 & cache versi aktif agar reload tidak kehabisan fallback HTML saat jaringan lambat).
     if ((force || prevTries >= 1) && typeof caches !== 'undefined' && typeof caches.keys === 'function') {
+      const keepCache = 'clined-web-' + (detectedVersion || APP_SW_VERSION);
       caches.keys()
-        .then(keys => Promise.all(keys.map(k => caches.delete(k))))
+        .then(keys => Promise.all(keys.filter(k => k.startsWith('clined-web-') && k !== keepCache).map(k => caches.delete(k))))
         .catch(() => {})
         .finally(() => location.reload());
       return true;

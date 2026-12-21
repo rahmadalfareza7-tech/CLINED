@@ -141,6 +141,10 @@ test('Fast app update: SW install is non-blocking, preserves versioned ASSET_CAC
   assert.match(updJs, /DOMContentLoaded/, 'update-notice should start checking at DOMContentLoaded instead of waiting for slow window.load iframes');
   assert.match(updJs, /cooldownRemainingMs/, 'update-notice must handle cooldown cleanly without sticking on Memperbarui aplikasi');
   assert.match(updJs, /data-upd-now>Sekarang</, 'auto-update banner should include an instant clickable Sekarang button');
+  assert.match(swJs, /fetchLiveWithRetry/, 'SW must retry transient HTML navigation failures (e.g. iOS/iPadOS PWA wake-from-sleep)');
+  assert.match(swJs, /req\.mode === 'navigate'/, 'SW fetchWithTimeout must handle navigate Request safely for Safari/WebKit');
+  assert.match(swJs, /oldShell/, 'SW activate must carry over cached ./app.html shell if install precache failed');
+  assert.match(updJs, /k\.startsWith\('clined-web-'\) && k !== keepCache/, 'update-notice must not wipe persistent ASSET_CACHE or active shell cache before reload');
 });
 
 test('Bandwidth saver: http.mjs gzips JSON >= 1KB, local-server gzips static assets, and online-sync throttles full dumps', async () => {
