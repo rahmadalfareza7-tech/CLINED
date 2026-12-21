@@ -30,7 +30,7 @@
     const chatNavBtn = document.querySelector('#floatingDashboardNav .floating-nav-item[data-floating-nav="chat"]');
     if (chatNavBtn) {
       chatNavBtn.classList.toggle('has-unread', count > 0);
-      chatNavBtn.setAttribute('aria-label', count > 0 ? `Chat (${count} pesan belum terbaca)` : 'Chat');
+      chatNavBtn.setAttribute('aria-label', count > 0 ? `Social (${count} pesan belum terbaca)` : 'Social');
     }
     try { window.CLINED_CHAT.unread = count; window.dispatchEvent(new Event('clined:chat-unread')); } catch {}
   };
