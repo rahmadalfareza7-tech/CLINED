@@ -1,4 +1,4 @@
-const SW_VERSION = 'v339-donator-role';
+const SW_VERSION = 'v340-donator-tag-only';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

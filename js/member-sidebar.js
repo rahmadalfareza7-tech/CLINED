@@ -169,7 +169,6 @@
     const admins = [];
     const helpers = [];
     const mentors = [];
-    const donators = [];
     const onlineStudents = [];
     const offlineStudents = [];
 
@@ -178,7 +177,6 @@
       if (b.includes('admin')) admins.push(u);
       else if (b.includes('helper')) helpers.push(u);
       else if (b.includes('mentor')) mentors.push(u);
-      else if (b.includes('donator')) donators.push(u);
       else if (u.online) onlineStudents.push(u);
       else offlineStudents.push(u);
     }
@@ -186,7 +184,6 @@
     admins.sort(sortByOnlineThenName);
     helpers.sort(sortByOnlineThenName);
     mentors.sort(sortByOnlineThenName);
-    donators.sort(sortByOnlineThenName);
     onlineStudents.sort(sortByOnlineThenName);
     offlineStudents.sort(sortByOnlineThenName);
 
@@ -198,7 +195,6 @@
     html += groupHtml('👑', 'Admin', admins);
     html += groupHtml('🛠️', 'Helper', helpers);
     html += groupHtml('🙋', 'Mentor', mentors);
-    html += groupHtml('💖', 'Donator', donators);
     html += groupHtml('🟢', 'Online', onlineStudents);
 
     if (offlineStudents.length) {
