@@ -946,6 +946,9 @@
   };
   async function hydrateGlobalBanks(){try{
     const catalog=await request('/api/banks');
+    if(catalog.bankOrders && typeof catalog.bankOrders==='object'){
+      window.CLINED_SET_BANK_ORDERS?.(catalog.bankOrders);
+    }
     const liveIds=new Set();
     for(const item of catalog.banks||[]){
       const id=String(item.id);

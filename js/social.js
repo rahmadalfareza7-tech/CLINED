@@ -2299,6 +2299,13 @@
     es.addEventListener('xp_100k_unlock', ev => { lastBeatAt = Date.now(); window.CLINED_XP_100K?.onUnlock?.(JSON.parse(ev.data || '{}')); });
     es.addEventListener('textbook_unlocked', ev => { lastBeatAt = Date.now(); try { window.CLINED_TEXTBOOKS?.onUnlocked?.(JSON.parse(ev.data || '{}')); } catch {} });
     es.addEventListener('admin_new_order', ev => { lastBeatAt = Date.now(); try { window.CLINED_TEXTBOOKS?.onAdminNewOrder?.(JSON.parse(ev.data || '{}')); } catch {} });
+    es.addEventListener('bank_order_updated', ev => {
+      lastBeatAt = Date.now();
+      try {
+        const d = JSON.parse(ev.data || '{}');
+        if (d.block && Array.isArray(d.bankIds)) window.CLINED_APPLY_REMOTE_BANK_ORDER?.(d.block, d.bankIds);
+      } catch {}
+    });
     es.addEventListener('champion_tags', ev => {
       lastBeatAt = Date.now();
       try {

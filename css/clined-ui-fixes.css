@@ -1417,3 +1417,218 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
   margin: 7px 0 0;
   line-height: 1.6;
 }
+
+/* Admin Global Bank Soal Reorder Controls (0 !important) */
+.bank-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bank-reorder-head-only {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.bank-reorder-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: var(--surface, #ffffff);
+  color: var(--text, #0f172a);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, .08);
+  touch-action: manipulation;
+  transition: transform .1s ease, border-color .15s ease, background .15s ease;
+}
+.bank-reorder-toggle:hover {
+  border-color: #0ea5e9;
+  background: #f0f9ff;
+}
+.bank-reorder-toggle:active {
+  transform: translateY(1px);
+}
+.bank-reorder-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1.5px solid #60a5fa;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 800;
+}
+.bank-reorder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #93c5fd;
+  background: #eff6ff;
+}
+.bank-reorder-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a8a;
+  line-height: 1.35;
+}
+.bank-reorder-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.bank-reorder-save,
+.bank-reorder-reset,
+.bank-reorder-cancel {
+  padding: 7px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .1s ease, opacity .15s ease;
+}
+.bank-reorder-save {
+  border: 1.5px solid #15803d;
+  background: #22c55e;
+  color: #ffffff;
+  box-shadow: 0 2px 0 #15803d;
+}
+.bank-reorder-reset {
+  border: 1.5px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+}
+.bank-reorder-cancel {
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+}
+.bank-reorder-save:active,
+.bank-reorder-reset:active,
+.bank-reorder-cancel:active {
+  transform: translateY(1px);
+}
+.bank-reorder-save:disabled,
+.bank-reorder-reset:disabled,
+.bank-reorder-cancel:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.clinical-bank-row.is-reorder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: grab;
+  transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
+}
+.clinical-bank-row.is-reorder-row.is-dragging {
+  opacity: .48;
+  cursor: grabbing;
+}
+.clinical-bank-row.is-reorder-row.is-drag-over {
+  outline: 2.5px dashed #0284c7;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.bank-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 44px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #475569;
+  font-size: 16px;
+  font-weight: 900;
+  user-select: none;
+  cursor: grab;
+}
+.bank-choice.is-reorder-card {
+  flex: 1;
+  min-width: 0;
+  cursor: grab;
+  pointer-events: none;
+}
+.bank-move-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.bank-move-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, .08);
+  touch-action: manipulation;
+}
+.bank-move-btn:hover:not(:disabled) {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.bank-move-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.bank-move-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+:root.dark .bank-reorder-toggle {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+:root.dark .bank-reorder-bar {
+  background: #0f172a;
+  border-color: #1d4ed8;
+}
+:root.dark .bank-reorder-hint {
+  color: #bfdbfe;
+}
+:root.dark .bank-drag-handle,
+:root.dark .bank-move-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+@media (max-width: 640px) {
+  .clinical-bank-row.is-reorder-row {
+    gap: 6px;
+  }
+  .bank-drag-handle {
+    width: 24px;
+    min-width: 24px;
+    height: 40px;
+    font-size: 14px;
+  }
+  .bank-move-btn {
+    width: 34px;
+    height: 34px;
+  }
+}

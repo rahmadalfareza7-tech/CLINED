@@ -1,4 +1,4 @@
-const SW_VERSION = 'v330-mulsis-v1226-148fc';
+const SW_VERSION = 'v331-admin-bank-reorder';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

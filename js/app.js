@@ -228,6 +228,183 @@ async function loadStaticBankManifest(force=false){
   staticBankManifest={schemaVersion:2,banks:STATIC_BANK_META};
   return staticBankManifest;
 }
+window.CLINED_BANK_ORDERS = window.CLINED_BANK_ORDERS || {};
+const adminBankReorder = { block: '', draftIds: [], saving: false };
+
+function isAdminBankReorderAllowed(){
+  try{ return typeof authCurrentUser === 'function' && authCurrentUser()?.role === 'admin'; }
+  catch{ return false; }
+}
+
+function defaultSortBankEntries(entries){
+  return [...entries].sort((a,b)=>{
+    const ya=Number((a[0].match(/(?:19|20)\d{2}/)||['0'])[0]);
+    const yb=Number((b[0].match(/(?:19|20)\d{2}/)||['0'])[0]);
+    return yb-ya || String(a[1].name||a[0]).localeCompare(String(b[1].name||b[0]));
+  });
+}
+
+function sortBlockBankEntries(block, entries){
+  const blk = canonicalBlockName(block || '');
+  const baseSorted = defaultSortBankEntries(entries);
+  const custom = Array.isArray(window.CLINED_BANK_ORDERS?.[blk]) ? window.CLINED_BANK_ORDERS[blk] : [];
+  if(!custom.length) return baseSorted;
+  const idxMap = new Map(custom.map((id, i) => [String(id), i]));
+  return [...baseSorted].sort((a, b) => {
+    const ia = idxMap.has(a[0]) ? idxMap.get(a[0]) : 1e9;
+    const ib = idxMap.has(b[0]) ? idxMap.get(b[0]) : 1e9;
+    if(ia !== ib) return ia - ib;
+    return 0;
+  });
+}
+
+function applyDraftReorderEntries(block, entries){
+  const blk = canonicalBlockName(block || '');
+  if(adminBankReorder.block !== blk || !adminBankReorder.draftIds.length) return entries;
+  const byId = new Map(entries);
+  const out = [];
+  const seen = new Set();
+  for(const id of adminBankReorder.draftIds){
+    if(byId.has(id) && !seen.has(id)){
+      seen.add(id);
+      out.push([id, byId.get(id)]);
+    }
+  }
+  for(const ent of entries){
+    if(!seen.has(ent[0])) out.push(ent);
+  }
+  return out;
+}
+
+window.CLINED_SET_BANK_ORDERS = function(ordersMap){
+  if(!ordersMap || typeof ordersMap !== 'object') return;
+  const next = {};
+  for(const [k, v] of Object.entries(ordersMap)){
+    const blk = canonicalBlockName(k);
+    if(blk && Array.isArray(v) && v.length) next[blk] = v.map(x => String(x));
+  }
+  window.CLINED_BANK_ORDERS = next;
+};
+
+window.CLINED_APPLY_REMOTE_BANK_ORDER = function(block, bankIds){
+  const blk = canonicalBlockName(block || '');
+  if(!blk) return;
+  const clean = Array.isArray(bankIds) ? bankIds.map(x => String(x)).filter(Boolean) : [];
+  if(clean.length) window.CLINED_BANK_ORDERS[blk] = clean;
+  else delete window.CLINED_BANK_ORDERS[blk];
+  if(adminBankReorder.block === blk && !adminBankReorder.saving){
+    adminBankReorder.block = '';
+    adminBankReorder.draftIds = [];
+  }
+  renderAllVisibleBankUI();
+};
+
+async function saveAdminBankOrder(block, bankIds, onDone){
+  const blk = canonicalBlockName(block || '');
+  if(!blk || adminBankReorder.saving) return;
+  adminBankReorder.saving = true;
+  if(typeof onDone === 'function') onDone();
+  try{
+    const r = await fetch('/api/admin/banks/order', {
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ block: blk, bankIds: Array.isArray(bankIds) ? bankIds : [] })
+    });
+    const data = await r.json().catch(() => ({}));
+    if(!r.ok) throw Error(data.error || 'Gagal menyimpan urutan bank soal.');
+    if(Array.isArray(data.bankIds) && data.bankIds.length){
+      window.CLINED_BANK_ORDERS[blk] = data.bankIds;
+    }else{
+      delete window.CLINED_BANK_ORDERS[blk];
+    }
+    adminBankReorder.block = '';
+    adminBankReorder.draftIds = [];
+    showToast(data.message || `Urutan bank soal ${blk} tersimpan untuk semua pengguna.`);
+    renderAllVisibleBankUI();
+  }catch(e){
+    showToast(e.message || 'Gagal menyimpan urutan bank soal.', true);
+  }finally{
+    adminBankReorder.saving = false;
+    if(typeof onDone === 'function') onDone();
+  }
+}
+
+function wireAdminBankReorder(container, block, rerender){
+  if(!container) return;
+  const blk = canonicalBlockName(block || '');
+  container.querySelectorAll('[data-admin-reorder-start]').forEach(btn => {
+    btn.onclick = () => {
+      const ids = [...container.querySelectorAll('[data-reorder-bank-id]')].map(el => el.dataset.reorderBankId).filter(Boolean);
+      adminBankReorder.block = blk;
+      adminBankReorder.draftIds = ids;
+      rerender();
+    };
+  });
+  container.querySelectorAll('[data-admin-reorder-cancel]').forEach(btn => {
+    btn.onclick = () => {
+      adminBankReorder.block = '';
+      adminBankReorder.draftIds = [];
+      rerender();
+    };
+  });
+  container.querySelectorAll('[data-admin-reorder-save]').forEach(btn => {
+    btn.onclick = () => saveAdminBankOrder(blk, adminBankReorder.draftIds, rerender);
+  });
+  container.querySelectorAll('[data-admin-reorder-reset]').forEach(btn => {
+    btn.onclick = () => saveAdminBankOrder(blk, [], rerender);
+  });
+  container.querySelectorAll('[data-reorder-move]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const id = btn.dataset.reorderId;
+      const dir = Number(btn.dataset.reorderMove || 0);
+      const list = [...adminBankReorder.draftIds];
+      const idx = list.indexOf(id);
+      const nextIdx = idx + dir;
+      if(idx < 0 || nextIdx < 0 || nextIdx >= list.length) return;
+      [list[idx], list[nextIdx]] = [list[nextIdx], list[idx]];
+      adminBankReorder.draftIds = list;
+      rerender();
+    };
+  });
+
+  // HTML5 Drag & Drop for desktop reordering
+  let draggingId = '';
+  container.querySelectorAll('.is-reorder-row[draggable="true"]').forEach(row => {
+    row.addEventListener('dragstart', e => {
+      draggingId = row.dataset.reorderBankId || '';
+      row.classList.add('is-dragging');
+      try{ e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', draggingId); }catch{}
+    });
+    row.addEventListener('dragover', e => {
+      e.preventDefault();
+      if(!draggingId || row.dataset.reorderBankId === draggingId) return;
+      row.classList.add('is-drag-over');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('is-drag-over'));
+    row.addEventListener('drop', e => {
+      e.preventDefault();
+      row.classList.remove('is-drag-over');
+      const targetId = row.dataset.reorderBankId || '';
+      const srcId = draggingId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+      if(!srcId || !targetId || srcId === targetId) return;
+      const list = [...adminBankReorder.draftIds];
+      const fromIdx = list.indexOf(srcId);
+      const toIdx = list.indexOf(targetId);
+      if(fromIdx < 0 || toIdx < 0) return;
+      list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, srcId);
+      adminBankReorder.draftIds = list;
+      rerender();
+    });
+    row.addEventListener('dragend', () => {
+      draggingId = '';
+      container.querySelectorAll('.is-dragging, .is-drag-over').forEach(el => el.classList.remove('is-dragging', 'is-drag-over'));
+    });
+  });
+}
+
 function renderAllVisibleBankUI(){
   renderBanks();
   renderCounts();
@@ -251,6 +428,9 @@ async function loadServerBanks(options={}){
       if(!r.ok)throw Error('Daftar bank soal server tidak dapat dimuat.');
       meta=await r.json();
       serverBanksLoadedOk=true;
+      if(meta.bankOrders && typeof meta.bankOrders==='object'){
+        window.CLINED_SET_BANK_ORDERS(meta.bankOrders);
+      }
     }catch(e){
       serverBanksLoadedOk=false;
       console.warn('Server bank catalog unavailable; using static banks.',e);
@@ -789,10 +969,28 @@ function abilityEvidence(){
 }
 function renderBanks(){
   const host=$('bankChoices'); if(!host)return;
-  const banks=Object.fromEntries(Object.entries(BANKS||{}).filter(([id])=>blockForBank(id)==='SSP').map(([id,b])=>[id,{name:b.name,desc:`${b.count||b.data?.length||0} soal`} ]));
-  host.innerHTML=`<div class="bank-picker" role="group" aria-label="Pilih bank soal">${Object.entries(banks).map(([id,b])=>`<button type="button" class="bank-choice block-bank-choice ${id===selectedBank?"selected":""}" data-bank="${id}" aria-pressed="${id===selectedBank}"><span class="bank-name">${esc(b.name)}</span><span class="bank-desc">${esc(b.desc)}</span><i>${id===selectedBank?"✓":""}</i></button>`).join("")}</div>`;
+  const sorted=sortBlockBankEntries('SSP', Object.entries(BANKS||{}).filter(([id,b])=>blockForBank(id)==='SSP' && Number(b.count||b.data?.length||0)>0));
+  const isAdmin=isAdminBankReorderAllowed() && sorted.length>=2;
+  const isReordering=isAdmin && adminBankReorder.block==='SSP';
+  const displayEntries=isReordering ? applyDraftReorderEntries('SSP', sorted) : sorted;
+  const adminBar=isAdmin ? (isReordering
+    ? `<div class="bank-reorder-bar"><span class="bank-reorder-hint">Seret <b>⠿</b> atau klik <b>▲▼</b>, lalu simpan untuk semua user</span><div class="bank-reorder-btns"><button type="button" class="bank-reorder-save" data-admin-reorder-save ${adminBankReorder.saving?'disabled':''}>${adminBankReorder.saving?'Menyimpan…':'💾 Simpan Urutan'}</button><button type="button" class="bank-reorder-reset" data-admin-reorder-reset ${adminBankReorder.saving?'disabled':''}>↺ Reset</button><button type="button" class="bank-reorder-cancel" data-admin-reorder-cancel ${adminBankReorder.saving?'disabled':''}>Batal</button></div></div>`
+    : `<div class="bank-reorder-head-only"><button type="button" class="bank-reorder-toggle" data-admin-reorder-start>↕️ Atur Urutan</button></div>`
+  ) : '';
+  host.innerHTML=`${adminBar}<div class="bank-picker ${isReordering?'is-reordering':''}" role="group" aria-label="Pilih bank soal">${displayEntries.map(([id,b], idx)=>{
+    const desc=`${b.count||b.data?.length||0} soal`;
+    if(isReordering){
+      return `<div class="clinical-bank-row is-reorder-row" draggable="true" data-reorder-bank-id="${esc(id)}"><span class="bank-drag-handle" aria-hidden="true" title="Seret untuk memindahkan">⠿</span><div class="bank-choice block-bank-choice is-reorder-card"><span class="bank-name">${esc(b.name)}</span><span class="bank-desc">${esc(desc)}</span></div><div class="bank-move-controls"><button type="button" class="bank-move-btn" data-reorder-id="${esc(id)}" data-reorder-move="-1" ${idx===0?'disabled':''} aria-label="Naikkan urutan" title="Naikkan">▲</button><button type="button" class="bank-move-btn" data-reorder-id="${esc(id)}" data-reorder-move="1" ${idx===displayEntries.length-1?'disabled':''} aria-label="Turunkan urutan" title="Turunkan">▼</button></div></div>`;
+    }
+    return `<button type="button" class="bank-choice block-bank-choice ${id===selectedBank?"selected":""}" data-bank="${esc(id)}" data-reorder-bank-id="${esc(id)}" aria-pressed="${id===selectedBank}"><span class="bank-name">${esc(b.name)}</span><span class="bank-desc">${esc(desc)}</span><i>${id===selectedBank?"✓":""}</i></button>`;
+  }).join("")}</div>`;
   $('bankNote').textContent="";
-  host.querySelectorAll('.bank-choice').forEach(b=>b.onclick=()=>{selectedBank=b.dataset.bank;selectedCount=10;renderBanks();renderCounts();});
+  if(isReordering){
+    wireAdminBankReorder(host, 'SSP', renderBanks);
+  }else{
+    host.querySelectorAll('.bank-choice').forEach(b=>b.onclick=()=>{selectedBank=b.dataset.bank;selectedCount=10;renderBanks();renderCounts();});
+    if(isAdmin) wireAdminBankReorder(host, 'SSP', renderBanks);
+  }
 }
 function renderCounts(){
   const bank=currentBank(), max=bank.length || Number(BANKS[selectedBank]?.count||0);
@@ -1205,11 +1403,7 @@ function renderEmptyBlockControls(key,blockOverride){
   const countBox=$(key+"CountChoices"), modeBox=$(key+"ModeChoices"), timeBox=$(key+"TimeChoices");
   const page=document.querySelector(`[data-block-key="${key}"]`)||document.querySelector(`[data-block-key="${block}"]`);
   if(!countBox||!modeBox||!timeBox)return;
-  const entries=Object.entries(BANKS||{}).filter(([id,b])=>blockForBank(id)===block && Number(b.count||b.data?.length||0)>0).sort((a,b)=>{
-    const ya=Number((a[0].match(/(?:19|20)\d{2}/)||['0'])[0]);
-    const yb=Number((b[0].match(/(?:19|20)\d{2}/)||['0'])[0]);
-    return yb-ya || String(a[1].name||a[0]).localeCompare(String(b[1].name||b[0]));
-  });
+  const entries=sortBlockBankEntries(block, Object.entries(BANKS||{}).filter(([id,b])=>blockForBank(id)===block && Number(b.count||b.data?.length||0)>0));
   const startBtn=page?.querySelector('.block-disabled-start');
   const note=page?.querySelector('.block-empty-note');
   const inline=page?.querySelector('.empty-bank-inline');
@@ -1260,11 +1454,7 @@ function renderAvailableBlockControls(key,blockOverride,pageId){
   const modeBox=isLegacySsp?page.querySelector('#modeChoices'):$(key+"ModeChoices");
   const timeBox=isLegacySsp?page.querySelector('#timeChoices'):$(key+"TimeChoices");
   if(!countBox||!modeBox||!timeBox)return;
-  const entries=Object.entries(BANKS||{}).filter(([id,b])=>blockForBank(id)===block && Number(b.count||b.data?.length||0)>0).sort((a,b)=>{
-    const ya=Number((a[0].match(/(?:19|20)\d{2}/)||['0'])[0]);
-    const yb=Number((b[0].match(/(?:19|20)\d{2}/)||['0'])[0]);
-    return yb-ya || String(a[1].name||a[0]).localeCompare(String(b[1].name||b[0]));
-  });
+  const entries=sortBlockBankEntries(block, Object.entries(BANKS||{}).filter(([id,b])=>blockForBank(id)===block && Number(b.count||b.data?.length||0)>0));
   const startBtn=page?.querySelector('.block-disabled-start,#startBtn');
   const note=page?.querySelector('.block-empty-note');
   // SSP already has a dedicated Clinical Case Bank picker (#bankChoices).
@@ -1296,31 +1486,50 @@ function renderAvailableBlockControls(key,blockOverride,pageId){
       const card=page?.querySelector('.bank-card');
       if(card)card.appendChild(inline); else page?.prepend(inline);
     }
-    inline.innerHTML=`<span class="empty-bank-icon">🩺</span><div><b>Bank soal tersedia</b><small class="bank-picker-label">Pilih bank soal yang ingin dikerjakan:</small><div class="bank-picker" role="group" aria-label="Pilih bank soal">${entries.map(([id,b])=>{
+    const canAdminReorder=isAdminBankReorderAllowed() && entries.length>=2;
+    const isReordering=canAdminReorder && adminBankReorder.block===block;
+    const displayEntries=isReordering ? applyDraftReorderEntries(block, entries) : entries;
+    const headerTools=canAdminReorder
+      ? (isReordering
+          ? `<span class="bank-reorder-badge">Mode Atur Urutan</span>`
+          : `<button type="button" class="bank-reorder-toggle" data-admin-reorder-start>↕️ Atur Urutan</button>`)
+      : '';
+    const reorderBar=isReordering
+      ? `<div class="bank-reorder-bar"><span class="bank-reorder-hint">Seret <b>⠿</b> atau tekan <b>▲▼</b> lalu simpan — berlaku untuk semua pengguna</span><div class="bank-reorder-btns"><button type="button" class="bank-reorder-save" data-admin-reorder-save ${adminBankReorder.saving?'disabled':''}>${adminBankReorder.saving?'Menyimpan…':'💾 Simpan Urutan'}</button><button type="button" class="bank-reorder-reset" data-admin-reorder-reset ${adminBankReorder.saving?'disabled':''}>↺ Reset</button><button type="button" class="bank-reorder-cancel" data-admin-reorder-cancel ${adminBankReorder.saving?'disabled':''}>Batal</button></div></div>`
+      : '';
+    inline.innerHTML=`<span class="empty-bank-icon">🩺</span><div><div class="bank-picker-head"><b>Bank soal tersedia</b>${headerTools}</div><small class="bank-picker-label">${isReordering?'Pindahkan posisi bank soal sesuai urutan prioritas yang diinginkan:':'Pilih bank soal yang ingin dikerjakan:'}</small>${reorderBar}<div class="bank-picker ${isReordering?'is-reordering':''}" role="group" aria-label="Pilih bank soal">${displayEntries.map(([id,b], idx)=>{
       const count=Number(b.count||b.data?.length||0);
       const sess=getBankSession(id);
       const meta=bankProgressMetaHTML(id,count);
       const hasBobot=!!window.CLINED_KEDKEL_2026_MATERI?.hasBobotForBank?.(id);
-      return `<div class="clinical-bank-row"><button type="button" class="bank-choice block-bank-choice ${id===selectedBank?'selected':''}" data-block-bank="${esc(id)}" aria-pressed="${id===selectedBank}"><div class="bank-choice-main"><span class="bank-name">${esc(b.name)}</span>${meta}</div><span class="bank-desc">${count} soal</span><i>${id===selectedBank?'✓':''}</i></button><div class="clinical-bank-actions">${sess?`<button type="button" class="clinical-bank-resume" data-resume-bank="${esc(id)}">▶ Lanjutkan</button>`:''}${hasBobot?`<button type="button" class="clinical-bank-bobot" data-bobot-bank="${esc(id)}">📊 Deskripsi Bobot Soal</button>`:''}<button type="button" class="clinical-bank-review" data-review-bank="${esc(id)}">Review Soal</button></div></div>`;
-    }).join('')}</div></div>`;
-    inline.querySelectorAll('[data-block-bank]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.blockBank!==selectedBank){selectedBank=btn.dataset.blockBank;selectedCount=0;renderAvailableBlockControls(key,block,pageId);}});
-    inline.querySelectorAll('[data-resume-bank]').forEach(btn=>btn.onclick=()=>resumeBankSession(btn.dataset.resumeBank));
-    inline.querySelectorAll('[data-bobot-bank]').forEach(btn=>btn.onclick=()=>window.CLINED_KEDKEL_2026_MATERI?.openBobotModal?.(btn.dataset.bobotBank));
-    inline.querySelectorAll('[data-review-bank]').forEach(btn=>btn.onclick=async()=>{
-      const bankId=btn.dataset.reviewBank;
-      try{
-        await loadServerBanks();
-        if(!BANKS[bankId]) throw Error("Bank soal tidak ditemukan.");
-        await ensureServerBankLoaded(bankId);
-        window.__clinedReviewBankId=bankId;
-        window.__clinedStandaloneReview=true;
-        renderReview("all");
-        show("review");
-        window.scrollTo({top:0,behavior:"auto"});
-      }catch(e){
-        showToast(e.message||"Bank soal gagal dimuat.",true);
+      if(isReordering){
+        return `<div class="clinical-bank-row is-reorder-row" draggable="true" data-reorder-bank-id="${esc(id)}"><span class="bank-drag-handle" aria-hidden="true" title="Seret untuk memindahkan">⠿</span><div class="bank-choice block-bank-choice is-reorder-card"><div class="bank-choice-main"><span class="bank-name">${esc(b.name)}</span>${meta}</div><span class="bank-desc">${count} soal</span></div><div class="bank-move-controls"><button type="button" class="bank-move-btn" data-reorder-id="${esc(id)}" data-reorder-move="-1" ${idx===0?'disabled':''} aria-label="Naikkan urutan" title="Naikkan">▲</button><button type="button" class="bank-move-btn" data-reorder-id="${esc(id)}" data-reorder-move="1" ${idx===displayEntries.length-1?'disabled':''} aria-label="Turunkan urutan" title="Turunkan">▼</button></div></div>`;
       }
-    });
+      return `<div class="clinical-bank-row" data-reorder-bank-id="${esc(id)}"><button type="button" class="bank-choice block-bank-choice ${id===selectedBank?'selected':''}" data-block-bank="${esc(id)}" aria-pressed="${id===selectedBank}"><div class="bank-choice-main"><span class="bank-name">${esc(b.name)}</span>${meta}</div><span class="bank-desc">${count} soal</span><i>${id===selectedBank?'✓':''}</i></button><div class="clinical-bank-actions">${sess?`<button type="button" class="clinical-bank-resume" data-resume-bank="${esc(id)}">▶ Lanjutkan</button>`:''}${hasBobot?`<button type="button" class="clinical-bank-bobot" data-bobot-bank="${esc(id)}">📊 Deskripsi Bobot Soal</button>`:''}<button type="button" class="clinical-bank-review" data-review-bank="${esc(id)}">Review Soal</button></div></div>`;
+    }).join('')}</div></div>`;
+    if(isReordering){
+      wireAdminBankReorder(inline, block, () => renderAvailableBlockControls(key, block, pageId));
+    }else{
+      if(canAdminReorder) wireAdminBankReorder(inline, block, () => renderAvailableBlockControls(key, block, pageId));
+      inline.querySelectorAll('[data-block-bank]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.blockBank!==selectedBank){selectedBank=btn.dataset.blockBank;selectedCount=0;renderAvailableBlockControls(key,block,pageId);}});
+      inline.querySelectorAll('[data-resume-bank]').forEach(btn=>btn.onclick=()=>resumeBankSession(btn.dataset.resumeBank));
+      inline.querySelectorAll('[data-bobot-bank]').forEach(btn=>btn.onclick=()=>window.CLINED_KEDKEL_2026_MATERI?.openBobotModal?.(btn.dataset.bobotBank));
+      inline.querySelectorAll('[data-review-bank]').forEach(btn=>btn.onclick=async()=>{
+        const bankId=btn.dataset.reviewBank;
+        try{
+          await loadServerBanks();
+          if(!BANKS[bankId]) throw Error("Bank soal tidak ditemukan.");
+          await ensureServerBankLoaded(bankId);
+          window.__clinedReviewBankId=bankId;
+          window.__clinedStandaloneReview=true;
+          renderReview("all");
+          show("review");
+          window.scrollTo({top:0,behavior:"auto"});
+        }catch(e){
+          showToast(e.message||"Bank soal gagal dimuat.",true);
+        }
+      });
+    }
   }
   countBox.innerHTML=counts.map(n=>`<button type="button" class="choice ${selectedCount===n?'selected':''}" data-n="${n}">${n===max?'Semua':n}<small>${n===max?` (${max})`:' soal'}</small></button>`).join('');
   countBox.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{selectedCount=Number(b.dataset.n);renderAvailableBlockControls(key,block,pageId);});
