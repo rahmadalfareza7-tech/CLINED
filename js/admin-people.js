@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const ROLES = { student: ['🎓', 'Student'], helper: ['🛠️', 'Helper'], admin: ['👑', 'Admin'] };
+  const ROLES = { student: ['🎓', 'Student'], helper: ['🛠️', 'Helper'], donator: ['💖', 'Donator'], admin: ['👑', 'Admin'] };
   const HUES = ['#1cb0f6,#7c5cff', '#ff9600,#ff4b4b', '#58cc02,#00b496', '#ff63a0,#a05aff', '#00b8d9,#3c64e6', '#ffc400,#ff7800'];
   const hue = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `linear-gradient(135deg,${HUES[h % HUES.length]})`; };
   const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
@@ -43,7 +43,7 @@
       const onlineNow = u.filter(x => x.online).length;
       const activeToday = u.filter(x => x.online || (x.lastLoginAt && (Date.now() - new Date(x.lastLoginAt).getTime()) < 864e5)).length;
       const champCount = u.filter(x => Array.isArray(x.championBlocks) && x.championBlocks.length > 0).length;
-      const nextStats = S.users ? `<span><b>${onlineNow}</b>Online</span><span><b>${u.length}</b>Pengguna</span><span><b>${activeToday}</b>Aktif 24j</span><span><b>${c('admin')}</b>Admin</span><span><b>${c('helper')}</b>Helper</span><span><b>${u.filter(x => x.isMentor).length}</b>Mentor</span><span><b>${champCount}</b>Champion</span>` : '';
+      const nextStats = S.users ? `<span><b>${onlineNow}</b>Online</span><span><b>${u.length}</b>Pengguna</span><span><b>${activeToday}</b>Aktif 24j</span><span><b>${c('admin')}</b>Admin</span><span><b>${c('helper')}</b>Helper</span><span><b>${c('donator')}</b>Donator</span><span><b>${u.filter(x => x.isMentor).length}</b>Mentor</span><span><b>${champCount}</b>Champion</span>` : '';
       if (nextStats !== S.lastStatsHtml) { S.lastStatsHtml = nextStats; $('[data-ap-stats]').innerHTML = nextStats; }
     };
 
@@ -68,7 +68,7 @@
           if (S.sort === 'login') return (new Date(b.lastLoginAt || 0).getTime() - new Date(a.lastLoginAt || 0).getTime()) || a.name.localeCompare(b.name, 'id');
           return 0;
         });
-      const chips = [['all', 'Semua'], ['online', '🟢 Online'], ['champion', '🏆 Champion'], ['admin', '👑 Admin'], ['helper', '🛠️ Helper'], ['mentor', '🙋 Mentor'], ['student', '🎓 Student']];
+      const chips = [['all', 'Semua'], ['online', '🟢 Online'], ['champion', '🏆 Champion'], ['admin', '👑 Admin'], ['helper', '🛠️ Helper'], ['donator', '💖 Donator'], ['mentor', '🙋 Mentor'], ['student', '🎓 Student']];
       const sorts = [['role', 'Default'], ['online', '🟢 Online dulu'], ['xp', '⚡ XP Tertinggi'], ['login', '🕒 Login Terbaru']];
       return `<div class="ap-searchbox"><input type="search" data-ap-q placeholder="Cari nama, username, atau blok champion…" value="${esc(S.q)}" autocomplete="off" aria-label="Cari pengguna"></div>
         <div class="ap-chips" role="group" aria-label="Filter role">${chips.map(([k, l]) => `<button type="button" data-ap-role="${k}" class="${S.role === k ? 'on' : ''}">${l}</button>`).join('')}</div>

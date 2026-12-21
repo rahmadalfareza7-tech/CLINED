@@ -74,8 +74,8 @@
       scripts: ['js/cbt-tryout.js?v=1']
     },
     admin: {
-      styles: ['css/admin-people.css?v=5'],
-      scripts: ['js/admin-people.js?v=10', 'js/question-editor.js?v=1']
+      styles: ['css/admin-people.css?v=6'],
+      scripts: ['js/admin-people.js?v=11', 'js/question-editor.js?v=1']
     }
   };
 
@@ -493,7 +493,7 @@
 
   const SECONDARY_STYLES = [
     'css/userbank.css?v=3',
-    'css/chat.css?v=5',
+    'css/chat.css?v=6',
     'css/qcomments.css?v=2',
     'css/insights.css?v=7',
     'css/content-ergonomic.css?v=9'

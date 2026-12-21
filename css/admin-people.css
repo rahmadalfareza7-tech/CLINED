@@ -40,13 +40,15 @@
 .ap-you { display: inline; padding: 1px 7px; border-radius: 99px; background: var(--sky-soft, rgba(28,176,246,.15)); color: var(--sky-text, #0b7bb3); font-size: 10px !important; opacity: 1 !important; }
 .ap-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .ap-tag { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--surface, #edf2ee); }
-.ap-tag.r-admin { background: var(--warn-soft, rgba(255,150,0,.18)); color: var(--warn-text, #b86600); } .ap-tag.r-helper { background: var(--sky-soft, rgba(28,176,246,.16)); color: var(--sky-text, #0b7bb3); } .ap-tag.r-mentor { background: var(--brand-soft, rgba(88,204,2,.18)); color: var(--ok-text, #2f7d00); }
+.ap-tag.r-admin { background: var(--warn-soft, rgba(255,150,0,.18)); color: var(--warn-text, #b86600); } .ap-tag.r-helper { background: var(--sky-soft, rgba(28,176,246,.16)); color: var(--sky-text, #0b7bb3); } .ap-tag.r-donator { background: rgba(124,58,237,.16); color: #6d28d9; } .ap-tag.r-mentor { background: var(--brand-soft, rgba(88,204,2,.18)); color: var(--ok-text, #2f7d00); }
+:root.dark .ap-tag.r-donator { background: rgba(167,139,250,.22); color: #ddd6fe; }
 .ap-chev { font-size: 22px; font-weight: 800; opacity: .45; transition: transform .2s; text-align: center; }
 .ap-user.open .ap-chev { transform: rotate(90deg); }
 .ap-user-body { display: grid; gap: 12px; padding: 8px 12px 14px; border-top: 2px dashed var(--line, #dbe4de); }
 .ap-user-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; font-weight: 700; opacity: .75; }
 .ap-lbl { margin-top: 4px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; opacity: .68; }
-.ap-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: -6px; }
+.ap-seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: -6px; }
+@media (min-width: 560px) { .ap-seg { grid-template-columns: repeat(4, 1fr); } }
 .ap-seg button { min-height: 46px; padding: 0 4px; border-radius: 14px; border: 2px solid var(--line, #dbe4de); border-bottom-width: 4px; background: var(--card, #fff); color: inherit; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
 .ap-seg button.on { background: var(--sky-soft, rgba(28,176,246,.14)); border-color: var(--sky, #1cb0f6); color: var(--sky-text, #0b7bb3); }
 .ap-seg button:disabled:not(.on) { opacity: .45; }

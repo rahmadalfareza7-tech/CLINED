@@ -59,6 +59,7 @@
     const b = [];
     if (u?.role === 'admin' || u?.role === 'developer') b.push('admin');
     if (u?.role === 'helper') b.push('helper');
+    if (u?.role === 'donator') b.push('donator');
     if (u?.isMentor || u?.is_mentor) b.push('mentor');
     return b;
   }
@@ -106,11 +107,13 @@
       ? '<span class="ms-role-tag admin">Admin</span>'
       : badges.includes('helper')
         ? '<span class="ms-role-tag helper">Helper</span>'
-        : badges.includes('mentor')
-          ? '<span class="ms-role-tag mentor">Mentor</span>'
-          : u.isMe
-            ? '<span class="ms-role-tag me">Kamu</span>'
-            : '';
+        : badges.includes('donator')
+          ? '<span class="ms-role-tag donator">Donator</span>'
+          : badges.includes('mentor')
+            ? '<span class="ms-role-tag mentor">Mentor</span>'
+            : u.isMe
+              ? '<span class="ms-role-tag me">Kamu</span>'
+              : '';
     const xpBadge = u.xp100k ? '<span class="ms-xp100k" title="Pencapaian 100.000 All-Time XP">⚜️ 100K</span>' : '';
     const champBadge = window.CLINED_CHAMPIONS?.renderBadges?.(u.championBlocks, { compact: true, short: true, max: 1 }) || '';
     const sub = u.lastText
@@ -166,6 +169,7 @@
     const admins = [];
     const helpers = [];
     const mentors = [];
+    const donators = [];
     const onlineStudents = [];
     const offlineStudents = [];
 
@@ -174,6 +178,7 @@
       if (b.includes('admin')) admins.push(u);
       else if (b.includes('helper')) helpers.push(u);
       else if (b.includes('mentor')) mentors.push(u);
+      else if (b.includes('donator')) donators.push(u);
       else if (u.online) onlineStudents.push(u);
       else offlineStudents.push(u);
     }
@@ -181,6 +186,7 @@
     admins.sort(sortByOnlineThenName);
     helpers.sort(sortByOnlineThenName);
     mentors.sort(sortByOnlineThenName);
+    donators.sort(sortByOnlineThenName);
     onlineStudents.sort(sortByOnlineThenName);
     offlineStudents.sort(sortByOnlineThenName);
 
@@ -192,6 +198,7 @@
     html += groupHtml('👑', 'Admin', admins);
     html += groupHtml('🛠️', 'Helper', helpers);
     html += groupHtml('🙋', 'Mentor', mentors);
+    html += groupHtml('💖', 'Donator', donators);
     html += groupHtml('🟢', 'Online', onlineStudents);
 
     if (offlineStudents.length) {
@@ -276,9 +283,11 @@
       ? '<span class="ms-role-tag admin">Admin</span>'
       : badges.includes('helper')
         ? '<span class="ms-role-tag helper">Helper</span>'
-        : badges.includes('mentor')
-          ? '<span class="ms-role-tag mentor">Mentor</span>'
-          : '';
+        : badges.includes('donator')
+          ? '<span class="ms-role-tag donator">Donator</span>'
+          : badges.includes('mentor')
+            ? '<span class="ms-role-tag mentor">Mentor</span>'
+            : '';
     const xpBadge = u.xp100k ? '<span class="ms-xp100k" title="Pencapaian 100.000 All-Time XP">⚜️ 100K Legend</span>' : '';
     const champBadges = window.CLINED_CHAMPIONS?.renderBadges?.(u.championBlocks, { compact: true }) || '';
 

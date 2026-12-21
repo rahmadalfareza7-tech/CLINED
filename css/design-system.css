@@ -1219,6 +1219,10 @@ body.dark .account-change-avatar {
   background: rgba(56, 189, 248, 0.24) !important;
   color: #bae6fd !important;
 }
+.chat-row.has-banner .chat-badge.b-donator {
+  background: rgba(167, 139, 250, 0.28) !important;
+  color: #ede9fe !important;
+}
 .chat-row.has-banner .chat-badge.b-mentor {
   background: rgba(52, 211, 153, 0.24) !important;
   color: #a7f3d0 !important;

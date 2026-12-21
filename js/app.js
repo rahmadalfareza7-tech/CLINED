@@ -4198,7 +4198,7 @@ function renderHomeProfileShowcase(){
   const avInner=user.avatarUrl?`<img class="soc-av-img" src="${esc(user.avatarUrl)}" alt="">`:ini;
   const deco=user.avatarDeco?`<img class="avatar-deco-img" src="${esc(user.avatarDeco)}" alt="" aria-hidden="true">`:'';
   const nc=user.nameColor?` data-name-color="${esc(user.nameColor)}"`:'';
-  const roleBadge=user.role==='admin'?'<em class="chat-badge b-admin">👑 Admin</em>':user.role==='helper'?'<em class="chat-badge b-helper">🛠️ Helper</em>':'';
+  const roleBadge=user.role==='admin'?'<em class="chat-badge b-admin">👑 Admin</em>':user.role==='helper'?'<em class="chat-badge b-helper">🛠️ Helper</em>':user.role==='donator'?'<em class="chat-badge b-donator">💖 Donator</em>':'';
   const show100k=typeof user.xp100k==='boolean'?user.xp100k:(Number(get(KEY.xp,0))||0)>=100000;
   const xp100Badge=show100k?'<em class="chat-badge b-xp100k" title="Pencapaian 100.000 All-Time XP">⚜️ 100K Legend</em>':'';
   const champBadges=window.CLINED_CHAMPIONS?.renderBadges?.(user.championBlocks,{compact:true})||'';

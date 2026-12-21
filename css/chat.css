@@ -35,6 +35,8 @@
 .chat-badge { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
 .chat-badge.b-admin { background: var(--warn-soft, rgba(255,150,0,.18)); color: var(--warn-text, #b86600); }
 .chat-badge.b-helper { background: var(--sky-soft, rgba(28,176,246,.16)); color: var(--sky-text, #0b7bb3); }
+.chat-badge.b-donator { background: rgba(124,58,237,.16); color: #6d28d9; }
+:root.dark .chat-badge.b-donator { background: rgba(167,139,250,.22); color: #ddd6fe; }
 .chat-badge.b-mentor { background: var(--brand-soft, rgba(88,204,2,.18)); color: var(--ok-text, #2f7d00); }
 .chat-mini { min-height: 40px !important; padding: 0 14px !important; font-size: 13px !important; white-space: nowrap; border-radius: 12px !important; }
 .chat-wait { font-size: 12px; font-weight: 800; opacity: .7; white-space: nowrap; }

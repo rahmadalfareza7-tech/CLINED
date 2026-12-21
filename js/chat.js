@@ -5,7 +5,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = (m, e) => window.showToast?.(m, !!e);
   const C = { pending: null, users: null, q: '', peer: null, thread: null, host: null, unread: 0, timer: null, busy: false, lastHtml: '' };
-  const BADGE = { admin: ['👑', 'Admin'], helper: ['🛠️', 'Helper'], mentor: ['🙋', 'Tempat bertanya'] };
+  const BADGE = { admin: ['👑', 'Admin'], helper: ['🛠️', 'Helper'], donator: ['💖', 'Donator'], mentor: ['🙋', 'Tempat bertanya'] };
   const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
   const HUES = [[28,176,246,124,92,255],[255,150,0,255,75,75],[88,204,2,0,180,150],[255,99,160,160,90,255],[0,184,217,60,100,230],[255,196,0,255,120,0]];
   const hue = n => { let h = 0; for (const c of String(n || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; const x = HUES[h % HUES.length]; return `background:linear-gradient(135deg,rgb(${x[0]},${x[1]},${x[2]}),rgb(${x[3]},${x[4]},${x[5]}))`; };
@@ -141,6 +141,7 @@
     const meBadges = [];
     if (me.role === 'admin') meBadges.push('admin');
     else if (me.role === 'helper') meBadges.push('helper');
+    else if (me.role === 'donator') meBadges.push('donator');
     if (me.isMentor) meBadges.push('mentor');
     const selfOnline = window.CLINED_SOCIAL?.isStreamOnline ? window.CLINED_SOCIAL.isStreamOnline() : navigator.onLine !== false;
     let localXp = 0;

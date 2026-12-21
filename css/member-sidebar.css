@@ -429,6 +429,16 @@
     background: rgba(28, 176, 246, 0.28);
     color: #bae6fd;
   }
+  .ms-role-tag.donator {
+    background: rgba(124, 58, 237, 0.2);
+    color: #6d28d9;
+  }
+  body.dark .ms-role-tag.donator,
+  html.dark .ms-role-tag.donator,
+  .ms-row.has-banner .ms-role-tag.donator {
+    background: rgba(167, 139, 250, 0.28);
+    color: #ede9fe;
+  }
   .ms-role-tag.mentor {
     background: rgba(88, 204, 2, 0.2);
     color: #2f7d00;

@@ -10,13 +10,18 @@ test('cleanMessage: kosong, terlalu panjang, rapikan spasi', () => {
 test('badgesOf: dobel role helper + tempat bertanya', () => {
   assert.deepEqual(badgesOf({ role: 'helper', is_mentor: true }), ['helper', 'mentor']);
   assert.deepEqual(badgesOf({ role: 'admin' }), ['admin']);
+  assert.deepEqual(badgesOf({ role: 'donator' }), ['donator']);
+  assert.deepEqual(badgesOf({ role: 'donator', is_mentor: true }), ['donator', 'mentor']);
   assert.deepEqual(badgesOf({ role: 'student', is_mentor: true }), ['mentor']);
   assert.deepEqual(badgesOf({ role: 'student' }), []);
 });
-test('tierOf: admin < helper < mentor < biasa', () => {
+test('tierOf: admin < helper < mentor < donator < biasa', () => {
   assert.ok(tierOf({ role: 'admin' }) < tierOf({ role: 'helper' }));
   assert.ok(tierOf({ role: 'helper', is_mentor: true }) === 1);
-  assert.ok(tierOf({ role: 'student', is_mentor: true }) < tierOf({ role: 'student' }));
+  assert.ok(tierOf({ role: 'student', is_mentor: true }) < tierOf({ role: 'donator' }));
+  assert.ok(tierOf({ role: 'donator' }) < tierOf({ role: 'student' }));
+  assert.equal(isOpen({ role: 'donator' }), false);
+  assert.equal(isOpen({ role: 'donator', is_mentor: true }), true);
 });
 test('canChat: teman, terbuka, diblokir', () => {
   assert.equal(canChat({ friend: 'accepted' }), true);
