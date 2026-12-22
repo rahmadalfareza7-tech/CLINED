@@ -103,6 +103,9 @@
   let lastPullAt = 0;
   let lastFullPullAt = 0;
   let hiddenAt = 0;
+  let retryAttempt = 0;
+  let retryTimer = 0;
+  let retryBackoffUntil = 0;
 
   const storageProto = (typeof Storage !== 'undefined' && Storage && Storage.prototype) ? Storage.prototype : null;
   const protoSet = storageProto && typeof storageProto.setItem === 'function' ? storageProto.setItem : null;
@@ -288,6 +291,8 @@
     if (!r.ok) {
       const err = Error(d.error || 'Sinkronisasi gagal.');
       err.status = r.status;
+      const ra = Number(r.headers?.get?.('retry-after') || 0);
+      if (Number.isFinite(ra) && ra > 0) err.retryAfterSec = Math.min(120, Math.ceil(ra));
       throw err;
     }
     return d;
@@ -1704,18 +1709,24 @@
     }
 
     const now = Date.now();
+    if (!force && retryBackoffUntil > now) return;
     const duePeriodicFull = !lastFullPullAt || (now - lastFullPullAt >= FULL_RECONCILE_MS);
     if (duePeriodicFull) pendingFullPull = true;
 
     const needs = force || full || pendingFullPull || dirty || getQueue().length || (now - lastPullAt >= PERIODIC_PULL_MS);
     if (!needs) return;
 
+    clearTimeout(retryTimer);
+    retryTimer = 0;
     sending = true;
     pendingResync = false;
     const doFull = pendingFullPull;
     pendingFullPull = false;
+    const queueBefore = getQueue().length;
 
     let unauth = false;
+    let syncFailed = false;
+    let retryAfterMs = 0;
     try {
       reconcileLocalCrossState(false);
       await pull(doFull);
@@ -1750,20 +1761,53 @@
 
       dirty = getQueue().length > 0;
       lastPullAt = Date.now();
+      retryAttempt = 0;
+      retryBackoffUntil = 0;
     } catch (err) {
       if (err?.status === 401) {
         unauth = true;
+        retryAttempt = 0;
+        retryBackoffUntil = 0;
         try { window.CLINED_AUTH_SESSION?.verify?.(); } catch {}
       } else {
+        syncFailed = true;
         dirty = true;
         if (doFull) pendingFullPull = true;
+        retryAttempt = Math.min(retryAttempt + 1, 6);
+        const expDelay = Math.min(60_000, 2000 * Math.pow(2, retryAttempt - 1));
+        retryAfterMs = err?.retryAfterSec ? Math.max(expDelay, err.retryAfterSec * 1000) : expDelay;
+        retryBackoffUntil = Date.now() + retryAfterMs;
       }
     } finally {
       sending = false;
-      if (!unauth && (pendingResync || pendingFullPull || getQueue().length > 0)) {
-        const again = pendingResync || pendingFullPull || getQueue().length > 0;
-        pendingResync = false;
-        if (again && navigator.onLine) setTimeout(() => sync({ force: true }), 280);
+      const queueAfter = getQueue().length;
+      if (!unauth && (syncFailed || pendingResync || pendingFullPull || queueAfter > 0)) {
+        const stuckQueue = !syncFailed && queueBefore > 0 && queueAfter >= queueBefore && !pendingResync && !pendingFullPull;
+        if (syncFailed || stuckQueue) {
+          if (stuckQueue) {
+            retryAttempt = Math.min(retryAttempt + 1, 6);
+            retryAfterMs = Math.min(60_000, 2000 * Math.pow(2, retryAttempt - 1));
+            retryBackoffUntil = Date.now() + retryAfterMs;
+          }
+          pendingResync = false;
+          if (navigator.onLine) {
+            const jitter = Math.floor(Math.random() * 500);
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(() => {
+              retryTimer = 0;
+              sync({ force: true });
+            }, Math.max(2000, retryAfterMs) + jitter);
+          }
+        } else {
+          pendingResync = false;
+          if (navigator.onLine) {
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(() => {
+              retryTimer = 0;
+              sync({ force: true });
+            }, 280);
+          }
+        }
       }
     }
   }

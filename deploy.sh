@@ -49,10 +49,28 @@ node tools/optimize-textbook-pdfs.mjs || true
 node tools/seed-flashcard-decks.mjs || true
 bash scripts/setup-backup-cron.sh || true
 
+# Pastikan ada swap 2 GB pada VPS RAM kecil jika belum ada swap dan ruang disk cukup (>=4 GB)
+if [ "$(id -u)" -eq 0 ] && command -v swapon >/dev/null 2>&1; then
+  if [ -z "$(swapon --show --noheadings 2>/dev/null || true)" ] && [ ! -f /swapfile ]; then
+    AVAIL_MB="$(df -Pm / | awk 'NR==2 {print $4}' 2>/dev/null || echo 0)"
+    if [ "${AVAIL_MB:-0}" -ge 4096 ]; then
+      echo "==> [4b/6] Menyiapkan swap 2 GB untuk mencegah OOM-kill di VPS RAM kecil..."
+      (fallocate -l 2G /swapfile 2>/dev/null || dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none) \
+        && chmod 600 /swapfile \
+        && mkswap /swapfile >/dev/null 2>&1 \
+        && swapon /swapfile \
+        && (grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab) \
+        && sysctl -w vm.swappiness=20 >/dev/null 2>&1 \
+        && echo "    ✓ Swap 2 GB aktif (vm.swappiness=20)." || true
+    fi
+  fi
+fi
+
 echo "==> [5/6] Restart layanan CLINED..."
 restarted=0
 if command -v pm2 >/dev/null 2>&1 && pm2 jlist 2>/dev/null | grep -q '"name"'; then
-  pm2 restart all
+  NODE_OPTIONS="--max-old-space-size=384" pm2 restart all --update-env --max-memory-restart 450M || pm2 restart all
+  pm2 save >/dev/null 2>&1 || true
   restarted=1
 elif command -v systemctl >/dev/null 2>&1; then
   svc="$(systemctl list-units --type=service --all --no-legend | awk '{print $1}' | grep -iE 'clined' | head -n 1 || true)"
@@ -66,7 +84,7 @@ if [ "$restarted" -eq 0 ]; then
   echo "⚠️  Tidak menemukan PM2 atau systemd service bernama 'clined'. Restart manual proses Node kamu."
 fi
 
-echo "==> [6/6] Cek kesehatan server..."
+echo "==> [6/6] Cek kesehatan server & diagnostik memori VPS..."
 sleep 2
 PORT_VAL="${PORT:-3000}"
 if [ -f .env ]; then
@@ -78,3 +96,8 @@ if curl -fsS --max-time 5 "http://127.0.0.1:${PORT_VAL}/api/health" >/dev/null 2
 else
   echo "ℹ️  Update selesai. Cek status server kamu dengan: curl http://127.0.0.1:${PORT_VAL}/api/health"
 fi
+echo "--- Diagnostik Memori VPS ---"
+free -h 2>/dev/null || true
+swapon --show 2>/dev/null || true
+if command -v pm2 >/dev/null 2>&1; then pm2 list --no-color 2>/dev/null || true; fi
+dmesg -T 2>/dev/null | grep -iE 'oom|killed process|out of memory' | tail -n 6 || true

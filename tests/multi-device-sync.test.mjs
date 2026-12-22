@@ -863,4 +863,54 @@ test('Safari/WebKit sync fix: online-sync patches Storage.prototype.setItem, ign
   const syncMjs = fs.readFileSync(new URL('../lib/sync.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(syncMjs, /getAuthoritativeServerXp\(\s*client\b/);
   assert.match(syncMjs, /interval '2 seconds'/);
+
+  // 3. Verify pool self-deadlock fix: neither bumpSyncedXp nor POST /api/sync queries getPool() while holding a checked-out client
+  const txBlocks = [...syncMjs.matchAll(/\.connect\(\)[\s\S]*?finally\s*\{\s*client\.release\(\);\s*\}/g)].map(m => m[0]);
+  assert.ok(txBlocks.length >= 2, 'Expected transaction blocks in lib/sync.mjs');
+  for (const blk of txBlocks) {
+    assert.doesNotMatch(blk, /getAuthoritativeServerXp\(/, 'getAuthoritativeServerXp must run BEFORE pool.connect() to avoid pool self-deadlock');
+    assert.doesNotMatch(blk, /upsertBlokLysisFromState\(/, 'Post-commit leaderboard mirror must run AFTER client.release()');
+    assert.doesNotMatch(blk, /maybeUnlock100kBadge\(/, 'Post-commit badge check must run AFTER client.release()');
+  }
+});
+
+test('VPS stability: online-sync backs off exponentially on server 5xx/429 instead of hammering every 280ms', async () => {
+  const scheduledDelays = [];
+  const lsMap = new Map([['clined_active_user_id_v3', 'user-backoff-1']]);
+  const ls = {
+    get length() { return lsMap.size; },
+    key(i) { return [...lsMap.keys()][i] ?? null; },
+    getItem(k) { return lsMap.has(String(k)) ? lsMap.get(String(k)) : null; },
+    setItem(k, v) { lsMap.set(String(k), String(v)); },
+    removeItem(k) { lsMap.delete(String(k)); },
+  };
+  const ctx = {
+    localStorage: ls,
+    navigator: { onLine: true },
+    document: { readyState: 'loading', visibilityState: 'visible', addEventListener() {} },
+    window: null,
+    CustomEvent: class CustomEvent { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    Event: class Event { constructor(t) { this.type = t; } },
+    setTimeout(fn, ms) { scheduledDelays.push(ms); return scheduledDelays.length; },
+    clearTimeout() {},
+    setInterval() { return 0; },
+    clearInterval() {},
+    addEventListener() {},
+    dispatchEvent() {},
+    fetch: async () => ({
+      ok: false,
+      status: 503,
+      headers: { get: () => null },
+      async json() { return { error: 'busy' }; }
+    }),
+    TextEncoder,
+    Blob,
+    console,
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(ONLINE_SYNC_CODE, ctx);
+  await ctx.window.CLINED_ONLINE_SYNC.sync({ force: true, full: true });
+  assert.ok(scheduledDelays.length >= 1, 'Failed sync should schedule a retry');
+  const firstDelay = scheduledDelays[scheduledDelays.length - 1];
+  assert.ok(firstDelay >= 2000, `Expected exponential backoff >= 2000ms on 503 failure, got ${firstDelay}ms`);
 });

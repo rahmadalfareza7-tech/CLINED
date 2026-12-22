@@ -163,4 +163,21 @@ test('Bandwidth saver: http.mjs gzips JSON >= 1KB, local-server gzips static ass
   assert.match(syncJs, /FULL_RECONCILE_MS\s*=\s*1_800_000/);
 });
 
+test('VPS OOM & pool hardening: pg pool timeouts, error listener, bounded caches, and seed skip', async () => {
+  const httpMjs = readRel('lib/http.mjs');
+  const appMjs = readRel('lib/app.mjs');
+  const adminMjs = readRel('lib/admin.mjs');
+  const deploySh = readRel('deploy.sh');
+
+  assert.match(httpMjs, /connectionTimeoutMillis/);
+  assert.match(httpMjs, /idleTimeoutMillis/);
+  assert.match(httpMjs, /statement_timeout/);
+  assert.match(httpMjs, /pool\.on\('error'/);
+  assert.match(httpMjs, /MAX_RATE_BUCKETS/);
+  assert.match(appMjs, /readySeedIds/);
+  assert.match(adminMjs, /PUBLIC_BANK_CACHE_MAX/);
+  assert.match(deploySh, /--max-old-space-size=384/);
+  assert.match(deploySh, /--max-memory-restart 450M/);
+});
+
 
