@@ -1,4 +1,4 @@
-const SW_VERSION = 'v346-multidevice-sync-bulletproof';
+const SW_VERSION = 'v347-ios-ipados-sync-hardening';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -181,8 +181,13 @@ self.addEventListener('fetch', e => {
 
   // CLINED adalah aplikasi online: endpoint /api/ selalu jaringan langsung (tidak pernah disajikan dari cache offline).
   if (url.pathname.startsWith('/api/')) {
-    // Biarkan browser menangani langsung streaming PDF & HTTP 206 Range tanpa overhead IPC Service Worker
-    if (req.headers.has('range') || /^\/api\/textbooks\/[^/]+\/(?:file|preview)$/.test(url.pathname)) {
+    // Biarkan browser menangani langsung SSE (/api/stream), streaming PDF, & HTTP 206 Range tanpa overhead/suspensi thread Service Worker (krusial di iOS/iPadOS WebKit)
+    if (
+      url.pathname === '/api/stream' ||
+      url.pathname.startsWith('/api/stream/') ||
+      req.headers.has('range') ||
+      /^\/api\/textbooks\/[^/]+\/(?:file|preview)$/.test(url.pathname)
+    ) {
       return;
     }
     e.respondWith(

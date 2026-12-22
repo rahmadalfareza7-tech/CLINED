@@ -269,15 +269,23 @@
   let protoPatched = false;
   if (storageProto && protoSet && protoRemove) {
     try {
-      storageProto.setItem = function clinedSetItem(key, value) {
+      const wrappedSet = function clinedSetItem(key, value) {
         if (this === localStorage) return interceptSet(key, value);
         return protoSet.call(this, key, value);
       };
-      storageProto.removeItem = function clinedRemoveItem(key) {
+      const wrappedRemove = function clinedRemoveItem(key) {
         if (this === localStorage) return interceptRemove(key);
         return protoRemove.call(this, key);
       };
-      protoPatched = true;
+      storageProto.setItem = wrappedSet;
+      storageProto.removeItem = wrappedRemove;
+      if (storageProto.setItem !== wrappedSet) {
+        Object.defineProperty(storageProto, 'setItem', { configurable: true, writable: true, value: wrappedSet });
+      }
+      if (storageProto.removeItem !== wrappedRemove) {
+        Object.defineProperty(storageProto, 'removeItem', { configurable: true, writable: true, value: wrappedRemove });
+      }
+      protoPatched = storageProto.setItem === wrappedSet;
     } catch {}
   }
   if (!protoPatched) {
@@ -288,21 +296,28 @@
   }
 
   async function request(path, options = {}) {
-    const r = await fetch(path, {
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-      ...options
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const err = Error(d.error || 'Sinkronisasi gagal.');
-      err.status = r.status;
-      const ra = Number(r.headers?.get?.('retry-after') || 0);
-      if (Number.isFinite(ra) && ra > 0) err.retryAfterSec = Math.min(120, Math.ceil(ra));
-      throw err;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, 15_000) : 0;
+    try {
+      const r = await fetch(path, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options,
+        ...(ctrl && !options.signal ? { signal: ctrl.signal } : {})
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const err = Error(d.error || 'Sinkronisasi gagal.');
+        err.status = r.status;
+        const ra = Number(r.headers?.get?.('retry-after') || 0);
+        if (Number.isFinite(ra) && ra > 0) err.retryAfterSec = Math.min(120, Math.ceil(ra));
+        throw err;
+      }
+      return d;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
-    return d;
   }
 
   function jsonDeepEqual(x, y) {
@@ -1888,13 +1903,13 @@
   }
 
   function onStreamOpen() {
-    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 120_000);
+    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 30_000);
     return sync({ force: true, full: sleptLong });
   }
 
   window.addEventListener('online', () => sync({ force: true, full: true, bypassFullThrottle: true }));
   window.addEventListener('pagehide', () => { flushBeacon(); });
-  window.addEventListener('pageshow', () => { sync({ force: true }); });
+  window.addEventListener('pageshow', e => { sync({ force: true, full: Boolean(e && e.persisted) }); });
   window.addEventListener('clined:before-reload', () => { flushBeacon(); });
   window.addEventListener('clined:stream-open', () => { onStreamOpen(); });
   window.addEventListener('storage', e => {
@@ -1914,7 +1929,7 @@
     } else {
       const sleptMs = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
       hiddenAt = 0;
-      sync({ force: true, full: sleptMs >= 120_000 });
+      sync({ force: true, full: sleptMs >= 30_000 });
     }
   });
   window.addEventListener('focus', () => {

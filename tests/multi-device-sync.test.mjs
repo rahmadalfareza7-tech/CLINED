@@ -960,9 +960,12 @@ test('Multi-device Latihan Materi convergence: unqueued local progress on Phone 
     }
     assert.equal(laptopResume['MULSIS|p5']?.deleted, true, 'Stale 15/15 resume with clock skew must be healed to deleted once p5 is finished');
 
-    // Verify commit-boundary timestamp stamp exists in lib/sync.mjs
+    // Verify commit-boundary timestamp stamp exists in lib/sync.mjs & iOS/iPadOS SW SSE bypass + fetch timeout exist
     const syncMjs = fs.readFileSync(new URL('../lib/sync.mjs', import.meta.url), 'utf8');
     assert.match(syncMjs, /UPDATE learning_state_entries SET updated_at = clock_timestamp\(\)/);
+    const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+    assert.match(swJs, /url\.pathname === '\/api\/stream'/);
+    assert.match(ONLINE_SYNC_CODE, /AbortController/);
   } finally {
     phone.cleanup();
     laptop.cleanup();
