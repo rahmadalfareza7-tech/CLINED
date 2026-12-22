@@ -1,4 +1,4 @@
-const SW_VERSION = 'v347-ios-ipados-sync-hardening';
+const SW_VERSION = 'v348-manual-sync-button';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

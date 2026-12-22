@@ -20,8 +20,16 @@
 .ml-hero{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:22px;
   background:linear-gradient(135deg,#1cb0f6,#16a4e8);color:#fff;border:2px solid #0c94ce;border-bottom-width:5px;box-shadow:0 5px 0 rgba(8,103,142,.18)}
 .ml-hero-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;font-size:24px;border-radius:15px;background:rgba(255,255,255,.22)}
+.ml-hero-body{flex:1;min-width:0}
 .ml-hero b{display:block;font-size:16px;font-weight:900}
 .ml-hero small{display:block;margin-top:2px;font-size:12px;font-weight:700;opacity:.92;line-height:1.4}
+.ml-sync-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:14px;
+  border:2px solid rgba(255,255,255,.45);border-bottom-width:4px;background:rgba(255,255,255,.2);color:#fff;
+  font-family:inherit;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  transition:transform .09s ease,background-color .15s ease,opacity .15s ease}
+.ml-sync-btn:hover{background:rgba(255,255,255,.3)}
+.ml-sync-btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.ml-sync-btn:disabled{opacity:.72;cursor:wait}
 .ml-note{padding:9px 12px;border-radius:14px;border:2px dashed var(--line);color:var(--muted);font-size:12px;font-weight:800}
 .ml-list{display:flex;flex-direction:column;gap:10px}
 .ml-row{display:flex;flex-direction:column;gap:6px}

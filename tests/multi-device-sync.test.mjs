@@ -966,6 +966,14 @@ test('Multi-device Latihan Materi convergence: unqueued local progress on Phone 
     const swJs = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
     assert.match(swJs, /url\.pathname === '\/api\/stream'/);
     assert.match(ONLINE_SYNC_CODE, /AbortController/);
+
+    // Verify manual sync trigger API & UI wiring
+    const res = await phone.syncApi.forceSyncNow();
+    assert.equal(res.ok, true, 'forceSyncNow() must return ok: true when online and authenticated');
+    const appHtml = fs.readFileSync(new URL('../app.html', import.meta.url), 'utf8');
+    const matJs = fs.readFileSync(new URL('../js/latihan-materi.js', import.meta.url), 'utf8');
+    assert.match(appHtml, /id="manualSyncNowBtn"[^>]*data-sync-now="1"/);
+    assert.match(matJs, /class="ml-sync-btn" data-sync-now="1"/);
   } finally {
     phone.cleanup();
     laptop.cleanup();

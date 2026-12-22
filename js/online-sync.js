@@ -107,6 +107,8 @@
   let retryAttempt = 0;
   let retryTimer = 0;
   let retryBackoffUntil = 0;
+  let activeSyncPromise = null;
+  let lastSyncError = null;
   let needsUpgradeReconcile = false;
   const lastSyncedValues = new Map();
   try {
@@ -1800,6 +1802,7 @@
     clearTimeout(retryTimer);
     retryTimer = 0;
     sending = true;
+    lastSyncError = null;
     pendingResync = false;
     const doFull = pendingFullPull;
     pendingFullPull = false;
@@ -1808,89 +1811,182 @@
     let unauth = false;
     let syncFailed = false;
     let retryAfterMs = 0;
-    try {
-      reconcileLocalCrossState(false);
-      await pull(doFull);
+    const runPromise = (async () => {
+      try {
+        reconcileLocalCrossState(false);
+        await pull(doFull);
 
-      // Preserve chronological causal order within prioritized push: critical keys first, oldest->newest within same priority
-      const orderedForPush = getQueue()
-        .slice()
-        .map((op, idx) => ({ op, idx, prio: keyPriority(op?.key) }))
-        .sort((a, b) => (a.prio - b.prio) || (a.idx - b.idx))
-        .map(x => x.op);
+        // Preserve chronological causal order within prioritized push: critical keys first, oldest->newest within same priority
+        const orderedForPush = getQueue()
+          .slice()
+          .map((op, idx) => ({ op, idx, prio: keyPriority(op?.key) }))
+          .sort((a, b) => (a.prio - b.prio) || (a.idx - b.idx))
+          .map(x => x.op);
 
-      const batches = [];
-      let batch = [];
-      let batchBytes = 64;
-      for (const rawOp of orderedForPush) {
-        const op = compactOpIfNeeded(rawOp);
-        const opBytes = utf8Bytes(JSON.stringify(op)) + 2;
-        if (batch.length && (batch.length >= MAX_BATCH_OPS || batchBytes + opBytes > MAX_BATCH_BYTES)) {
-          batches.push(batch);
-          batch = [op];
-          batchBytes = 64 + opBytes;
-        } else {
-          batch.push(op);
-          batchBytes += opBytes;
+        const batches = [];
+        let batch = [];
+        let batchBytes = 64;
+        for (const rawOp of orderedForPush) {
+          const op = compactOpIfNeeded(rawOp);
+          const opBytes = utf8Bytes(JSON.stringify(op)) + 2;
+          if (batch.length && (batch.length >= MAX_BATCH_OPS || batchBytes + opBytes > MAX_BATCH_BYTES)) {
+            batches.push(batch);
+            batch = [op];
+            batchBytes = 64 + opBytes;
+          } else {
+            batch.push(op);
+            batchBytes += opBytes;
+          }
         }
-      }
-      if (batch.length) batches.push(batch);
+        if (batch.length) batches.push(batch);
 
-      for (const group of batches) {
-        await sendGroupWithPerKeyFallback(group);
-      }
+        for (const group of batches) {
+          await sendGroupWithPerKeyFallback(group);
+        }
 
-      dirty = getQueue().length > 0;
-      lastPullAt = Date.now();
-      retryAttempt = 0;
-      retryBackoffUntil = 0;
-    } catch (err) {
-      if (err?.status === 401) {
-        unauth = true;
+        dirty = getQueue().length > 0;
+        lastPullAt = Date.now();
         retryAttempt = 0;
         retryBackoffUntil = 0;
-        try { window.CLINED_AUTH_SESSION?.verify?.(); } catch {}
-      } else {
-        syncFailed = true;
-        dirty = true;
-        if (doFull) pendingFullPull = true;
-        retryAttempt = Math.min(retryAttempt + 1, 6);
-        const expDelay = Math.min(60_000, 2000 * Math.pow(2, retryAttempt - 1));
-        retryAfterMs = err?.retryAfterSec ? Math.max(expDelay, err.retryAfterSec * 1000) : expDelay;
-        retryBackoffUntil = Date.now() + retryAfterMs;
-      }
-    } finally {
-      sending = false;
-      const queueAfter = getQueue().length;
-      if (!unauth && (syncFailed || pendingResync || pendingFullPull || queueAfter > 0)) {
-        const stuckQueue = !syncFailed && queueBefore > 0 && queueAfter >= queueBefore && !pendingResync && !pendingFullPull;
-        if (syncFailed || stuckQueue) {
-          if (stuckQueue) {
-            retryAttempt = Math.min(retryAttempt + 1, 6);
-            retryAfterMs = Math.min(60_000, 2000 * Math.pow(2, retryAttempt - 1));
-            retryBackoffUntil = Date.now() + retryAfterMs;
-          }
-          pendingResync = false;
-          if (navigator.onLine) {
-            const jitter = Math.floor(Math.random() * 500);
-            clearTimeout(retryTimer);
-            retryTimer = setTimeout(() => {
-              retryTimer = 0;
-              sync({ force: true });
-            }, Math.max(2000, retryAfterMs) + jitter);
-          }
+      } catch (err) {
+        lastSyncError = err;
+        if (err?.status === 401) {
+          unauth = true;
+          retryAttempt = 0;
+          retryBackoffUntil = 0;
+          try { window.CLINED_AUTH_SESSION?.verify?.(); } catch {}
         } else {
-          pendingResync = false;
-          if (navigator.onLine) {
-            clearTimeout(retryTimer);
-            retryTimer = setTimeout(() => {
-              retryTimer = 0;
-              sync({ force: true });
-            }, 280);
+          syncFailed = true;
+          dirty = true;
+          if (doFull) pendingFullPull = true;
+          retryAttempt = Math.min(retryAttempt + 1, 6);
+          const expDelay = Math.min(60_000, 2000 * Math.pow(2, retryAttempt - 1));
+          retryAfterMs = err?.retryAfterSec ? Math.max(expDelay, err.retryAfterSec * 1000) : expDelay;
+          retryBackoffUntil = Date.now() + retryAfterMs;
+        }
+      } finally {
+        sending = false;
+        activeSyncPromise = null;
+        const queueAfter = getQueue().length;
+        if (!unauth && (syncFailed || pendingResync || pendingFullPull || queueAfter > 0)) {
+          const stuckQueue = !syncFailed && queueBefore > 0 && queueAfter >= queueBefore && !pendingResync && !pendingFullPull;
+          if (syncFailed || stuckQueue) {
+            if (stuckQueue) {
+              retryAttempt = Math.min(retryAttempt + 1, 6);
+              retryAfterMs = Math.min(60_000, 2000 * Math.pow(2, retryAttempt - 1));
+              retryBackoffUntil = Date.now() + retryAfterMs;
+            }
+            pendingResync = false;
+            if (navigator.onLine) {
+              const jitter = Math.floor(Math.random() * 500);
+              clearTimeout(retryTimer);
+              retryTimer = setTimeout(() => {
+                retryTimer = 0;
+                sync({ force: true });
+              }, Math.max(2000, retryAfterMs) + jitter);
+            }
+          } else {
+            pendingResync = false;
+            if (navigator.onLine) {
+              clearTimeout(retryTimer);
+              retryTimer = setTimeout(() => {
+                retryTimer = 0;
+                sync({ force: true });
+              }, 280);
+            }
           }
         }
       }
+    })();
+    activeSyncPromise = runPromise;
+    return runPromise;
+  }
+
+  async function forceSyncNow() {
+    if (!navigator.onLine) {
+      return { ok: false, status: 0, error: 'Kamu sedang offline. Sambungkan internet untuk sinkronisasi.' };
     }
+    try { window.dispatchEvent(new Event('clined:before-sync-flush')); } catch {}
+    if (!localStorage.getItem(ACTIVE_USER)) {
+      try {
+        const me = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+        if (me?.id) switchUser(me.id);
+      } catch {}
+    }
+    if (!localStorage.getItem(ACTIVE_USER)) {
+      return { ok: false, status: 401, error: 'Silakan masuk ke akun terlebih dahulu untuk menyinkronkan data.' };
+    }
+    if (activeSyncPromise) {
+      try { await activeSyncPromise; } catch {}
+    }
+    retryAttempt = 0;
+    retryBackoffUntil = 0;
+    clearTimeout(retryTimer);
+    retryTimer = 0;
+
+    await sync({ force: true, full: true, bypassFullThrottle: true });
+    if (lastSyncError) {
+      const st = Number(lastSyncError.status) || 0;
+      const msg = st === 401
+        ? 'Sesi habis (akun masuk di perangkat lain). Silakan masuk kembali.'
+        : (lastSyncError.message || 'Sinkronisasi gagal. Coba lagi.');
+      return { ok: false, status: st, error: msg };
+    }
+    if (getQueue().length > 0) {
+      await sync({ force: true });
+      if (lastSyncError) {
+        const st = Number(lastSyncError.status) || 0;
+        return { ok: false, status: st, error: lastSyncError.message || 'Sebagian data gagal dikirim. Coba lagi.' };
+      }
+    }
+    try { window.CLINED_XP?.flush?.(); } catch {}
+    try { window.CLINED_CARDS?.onRemoteUpdate?.({}); } catch {}
+    try {
+      window.dispatchEvent(new CustomEvent('clined:sync-applied', {
+        detail: { keys: learningKeys(), full: true }
+      }));
+    } catch {}
+    return { ok: true, status: 200, syncedAt: Date.now() };
+  }
+
+  let manualSyncBusy = false;
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('click', async e => {
+      const btn = e.target?.closest?.('[data-sync-now]');
+      if (!btn || manualSyncBusy) return;
+      manualSyncBusy = true;
+      const origHtml = btn.innerHTML;
+      const allBtns = Array.from(document.querySelectorAll('[data-sync-now]'));
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.classList.add('is-syncing');
+        b.setAttribute('aria-busy', 'true');
+      });
+      btn.textContent = '⏳ Menyinkronkan…';
+      try {
+        const res = await forceSyncNow();
+        if (res.ok) {
+          btn.textContent = '✓ Tersinkron';
+          try { window.showToast?.('✓ Progres berhasil disinkronkan dengan server.'); } catch {}
+          setTimeout(() => {
+            try { btn.innerHTML = origHtml; } catch {}
+          }, 2200);
+        } else {
+          btn.innerHTML = origHtml;
+          try { window.showToast?.(`⚠️ ${res.error || 'Sinkronisasi gagal.'}`, true); } catch {}
+        }
+      } catch {
+        btn.innerHTML = origHtml;
+        try { window.showToast?.('⚠️ Sinkronisasi gagal. Periksa koneksi internet.', true); } catch {}
+      } finally {
+        manualSyncBusy = false;
+        allBtns.forEach(b => {
+          b.disabled = false;
+          b.classList.remove('is-syncing');
+          b.removeAttribute('aria-busy');
+        });
+      }
+    });
   }
 
   function onRemoteUpdate(info) {
@@ -1945,6 +2041,7 @@
   window.CLINED_ONLINE_SYNC = {
     clientId: CLIENT_ID,
     sync,
+    forceSyncNow,
     switchUser,
     clearLocalLearningData,
     onRemoteUpdate,
