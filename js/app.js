@@ -3829,8 +3829,13 @@ async function authRestoreMissingLearningState(){
     const state=d?.state;
     if(!state||typeof state!=='object')return;
 
-    const nativeSet=Object.getOwnPropertyDescriptor(Storage.prototype,'setItem')?.value;
-    if(typeof nativeSet!=='function')return;
+    const quietWrite=window.CLINED_ONLINE_SYNC?.nativeWriteQuiet;
+    const fallbackSet=Object.getOwnPropertyDescriptor(Storage.prototype,'setItem')?.value;
+    if(typeof quietWrite!=='function'&&typeof fallbackSet!=='function')return;
+    const writeQuiet=(k,v)=>{
+      if(typeof quietWrite==='function')quietWrite(k,v);
+      else fallbackSet.call(localStorage,k,v);
+    };
 
     const metaRaw=localStorage.getItem('clined_sync_meta_v1');
     let meta={};
@@ -3843,7 +3848,7 @@ async function authRestoreMissingLearningState(){
       if(window.CLINED_ONLINE_SYNC?.isSafeKey&&!window.CLINED_ONLINE_SYNC.isSafeKey(key))continue;
       if(localStorage.getItem(key)!==null)continue;
 
-      nativeSet.call(localStorage,key,item.value);
+      writeQuiet(key,item.value);
 
       if(item.updatedAt){
         meta[key]=item.updatedAt;
@@ -3853,7 +3858,7 @@ async function authRestoreMissingLearningState(){
     }
 
     if(restored){
-      nativeSet.call(localStorage,'clined_sync_meta_v1',JSON.stringify(meta));
+      writeQuiet('clined_sync_meta_v1',JSON.stringify(meta));
       try{window.CLINED_ONLINE_SYNC?.reconcileLocal?.(false);}catch{}
       try{renderXP();}catch{}
       try{if(typeof checkNewAchievements==='function')checkNewAchievements({silent:true});}catch{}

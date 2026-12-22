@@ -56,7 +56,10 @@
       const resUpd = Number(rv.updated) || 0;
       const resStart = Number(rv.startedAt) || 0;
       const sameFinishedSid = Boolean(rv.sessionId && last[k]?.sessionId && String(rv.sessionId) === String(last[k].sessionId));
-      const isNewAfterDone = !sameFinishedSid && (resStart > 0 ? resStart > doneAt : resUpd > doneAt);
+      const answeredCount = Array.isArray(rv.ans) ? rv.ans.filter(a => a !== null && a !== undefined).length : 0;
+      const allAnswered = Array.isArray(rv.seq) && rv.seq.length > 0 && answeredCount >= rv.seq.length;
+      const staleFullAnswers = allAnswered && (resStart <= 0 || resStart <= doneAt + 600_000);
+      const isNewAfterDone = !sameFinishedSid && !staleFullAnswers && (resStart > 0 ? resStart > doneAt : resUpd > doneAt);
       if (!isNewAfterDone) {
         raw[k] = {
           deleted: true,
@@ -207,7 +210,7 @@
     setHead('UAB • BLOK ' + S.label, 'Latihan Materi', '‹ BLOK ' + S.label);
     window.show?.('materiLatihanPage');
     body().innerHTML = '<div class="ml-skeleton"></div><div class="ml-skeleton"></div><div class="ml-skeleton"></div>';
-    const syncPromise = Promise.resolve(window.CLINED_ONLINE_SYNC?.sync?.({ force: true })).catch(() => {});
+    const syncPromise = Promise.resolve(window.CLINED_ONLINE_SYNC?.sync?.({ force: true, full: true })).catch(() => {});
     try {
       const packs = (await fetchPacks(S.block)).filter(p => norm(p.block) === S.block);
       await Promise.race([syncPromise, new Promise(res => setTimeout(res, 1200))]);
@@ -708,7 +711,10 @@
       try { window.renderCounts?.(); } catch {}
     }
     renderResult();
-    try { window.CLINED_ONLINE_SYNC?.sync?.({ force: true }); } catch {}
+    try {
+      window.CLINED_ONLINE_SYNC?.ensureQueued?.([KEY_RESUME, KEY_BEST, KEY_LAST, KEY_HIST]);
+      window.CLINED_ONLINE_SYNC?.sync?.({ force: true });
+    } catch {}
   }
 
   function renderResult() {

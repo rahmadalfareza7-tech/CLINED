@@ -914,3 +914,57 @@ test('VPS stability: online-sync backs off exponentially on server 5xx/429 inste
   const firstDelay = scheduledDelays[scheduledDelays.length - 1];
   assert.ok(firstDelay >= 2000, `Expected exponential backoff >= 2000ms on 503 failure, got ${firstDelay}ms`);
 });
+
+test('Multi-device Latihan Materi convergence: unqueued local progress on Phone (#5-#9) & Laptop (#10 + stuck 15/15) merge bidirectionally without losing either side', async () => {
+  const server = createMockServer();
+  const seq15 = Array.from({ length: 15 }, (_, idx) => ({ id: `q${idx + 1}`, order: [0, 1, 2, 3, 4] }));
+  const ans15 = Array.from({ length: 15 }, () => 0);
+
+  // Device A (Phone): already finished packs #5..#9 locally (NOT in queue, simulating pre-v343 Safari or outage)
+  const phone = createDeviceEnv(server, {
+    clined_active_user_id_v3: 'user-converge-1',
+    clined_materi_best_v1: JSON.stringify({
+      'MULSIS|p5': { pct: 100, score: 15, total: 15, at: 1700000100000 },
+      'MULSIS|p6': { pct: 100, score: 15, total: 15, at: 1700000200000 },
+      'MULSIS|p7': { pct: 100, score: 15, total: 15, at: 1700000300000 },
+      'MULSIS|p8': { pct: 100, score: 15, total: 15, at: 1700000400000 },
+      'MULSIS|p9': { pct: 100, score: 15, total: 15, at: 1700000500000 },
+    }),
+  });
+
+  // Device B (Laptop): has #5 stuck at 15/15 with clock 2 minutes AHEAD of Phone, plus finished #10 locally
+  const laptop = createDeviceEnv(server, {
+    clined_active_user_id_v3: 'user-converge-1',
+    clined_materi_resume_v2: JSON.stringify({
+      'MULSIS|p5': { sessionId: 'lap-sid', startedAt: 1700000220000, pos: 14, ans: ans15, seq: seq15, updated: 1700000250000 }
+    }),
+    clined_materi_best_v1: JSON.stringify({
+      'MULSIS|p10': { pct: 100, score: 15, total: 15, at: 1700000600000 },
+    }),
+  });
+
+  try {
+    // One-time upgrade full reconcile runs automatically on first sync on both devices
+    await phone.syncApi.sync({ force: true });
+    await laptop.syncApi.sync({ force: true });
+    // Phone pulls Laptop's #10 (via full or delta sync)
+    await phone.syncApi.sync({ force: true, full: true, bypassFullThrottle: true });
+
+    const phoneBest = JSON.parse(phone.localStorage.getItem('clined_materi_best_v1') || '{}');
+    const laptopBest = JSON.parse(laptop.localStorage.getItem('clined_materi_best_v1') || '{}');
+    const laptopResume = JSON.parse(laptop.localStorage.getItem('clined_materi_resume_v2') || '{}');
+
+    for (const k of ['MULSIS|p5', 'MULSIS|p6', 'MULSIS|p7', 'MULSIS|p8', 'MULSIS|p9', 'MULSIS|p10']) {
+      assert.equal(phoneBest[k]?.pct, 100, `Phone must have ${k} = 100%`);
+      assert.equal(laptopBest[k]?.pct, 100, `Laptop must have ${k} = 100%`);
+    }
+    assert.equal(laptopResume['MULSIS|p5']?.deleted, true, 'Stale 15/15 resume with clock skew must be healed to deleted once p5 is finished');
+
+    // Verify commit-boundary timestamp stamp exists in lib/sync.mjs
+    const syncMjs = fs.readFileSync(new URL('../lib/sync.mjs', import.meta.url), 'utf8');
+    assert.match(syncMjs, /UPDATE learning_state_entries SET updated_at = clock_timestamp\(\)/);
+  } finally {
+    phone.cleanup();
+    laptop.cleanup();
+  }
+});

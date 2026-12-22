@@ -4,6 +4,7 @@
   const QUEUE = 'clined_online_sync_queue_v3';
   const ACTIVE_USER = 'clined_active_user_id_v3';
   const CURSOR = 'clined_sync_cursor_v4';
+  const RECONCILE_MARKER = 'clined_sync_meta_reconcile_v346';
   const LEGACY_QUEUE = 'clined_online_sync_queue_v2';
   const LEGACY_CURSORS = ['clined_sync_cursor_v1', 'clined_sync_cursor_v2', 'clined_sync_cursor_v3'];
 
@@ -106,6 +107,11 @@
   let retryAttempt = 0;
   let retryTimer = 0;
   let retryBackoffUntil = 0;
+  let needsUpgradeReconcile = false;
+  const lastSyncedValues = new Map();
+  try {
+    if (!localStorage.getItem(RECONCILE_MARKER)) needsUpgradeReconcile = true;
+  } catch {}
 
   const storageProto = (typeof Storage !== 'undefined' && Storage && Storage.prototype) ? Storage.prototype : null;
   const protoSet = storageProto && typeof storageProto.setItem === 'function' ? storageProto.setItem : null;
@@ -190,6 +196,7 @@
         try { localStorage.removeItem(extra); } catch {}
       }
       memQueue = [];
+      lastSyncedValues.clear();
       clearTimeout(queueFlushTimer);
       nativeRemove(QUEUE);
       nativeRemove(LEGACY_QUEUE);
@@ -720,7 +727,9 @@
       const resUpd = Number(rv.updated) || 0;
       const resStart = Number(rv.startedAt) || 0;
       const sameFinishedSid = Boolean(rv.sessionId && last[k]?.sessionId && String(rv.sessionId) === String(last[k].sessionId));
-      const isNewSessionAfterDone = !sameFinishedSid && (resStart > 0 ? resStart > doneAt : resUpd > doneAt);
+      const allAnswered = Array.isArray(rv.seq) && rv.seq.length > 0 && countMateriAnswered(rv) >= rv.seq.length;
+      const staleFullAnswers = allAnswered && (resStart <= 0 || resStart <= doneAt + 600_000);
+      const isNewSessionAfterDone = !sameFinishedSid && !staleFullAnswers && (resStart > 0 ? resStart > doneAt : resUpd > doneAt);
       if (!isNewSessionAfterDone) {
         next[k] = {
           deleted: true,
@@ -1447,7 +1456,10 @@
               if (!sameVal(prevVal, merged.value)) { changed = true; changedKeys.push(key); }
             }
             if (merged.dirty || !sameVal(merged.value, item.value)) rePush.push([key, merged.value]);
-            else cleanQueued.push(key);
+            else {
+              cleanQueued.push(key);
+              lastSyncedValues.set(key, merged.value);
+            }
           } else {
             const qOp = queuedByKey.get(key);
             const qMs = Date.parse(qOp?.updatedAt || '') || 0;
@@ -1460,6 +1472,7 @@
               if (!sameVal(prevVal, item.value)) { changed = true; changedKeys.push(key); }
             }
             cleanQueued.push(key);
+            lastSyncedValues.set(key, item.value);
           }
         }
       }
@@ -1560,6 +1573,10 @@
         apply(d.state || {}, { forceNotify: true });
         reconcileFullWithServer(d.state || {});
         lastFullPullAt = Date.now();
+        if (needsUpgradeReconcile) {
+          needsUpgradeReconcile = false;
+          try { nativeSet(RECONCILE_MARKER, String(lastFullPullAt)); } catch {}
+        }
       } else {
         apply(d.changes || {});
       }
@@ -1584,9 +1601,56 @@
 
   function prioritizeOps(ops) {
     return ops
-      .map((op, idx) => ({ op, idx, prio: keyPriority(op?.key) }))
-      .sort((a, b) => (a.prio - b.prio) || (b.idx - a.idx))
+      .map((op, idx) => ({
+        op,
+        idx,
+        prio: keyPriority(op?.key),
+        bytes: op?.type === 'set' ? utf8Bytes(op?.value || '') : 0
+      }))
+      .sort((a, b) => (a.prio - b.prio) || (a.bytes - b.bytes) || (b.idx - a.idx))
       .map(x => x.op);
+  }
+
+  function scanUnsyncedLocalKeys() {
+    if (!lastSyncedValues.size) return 0;
+    const queuedByKey = new Map();
+    for (const op of getQueue()) {
+      if (op?.key) queuedByKey.set(op.key, op);
+    }
+    let added = 0;
+    for (const key of learningKeys()) {
+      const cur = localStorage.getItem(key);
+      if (cur === null) continue;
+      if (!lastSyncedValues.has(key)) continue;
+      const synced = lastSyncedValues.get(key);
+      if (cur === synced) continue;
+      const qOp = queuedByKey.get(key);
+      if (qOp && qOp.type === 'set' && qOp.value === cur) continue;
+      markSet(key, cur, false);
+      added++;
+    }
+    if (added) flushQueueNow();
+    return added;
+  }
+
+  function ensureQueued(keys = []) {
+    if (!Array.isArray(keys) || !keys.length) return 0;
+    const queuedByKey = new Map();
+    for (const op of getQueue()) {
+      if (op?.key) queuedByKey.set(op.key, op);
+    }
+    let added = 0;
+    for (const key of keys) {
+      if (!safe(key)) continue;
+      const cur = localStorage.getItem(key);
+      if (cur === null) continue;
+      const qOp = queuedByKey.get(key);
+      if (qOp && qOp.type === 'set' && qOp.value === cur) continue;
+      markSet(key, cur, false);
+      added++;
+    }
+    if (added) flushQueueNow();
+    return added;
   }
 
   function flushBeacon() {
@@ -1697,9 +1761,10 @@
     if (firstErr) throw firstErr;
   }
 
-  async function sync({ force = false, full = false } = {}) {
+  async function sync({ force = false, full = false, bypassFullThrottle = false } = {}) {
     const now0 = Date.now();
-    if (full && (!lastFullPullAt || now0 - lastFullPullAt >= 10_000)) pendingFullPull = true;
+    if (needsUpgradeReconcile) pendingFullPull = true;
+    if (full && (bypassFullThrottle || !lastFullPullAt || now0 - lastFullPullAt >= 10_000)) pendingFullPull = true;
     if (!navigator.onLine) return;
     const id = localStorage.getItem(ACTIVE_USER);
     if (!id) return;
@@ -1713,6 +1778,7 @@
     const duePeriodicFull = !lastFullPullAt || (now - lastFullPullAt >= FULL_RECONCILE_MS);
     if (duePeriodicFull) pendingFullPull = true;
 
+    scanUnsyncedLocalKeys();
     const needs = force || full || pendingFullPull || dirty || getQueue().length || (now - lastPullAt >= PERIODIC_PULL_MS);
     if (!needs) return;
 
@@ -1822,15 +1888,25 @@
   }
 
   function onStreamOpen() {
-    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 900_000);
+    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 120_000);
     return sync({ force: true, full: sleptLong });
   }
 
-  window.addEventListener('online', () => sync({ force: true, full: true }));
+  window.addEventListener('online', () => sync({ force: true, full: true, bypassFullThrottle: true }));
   window.addEventListener('pagehide', () => { flushBeacon(); });
   window.addEventListener('pageshow', () => { sync({ force: true }); });
   window.addEventListener('clined:before-reload', () => { flushBeacon(); });
   window.addEventListener('clined:stream-open', () => { onStreamOpen(); });
+  window.addEventListener('storage', e => {
+    try {
+      if (e && e.storageArea && e.storageArea !== localStorage) return;
+      const k = e?.key;
+      if (!k || !safe(k)) return;
+      if (e.newValue === null) markDelete(k, true);
+      else markSet(k, String(e.newValue), true);
+      window.dispatchEvent(new CustomEvent('clined:sync-applied', { detail: { keys: [k], full: false } }));
+    } catch {}
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
       hiddenAt = Date.now();
@@ -1838,7 +1914,7 @@
     } else {
       const sleptMs = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
       hiddenAt = 0;
-      sync({ force: true, full: sleptMs >= 900_000 });
+      sync({ force: true, full: sleptMs >= 120_000 });
     }
   });
   window.addEventListener('focus', () => {
@@ -1846,7 +1922,7 @@
       sync({ force: true });
     }
   });
-  window.addEventListener('clined:auth-ready', () => sync({ force: true, full: true }));
+  window.addEventListener('clined:auth-ready', () => sync({ force: true, full: true, bypassFullThrottle: true }));
   setInterval(() => {
     if (document.visibilityState === 'visible') sync();
   }, PERIODIC_PULL_MS);
@@ -1859,6 +1935,16 @@
     onRemoteUpdate,
     onStreamOpen,
     flushBeacon,
+    ensureQueued,
+    nativeWriteQuiet: (key, value) => {
+      suppress = true;
+      try {
+        nativeSet(key, String(value));
+        if (safe(key)) lastSyncedValues.set(key, String(value));
+      } finally {
+        suppress = false;
+      }
+    },
     isSafeKey: safe,
     reconcileLocal: reconcileLocalCrossState,
     markDirty: () => scheduleDirtySync(true),

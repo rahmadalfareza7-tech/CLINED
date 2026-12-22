@@ -1,4 +1,4 @@
-const SW_VERSION = 'v345-vps-stability-oom-fix';
+const SW_VERSION = 'v346-multidevice-sync-bulletproof';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
