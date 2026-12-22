@@ -23,9 +23,22 @@
   html body #resepPage { width: 100% !important; }
   html body #duelPage { width: min(100%, 760px) !important; }
 
-  /* Clinical Dashboard */
-  html body #clinicalDashboard .cd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  html body #clinicalDashboard .radar-dashboard-block { grid-template-columns: minmax(0, 1fr); }
+  /* Clinical Dashboard: penuh lebar untuk radar + 2 kolom seimbang tanpa ruang kosong */
+  html body #clinicalDashboard .cd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    gap: 16px;
+    align-items: start;
+  }
+  html body #clinicalDashboard .cd-panel-radar { grid-column: 1 / -1; grid-row: 1; }
+  html body #clinicalDashboard .cd-panel-reco { grid-column: 1; grid-row: 2; }
+  html body #clinicalDashboard .cd-panel-trend { grid-column: 1; grid-row: 3; }
+  html body #clinicalDashboard .cd-panel-blocks { grid-column: 2; grid-row: 2 / span 2; }
+  html body #clinicalDashboard .radar-dashboard-block {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
   html body #clinicalDashboard .cd-kpis { grid-template-columns: 1.4fr repeat(3, 1fr); }
   html body #clinicalDashboard .cd-kpi.big { grid-column: auto; }
   html body #clinicalDashboard .cd-bars { height: 140px; }
