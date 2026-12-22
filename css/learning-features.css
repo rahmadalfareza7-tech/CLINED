@@ -64,10 +64,10 @@
 .wr-tick{width:2px;height:11px;flex:none;background:repeating-linear-gradient(to bottom,rgba(127,127,127,.7) 0 3px,transparent 3px 5px)}
 
 /* ── Radar kemampuan klinis (grafik jaring laba-laba + legenda) ── */
-.radar-dashboard-block{display:grid;grid-template-columns:1fr;gap:12px;margin:10px 0 16px;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:22px;background:var(--card)}
-@media (min-width:640px){.radar-dashboard-block{grid-template-columns:minmax(260px,1.1fr) minmax(200px,.9fr);align-items:center}}
-#clinicalDashboard .radar-dashboard-block,.radar-dashboard-block{justify-items:stretch!important;min-height:0!important;overflow:visible!important}
-#clinicalDashboard .radar-chart,#clinicalDashboard .radar-chart svg,.radar-chart{max-width:400px!important;overflow:visible!important}
+.radar-dashboard-block{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0 16px;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:22px;background:var(--card);box-sizing:border-box;width:100%;max-width:100%}
+@media (min-width:760px) and (max-width:1099px){.radar-dashboard-block{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center}}
+#clinicalDashboard .radar-dashboard-block,.radar-dashboard-block{justify-items:stretch!important;min-height:0!important;overflow:hidden!important}
+#clinicalDashboard .radar-chart,#clinicalDashboard .radar-chart svg,.radar-chart{max-width:360px!important;overflow:visible!important}
 #clinicalDashboard .radar-chart svg{aspect-ratio:380/320}
 .radar-grid{fill:none;stroke:var(--line);stroke-width:1.2}
 .radar-grid-outer{stroke-width:1.8;fill:rgba(127,127,127,.04)}

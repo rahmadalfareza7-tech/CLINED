@@ -25,6 +25,7 @@
 
   /* Clinical Dashboard */
   html body #clinicalDashboard .cd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  html body #clinicalDashboard .radar-dashboard-block { grid-template-columns: minmax(0, 1fr); }
   html body #clinicalDashboard .cd-kpis { grid-template-columns: 1.4fr repeat(3, 1fr); }
   html body #clinicalDashboard .cd-kpi.big { grid-column: auto; }
   html body #clinicalDashboard .cd-bars { height: 140px; }
