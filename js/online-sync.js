@@ -105,10 +105,18 @@
   let lastFullPullAt = 0;
   let hiddenAt = 0;
 
-  const nativeSet = localStorage.setItem.bind(localStorage);
-  const nativeRemove = localStorage.removeItem.bind(localStorage);
+  const storageProto = (typeof Storage !== 'undefined' && Storage && Storage.prototype) ? Storage.prototype : null;
+  const protoSet = storageProto && typeof storageProto.setItem === 'function' ? storageProto.setItem : null;
+  const protoRemove = storageProto && typeof storageProto.removeItem === 'function' ? storageProto.removeItem : null;
+  const nativeSet = protoSet ? (k, v) => protoSet.call(localStorage, k, v) : localStorage.setItem.bind(localStorage);
+  const nativeRemove = protoRemove ? k => protoRemove.call(localStorage, k) : localStorage.removeItem.bind(localStorage);
   try {
     for (const lk of LEGACY_CURSORS) nativeRemove(lk);
+    // Bersihkan sisa key 'setItem'/'removeItem' jika WebKit/Safari lama pernah menulisnya saat override properti langsung
+    const straySet = localStorage.getItem('setItem');
+    if (straySet && straySet.includes('nativeSet')) nativeRemove('setItem');
+    const strayRem = localStorage.getItem('removeItem');
+    if (strayRem && strayRem.includes('nativeRemove')) nativeRemove('removeItem');
   } catch {}
 
   const read = (k, f) => {
@@ -236,18 +244,39 @@
     }
   }
 
-  localStorage.setItem = (key, value) => {
+  function interceptSet(key, value) {
     const str = String(value);
     const prev = localStorage.getItem(key);
     nativeSet(key, str);
     if (!suppress && safe(key) && prev !== str) markSet(key, str, true);
-  };
+  }
 
-  localStorage.removeItem = key => {
+  function interceptRemove(key) {
     const was = safe(key) && localStorage.getItem(key) !== null;
     nativeRemove(key);
     if (was && !suppress) markDelete(key, true);
-  };
+  }
+
+  let protoPatched = false;
+  if (storageProto && protoSet && protoRemove) {
+    try {
+      storageProto.setItem = function clinedSetItem(key, value) {
+        if (this === localStorage) return interceptSet(key, value);
+        return protoSet.call(this, key, value);
+      };
+      storageProto.removeItem = function clinedRemoveItem(key) {
+        if (this === localStorage) return interceptRemove(key);
+        return protoRemove.call(this, key);
+      };
+      protoPatched = true;
+    } catch {}
+  }
+  if (!protoPatched) {
+    try {
+      localStorage.setItem = interceptSet;
+      localStorage.removeItem = interceptRemove;
+    } catch {}
+  }
 
   async function request(path, options = {}) {
     const r = await fetch(path, {

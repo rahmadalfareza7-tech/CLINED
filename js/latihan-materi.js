@@ -708,6 +708,7 @@
       try { window.renderCounts?.(); } catch {}
     }
     renderResult();
+    try { window.CLINED_ONLINE_SYNC?.sync?.({ force: true }); } catch {}
   }
 
   function renderResult() {

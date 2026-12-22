@@ -1,4 +1,4 @@
-const SW_VERSION = 'v342-dashboard-balanced-grid';
+const SW_VERSION = 'v343-safari-sync-fix';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

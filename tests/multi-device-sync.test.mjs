@@ -809,3 +809,58 @@ test('latihan-materi.js triggers sync on openList() and flushes pendingPostPick 
     for (const id of timers) clearTimeout(id);
   }
 });
+
+test('Safari/WebKit sync fix: online-sync patches Storage.prototype.setItem, ignores sessionStorage, and lib/sync.mjs uses 2s overlap + non-aborting pool XP query', async () => {
+  // 1. Verify Storage.prototype interception in a Safari/WebKit-like Storage where direct assignment on localStorage is not used
+  class FakeStorage {
+    constructor() { this._m = new Map(); }
+    get length() { return this._m.size; }
+    key(i) { return [...this._m.keys()][i] ?? null; }
+    getItem(k) { return this._m.has(String(k)) ? this._m.get(String(k)) : null; }
+    setItem(k, v) { this._m.set(String(k), String(v)); }
+    removeItem(k) { this._m.delete(String(k)); }
+  }
+  const ls = new FakeStorage();
+  const ss = new FakeStorage();
+  ls.setItem('clined_active_user_id_v3', 'user-safari-1');
+  const timers = new Set();
+  const ctx = {
+    Storage: FakeStorage,
+    localStorage: ls,
+    sessionStorage: ss,
+    navigator: { onLine: false },
+    document: { readyState: 'loading', visibilityState: 'visible', addEventListener() {} },
+    window: null,
+    CustomEvent: class CustomEvent { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    Event: class Event { constructor(t) { this.type = t; } },
+    setTimeout(fn, ms) { const id = setTimeout(() => { timers.delete(id); fn(); }, Math.min(ms, 5)); timers.add(id); return id; },
+    clearTimeout(id) { timers.delete(id); clearTimeout(id); },
+    setInterval() { return 0; },
+    clearInterval() {},
+    addEventListener() {},
+    dispatchEvent() {},
+    fetch: async () => ({ ok: true, status: 200, async json() { return { mode: 'delta', changes: {} }; } }),
+    TextEncoder,
+    Blob,
+    console,
+  };
+  ctx.window = ctx;
+  try {
+    vm.runInNewContext(ONLINE_SYNC_CODE, ctx);
+    // Calling prototype-inherited localStorage.setItem must queue clined_materi_best_v1
+    ls.setItem('clined_materi_best_v1', JSON.stringify({ 'MULSIS|p1': { pct: 90, score: 9, total: 10, at: 1700000000000 } }));
+    // Calling sessionStorage.setItem must NOT queue into localStorage sync queue
+    ss.setItem('clined_materi_last_v1', JSON.stringify({ 'MULSIS|p1': { pct: 10, at: 1700000000000 } }));
+
+    const q = JSON.parse(ls.getItem('clined_online_sync_queue_v3') || '[]');
+    assert.equal(q.some(op => op.key === 'clined_materi_best_v1'), true, 'Storage.prototype.setItem hook must enqueue localStorage Latihan Materi updates');
+    assert.equal(q.some(op => op.key === 'clined_materi_last_v1'), false, 'Storage.prototype.setItem hook must ignore sessionStorage writes');
+  } finally {
+    for (const id of timers) clearTimeout(id);
+  }
+
+  // 2. Verify lib/sync.mjs never calls getAuthoritativeServerXp(client, ...) inside a transaction and uses 2-second delta overlap
+  const syncMjs = fs.readFileSync(new URL('../lib/sync.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(syncMjs, /getAuthoritativeServerXp\(\s*client\b/);
+  assert.match(syncMjs, /interval '2 seconds'/);
+});
