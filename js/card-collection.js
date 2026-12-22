@@ -249,15 +249,20 @@
     };
   }
   let saveSeq = 0;
-  async function pushServerCardState(mode = 'save', useKeepalive = false) {
+  let pendingDiaDelta = 0;
+  async function pushServerCardState(mode = 'merge', useKeepalive = false) {
     const mySeq = ++saveSeq;
+    const deltaToSend = pendingDiaDelta;
     try {
       if (!navigator.onLine) return;
       const u = typeof authCurrentUser === 'function' ? authCurrentUser() : null;
       if (!u || !u.id) return;
       cardDirty = false;
+      pendingDiaDelta = 0;
       const clientId = window.CLINED_ONLINE_SYNC?.clientId || '';
-      const body = JSON.stringify({ ...localCardPayload(), mode, clientId });
+      const payload = { ...localCardPayload(), mode, clientId };
+      if (deltaToSend !== 0) payload.diamondDelta = deltaToSend;
+      const body = JSON.stringify(payload);
       const r = await fetch('/api/cards', {
         method: 'PUT',
         credentials: 'same-origin',
@@ -265,18 +270,18 @@
         headers: { 'Content-Type': 'application/json' },
         body
       });
-      if (!r.ok) { cardDirty = true; return; }
+      if (!r.ok) { pendingDiaDelta += deltaToSend; cardDirty = true; return; }
       const d = await r.json().catch(() => null);
       if (mySeq !== saveSeq || cardDirty) return;
       if (d && d.exists) applyServerCardState(d);
-    } catch { cardDirty = true; }
+    } catch { pendingDiaDelta += deltaToSend; cardDirty = true; }
   }
   function scheduleServerSave() {
     if (applyingServer) return;
     cardDirty = true;
     saveSeq++;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => pushServerCardState('save'), 250);
+    saveTimer = setTimeout(() => pushServerCardState('merge'), 250);
   }
   function applyServerCardState(d) {
     if (!d || !d.exists) return;
@@ -285,7 +290,9 @@
     const prevEquip = localStorage.getItem(KEY_EQUIP) || '';
     applyingServer = true;
     try {
-      if (!isAdmin() && Number.isFinite(Number(d.diamonds))) localStorage.setItem(KEY_DIA, String(Math.max(0, Number(d.diamonds))));
+      if (!isAdmin() && Number.isFinite(Number(d.diamonds))) {
+        localStorage.setItem(KEY_DIA, String(Math.max(0, Number(d.diamonds) + pendingDiaDelta)));
+      }
       if (Array.isArray(d.cards)) localStorage.setItem(KEY_CARDS, JSON.stringify(d.cards));
       if (d.stars && typeof d.stars === 'object') localStorage.setItem(KEY_STARS, JSON.stringify(d.stars));
       if (typeof d.equippedId === 'string' && d.equippedId) {
@@ -349,7 +356,15 @@
   }
 
   const getDia = () => isAdmin() ? Infinity : (parseInt(localStorage.getItem(KEY_DIA) || '0', 10) || 0);
-  const setDia = v => { if (!isAdmin()) { localStorage.setItem(KEY_DIA, String(Math.max(0, v))); scheduleServerSave(); } };
+  const adjustDia = delta => {
+    const d = Math.trunc(Number(delta) || 0);
+    if (isAdmin() || !d) return;
+    const next = Math.max(0, getDia() + d);
+    localStorage.setItem(KEY_DIA, String(next));
+    pendingDiaDelta += d;
+    scheduleServerSave();
+  };
+  const setDia = v => { if (!isAdmin()) { const cur = getDia(); adjustDia((Math.max(0, Math.trunc(Number(v) || 0))) - cur); } };
   const getCards = () => { try { return JSON.parse(localStorage.getItem(KEY_CARDS) || '[]'); } catch { return []; } };
   const addCard = card => { const c = getCards(); c.push({ id: card.id, at: Date.now() }); localStorage.setItem(KEY_CARDS, JSON.stringify(c)); scheduleServerSave(); try { window.clinedCheckAchievements?.({ silent: true }); } catch {} };
   const ownedCount = id => getCards().filter(c => c.id === id).length;
@@ -554,7 +569,7 @@
       sessionStorage.setItem('clined_qa_count', String(count));
       const step = getQuizPerDiamond();
       if (count % step === 0) {
-        setDia(getDia() + 1);
+        adjustDia(1);
         updateDiaBadges();
         popDiamondToast(eq ? `💎 +1 Diamond! (${eq.name} ★${eq.star})` : '💎 +1 Diamond!');
       }
@@ -573,7 +588,7 @@
     const cost = getPackCost();
     if (getDia() < cost) return null;
     const prevStar = CARD_CATALOG.reduce((acc, c) => { acc[c.id] = getCardStar(c.id); return acc; }, {});
-    setDia(getDia() - cost);
+    adjustDia(-cost);
     const card = rollCard();
     addCard(card);
     if (!localStorage.getItem(KEY_EQUIP)) setEquippedId(card.id);
@@ -1529,7 +1544,7 @@
     });
     ov.querySelector('#previewStarUpBtn')?.addEventListener('click', () => {
       if (!nextStar || getDia() < upgCost) return;
-      setDia(getDia() - upgCost);
+      adjustDia(-upgCost);
       setManualStar(card.id, nextStar);
       updateDiaBadges();
       renderHomeShowcaseBadge();
@@ -1747,7 +1762,7 @@
             window.showToast?.(`🎁 ${item.icon} ${item.name} diklaim gratis & dipasang!`);
           } else {
             if (getDia() < item.price) { window.showToast?.(`Diamond kurang (butuh ${item.price} 💎).`); return; }
-            setDia(getDia() - item.price);
+            adjustDia(-item.price);
             setOwnedBanners([...owned, id]);
             setEquippedBanner(id);
             if (me) me.bannerUrl = item.img;
@@ -1799,7 +1814,7 @@
             window.showToast?.(`🎁 ${item.icon} ${item.name} diklaim gratis & dipasang!`);
           } else {
             if (getDia() < item.price) { window.showToast?.(`Diamond kurang (butuh ${item.price} 💎).`); return; }
-            setDia(getDia() - item.price);
+            adjustDia(-item.price);
             setOwnedDecos([...owned, id]);
             setEquippedDeco(id);
             if (me) me.avatarDeco = item.img;
@@ -2080,19 +2095,19 @@
         try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claimed.slice(-120))); } catch {}
       }
       const bonus = validTotal >= 50 && score >= 25 ? 5 : 3;
-      setDia(getDia() + bonus);
+      adjustDia(bonus);
       updateDiaBadges();
       popDiamondToast(`💎 +${bonus} Diamond Bonus Selesai Kuis!`);
     });
     window.addEventListener('online', () => { if (cardDirty) pushServerCardState('merge'); else hydrateFromServer(); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
-        if (cardDirty) pushServerCardState('save', true);
+        if (cardDirty) pushServerCardState('merge', true);
       } else if (!cardDirty) {
         hydrateFromServer();
       }
     });
-    window.addEventListener('pagehide', () => { if (cardDirty) pushServerCardState('save', true); });
+    window.addEventListener('pagehide', () => { if (cardDirty) pushServerCardState('merge', true); });
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 

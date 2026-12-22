@@ -178,3 +178,22 @@ test('mergeCardStates allows admin to equip any valid card while restricting non
   assert.equal(userBlocked.equippedId, 'pulmo');
 });
 
+test('mergeCardStates applies atomic diamondDelta without stale-device overwrites and excludes clined_diamonds_v1 from LWW sync', async () => {
+  const { isValidSyncKey } = await import('../lib/sync-merge.mjs');
+  assert.equal(isValidSyncKey('clined_diamonds_v1'), false);
+
+  const server = { diamonds: 290, cards: [{ id: 'skull', at: 100 }], stars: { skull: 2 }, equippedId: 'skull' };
+
+  // Stale second device had 12 locally and earned +7 -> sends mode='merge', diamondDelta=+7 -> server becomes 297 (NOT 19!)
+  const earned = mergeCardStates(server, { diamonds: 19, diamondDelta: 7, cards: [] }, 'merge');
+  assert.equal(earned.diamonds, 297);
+
+  // Stale second device equips a card without spending -> mode='merge', no delta -> keeps server 297
+  const equipped = mergeCardStates(earned, { diamonds: 12, equippedId: 'skull' }, 'merge');
+  assert.equal(equipped.diamonds, 297);
+
+  // Explicit spend of 25 diamonds -> diamondDelta=-25 -> 297 - 25 = 272 (clamped >= 0)
+  const spent = mergeCardStates(equipped, { diamonds: 0, diamondDelta: -25 }, 'merge');
+  assert.equal(spent.diamonds, 272);
+});
+
