@@ -511,6 +511,9 @@
   ];
 
   async function openCoassMode(opts = {}) {
+    if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) {
+      return;
+    }
     try {
       const page = document.getElementById('coassPage');
       if (page && !page.classList.contains('active')) {
@@ -550,11 +553,20 @@
         openCoassMode();
       }
     });
-    const params = new URLSearchParams(location.search);
-    const savedMode = (() => { try { return localStorage.getItem('clined_mode_preference_v1'); } catch { return null; } })();
-    if (params.get('coass_room') || params.get('mode') === 'coass' || savedMode === 'coass') {
-      openCoassMode({ roomCode: params.get('coass_room') || undefined });
-    }
+  }
+
+  function maybeAutoOpenCoass() {
+    if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) return;
+    try {
+      const params = new URLSearchParams(location.search);
+      const roomCode = params.get('coass_room') || undefined;
+      const pref = window.authCurrentUser?.()?.modePreference;
+      const localPref = localStorage.getItem('clined_mode_preference_v1');
+      const wantsCoass = Boolean(roomCode || params.get('mode') === 'coass' || localPref === 'coass' || (pref === 'coass' && localPref !== 'preklinik'));
+      if (wantsCoass && !document.getElementById('coassPage')?.classList.contains('active')) {
+        openCoassMode({ roomCode });
+      }
+    } catch {}
   }
 
   function boot() {
@@ -563,6 +575,7 @@
     syncMiniGamesHub();
     maybePreloadAdmin();
     wireCoassModeButton();
+    maybeAutoOpenCoass();
     requestAnimationFrame(() => { SECONDARY_STYLES.forEach(loadStyle); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -570,13 +583,7 @@
   window.addEventListener('clined:auth-ready', () => {
     maybePreloadAdmin();
     syncMiniGamesHub();
-    try {
-      const pref = window.authCurrentUser?.()?.modePreference;
-      const localPref = localStorage.getItem('clined_mode_preference_v1');
-      if (pref === 'coass' && localPref !== 'preklinik' && !document.getElementById('coassPage')?.classList.contains('active')) {
-        openCoassMode();
-      }
-    } catch {}
+    maybeAutoOpenCoass();
   });
   window.addEventListener('clined:sync-applied', syncMiniGamesHub);
   window.addEventListener('clined:view-change', e => {

@@ -4006,6 +4006,7 @@ async function authRestoreSession(){
   renderAccount();renderAccountAuthState();
   try{if(typeof checkNewAchievements==='function')checkNewAchievements({silent:true});}catch{}
   if(authServerUser){
+    authCloseModal();
     window.CLINED_AUTH_GATE?.unlock?.();
     window.dispatchEvent(new Event('clined:auth-ready'));
     restoreLastView();

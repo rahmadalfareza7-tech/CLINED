@@ -1,4 +1,4 @@
-const SW_VERSION = 'v352-coass-simple-ux';
+const SW_VERSION = 'v353-fix-coass-auth-race';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
