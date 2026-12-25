@@ -75,13 +75,13 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=1'],
+      styles: ['css/coass.css?v=2'],
       scripts: [
         'js/coass-data.js?v=1',
         'js/coass-data-clinical.js?v=1',
         'js/coass-store.js?v=1',
-        'js/coass-clinical.js?v=1',
-        'js/coass-app.js?v=1'
+        'js/coass-clinical.js?v=2',
+        'js/coass-app.js?v=2'
       ]
     },
     admin: {
@@ -519,7 +519,7 @@
       }
       const host = document.getElementById('coassHost');
       if (host && !host.querySelector('.coass-shell')) {
-        host.innerHTML = '<div class="coass-card-dark" style="text-align:center;padding:34px 18px"><div style="font-size:28px">🩺</div><div style="font-weight:900;font-size:17px;margin-top:6px">Membuka Mode Co-Ass…</div><div style="font-size:13px;color:#94a3b8;margin-top:4px">Menyiapkan kalkulator jaga, 80 kasus klinis, &amp; penyimpanan offline.</div></div>';
+        host.innerHTML = '<div class="coass-card" style="text-align:center;padding:34px 18px"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="40" height="40" style="margin:0 auto 8px;display:block"><div style="font-weight:900;font-size:17px">Membuka Mode Co-Ass…</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Menyiapkan kalkulator jaga, 80 kasus klinis, &amp; penyimpanan offline.</div></div>';
       }
       await load('coass');
       await window.CLINED_COASS?.open?.(opts);
@@ -543,7 +543,7 @@
           try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
           btn.classList.remove('is-coass');
           const lbl = btn.querySelector('.coass-mode-pill-label');
-          if (lbl) lbl.textContent = 'Preklinik';
+          if (lbl) lbl.textContent = 'Co-Ass';
           window.show?.('home', { force: true });
         }
       } else {
@@ -590,7 +590,7 @@
         btn.classList.remove('is-coass');
         btn.setAttribute('aria-pressed', 'false');
         const lbl = btn.querySelector('.coass-mode-pill-label');
-        if (lbl) lbl.textContent = 'Preklinik';
+        if (lbl) lbl.textContent = 'Co-Ass';
       }
     }
     window.CLINED_ONLINE_GUARD?.refreshForMode?.();

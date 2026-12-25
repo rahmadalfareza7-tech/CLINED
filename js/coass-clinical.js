@@ -26,6 +26,7 @@
     drillStats: {},
 
     ddxId: 'ddx-chest-pain',
+    ddxFlags: {},
     kieId: 'kie-ht',
 
     khDept: 'ALL',
@@ -66,10 +67,10 @@
       </svg>`;
     }
     const entries = Object.entries(item.labPanel || {});
-    return `<div class="coass-card-dark" style="margin-bottom:10px">
-      <div style="font-size:11px;font-weight:800;color:#5eead4;margin-bottom:8px">${esc(item.type)} PANEL · FLASH-READ</div>
+    return `<div class="coass-list-item" style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:800;color:var(--sky-text);margin-bottom:8px">${esc(item.type)} PANEL · FLASH-READ</div>
       <div class="coass-grid-3">
-        ${entries.map(([k, v]) => `<div class="coass-list-item" style="margin:0"><div style="font-size:11px;opacity:.75">${esc(k)}</div><div style="font-size:16px;font-weight:900;color:#f8fafc">${esc(v)}</div></div>`).join('')}
+        ${entries.map(([k, v]) => `<div class="coass-card" style="margin:0;padding:10px 12px;border-radius:12px"><div style="font-size:11px;color:var(--muted)">${esc(k)}</div><div style="font-size:16px;font-weight:900;color:var(--text)">${esc(v)}</div></div>`).join('')}
       </div>
     </div>`;
   }
@@ -269,17 +270,25 @@
     </div>`;
   }
 
-  /* ── MOD-04: DDx-Tree (10 IGD Chief Complaints) ─────────────────────── */
+  /* ── MOD-04: DDx-Tree (10 IGD Chief Complaints + Interactive Ya/Tidak) ─ */
   function renderMod04() {
     const trees = window.CLINED_COASS_DATA?.DDX_TREES || [];
     const cur = trees.find(t => t.id === uiState.ddxId) || trees[0];
     if (!cur) return '';
+    const scored = cur.branches.map((b, i) => ({
+      b, i,
+      flag: uiState.ddxFlags[`${cur.id}_${i}`] || null
+    })).sort((a, b) => {
+      const rank = v => (v === 'yes' ? 0 : (v === null ? 1 : 2));
+      return rank(a.flag) - rank(b.flag);
+    });
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>🌳 MOD-04 · DDx-Tree (10 Keluhan Utama Tersering IGD)</h3>
-          <small>Alur diagnosis banding cepat, Red Flags wajib eksklusi, &amp; pemeriksaan penunjang pembeda.</small>
+          <h3><img src="assets/icons/duo/study-lab-brain.svg" alt="" width="22" height="22"> MOD-04 · DDx-Tree (10 Keluhan Utama IGD)</h3>
+          <small>Klik <b>Ya (+)</b> atau <b>Tidak (−)</b> pada temuan pasien untuk menyaring &amp; mengurutkan DDx teratas.</small>
         </div>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="ddx-reset">↺ Reset Filter</button>
       </div>
       <div class="coass-subnav">
         ${trees.map(t => `<button type="button" class="coass-pill-btn ${t.id === cur.id ? 'active' : ''}" data-coass-act="ddx-pick" data-id="${esc(t.id)}">${esc(t.icon)} ${esc(t.title)}</button>`).join('')}
@@ -289,11 +298,17 @@
         <ul style="margin:6px 0 0 18px;font-weight:600">${cur.redFlags.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       </div>
       <div>
-        ${cur.branches.map((b, i) => `<div class="coass-list-item">
-          <div style="font-size:12px;font-weight:800;color:#0284c7">PERTANYAAN PEMBEDA #${i + 1}</div>
+        ${scored.map(({ b, i, flag }) => `<div class="coass-list-item ${flag === 'yes' ? 'is-highlight' : (flag === 'no' ? 'is-dim' : '')}">
+          <div class="coass-card-head" style="margin-bottom:4px">
+            <span style="font-size:11.5px;font-weight:800;color:var(--sky-text)">PEMBEDA #${i + 1}${flag === 'yes' ? ' · COCOK ✓' : (flag === 'no' ? ' · DIEKSKLUSI' : '')}</span>
+            <div class="coass-row-actions">
+              <button type="button" class="coass-btn coass-btn-sm ${flag === 'yes' ? '' : 'coass-btn-ghost'}" data-coass-act="ddx-flag" data-key="${esc(cur.id)}_${i}" data-val="yes">Ya (+)</button>
+              <button type="button" class="coass-btn coass-btn-sm ${flag === 'no' ? 'coass-btn-danger' : 'coass-btn-ghost'}" data-coass-act="ddx-flag" data-key="${esc(cur.id)}_${i}" data-val="no">Tidak (−)</button>
+            </div>
+          </div>
           <div style="font-weight:800;margin:3px 0">${esc(b.q)}</div>
           <div><span class="coass-badge coass-badge-green">→ Arah Diagnosis</span> <b>${esc(b.yes)}</b></div>
-          <div style="font-size:12.5px;margin-top:4px;opacity:.9"><b>Penunjang &amp; Aksi Kunci:</b> ${esc(b.workup)}</div>
+          <div style="font-size:12.5px;margin-top:4px;color:var(--muted)"><b>Penunjang &amp; Aksi Kunci:</b> ${esc(b.workup)}</div>
         </div>`).join('')}
       </div>
     </div>`;
@@ -564,7 +579,8 @@
             <input name="startDate" type="date" class="coass-input" value="${esc(String(ctx.activeRoom.start_date || new Date().toISOString().slice(0, 10)).slice(0, 10))}" required>
             <input name="endDate" type="date" class="coass-input" value="${esc(String(ctx.activeRoom.end_date || new Date(Date.now() + 13 * 86400000).toISOString().slice(0, 10)).slice(0, 10))}" required>
           </div>
-          <div class="coass-row-actions" style="margin-top:8px">
+          <div class="coass-field" style="margin-top:6px"><label>Pos Jaga (pisah koma, contoh: IGD, Bangsal, VK)</label><input name="posts" class="coass-input" value="Jaga Malam" placeholder="IGD, Bangsal, VK"></div>
+          <div class="coass-row-actions">
             <button type="submit" class="coass-btn coass-btn-sm">⚡ Generate Jadwal Adil</button>
           </div>
         </form>
@@ -611,6 +627,15 @@
     const done = cur.checklist.filter((_, i) => uiState.osceChecked[`${cur.id}_${i}`]).length;
     const redCount = cur.redFlags.filter((_, i) => uiState.osceRedFlags[`${cur.id}_${i}`]).length;
     const pct = total ? Math.round((done / total) * 100) : 0;
+    const domainMap = new Map();
+    cur.checklist.forEach((c, i) => {
+      const curDom = domainMap.get(c.domain) || { done: 0, total: 0 };
+      curDom.total += 1;
+      if (uiState.osceChecked[`${cur.id}_${i}`]) curDom.done += 1;
+      domainMap.set(c.domain, curDom);
+    });
+    const domainLines = [...domainMap.entries()].map(([dom, v]) => `${dom}: ${v.done}/${v.total} (${Math.round(v.done * 100 / v.total)}%)`);
+    const osceWa = `Rapor OSCE CLINED — ${cur.title}\nSkor Total: ${pct}% (${done}/${total})\n${domainLines.join('\n')}\nRed Flag Terlewat: ${redCount}`;
 
     return `<div class="coass-card">
       <div class="coass-card-head">
@@ -660,7 +685,11 @@
           <div class="coass-result-box" style="margin-top:12px">
             <b>Ringkasan Rapor Otomatis:</b><br>
             Skor Checklist: <b>${pct}%</b> (${done}/${total})<br>
+            <div style="font-size:12px;margin:6px 0">${domainLines.map(l => `• ${esc(l)}`).join('<br>')}</div>
             Status Global: <b>${redCount > 0 ? '⚠️ TIDAK LULUS (Ada Red Flag Kritis!)' : (pct >= 75 ? '✅ KOMPETEN / LULUS' : '📝 BORDERLINE — Perlu Latihan Ulang')}</b>
+            <div class="coass-row-actions" style="margin-top:8px">
+              <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(osceWa))}" target="_blank" rel="noopener noreferrer">📲 Bagikan Rapor ke WA</a>
+            </div>
           </div>
         </div>
       </div>
@@ -897,6 +926,18 @@
     }
     if (act === 'ddx-pick') {
       uiState.ddxId = el.dataset.id;
+      rerender();
+      return true;
+    }
+    if (act === 'ddx-flag') {
+      const k = el.dataset.key;
+      const v = el.dataset.val;
+      uiState.ddxFlags[k] = uiState.ddxFlags[k] === v ? null : v;
+      rerender();
+      return true;
+    }
+    if (act === 'ddx-reset') {
+      uiState.ddxFlags = {};
       rerender();
       return true;
     }
