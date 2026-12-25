@@ -197,6 +197,7 @@
   const ICO_CREST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
   const ICO_SEAL = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="35" stroke="currentColor" stroke-width="2"/><path d="M50 28V72M28 50H72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>';
   const ICO_BARCODE = '<svg class="coass-id-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
+  const ICO_USER = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" stroke="currentColor" stroke-width="2"/><path d="M5 19.5C5.9 16.4 8.6 14.5 12 14.5C15.4 14.5 18.1 16.4 19 19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* ── MOD-06: Shift Copilot (Clean 3-Tab Workspace) ──────────────────── */
   function renderMod06() {
@@ -1041,6 +1042,14 @@
     const showSyncPill = !state.syncStatus.online || state.syncStatus.pendingCount > 0;
 
     return `
+      <nav class="coass-top-nav" aria-label="Navigasi Co-Ass">
+        <button type="button" class="coass-back-btn" data-coass-act="switch-preklinik">‹ Mode Preklinik</button>
+        <div class="coass-row-actions">
+          ${showSyncPill ? `<span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>` : ''}
+          <button type="button" class="coass-top-prof-btn" data-coass-act="open-verify">${ICO_USER}<span>Profil Co-Ass</span></button>
+        </div>
+      </nav>
+
       <section class="coass-idcard" aria-label="Kartu Tanda Dokter Muda">
         <div class="coass-id-band">
           <div class="coass-id-brand">
@@ -1051,7 +1060,6 @@
             </div>
           </div>
           <div class="coass-id-band-right">
-            ${showSyncPill ? `<span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>` : ''}
             ${state.me?.isCoassVerified
               ? '<span class="coass-id-status">Co-Ass ✓</span>'
               : '<button type="button" class="coass-id-status is-action" data-coass-act="open-verify">Verifikasi</button>'}
@@ -1106,7 +1114,7 @@
             <span>${esc(serialCode)}</span>
           </div>
           <div class="coass-id-foot-actions">
-            <button type="button" class="coass-id-link" data-coass-act="open-verify">Edit ID</button>
+            <button type="button" class="coass-id-link" data-coass-act="go" data-view="mod08">Buka Logbook ›</button>
           </div>
         </div>
       </section>
@@ -1230,8 +1238,7 @@
       </section>
 
       <footer class="coass-home-footer">
-        <span>Alat bantu belajar di bawah supervisi DPJP · Tanpa identitas pasien</span>
-        <button type="button" class="coass-text-link" data-coass-act="switch-preklinik">‹ Kembali ke Preklinik</button>
+        <span>Alat bantu belajar di bawah supervisi DPJP · Jangan menulis identitas pasien (Nama/No. RM/NIK)</span>
       </footer>
     `;
   }

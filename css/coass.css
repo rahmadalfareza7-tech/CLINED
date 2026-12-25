@@ -102,6 +102,39 @@
   overflow-x: hidden;
 }
 
+/* ── Top Bar on Beranda Co-Ass (Back Preklinik + Profil Co-Ass) ────────── */
+.coass-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.coass-top-prof-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.coass-top-prof-btn:hover {
+  border-color: var(--sky, #1cb0f6);
+  background: var(--surface-2, #f5f8f6);
+}
+
 /* ── 1. Kartu Tanda Dokter Muda (Authentic KTA / SIM / KTP Style) ──────── */
 .coass-idcard {
   position: relative;
