@@ -1727,6 +1727,166 @@ details.coass-list-item[open] > summary::after {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
 }
 
+/* ── Profil / Identitas Co-Ass Modal ────────────────────────────────────── */
+.coass-prof-modal {
+  max-width: 460px;
+  padding: 20px;
+}
+
+.coass-prof-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f9f7);
+}
+
+.coass-prof-photo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.coass-prof-photo {
+  width: 64px;
+  height: 80px;
+  border-radius: 10px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1.5px var(--line, #cfdcd7);
+  background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+:root.dark .coass-prof-photo {
+  border-color: #243530;
+  box-shadow: 0 0 0 1.5px #334a43;
+  background: linear-gradient(180deg, #1b3648 0%, #142736 100%);
+}
+
+.coass-prof-photo img.is-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: scale(1.06);
+  display: block;
+}
+
+.coass-prof-photo img.is-fallback {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.coass-prof-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.coass-prof-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text, #182429);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coass-prof-handle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #60727a);
+}
+
+.coass-prof-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line, #dfe6e2);
+}
+
+.coass-prof-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.coass-prof-stats b {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text, #182429);
+  font-variant-numeric: tabular-nums;
+}
+
+.coass-prof-stats span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted, #60727a);
+}
+
+.coass-prof-form {
+  margin-bottom: 4px;
+}
+
+.coass-prof-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted, #60727a);
+  line-height: 1.4;
+  margin: -2px 0 12px;
+}
+
+.coass-prof-verify-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, #dfe6e2);
+}
+
+.coass-prof-verify-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text, #182429);
+  margin-bottom: 8px;
+}
+
+.coass-prof-verify-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coass-prof-verify-row .coass-input {
+  flex: 1 1 auto;
+}
+
+.coass-prof-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line, #dfe6e2);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted, #60727a);
+}
+
 /* ── Responsive Breakpoints (Mobile & Tablet) ───────────────────────────── */
 @media (max-width: 720px) {
   .coass-tools-grid {

@@ -99,6 +99,7 @@
       '.medcalc-modal.open',
       '.card-shop-modal.open',
       '.cbt-modal-backdrop',
+      '.coass-modal-backdrop',
       '.modal-backdrop:not([hidden])',
       '.account-modal:not([hidden])'
     ].join(',');

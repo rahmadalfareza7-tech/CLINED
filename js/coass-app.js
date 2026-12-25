@@ -889,27 +889,101 @@
     </div>`;
   }
 
-  /* ── Verify / Profile Modal ─────────────────────────────────────────── */
+  function getCharImgSrc() {
+    const domSrc = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src');
+    if (domSrc) return domSrc;
+    try {
+      const cs = window.ClinedCharacterStudio;
+      const cfg = cs?.getConfig?.();
+      const skin = cs?.ALL_SKINS?.find(s => s.id === cfg?.skinId);
+      if (skin?.img) return skin.img;
+    } catch {}
+    return '';
+  }
+
+  /* ── Identitas & Profil Co-Ass Modal (Clean, Single-Purpose) ────────── */
   function renderVerifyModal() {
     if (!state.showVerifyModal) return '';
-    return `<div class="coass-modal-backdrop" id="coassVerifyModal">
-      <div class="coass-modal-card" style="max-width:480px">
-        <div class="coass-card-head">
-          <h3>Profil &amp; Verifikasi Co-Ass</h3>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="close-verify">✕</button>
-        </div>
-        <form class="coass-list-item" data-coass-submit="profile-save">
-          <div class="coass-grid-2">
-            <div class="coass-field"><label>NPM (untuk watermark Referat PDF)</label><input name="npm" class="coass-input" value="${esc(state.me?.npm || '')}" placeholder="1102023xxx"></div>
-            <div class="coass-field"><label>Angkatan</label><input name="angkatan" class="coass-input" value="${esc(state.me?.angkatan || '')}" placeholder="2023"></div>
+    const catalog = getAllSkdiSkills();
+    const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
+    const uniqueSkills = new Set(activeLogs.filter(x => x.entry_type !== 'case').map(x => x.skdi_code || x.skill_code)).size;
+    const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
+    const curUser = window.authCurrentUser?.() || {};
+    const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
+    const username = state.me?.username || curUser.username || '';
+    const charSrc = getCharImgSrc();
+    const verified = Boolean(state.me?.isCoassVerified);
+
+    return `<div class="coass-modal-backdrop" id="coassVerifyModal" data-coass-backdrop="verify">
+      <div class="coass-modal-card coass-prof-modal">
+        <div class="coass-card-head" style="margin-bottom:12px">
+          <div>
+            <h3>Identitas Kartu Co-Ass</h3>
+            <small>Atur data yang tampil di Kartu Tanda Dokter Muda.</small>
           </div>
-          <button type="submit" class="coass-btn coass-btn-sm">Simpan Profil</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="close-verify" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="coass-prof-hero">
+          <div class="coass-prof-photo-wrap">
+            <div class="coass-prof-photo">
+              ${charSrc
+                ? `<img class="is-avatar" src="${esc(charSrc)}" alt="Foto Karakter">`
+                : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Profil">'}
+            </div>
+            <button type="button" class="coass-id-link" data-coass-act="open-char-studio">Ganti Karakter</button>
+          </div>
+          <div class="coass-prof-info">
+            <div class="coass-prof-name">${esc(displayName)}</div>
+            <div class="coass-prof-handle">
+              ${username ? `<span>@${esc(username)}</span>` : ''}
+              <span class="coass-badge ${verified ? 'coass-badge-green' : 'coass-badge-amber'}">${verified ? 'Co-Ass Terverifikasi ✓' : 'Belum Verifikasi'}</span>
+            </div>
+            <div class="coass-prof-stats">
+              <div><b>${uniqueSkills}/${catalog.length}</b><span>SKDI</span></div>
+              <div><b>${handsOnTotal}</b><span>Hands-On</span></div>
+              <div><b>${state.rooms.length}</b><span>Room RS</span></div>
+            </div>
+          </div>
+        </div>
+
+        <form class="coass-prof-form" data-coass-submit="profile-save">
+          <div class="coass-field">
+            <label for="coassProfName">Nama di Kartu Co-Ass</label>
+            <input id="coassProfName" name="name" class="coass-input" value="${esc(displayName)}" minlength="2" maxlength="80" placeholder="Nama lengkap dokter muda" required>
+          </div>
+          <div class="coass-grid-2">
+            <div class="coass-field">
+              <label for="coassProfNpm">NPM / NIM</label>
+              <input id="coassProfNpm" name="npm" class="coass-input" value="${esc(state.me?.npm || '')}" maxlength="30" placeholder="1102023xxx">
+            </div>
+            <div class="coass-field">
+              <label for="coassProfAngk">Angkatan</label>
+              <input id="coassProfAngk" name="angkatan" class="coass-input" inputmode="numeric" value="${esc(state.me?.angkatan || '')}" maxlength="10" placeholder="2023">
+            </div>
+          </div>
+          <div class="coass-prof-hint">NPM &amp; angkatan ditampilkan di Kartu Tanda Dokter Muda dan watermark saat membaca Referat PDF.</div>
+          <div class="coass-row-actions">
+            <button type="submit" class="coass-btn">Simpan Perubahan</button>
+            <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="close-verify">Batal</button>
+          </div>
         </form>
-        <form class="coass-list-item" data-coass-submit="cohort-redeem">
-          <b>Verifikasi Kode Angkatan</b>
-          <div class="coass-field" style="margin-top:6px"><label>Kode Angkatan (mis. COASS2023 – COASS2026)</label><input name="code" class="coass-input" required placeholder="COASS2023"></div>
-          <button type="submit" class="coass-btn coass-btn-blue coass-btn-sm">Verifikasi Akun</button>
-        </form>
+
+        ${!verified ? `<form class="coass-prof-verify-box" data-coass-submit="cohort-redeem">
+          <div class="coass-prof-verify-title">Verifikasi Status Co-Ass</div>
+          <div class="coass-prof-verify-row">
+            <input name="code" class="coass-input" required placeholder="Masukkan kode angkatan (mis. COASS2023)">
+            <button type="submit" class="coass-btn coass-btn-blue">Verifikasi</button>
+          </div>
+        </form>` : ''}
+
+        <div class="coass-prof-foot">
+          <span>Cadangkan Logbook</span>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-id-link" data-coass-act="export-csv">Unduh CSV</button>
+            <button type="button" class="coass-id-link" data-coass-act="export-json">Backup JSON</button>
+          </div>
+        </div>
       </div>
     </div>`;
   }
@@ -963,7 +1037,7 @@
     const staseLine = room
       ? `${room.department} · ${room.hospital_name || 'RS Jejaring'}`
       : 'Belum masuk Room Stase';
-    const charSrc = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src') || '';
+    const charSrc = getCharImgSrc();
     const showSyncPill = !state.syncStatus.online || state.syncStatus.pendingCount > 0;
 
     return `
@@ -1257,6 +1331,11 @@
     host.dataset.coassBound = '1';
 
     host.addEventListener('click', async e => {
+      if (e.target.classList?.contains('coass-modal-backdrop')) {
+        if (e.target.id === 'coassVerifyModal') { state.showVerifyModal = false; render(); return; }
+        if (e.target.id === 'coassRoomModal') { state.roomModal = null; state.roomModalHint = ''; render(); return; }
+        if (e.target.id === 'coassSwapModal') { state.swapDraft = null; render(); return; }
+      }
       const btn = e.target.closest('[data-coass-act]');
       if (!btn || btn.disabled) return;
       const act = btn.dataset.coassAct;
@@ -1332,6 +1411,12 @@
       if (act === 'toggle-night') { state.nightShiftMode = !state.nightShiftMode; render(); return; }
       if (act === 'open-verify') { state.showVerifyModal = true; render(); return; }
       if (act === 'close-verify') { state.showVerifyModal = false; render(); return; }
+      if (act === 'open-char-studio') {
+        state.showVerifyModal = false;
+        render();
+        window.ClinedCharacterStudio?.open?.('skins');
+        return;
+      }
       if (act === 'close-swap') { state.swapDraft = null; render(); return; }
       if (act === 'switch-preklinik') { window.CLINED_COASS?.setMode('preklinik'); return; }
       if (act === 'soap-copy') {
@@ -1811,12 +1896,19 @@
       }
       if (kind === 'profile-save') {
         try {
+          const payload = {
+            npm: String(fd.get('npm') || '').trim(),
+            angkatan: String(fd.get('angkatan') || '').trim()
+          };
+          const nextName = String(fd.get('name') || '').trim();
+          if (nextName.length >= 2) payload.name = nextName;
           const res = await store().apiFetch('/api/coass/profile', {
             method: 'PATCH',
-            body: { npm: String(fd.get('npm') || '').trim(), angkatan: String(fd.get('angkatan') || '').trim() }
+            body: payload
           });
           if (res.profile) state.me = Object.assign({}, state.me || {}, res.profile);
-          window.showToast?.('✅ Profil Co-Ass tersimpan!');
+          state.showVerifyModal = false;
+          window.showToast?.('✓ Identitas Kartu Co-Ass diperbarui!');
           render();
         } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
         return;
@@ -2094,6 +2186,19 @@
         }
       });
       bindEvents();
+      window.addEventListener('clined:character-updated', () => {
+        if (document.getElementById('coassPage')?.classList.contains('active')) render();
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (state.showVerifyModal || state.roomModal || state.swapDraft) {
+          state.showVerifyModal = false;
+          state.roomModal = null;
+          state.roomModalHint = '';
+          state.swapDraft = null;
+          render();
+        }
+      });
     }
 
     if (opts.view) state.view = opts.view;
