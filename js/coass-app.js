@@ -258,7 +258,10 @@
           <div class="coass-field"><label>O — TTV, PF &amp; Lab (Objective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="o" placeholder="GCS 15, TD 120/80, N 84, RR 20, SpO2 98%...">${esc(state.soapDraft.o)}</textarea></div>
           <div class="coass-field"><label>A — Diagnosis Kerja (Assessment)</label><input class="coass-input" data-coass-soap="a" value="${esc(state.soapDraft.a)}" placeholder="Contoh: CAP perbaikan hari ke-2"></div>
           <div class="coass-field"><label>P — Rencana Terapi &amp; Follow-up (Plan)</label><textarea class="coass-textarea" rows="2" data-coass-soap="p" placeholder="Lanjut antibiotik, cek DPL ulang besok...">${esc(state.soapDraft.p)}</textarea></div>
-          <button type="button" class="coass-btn coass-btn-wa" data-coass-act="soap-copy">📋 Salin Teks SOAP</button>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-wa" data-coass-act="soap-copy">📋 Salin Teks SOAP</button>
+            <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="soap-clear">🗑️ Bersihkan</button>
+          </div>
         </div>
       ` : ''}
 
@@ -403,7 +406,8 @@
             ${row.reflection ? `<div style="font-size:12px;opacity:.85;margin-top:2px"><b>Refleksi:</b> ${esc(row.reflection)}</div>` : ''}
             <div class="coass-row-actions" style="margin-top:6px">
               ${row.deleted_at
-                ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-restore" data-id="${esc(row.id)}">♻️ Pulihkan</button>`
+                ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-restore" data-id="${esc(row.id)}">♻️ Pulihkan</button>
+                   <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="skdi-hard-delete" data-id="${esc(row.id)}">✕ Hapus Permanen</button>`
                 : `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-delete" data-id="${esc(row.id)}">🗑️ Pindah ke Sampah</button>`}
             </div>
           </div>`;
@@ -470,6 +474,9 @@
           <div class="coass-row-actions">
             <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(clinicalUI().buildWaUrl(`Yuk gabung Room Stase ${roomLabel(room)} di CLINED Co-Ass!\nKode Room: ${room.invite_code}\nLink langsung: ${inviteUrl}`))}" target="_blank" rel="noopener noreferrer">📲 Undang via WA</a>
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="room-copy-code" data-code="${esc(room.invite_code)}">📋 Salin Kode</button>
+            ${isChief
+              ? `<button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="room-delete" data-id="${esc(room.id)}">🗑️ Hapus Room</button>`
+              : `<button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="room-leave" data-id="${esc(room.id)}">🚪 Keluar Room</button>`}
           </div>
         </div>
         <div class="coass-table-wrap">
@@ -484,7 +491,8 @@
                 <td class="coass-row-actions">
                   ${isCoChief && !m.is_coass_verified ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="member-vouch" data-uid="${esc(m.user_id)}">✓ Vouch Co-Ass</button>` : ''}
                   ${isChief && m.role !== 'chief' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="member-role" data-uid="${esc(m.user_id)}" data-role="${m.role === 'co_chief' ? 'member' : 'co_chief'}">${m.role === 'co_chief' ? 'Jadikan Member' : 'Angkat Co-Chief'}</button>
-                  <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="member-role" data-uid="${esc(m.user_id)}" data-role="chief">👑 Transfer Chief</button>` : ''}
+                  <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="member-role" data-uid="${esc(m.user_id)}" data-role="chief">👑 Transfer Chief</button>
+                  <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="member-remove" data-uid="${esc(m.user_id)}">✕ Keluarkan</button>` : ''}
                 </td>
               </tr>`).join('')}
             </tbody>
@@ -507,7 +515,9 @@
         </div>
       </div></div>`;
     }
-    const items = state.handovers.filter(n => !n.deleted_at && (state.handoverFilter === 'all' || n.status === state.handoverFilter));
+    const items = state.handovers.filter(n => state.handoverFilter === 'trash'
+      ? !!n.deleted_at
+      : (!n.deleted_at && (state.handoverFilter === 'all' || n.status === state.handoverFilter)));
     const waText = `Operan Jaga ${roomLabel(room)} (${new Date().toLocaleDateString('id-ID')}):\n` +
       items.map(n => `• ${n.bed_label}: ${n.summary_text}`).join('\n');
 
@@ -529,7 +539,7 @@
       </form>` : '<div class="coass-alert-red">Room ini sudah berstatus Read-Only Archive. Catatan tetap aman untuk dibaca &amp; diekspor.</div>'}
 
       <div class="coass-subnav" style="margin-top:10px">
-        ${[['active', 'Aktif'], ['resolved', 'Selesai'], ['archived', 'Arsip'], ['all', 'Semua']].map(([v, lbl]) =>
+        ${[['active', 'Aktif'], ['resolved', 'Selesai'], ['archived', 'Arsip'], ['all', 'Semua'], ['trash', '🗑️ Sampah']].map(([v, lbl]) =>
           `<button type="button" class="coass-pill-btn ${state.handoverFilter === v ? 'active' : ''}" data-coass-act="handover-filter" data-val="${v}">${lbl}</button>`
         ).join('')}
       </div>
@@ -541,9 +551,13 @@
         </div>
         <div style="font-size:13px;white-space:pre-wrap">${esc(n.summary_text)}</div>
         <div class="coass-row-actions" style="margin-top:8px">
-          ${n.status === 'active' ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="handover-status" data-id="${esc(n.id)}" data-status="resolved">✓ Tandai Selesai</button>` : ''}
-          ${n.status === 'resolved' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="handover-status" data-id="${esc(n.id)}" data-status="archived">📦 Arsipkan</button>` : ''}
-          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="handover-to-skdi" data-id="${esc(n.id)}">📋 Salin ke Logbook SKDI/Hands-On</button>
+          ${n.deleted_at
+            ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="handover-restore" data-id="${esc(n.id)}">♻️ Pulihkan</button>
+               <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="handover-hard-delete" data-id="${esc(n.id)}">✕ Hapus Permanen</button>`
+            : `${n.status === 'active' ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="handover-status" data-id="${esc(n.id)}" data-status="resolved">✓ Tandai Selesai</button>` : ''}
+               ${n.status === 'resolved' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="handover-status" data-id="${esc(n.id)}" data-status="archived">📦 Arsipkan</button>` : ''}
+               <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="handover-to-skdi" data-id="${esc(n.id)}">📋 Salin ke Logbook</button>
+               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="handover-delete" data-id="${esc(n.id)}">🗑️ Hapus</button>`}
         </div>
       </div>`).join('') || '<div class="coass-list-item">Belum ada catatan operan pada filter ini.</div>'}
     </div>`;
@@ -577,6 +591,7 @@
           ${p.status === 'open' ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="radar-claim" data-id="${esc(p.id)}" data-status="claimed">🙋 Klaim Kasus</button>` : ''}
           ${p.status !== 'closed' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="radar-claim" data-id="${esc(p.id)}" data-status="closed">✓ Selesai</button>` : ''}
           <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(clinicalUI().buildWaUrl(`📡 Radar Kasus CLINED (${p.hospital_name || hosp?.name || 'RS'}): [${p.department} - ${p.unit_location}] ${p.case_label}. ${p.notes || ''}`))}" target="_blank" rel="noopener noreferrer">📲 WA Grup</a>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="radar-delete" data-id="${esc(p.id)}">🗑️ Hapus</button>
         </div>
       </div>`).join('') || '<div class="coass-list-item">Belum ada radar kasus aktif di RS ini.</div>'}
     </div>`;
@@ -906,7 +921,8 @@
     </div>`;
   }
 
-  /* ── Delegated Event Handlers (Zero Inline Handlers) ────────────────── */
+  /* ── Delegated Event Handlers (Zero Inline Handlers + Anti-Double-Submit) ─ */
+  let actionBusy = false;
   function bindEvents() {
     const host = document.getElementById('coassHost');
     if (!host || host.dataset.coassBound === '1') return;
@@ -914,7 +930,7 @@
 
     host.addEventListener('click', async e => {
       const btn = e.target.closest('[data-coass-act]');
-      if (!btn) return;
+      if (!btn || btn.disabled) return;
       const act = btn.dataset.coassAct;
 
       if (clinicalUI()?.handleClinicalAction(act, btn, render)) return;
@@ -939,13 +955,6 @@
       if (act === 'close-verify') { state.showVerifyModal = false; render(); return; }
       if (act === 'close-swap') { state.swapDraft = null; render(); return; }
       if (act === 'switch-preklinik') { window.CLINED_COASS?.setMode('preklinik'); return; }
-      if (act === 'sync-now') {
-        await store()?.syncAll();
-        await loadCore();
-        window.showToast?.('✅ Sinkronisasi Co-Ass selesai!');
-        render();
-        return;
-      }
       if (act === 'soap-copy') {
         const d = state.soapDraft;
         const txt = `[${d.bed || 'Bed ?'}]\nS: ${d.s}\nO: ${d.o}\nA: ${d.a}\nP: ${d.p}`;
@@ -953,144 +962,26 @@
         window.showToast?.('📋 SOAP Zero-Patient-ID disalin!');
         return;
       }
+      if (act === 'soap-clear') {
+        state.soapDraft = { bed: '', s: '', o: '', a: '', p: '' };
+        state.soapWarning = null;
+        render();
+        return;
+      }
       if (act === 'alarm-del') {
         state.alarms = state.alarms.filter(a => a.id !== btn.dataset.id);
         render();
         return;
       }
-      if (act === 'export-csv') { await store()?.exportLocalData('csv'); return; }
-      if (act === 'export-json') { await store()?.exportLocalData('json'); return; }
-      if (act === 'export-print') { await store()?.exportLocalData('print'); return; }
       if (act === 'skdi-toggle-trash') { state.skdiShowTrash = !state.skdiShowTrash; render(); return; }
-      if (act === 'skdi-delete') {
-        await store()?.softDeleteSkdiLocal(btn.dataset.id, false);
-        state.skdiLogs = await store().getAll('skdi_logs');
-        window.showToast?.('🗑️ Dipindahkan ke Sampah (dapat dipulihkan 30 hari).');
-        render();
-        return;
-      }
-      if (act === 'skdi-restore') {
-        await store()?.softDeleteSkdiLocal(btn.dataset.id, true);
-        state.skdiLogs = await store().getAll('skdi_logs');
-        window.showToast?.('♻️ Catatan logbook dipulihkan.');
-        render();
-        return;
-      }
-      if (act === 'room-select') {
-        state.activeRoomId = btn.dataset.id;
-        await loadRoomScoped();
-        render();
-        return;
-      }
+      if (act === 'handover-filter') { state.handoverFilter = btn.dataset.val; render(); return; }
       if (act === 'room-copy-code') {
         navigator.clipboard?.writeText(btn.dataset.code || '').catch(() => {});
         window.showToast?.('📋 Kode Room disalin!');
         return;
       }
-      if (act === 'member-vouch') {
-        const r = activeRoom();
-        if (!r) return;
-        try {
-          await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/vouch`, { method: 'POST', body: { userId: btn.dataset.uid } });
-          window.showToast?.('✅ Anggota berhasil di-vouch sebagai Co-Ass!');
-          await loadRoomScoped();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
-      if (act === 'member-role') {
-        const r = activeRoom();
-        if (!r) return;
-        try {
-          await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/role`, {
-            method: 'PATCH',
-            body: { userId: btn.dataset.uid, role: btn.dataset.role }
-          });
-          window.showToast?.('✅ Peran anggota diperbarui!');
-          await loadCore();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
-      if (act === 'handover-filter') { state.handoverFilter = btn.dataset.val; render(); return; }
-      if (act === 'handover-status') {
-        const r = activeRoom();
-        if (!r) return;
-        await store().updateHandoverStatusLocal(r.id, btn.dataset.id, btn.dataset.status);
-        state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
-        render();
-        return;
-      }
-      if (act === 'handover-to-skdi') {
-        const note = state.handovers.find(h => String(h.id) === String(btn.dataset.id));
-        const r = activeRoom();
-        if (!note) return;
-        try {
-          await store().saveSkdiLocal({
-            skdi_code: 'CASE-HANDOVER',
-            skill_name: `Kasus Jaga: ${note.bed_label}`,
-            entry_type: 'case',
-            department: r?.department || 'IGD',
-            hospital_id: r?.hospital_id || null,
-            participation_level: 'assist',
-            unit_location: 'IGD',
-            technical_notes: `${note.bed_label} · ${note.summary_text || ''}`.trim()
-          });
-          state.skdiLogs = await store().getAll('skdi_logs');
-          window.showToast?.('✅ Disalin 1-klik ke Logbook SKDI / Hands-On!');
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
-      if (act === 'protap-vote') {
-        try {
-          await store().apiFetch(`/api/coass/protap/${encodeURIComponent(btn.dataset.id)}/vote`, { method: 'POST', body: { vote: btn.dataset.vote } });
-          await loadRoomScoped();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
-      if (act === 'protap-status') {
-        try {
-          await store().apiFetch('/api/coass/protap', { method: 'PATCH', body: { id: btn.dataset.id, status: btn.dataset.status } });
-          await loadRoomScoped();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
-      if (act === 'referat-request') {
-        const r = activeRoom();
-        if (!r) { window.showToast?.('⚠️ Pilih Room Stase terlebih dahulu untuk mengajukan akses 1 kelompok.'); return; }
-        try {
-          await store().apiFetch('/api/coass/referat/request', { method: 'POST', body: { referatId: btn.dataset.id, requesterRoomId: r.id } });
-          window.showToast?.('🔑 Permintaan akses 1 kelompok dikirim ke Chief/Co-Chief!');
-          await loadRoomScoped();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
-      if (act === 'referat-decide') {
-        try {
-          await store().apiFetch(`/api/coass/referat/request/${encodeURIComponent(btn.dataset.id)}`, {
-            method: 'PATCH',
-            body: { status: btn.dataset.decision }
-          });
-          window.showToast?.('✅ Status akses Referat diperbarui!');
-          await loadRoomScoped();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
-        return;
-      }
       if (act === 'referat-open') {
         clinicalUI()?.openWatermarkedPdfModal(btn.dataset.id, btn.dataset.title, state.me);
-        return;
-      }
-      if (act === 'radar-claim') {
-        try {
-          await store().apiFetch('/api/coass/radar', { method: 'PATCH', body: { id: btn.dataset.id, status: btn.dataset.status } });
-          window.showToast?.(btn.dataset.status === 'claimed' ? '🙋 Kasus berhasil diklaim!' : '✓ Radar kasus ditutup.');
-          await loadRoomScoped();
-          render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
         return;
       }
       if (act === 'jaga-swap-open') {
@@ -1100,16 +991,205 @@
         render();
         return;
       }
-      if (act === 'jaga-swap-decide') {
-        try {
-          await store().apiFetch(`/api/coass/jaga/swap/${encodeURIComponent(btn.dataset.id)}`, {
-            method: 'PATCH',
-            body: { status: btn.dataset.decision }
-          });
+
+      // Guard all async network/store mutations against double-click / double-tap
+      if (actionBusy) return;
+      actionBusy = true;
+      btn.disabled = true;
+      try {
+        if (act === 'sync-now') {
+          await store()?.syncAll();
+          await loadCore();
+          window.showToast?.('✅ Sinkronisasi Co-Ass selesai!');
+          render();
+        } else if (act === 'export-csv') {
+          await store()?.exportLocalData('csv');
+        } else if (act === 'export-json') {
+          await store()?.exportLocalData('json');
+        } else if (act === 'export-print') {
+          await store()?.exportLocalData('print');
+        } else if (act === 'skdi-delete') {
+          await store()?.softDeleteSkdiLocal(btn.dataset.id, false);
+          state.skdiLogs = await store().getAll('skdi_logs');
+          window.showToast?.('🗑️ Dipindahkan ke Sampah (dapat dipulihkan 30 hari).');
+          render();
+        } else if (act === 'skdi-restore') {
+          await store()?.softDeleteSkdiLocal(btn.dataset.id, true);
+          state.skdiLogs = await store().getAll('skdi_logs');
+          window.showToast?.('♻️ Catatan logbook dipulihkan.');
+          render();
+        } else if (act === 'skdi-hard-delete') {
+          await store()?.hardDeleteSkdiLocal(btn.dataset.id);
+          state.skdiLogs = await store().getAll('skdi_logs');
+          window.showToast?.('✕ Catatan dihapus permanen.');
+          render();
+        } else if (act === 'room-select') {
+          state.activeRoomId = btn.dataset.id;
+          await loadRoomScoped();
+          render();
+        } else if (act === 'room-delete') {
+          await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          state.activeRoomId = null;
+          window.showToast?.('🗑️ Room Stase berhasil dihapus.');
+          await loadCore();
+          render();
+        } else if (act === 'room-leave') {
+          await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(btn.dataset.id)}/leave`, { method: 'POST' });
+          state.activeRoomId = null;
+          window.showToast?.('🚪 Kamu keluar dari Room Stase.');
+          await loadCore();
+          render();
+        } else if (act === 'member-remove') {
+          const r = activeRoom();
+          if (r) {
+            await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/members/${encodeURIComponent(btn.dataset.uid)}`, { method: 'DELETE' });
+            window.showToast?.('✕ Anggota dikeluarkan dari Room.');
+            await loadRoomScoped();
+            render();
+          }
+        } else if (act === 'member-vouch') {
+          const r = activeRoom();
+          if (r) {
+            await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/vouch`, { method: 'POST', body: { userId: btn.dataset.uid } });
+            window.showToast?.('✅ Anggota berhasil di-vouch sebagai Co-Ass!');
+            await loadRoomScoped();
+            render();
+          }
+        } else if (act === 'member-role') {
+          const r = activeRoom();
+          if (r) {
+            await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/role`, { method: 'PATCH', body: { userId: btn.dataset.uid, role: btn.dataset.role } });
+            window.showToast?.('✅ Peran anggota diperbarui!');
+            await loadCore();
+            render();
+          }
+        } else if (act === 'handover-status') {
+          const r = activeRoom();
+          if (r) {
+            await store().updateHandoverStatusLocal(r.id, btn.dataset.id, btn.dataset.status);
+            state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
+            render();
+          }
+        } else if (act === 'handover-delete') {
+          const r = activeRoom();
+          if (r) {
+            await store().softDeleteHandoverLocal(r.id, btn.dataset.id, false);
+            state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
+            window.showToast?.('🗑️ Catatan operan dipindah ke Sampah.');
+            render();
+          }
+        } else if (act === 'handover-restore') {
+          const r = activeRoom();
+          if (r) {
+            await store().softDeleteHandoverLocal(r.id, btn.dataset.id, true);
+            state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
+            window.showToast?.('♻️ Catatan operan dipulihkan.');
+            render();
+          }
+        } else if (act === 'handover-hard-delete') {
+          const r = activeRoom();
+          if (r) {
+            await store().hardDeleteHandoverLocal(r.id, btn.dataset.id);
+            state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
+            window.showToast?.('✕ Catatan operan dihapus permanen.');
+            render();
+          }
+        } else if (act === 'handover-to-skdi') {
+          const note = state.handovers.find(h => String(h.id) === String(btn.dataset.id));
+          const r = activeRoom();
+          if (note) {
+            await store().saveSkdiLocal({
+              skdi_code: 'CASE-HANDOVER',
+              skill_name: `Kasus Jaga: ${note.bed_label}`,
+              entry_type: 'case',
+              department: r?.department || 'IGD',
+              hospital_id: r?.hospital_id || null,
+              participation_level: 'assist',
+              unit_location: 'IGD',
+              technical_notes: `${note.bed_label} · ${note.summary_text || ''}`.trim()
+            });
+            state.skdiLogs = await store().getAll('skdi_logs');
+            window.showToast?.('✅ Disalin 1-klik ke Logbook SKDI!');
+          }
+        } else if (act === 'protap-vote') {
+          await store().apiFetch(`/api/coass/protap/${encodeURIComponent(btn.dataset.id)}/vote`, { method: 'POST', body: { vote: btn.dataset.vote } });
+          await loadRoomScoped();
+          render();
+        } else if (act === 'protap-status') {
+          await store().apiFetch('/api/coass/protap', { method: 'PATCH', body: { id: btn.dataset.id, status: btn.dataset.status } });
+          await loadRoomScoped();
+          render();
+        } else if (act === 'protap-delete') {
+          await store().apiFetch(`/api/coass/protap/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('🗑️ Catatan protap dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'appraise-delete') {
+          await store().apiFetch(`/api/coass/appraise/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('🗑️ Catatan bedah jurnal dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'examiner-delete') {
+          await store().apiFetch(`/api/coass/examiner-qa/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('🗑️ Pertanyaan penguji dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'referat-delete') {
+          await store().apiFetch(`/api/coass/referat/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('🗑️ File Referat dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'referat-request') {
+          const r = activeRoom();
+          if (!r) { window.showToast?.('⚠️ Pilih Room Stase terlebih dahulu.'); }
+          else {
+            await store().apiFetch('/api/coass/referat/request', { method: 'POST', body: { referatId: btn.dataset.id, requesterRoomId: r.id } });
+            window.showToast?.('🔑 Permintaan akses dikirim ke Chief/Co-Chief!');
+            await loadRoomScoped();
+            render();
+          }
+        } else if (act === 'referat-decide') {
+          await store().apiFetch(`/api/coass/referat/request/${encodeURIComponent(btn.dataset.id)}`, { method: 'PATCH', body: { status: btn.dataset.decision } });
+          window.showToast?.('✅ Status akses Referat diperbarui!');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'radar-claim') {
+          await store().apiFetch('/api/coass/radar', { method: 'PATCH', body: { id: btn.dataset.id, status: btn.dataset.status } });
+          window.showToast?.(btn.dataset.status === 'claimed' ? '🙋 Kasus berhasil diklaim!' : '✓ Radar kasus ditutup.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'radar-delete') {
+          await store().apiFetch(`/api/coass/radar/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('🗑️ Radar kasus dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'jaga-holiday-del') {
+          const r = activeRoom();
+          if (r) {
+            await store().apiFetch('/api/coass/jaga/holidays', { method: 'POST', body: { roomId: r.id, holidayDate: btn.dataset.date, remove: true } });
+            window.showToast?.('🗑️ Tanggal merah dihapus.');
+            await loadRoomScoped();
+            render();
+          }
+        } else if (act === 'jaga-clear') {
+          const r = activeRoom();
+          if (r) {
+            await store().apiFetch(`/api/coass/jaga?roomId=${encodeURIComponent(r.id)}`, { method: 'DELETE' });
+            window.showToast?.('🗑️ Jadwal yang belum terkunci berhasil direset.');
+            await loadRoomScoped();
+            render();
+          }
+        } else if (act === 'jaga-swap-decide') {
+          await store().apiFetch(`/api/coass/jaga/swap/${encodeURIComponent(btn.dataset.id)}`, { method: 'PATCH', body: { status: btn.dataset.decision } });
           window.showToast?.('✅ Status tukar jaga diperbarui!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        }
+      } catch (err) {
+        window.showToast?.(`⚠️ ${err?.message || 'Gagal memproses permintaan.'}`);
+      } finally {
+        actionBusy = false;
+        if (btn && btn.isConnected) btn.disabled = false;
       }
     });
 
@@ -1135,10 +1215,27 @@
       clinicalUI()?.handleClinicalInput(el, render);
     });
 
+    let formBusy = false;
     host.addEventListener('submit', async e => {
       const form = e.target.closest('form[data-coass-submit]');
       if (!form) return;
       e.preventDefault();
+      if (formBusy || form.dataset.submitting === '1') return;
+      formBusy = true;
+      form.dataset.submitting = '1';
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        await handleFormSubmit(form);
+      } finally {
+        formBusy = false;
+        delete form.dataset.submitting;
+        if (submitBtn && submitBtn.isConnected) submitBtn.disabled = false;
+      }
+    });
+  }
+
+  async function handleFormSubmit(form) {
       const kind = form.dataset.coassSubmit;
       const fd = new FormData(form);
 
@@ -1503,7 +1600,6 @@
           render();
         } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
       }
-    });
   }
 
   /* ── Mode Switcher & Deep-Link Controller ───────────────────────────── */

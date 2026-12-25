@@ -79,9 +79,9 @@
       scripts: [
         'js/coass-data.js?v=1',
         'js/coass-data-clinical.js?v=1',
-        'js/coass-store.js?v=1',
-        'js/coass-clinical.js?v=4',
-        'js/coass-app.js?v=4'
+        'js/coass-store.js?v=2',
+        'js/coass-clinical.js?v=5',
+        'js/coass-app.js?v=5'
       ]
     },
     admin: {

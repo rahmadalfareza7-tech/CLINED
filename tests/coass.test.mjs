@@ -252,4 +252,66 @@ test('Frontend datasets completeness (80 Knowledge Hub cases, 10 DDx, 12 SBAR, 3
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
     assert.equal((src.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0, `Inline handler found in ${f}`);
   }
+
+  // Deduplication & double-submit guards in frontend Co-Ass store & controller
+  const storeSrc = fs.readFileSync(path.join(ROOT, 'js/coass-store.js'), 'utf8');
+  assert.match(storeSrc, /function dedupeAndStore\(/);
+  assert.match(storeSrc, /const id = entry\.id \|\| mutId;/);
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  assert.match(appSrc, /let actionBusy = false/);
+  assert.match(appSrc, /let formBusy = false/);
+});
+
+test('Backend /api/coass DELETE & leave routes enforce RBAC properly', async () => {
+  const uidChief = '11111111-1111-4111-8111-111111111111';
+  const uidMember = '22222222-2222-4222-8222-222222222222';
+  const roomId = '33333333-3333-4333-8333-333333333333';
+  const skdiId = '55555555-5555-4555-8555-555555555555';
+
+  const mockPool = {
+    async query(sql, params) {
+      if (/FROM room_members rm/i.test(sql)) {
+        const [, targetUid] = params || [];
+        if (targetUid === uidChief) return { rows: [{ room_id: roomId, user_id: uidChief, role: 'chief' }] };
+        if (targetUid === uidMember) return { rows: [{ room_id: roomId, user_id: uidMember, role: 'member' }] };
+        return { rows: [] };
+      }
+      return { rows: [], rowCount: 1 };
+    }
+  };
+
+  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: {} });
+
+  // Non-chief cannot delete room (403)
+  const rDelDeny = makeRes();
+  await coass.handle(makeReq('DELETE', `/api/coass/rooms/${roomId}`), rDelDeny, { id: uidMember, role: 'member', is_coass_verified: true }, `/rooms/${roomId}`);
+  assert.equal(rDelDeny.statusCode, 403);
+
+  // Chief can delete room (200)
+  const rDelOk = makeRes();
+  await coass.handle(makeReq('DELETE', `/api/coass/rooms/${roomId}`), rDelOk, { id: uidChief, role: 'member', is_coass_verified: true }, `/rooms/${roomId}`);
+  assert.equal(rDelOk.statusCode, 200);
+
+  // Chief cannot leave directly (409); member can leave (200)
+  const rChiefLeave = makeRes();
+  await coass.handle(makeReq('POST', `/api/coass/rooms/${roomId}/leave`), rChiefLeave, { id: uidChief, role: 'member', is_coass_verified: true }, `/rooms/${roomId}/leave`);
+  assert.equal(rChiefLeave.statusCode, 409);
+
+  const rMemLeave = makeRes();
+  await coass.handle(makeReq('POST', `/api/coass/rooms/${roomId}/leave`), rMemLeave, { id: uidMember, role: 'member', is_coass_verified: true }, `/rooms/${roomId}/leave`);
+  assert.equal(rMemLeave.statusCode, 200);
+
+  // Hard-delete SKDI log succeeds (200)
+  const rSkdiDel = makeRes();
+  await coass.handle(makeReq('DELETE', `/api/coass/skdi/${skdiId}`), rSkdiDel, { id: uidMember, role: 'member', is_coass_verified: true }, `/skdi/${skdiId}`);
+  assert.equal(rSkdiDel.statusCode, 200);
+
+  // Reset Jaga schedule blocked for member (403), allowed for chief (200)
+  const rJagaDeny = makeRes();
+  await coass.handle(makeReq('DELETE', `/api/coass/jaga?roomId=${roomId}`), rJagaDeny, { id: uidMember, role: 'member', is_coass_verified: true }, '/jaga');
+  assert.equal(rJagaDeny.statusCode, 403);
+
+  const rJagaOk = makeRes();
+  await coass.handle(makeReq('DELETE', `/api/coass/jaga?roomId=${roomId}`), rJagaOk, { id: uidChief, role: 'member', is_coass_verified: true }, '/jaga');
+  assert.equal(rJagaOk.statusCode, 200);
 });

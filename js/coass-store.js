@@ -195,10 +195,26 @@
   }
 
   /* ── Offline-First SKDI / Hands-On Mutations ────────────────────────── */
+  async function dedupeAndStore(storeName, serverRows) {
+    if (!Array.isArray(serverRows) || !serverRows.length) return;
+    const existing = await getAll(storeName);
+    for (const row of serverRows) {
+      if (!row || !row.id) continue;
+      if (row.client_mutation_id) {
+        for (const old of existing) {
+          if (old && old.client_mutation_id === row.client_mutation_id && String(old.id) !== String(row.id)) {
+            await deleteItem(storeName, old.id);
+          }
+        }
+      }
+      await putItem(storeName, row);
+    }
+  }
+
   async function saveSkdiLocal(entry) {
     const nowIso = new Date().toISOString();
-    const id = entry.id || uuid();
-    const mutId = entry.client_mutation_id || entry.clientMutationId || uuid();
+    const mutId = entry.client_mutation_id || entry.clientMutationId || entry.id || uuid();
+    const id = entry.id || mutId;
     const record = Object.assign({
       id,
       client_mutation_id: mutId,
@@ -228,7 +244,7 @@
       createdAt: Date.now()
     });
     await refreshPendingCount();
-    syncAll().catch(() => {});
+    await syncAll().catch(() => {});
     return record;
   }
 
@@ -238,7 +254,7 @@
     if (!found) return;
     found.deleted_at = restore ? null : new Date().toISOString();
     found.updated_at = new Date().toISOString();
-    const mutId = found.client_mutation_id || uuid();
+    const mutId = found.client_mutation_id || found.id || uuid();
     found.client_mutation_id = mutId;
     await putItem('skdi_logs', found);
     await putItem('mutations', {
@@ -248,14 +264,21 @@
       createdAt: Date.now()
     });
     await refreshPendingCount();
-    syncAll().catch(() => {});
+    await syncAll().catch(() => {});
+  }
+
+  async function hardDeleteSkdiLocal(id) {
+    await deleteItem('skdi_logs', id);
+    await deleteItem('mutations', id);
+    try { await apiFetch(`/api/coass/skdi/${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch {}
+    await refreshPendingCount();
   }
 
   /* ── Offline-First Handover Mutations ───────────────────────────────── */
   async function saveHandoverLocal(entry) {
     const nowIso = new Date().toISOString();
-    const id = entry.id || uuid();
-    const mutId = entry.client_mutation_id || entry.clientMutationId || uuid();
+    const mutId = entry.client_mutation_id || entry.clientMutationId || entry.id || uuid();
+    const id = entry.id || mutId;
     const record = Object.assign({
       id,
       client_mutation_id: mutId,
@@ -278,7 +301,7 @@
       createdAt: Date.now()
     });
     await refreshPendingCount();
-    syncAll().catch(() => {});
+    await syncAll().catch(() => {});
     return record;
   }
 
@@ -297,7 +320,33 @@
       createdAt: Date.now()
     });
     await refreshPendingCount();
-    syncAll().catch(() => {});
+    await syncAll().catch(() => {});
+  }
+
+  async function softDeleteHandoverLocal(roomId, id, restore = false) {
+    const all = await getAll('handover_notes');
+    const found = all.find(x => String(x.id) === String(id));
+    if (found) {
+      found.deleted_at = restore ? null : new Date().toISOString();
+      found.updated_at = new Date().toISOString();
+      await putItem('handover_notes', found);
+    }
+    try {
+      await apiFetch('/api/coass/handover', {
+        method: 'PATCH',
+        body: { roomId, id, softDelete: !restore, restore }
+      });
+    } catch {}
+    await refreshPendingCount();
+  }
+
+  async function hardDeleteHandoverLocal(roomId, id) {
+    await deleteItem('handover_notes', id);
+    await deleteItem('mutations', id);
+    try {
+      await apiFetch(`/api/coass/handover/${encodeURIComponent(id)}?roomId=${encodeURIComponent(roomId)}`, { method: 'DELETE' });
+    } catch {}
+    await refreshPendingCount();
   }
 
   /* ── Sync Engine ────────────────────────────────────────────────────── */
@@ -340,12 +389,7 @@
           });
           for (const m of skdiBatch) await deleteItem('mutations', m.id);
           if (Array.isArray(res.synced)) {
-            for (const row of res.synced) {
-              await putItem('skdi_logs', row);
-              if (row.client_mutation_id && String(row.client_mutation_id) !== String(row.id)) {
-                await deleteItem('skdi_logs', row.client_mutation_id);
-              }
-            }
+            await dedupeAndStore('skdi_logs', res.synced);
           }
         } catch (err) {
           if (err.status && err.status >= 400 && err.status < 500 && err.status !== 401) {
@@ -372,10 +416,7 @@
             });
             await deleteItem('mutations', m.id);
             if (res.note) {
-              await putItem('handover_notes', res.note);
-              if (res.note.client_mutation_id && String(res.note.client_mutation_id) !== String(res.note.id)) {
-                await deleteItem('handover_notes', res.note.client_mutation_id);
-              }
+              await dedupeAndStore('handover_notes', [res.note]);
             }
           } else if (m.kind === 'handover_status') {
             await apiFetch('/api/coass/handover', {
@@ -407,9 +448,8 @@
         apiFetch('/api/coass/skdi/history').catch(() => null),
         apiFetch('/api/coass/skdi/history?includeTrash=1').catch(() => null)
       ]);
-      for (const row of [...(activeRes?.logs || []), ...(trashRes?.logs || [])]) {
-        await putItem('skdi_logs', row);
-      }
+      const rows = [...(activeRes?.logs || []), ...(trashRes?.logs || [])];
+      await dedupeAndStore('skdi_logs', rows);
       return await getAll('skdi_logs');
     } catch {
       return await getAll('skdi_logs');
@@ -422,9 +462,8 @@
         apiFetch(`/api/coass/handover?roomId=${encodeURIComponent(roomId)}`).catch(() => null),
         apiFetch(`/api/coass/handover?roomId=${encodeURIComponent(roomId)}&includeTrash=1`).catch(() => null)
       ]);
-      for (const row of [...(activeRes?.notes || []), ...(trashRes?.notes || [])]) {
-        await putItem('handover_notes', row);
-      }
+      const rows = [...(activeRes?.notes || []), ...(trashRes?.notes || [])];
+      await dedupeAndStore('handover_notes', rows);
       const all = await getAll('handover_notes');
       return all.filter(x => String(x.room_id) === String(roomId));
     } catch {
@@ -513,8 +552,11 @@
     apiFetch,
     saveSkdiLocal,
     softDeleteSkdiLocal,
+    hardDeleteSkdiLocal,
     saveHandoverLocal,
     updateHandoverStatusLocal,
+    softDeleteHandoverLocal,
+    hardDeleteHandoverLocal,
     pullSkdiFromServer,
     pullHandoverFromServer,
     syncAll,

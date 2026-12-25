@@ -211,9 +211,14 @@
           <div class="coass-list-item">
             <div class="coass-card-head" style="margin-bottom:6px">
               <b>Preview E-Resep (${uiState.resepItems.length} R/)</b>
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-clear">Bersihkan</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-clear">Bersihkan Semua</button>
             </div>
-            <pre style="margin:0;white-space:pre-wrap;font:600 12.5px/1.45 ui-monospace,monospace">${esc(resepText || 'Belum ada obat di lembar resep. Pilih obat di kiri lalu klik "+ Masukkan ke E-Resep".')}</pre>
+            ${uiState.resepItems.length
+              ? uiState.resepItems.map((it, idx) => `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
+                  <pre style="margin:0;white-space:pre-wrap;font:600 12px/1.4 ui-monospace,monospace">R/ ${esc(it.drug)} ${esc(it.strength)} ${esc(it.form)} No. ${esc(it.qty)}\n   ${esc(it.signa)}</pre>
+                  <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-rm" data-idx="${idx}" title="Hapus obat ini">✕</button>
+                </div>`).join('')
+              : '<div style="font-size:12.5px;color:var(--muted)">Belum ada obat di lembar resep. Pilih obat di kiri lalu klik "+ Masukkan ke E-Resep".</div>'}
           </div>
           <div class="coass-row-actions">
             <button type="button" class="coass-btn coass-btn-blue" data-coass-act="resep-validate">🔎 Validasi Resep</button>
@@ -446,6 +451,7 @@
             <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'outdated' ? 'coass-btn-danger' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="outdated">⚠️ Tandai Usang (${Number(p.outdated_flags || 0)})</button>
             ${canManageProtap ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'pinned' ? 'active' : 'pinned'}">${p.status === 'pinned' ? 'Lepas Pin' : '📌 Pin'}</button>
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'archived' ? 'active' : 'archived'}">${p.status === 'archived' ? 'Aktifkan' : 'Arsipkan'}</button>` : ''}
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-delete" data-id="${esc(p.id)}">🗑️ Hapus</button>
           </div>
         </div>`).join('') || '<div class="coass-list-item">Belum ada protap lokal pada filter ini.</div>'}
       ` : '<div class="coass-list-item">Pilih/buat Room Stase di tab <b>Grup Stase</b> terlebih dahulu untuk melihat &amp; berbagi Protap Lokal RS jejaring.</div>'}
@@ -495,7 +501,10 @@
           const pico = n.pico_json || {};
           const via = n.via_json || {};
           return `<div class="coass-list-item">
-            <div><b>${esc(n.title)}</b> <span class="coass-badge">${esc(n.study_design)}</span></div>
+            <div class="coass-card-head" style="margin-bottom:4px">
+              <div><b>${esc(n.title)}</b> <span class="coass-badge">${esc(n.study_design)}</span></div>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="appraise-delete" data-id="${esc(n.id)}">🗑️ Hapus</button>
+            </div>
             <div style="font-size:12px;margin-top:4px"><b>P:</b> ${esc(pico.P || '-')} | <b>I:</b> ${esc(pico.I || '-')} | <b>C:</b> ${esc(pico.C || '-')} | <b>O:</b> ${esc(pico.O || '-')}</div>
             ${via.summary || n.notes ? `<div style="font-size:12px;margin-top:4px">${esc(via.summary || n.notes)}</div>` : ''}
           </div>`;
@@ -527,6 +536,7 @@
                 ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-open" data-id="${esc(f.id)}" data-title="${esc(f.title)}">👁️ Baca PDF</button>`
                 : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">🔑 Minta Akses Grup</button>`}
               <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(`Izin Chief, mohon acc akses Referat "${f.title}" di CLINED Co-Ass: ${shareUrl}`))}" target="_blank" rel="noopener noreferrer">📲 WA Chief</a>
+              ${f.is_owner_room ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="referat-delete" data-id="${esc(f.id)}">🗑️ Hapus</button>` : ''}
             </div>
           </div>`;
         }).join('') || '<div class="coass-list-item">Belum ada file Referat di arsip.</div>'}
@@ -560,7 +570,10 @@
           <button type="submit" class="coass-btn">+ Simpan Pertanyaan</button>
         </form>
         ${(ctx.examinerQuestions || []).map(q => `<div class="coass-list-item">
-          <div><span class="coass-badge">${esc(q.department)}</span> <span class="coass-badge coass-badge-slate">${esc(q.study_design)}</span> <b>${esc(q.question_text)}</b></div>
+          <div class="coass-card-head" style="margin-bottom:4px">
+            <div><span class="coass-badge">${esc(q.department)}</span> <span class="coass-badge coass-badge-slate">${esc(q.study_design)}</span> <b>${esc(q.question_text)}</b></div>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="examiner-delete" data-id="${esc(q.id)}">🗑️ Hapus</button>
+          </div>
           ${q.suggested_answer ? `<div style="font-size:12.5px;margin-top:4px;color:var(--muted)">${esc(q.suggested_answer)}</div>` : ''}
         </div>`).join('') || '<div class="coass-list-item">Belum ada pertanyaan penguji tercatat di RS ini.</div>'}
       ` : ''}
@@ -604,7 +617,7 @@
             <input name="label" class="coass-input" placeholder="Nama Hari Libur">
           </div>
           <button type="submit" class="coass-btn coass-btn-sm" style="margin-top:8px">+ Tambah Tanggal Merah</button>
-          ${holidays.length ? `<div style="font-size:11.5px;margin-top:6px">Tersimpan: ${holidays.map(h => `${String(h.holiday_date).slice(0, 10)} (${esc(h.label)})`).join(', ')}</div>` : ''}
+          ${holidays.length ? `<div class="coass-chip-bar" style="margin-top:8px">${holidays.map(h => `<button type="button" class="coass-chip" data-coass-act="jaga-holiday-del" data-date="${esc(String(h.holiday_date).slice(0, 10))}" title="Hapus tanggal merah">${esc(String(h.holiday_date).slice(0, 10))} (${esc(h.label)}) ✕</button>`).join('')}</div>` : ''}
         </form>
         <form class="coass-list-item" data-coass-submit="jaga-generate">
           <b>2. Generate / Re-Schedule Parsial Otomatis</b>
@@ -615,6 +628,7 @@
           <div class="coass-field" style="margin-top:6px"><label>Pos Jaga (pisah koma, contoh: IGD, Bangsal, VK)</label><input name="posts" class="coass-input" value="Jaga Malam" placeholder="IGD, Bangsal, VK"></div>
           <div class="coass-row-actions">
             <button type="submit" class="coass-btn coass-btn-sm">⚡ Generate Jadwal Adil</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-clear">🗑️ Reset Jadwal</button>
           </div>
         </form>
       </div>` : ''}
@@ -645,7 +659,7 @@
           ${sw.status === 'pending' && String(sw.target_user_id) === String(ctx.me?.id || '') ? `<div class="coass-row-actions">
             <button type="button" class="coass-btn coass-btn-sm" data-coass-act="jaga-swap-decide" data-id="${esc(sw.id)}" data-decision="accepted">✓ Terima</button>
             <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="jaga-swap-decide" data-id="${esc(sw.id)}" data-decision="rejected">✕ Tolak</button>
-          </div>` : ''}
+          </div>` : (sw.status === 'pending' && String(sw.requester_id) === String(ctx.me?.id || '') ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-swap-decide" data-id="${esc(sw.id)}" data-decision="cancelled">✕ Batal</button>` : '')}
         </div>`).join('')}
       </div>` : ''}
     </div>`;
@@ -884,6 +898,13 @@
     if (act === 'resep-add') {
       const found = (data.FORNAS_DRUGS || []).find(d => d.id === el.dataset.id);
       if (found) uiState.resepItems.push(found);
+      uiState.resepValidation = null;
+      rerender();
+      return true;
+    }
+    if (act === 'resep-rm') {
+      const idx = Number(el.dataset.idx);
+      if (Number.isInteger(idx) && idx >= 0) uiState.resepItems.splice(idx, 1);
       uiState.resepValidation = null;
       rerender();
       return true;
