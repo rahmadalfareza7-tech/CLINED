@@ -37,23 +37,54 @@
     'gl-ipd-gina-2025': { url: 'https://drive.google.com/file/d/13Rs-8NqEe3TZZEJ6Z-nrsCHHRusaWtpr/view', label: 'PDF GINA 2025' },
     'gl-ipd-gold-2026': { url: 'https://drive.google.com/file/d/18OmmROYj9fKHslfknTNcgLebreLZw5Xi/view', label: 'PDF GOLD COPD' },
     'gl-ipd-kdigo-ckd-2024': { url: 'https://drive.google.com/file/d/1iQI1VxnsS7JikY1Ywy7MXEmx4I-aAv8e/view', label: 'PDF KDIGO 2024 CKD' },
+    'gl-ipd-kdigo-aki-2012': { url: 'https://drive.google.com/file/d/1kasKjj-39BFbix6ui3ft9FalZdLlcsPP/view', label: 'PDF KDIGO AKI' },
+    'gl-ipd-kdigo-dm-ckd-2022': { url: 'https://drive.google.com/file/d/1OJJ73DIpMgY8pFdaso7glXccR3t9Kt1N/view', label: 'PDF KDIGO 2022 DM-CKD' },
+    'gl-ipd-kdigo-bp-ckd-2021': { url: 'https://drive.google.com/file/d/1t26QYaLSBfQSl1ls-rIP5cREiUs84clM/view', label: 'PDF KDIGO BP-CKD' },
+    'gl-ipd-kdigo-gd-2024': { url: 'https://drive.google.com/file/d/1GZQW4eJicntDZ412HbV1x9R2qphoGgZo/view', label: 'PDF KDIGO 2024 Glomerular' },
+    'gl-ipd-kdigo-anemia-2026': { url: 'https://drive.google.com/file/d/1C2ANo_wsJBY7gbrMRoKWsFivHSYu3u3Z/view', label: 'PDF KDIGO 2026 Anemia CKD' },
+    'gl-ipd-nice-htn': { url: 'https://drive.google.com/file/d/1zSiFsOyOo6OPvNmSssjFhhY2i8C_9HvG/view', label: 'PDF NICE NG136 HTN' },
+    'gl-ipd-nice-af-hf': { url: 'https://drive.google.com/file/d/1VpLadP-tTxhG_HvNKrGortGflGqpJUeu/view', label: 'PDF NICE NG196 AFib', url2: 'https://drive.google.com/file/d/1NWfwPfGOfqxtLL4EDznzdB6G0OkhYrXi/view', label2: 'PDF NICE NG106 Heart Failure' },
+    'gl-ipd-nice-asthma-2024': { url: 'https://drive.google.com/file/d/1IpHTzzXZ-MULBxePj1LvdVGQYL19lTvq/view', label: 'PDF NICE NG245 Asthma 2024' },
     'gl-ipd-tb-hiv-2024': { url: 'https://drive.google.com/file/d/1Wns6rOzbjCsLDqSxBP5l7q-Ca5W3flsY/view', label: 'PDF PNPK TB Kemenkes' },
     'gl-bedah-atls-11': { url: 'https://drive.google.com/file/d/1lelF1WuMeraO2sOm2kQj36DSklK_3DW4/view', label: 'PDF PNPK Trauma' },
+    'gl-bedah-nice-trauma': { url: 'https://drive.google.com/file/d/1_9zMWQTYI8l9m1xY1FwxE8XPAtMWp78k/view', label: 'PDF NICE NG39 Trauma' },
+    'gl-bedah-nice-head-injury': { url: 'https://drive.google.com/file/d/1rVz76t0irtWaHparALzO0SOJ_OelLmff/view', label: 'PDF NICE NG232 Head Injury' },
     'gl-bedah-wses-app-2025': { url: 'https://drive.google.com/file/d/1Z9RHDodj8gAg_if4NT7YIygTVWSyCAaU/view', label: 'PDF PNPK Intraabdominal' },
     'gl-bedah-luka-bakar': { url: 'https://drive.google.com/file/d/13cBLaAx8qx9Ga8C-doZbWwk4nlgzZBus/view', label: 'PDF PNPK Luka Bakar' },
     'gl-bedah-nccn-breast': { url: 'https://drive.google.com/file/d/1TTeuvQrs-gTVY2uo9qS04iO0X8Z6RG9Y/view', label: 'PDF PNPK Kanker Payudara 2026' },
+    'gl-anak-kdigo-ns-2025': { url: 'https://drive.google.com/file/d/18rXt2PIf33GC5gdho4Vx-FOZxi6mdPTo/view', label: 'PDF KDIGO 2025 SN Anak' },
+    'gl-anak-nice-sepsis-2025': { url: 'https://drive.google.com/file/d/1mIOQ9S2Rg3JgdJRMH45wHIJk2p0Nh79f/view', label: 'PDF NICE NG254 Sepsis Anak' },
+    'gl-anak-nice-meningitis-2024': { url: 'https://drive.google.com/file/d/1sRqOaf4wrtR9w94wdDTiHx21TXOBqh5M/view', label: 'PDF NICE NG240 Meningitis' },
+    'gl-anak-nice-fever-u5': { url: 'https://drive.google.com/file/d/1cQ-_ADAzaxo1yPTwk9g9ooQlXXqvPk8l/view', label: 'PDF NICE NG143 Fever <5y' },
+    'gl-anak-nice-bronchiolitis': { url: 'https://drive.google.com/file/d/106j096LT0-DkV-bxedwQ60kvL1U50P2W/view', label: 'PDF NICE NG9 Bronchiolitis' },
     'gl-anak-gizi-buruk-who': { url: 'https://drive.google.com/file/d/1Cmoukkwl6mKnoBUjhD9vTaghQ1ZoH1Mf/view', label: 'PDF PNPK Malnutrisi' },
-    'gl-obgyn-pogi-preeklamsia': { url: 'https://drive.google.com/file/d/1cGDTw9gIvicxiQHVVVewTjH1gBqZzAih/view', label: 'PDF PNPK Preeklamsia' },
+    'gl-obgyn-pogi-preeklamsia': { url: 'https://drive.google.com/file/d/1cGDTw9gIvicxiQHVVVewTjH1gBqZzAih/view', label: 'PDF PNPK Preeklamsia', url2: 'https://drive.google.com/file/d/1l12u9hba4TrkleV700TMInaFM7TNyU5G/view', label2: 'PDF NICE NG133 HTN Pregnancy' },
+    'gl-obgyn-nice-intrapartum': { url: 'https://drive.google.com/file/d/1TY6bKu4R_pDZD48vYwSj04nJjoyum0XK/view', label: 'PDF NICE NG235 Intrapartum' },
+    'gl-obgyn-nice-ectopic': { url: 'https://drive.google.com/file/d/1QJRMW7EUcA1XandaFDQzluaNmwxxsbty/view', label: 'PDF NICE NG126 Ectopic/Miscarriage' },
+    'gl-obgyn-kpd-preterm': { url: 'https://drive.google.com/file/d/1MRwMziq1wu01_LWKAQwdrNa2DH2NGig5/view', label: 'PDF NICE NG25 Preterm Labour' },
+    'gl-neuro-aha-stroke-2026': { url: 'https://drive.google.com/file/d/1lLh3PpWon0MqqmT9VjivhllWEYsQnaFM/view', label: 'PDF NICE NG128 Stroke & TIA' },
     'gl-neuro-perdosni-stroke': { url: 'https://drive.google.com/file/d/1-kblWwqPGSHhZUPCjiIczkTzJEPQgkv9/view', label: 'PDF PNPK Stroke 2026' },
+    'gl-neuro-ilae-epilepsi': { url: 'https://drive.google.com/file/d/1-SSBip4pKwLrQape_Xnx_jpVYNqgisPZ/view', label: 'PDF NICE NG217 Epilepsies' },
     'gl-psik-pnpk-skizofrenia-2025': { url: 'https://drive.google.com/file/d/1XzmRhsL2xJlMt0gC40W3nYxw3Lj2QhFn/view', label: 'PDF PNPK Skizofrenia 2025' },
-    'gl-mata-perdami-glaukoma': { url: 'https://drive.google.com/file/d/1jPFsXUsFE62Ejw554sIRchRLEwTMbF2O/view', label: 'PDF PNPK Glaukoma 2023' },
-    'gl-mata-perdami-dr-katarak': { url: 'https://drive.google.com/file/d/1_dggN7mfG0sLTLV6RCyvxvCFEjW68vQG/view', label: 'PDF PNPK Retinopati 2023' },
+    'gl-psik-nice-depression-bipolar': { url: 'https://drive.google.com/file/d/1_SE99K6XykDeyVbzLZ29Qdjn5JtMbqUN/view', label: 'PDF NICE NG222 Depression', url2: 'https://drive.google.com/file/d/1fHootF_3ekx9Yx-H4YLmu_N8GO0uipm8/view', label2: 'PDF NICE CG185 Bipolar' },
+    'gl-psik-nice-self-harm': { url: 'https://drive.google.com/file/d/1VFqCTW6dd6VQzmu7AYssl-osDw0f-2FC/view', label: 'PDF NICE NG225 Self-Harm' },
+    'gl-mata-perdami-glaukoma': { url: 'https://drive.google.com/file/d/1jPFsXUsFE62Ejw554sIRchRLEwTMbF2O/view', label: 'PDF PNPK Glaukoma 2023', url2: 'https://drive.google.com/file/d/1un7Fq2P4qUsUvAoJ0GRX4SYhF2elzbFb/view', label2: 'PDF NICE NG81 Glaucoma' },
+    'gl-mata-perdami-dr-katarak': { url: 'https://drive.google.com/file/d/1_dggN7mfG0sLTLV6RCyvxvCFEjW68vQG/view', label: 'PDF PNPK Retinopati 2023', url2: 'https://drive.google.com/file/d/1jgmUUzSrIx7y37Y4TmXJ0yTy_8e6U1KZ/view', label2: 'PDF NICE NG77 Cataracts' },
     'gl-tht-perhati-sinus-telinga': { url: 'https://drive.google.com/file/d/1Fsyu8zWCyCvn6RA8uxpFsfaF8vjnFiqn/view', label: 'PDF PNPK Tonsilitis' },
+    'gl-tht-epos-2020': { url: 'https://drive.google.com/file/d/1fYzsE2UDr_oJrrfnxFi0mr97uH2mRDzi/view', label: 'PDF EPOS 2020 Full', url2: 'https://drive.google.com/file/d/1Wl3eQMxfIUXo8gnJKU_PvPx81JISd58b/view', label2: 'PDF NICE NG79 Sinusitis' },
+    'gl-tht-nice-oma': { url: 'https://drive.google.com/file/d/1rxZHa7imwxtWHvDWOWKrSb2K1DX6MYo3/view', label: 'PDF NICE NG91 Acute Otitis Media' },
     'gl-kulit-cdc-sti': { url: 'https://drive.google.com/file/d/1y-2LSkOgR8dBN0aYTTvnsRqscV3QLZRb/view', label: 'PDF CDC STI Full' },
     'gl-kulit-kusta-pnpk': { url: 'https://drive.google.com/file/d/1PORzgdHp4PjzFRNtGxwaz7Ip45M5uaEW/view', label: 'PDF PNPK Kusta' },
+    'gl-kulit-nice-acne-eczema': { url: 'https://drive.google.com/file/d/1ecCY8teRwIwn0qqN07T4V5_UBrMvCPnF/view', label: 'PDF NICE NG198 Acne', url2: 'https://drive.google.com/file/d/1iS7AuiIN3_f06xBzfZjCm0PMbPBQk1DL/view', label2: 'PDF NICE CG57 Eczema' },
     'gl-igd-ssc-2021': { url: 'https://drive.google.com/file/d/1L2GV-ASkVEmI8BI2iT54ewoAZQ2x-pg8/view', label: 'PDF PNPK Sepsis' },
+    'gl-igd-nice-sepsis-2025': { url: 'https://drive.google.com/file/d/1V64PI_-y7thsi4Ou0Ur5-eLYe2kuQgNz/view', label: 'PDF NICE NG253 Sepsis 2025' },
+    'gl-igd-nice-ari': { url: 'https://drive.google.com/file/d/1UATFnl2LSBkbnBxeJXxCzjVrV7QBLdgr/view', label: 'PDF NICE NG237 Acute Resp' },
     'gl-for-uu17-pp28-2024': { url: 'https://drive.google.com/file/d/126vj9NsDkxKPFu5mspg6JbJQaqVFsg-J/view', label: 'PDF PP 28/2024', url2: 'https://drive.google.com/file/d/1U_n6HwnKcU3c5EYznuY4iws3xH0_WpTo/view', label2: 'PDF UU 17/2023' },
-    'gl-ikm-kki-skd-2026': { url: 'https://drive.google.com/file/d/1loEnEV53zIneRKTvuXKcrIF-ap6m33oV/view', label: 'PDF SKD KKI 2026' }
+    'gl-for-nice-child-abuse': { url: 'https://drive.google.com/file/d/1l1z54vbqGTsC-f338KNPOWB7Dbsog0Fy/view', label: 'PDF NICE NG76 Child Abuse' },
+    'gl-ikm-kki-skd-2026': { url: 'https://drive.google.com/file/d/1loEnEV53zIneRKTvuXKcrIF-ap6m33oV/view', label: 'PDF SKD KKI 2026' },
+    'gl-ikm-nice-vaccine': { url: 'https://drive.google.com/file/d/1PScGm-VK3GSRmCYBH4GNZmAp7gPYPWRS/view', label: 'PDF NICE NG218 Vaccine Uptake' },
+    'gl-rad-acr-contrast': { url: 'https://drive.google.com/file/d/1nWWqMVk-g9pnzq9K4KB0QzaRdFgY5FGD/view', label: 'PDF ACR Contrast Manual', url2: 'https://drive.google.com/file/d/124rITIhgeHm9LyQgphMAhVbUzJ2NNPDb/view', label2: 'PDF Contrast Reaction Card' },
+    'gl-rad-birads-fleischner': { url: 'https://drive.google.com/file/d/1CbFh8K0_1Z7TNdnA4H2vrQHf6euBEAKU/view', label: 'PDF ACR BI-RADS v2025', url2: 'https://drive.google.com/file/d/1N9cPeV0kCBye0n85xOWWcVrJNAyaGWFF/view', label2: 'PDF BI-RADS Whats New' }
   };
 
   const ITEMS = [
@@ -1078,6 +1109,497 @@
       redFlags: 'Nyeri garis tengah servikal, parestesia/kelemahan ekstremitas pasca-trauma, atau mekanisme jatuh tinggi/kecelakaan kecepatan tinggi → imobilisasi C-spine ketat & CT servikal cito.',
       sourceLabel: 'ACR Appropriateness Criteria',
       sourceUrl: 'https://www.acr.org/Clinical-Resources/ACR-Appropriateness-Criteria'
+    },
+
+    /* ════════════════════════════════════════════════════════════════════
+       TAMBAHAN LENGKAP INTERNASIONAL (KDIGO SUITE 2012–2026, NICE 2023–2025,
+       EPOS 2020, ACR CONTRAST MANUAL) — SELURUH PDF RESMI TERSEDIA DI DRIVE
+       ════════════════════════════════════════════════════════════════════ */
+    {
+      id: 'gl-ipd-kdigo-aki-2012',
+      dept: 'IPD',
+      topic: 'AKI (KDIGO)',
+      scope: 'internasional',
+      year: '2012–2026',
+      org: 'KDIGO',
+      title: 'KDIGO Clinical Practice Guideline for Acute Kidney Injury (AKI)',
+      keyUpdates: [
+        'Definisi AKI: kenaikan SCr ≥0,3 mg/dL dalam 48 jam, ATAU SCr ≥1,5× baseline dalam 7 hari, ATAU output urin <0,5 mL/kg/jam selama ≥6 jam.',
+        'Staging KDIGO AKI: Stage 1 (1,5–1,9× atau +0,3; UO <0,5 × 6–12j), Stage 2 (2,0–2,9×; UO <0,5 × ≥12j), Stage 3 (≥3× atau SCr ≥4,0 atau mulai RRT; UO <0,3 × ≥24j atau anuria ≥12j).',
+        'Bundle tatalaksana: hentikan obat nefrotoksik (NSAID, aminoglikosida, kontras bila memungkinkan), evaluasi volume cairan dengan kristaloid isotonik, jaga tekanan perfusi ginjal (MAP ≥65), & hindari furosemid rutin kecuali ada overload cairan.',
+        'Bedakan etiologi prerenal (FENa <1%), renal intrinsik (ATN, AIN, GN — cek sedimen urin!), dan postrenal (USG ginjal & saluran kemih untuk menyingkirkan obstruksi).'
+      ],
+      redFlags: 'Hiperkalemia berat (>6,5 atau perubahan EKG), edema paru refrakter diuretik, asidosis metabolik berat (pH <7,1), atau ensefalopati/perikarditis uremikum → hemodialisis cito!',
+      sourceLabel: 'KDIGO AKI Official',
+      sourceUrl: 'https://kdigo.org/guidelines/acute-kidney-injury/'
+    },
+    {
+      id: 'gl-ipd-kdigo-dm-ckd-2022',
+      dept: 'IPD',
+      topic: 'DM pada PGK (KDIGO)',
+      scope: 'internasional',
+      year: '2022–2024',
+      org: 'KDIGO',
+      title: 'KDIGO Clinical Practice Guideline for Diabetes Management in Chronic Kidney Disease',
+      keyUpdates: [
+        'Terapi lini pertama pasien DM tipe 2 + PGK: Metformin (bila eGFR ≥30 mL/mnt/1,73m²) + SGLT2 inhibitor (inisiasi aman hingga eGFR ≥20 dan teruskan sampai dialisis).',
+        'Tambahkan GLP-1 RA bila target glikemik belum tercapai atau tidak toleran Metformin/SGLT2i.',
+        'Tambahkan Finerenone (ns-MRA) pada DM tipe 2 + PGK dengan albuminuria persisten (ACR ≥30 mg/g) & kalium normal meski sudah mendapat RASi dosis maksimal.',
+        'Target diet protein ~0,8 g/kgBB/hari (non-dialisis) & natrium <2 g/hari (<5 g garam).'
+      ],
+      redFlags: 'Penurunan eGFR >30% segera setelah mulai RASi/SGLT2i atau hiperkalemia persisten >5,5 mEq/L → cek ulang kreatinin/kalium & evaluasi stenosis arteri renalis/dehidrasi.',
+      sourceLabel: 'KDIGO Diabetes in CKD',
+      sourceUrl: 'https://kdigo.org/guidelines/diabetes-ckd/'
+    },
+    {
+      id: 'gl-ipd-kdigo-bp-ckd-2021',
+      dept: 'IPD',
+      topic: 'Hipertensi pada PGK (KDIGO)',
+      scope: 'internasional',
+      year: '2021–2024',
+      org: 'KDIGO',
+      title: 'KDIGO Clinical Practice Guideline for the Management of Blood Pressure in CKD',
+      keyUpdates: [
+        'Pengukuran TD WAJIB menggunakan teknik terstandarisasi (duduk tenang 5 menit, manset sesuai lengan setinggi jantung, tanpa kafein/rokok 30 menit sebelumnya).',
+        'Target tekanan darah sistolik (SBP) pada dewasa PGK non-dialisis: <120 mmHg bila diukur dengan metode terstandarisasi dan dapat ditoleransi tanpa hipotensi ortostatik.',
+        'ACEi atau ARB merupakan pilihan pertama pada PGK dengan albuminuria berat (A3, ≥300 mg/g) maupun sedang (A2) disertai diabetes/hipertensi.',
+        'DILARANG mengombinasikan ACEi + ARB secara bersamaan (meningkatkan risiko AKI & hiperkalemia tanpa manfaat tambahan).'
+      ],
+      redFlags: 'Hipotensi simtomatik/sinkop, hiperkalemia berat, atau kenaikan kreatinin >30% dalam 2–4 minggu pasca inisiasi ACEi/ARB → turunkan/tunda sementara & evaluasi status volume.',
+      sourceLabel: 'KDIGO BP in CKD',
+      sourceUrl: 'https://kdigo.org/guidelines/blood-pressure-in-ckd/'
+    },
+    {
+      id: 'gl-ipd-kdigo-gd-2024',
+      dept: 'IPD',
+      topic: 'Glomerulonefritis & Nefritis Lupus (KDIGO)',
+      scope: 'internasional',
+      year: '2024',
+      org: 'KDIGO',
+      title: 'KDIGO Glomerular Diseases Guideline (2024 Updates: Lupus Nephritis, ANCA, IgA)',
+      keyUpdates: [
+        'Evaluasi sindrom nefritik (hematuria dismorfik/cast eritrosit, hipertensi, oliguria) vs sindrom nefrotik (proteinuria ≥3,5 g/24j, hipoalbuminemia <3 g/dL, edema anasarka, hiperlipidemia).',
+        'Biopsi ginjal adalah baku emas diagnosis & penentuan kelas histopatologi pada dewasa dengan glomerulonefritis/sindrom nefrotik tanpa sebab jelas atau curiga Nefritis Lupus.',
+        'Update 2024 Nefritis Lupus Kelas III/IV: terapi suportif (HCQ + RASi) + glukokortikoid dosis lebih rendah tapering cepat + MPA/Siklofosfamid ± Belimumab atau Voclosporin.',
+        'Profilaksis tromboemboli dipertimbangkan pada sindrom nefrotik berat (terutama Nefropati Membranosa dengan albumin serum <2,0–2,5 g/dL).'
+      ],
+      redFlags: 'Penurunan cepat fungsi ginjal dalam hitungan hari–minggu (RPGN / Crescentic GN) atau hemoptisis + hematuria (sindrom pulmo-renal) → metilprednisolon pulse IV & konsul nefrologi cito!',
+      sourceLabel: 'KDIGO Glomerular Diseases',
+      sourceUrl: 'https://kdigo.org/guidelines/gd/'
+    },
+    {
+      id: 'gl-ipd-kdigo-anemia-2026',
+      dept: 'IPD',
+      topic: 'Anemia pada PGK (KDIGO 2026)',
+      scope: 'internasional',
+      year: '2026',
+      org: 'KDIGO',
+      title: 'KDIGO 2026 Clinical Practice Guideline for Anemia in Chronic Kidney Disease',
+      keyUpdates: [
+        'Edisi pembaruan 2026: wajib evaluasi & koreksi defisiensi besi terlebih dahulu (cek Ferritin & TSAT) serta singkirkan perdarahan/defisiensi B12-folat sebelum memulai terapi ESA.',
+        'Terapi besi IV atau oral dipandu status besi dan stadium PGK (terutama IV pada pasien hemodialisis untuk menjaga cadangan besi adekuat).',
+        'Inisiasi ESA (Epoetin/Darbepoetin) atau pertimbangan HIF-PHI sesuai indikasi klinis bila Hb turun <10 g/dL setelah status besi optimal; hindari target Hb >11,5–13 g/dL (risiko stroke & trombosis!).',
+        'Minimalkan transfusi PRC rutin pada kandidat transplantasi ginjal untuk mencegah aloimunisasi HLA.'
+      ],
+      redFlags: 'Anemia berat simtomatik (Hb <7 g/dL dengan angina/gagal jantung/perdarahan aktif) atau penurunan Hb mendadak → evaluasi perdarahan akut/hemolisis & transfusi PRC terukur.',
+      sourceLabel: 'KDIGO 2026 Anemia in CKD',
+      sourceUrl: 'https://kdigo.org/guidelines/anemia-in-ckd/'
+    },
+    {
+      id: 'gl-ipd-nice-htn',
+      dept: 'IPD',
+      topic: 'Hipertensi (NICE UK)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG136)',
+      title: 'NICE NG136: Hypertension in Adults — Diagnosis and Management',
+      keyUpdates: [
+        'Konfirmasi diagnosis hipertensi menggunakan ABPM (rata-rata siang ≥135/85 mmHg) atau HBPM bila TD klinik ≥140/90 mmHg untuk menyingkirkan white-coat hypertension.',
+        'Step 1: usia <55 thn / DM → ACEi atau ARB; usia ≥55 thn atau ras Afrika-Karibia → CCB (Amlodipin); Step 2: ACEi/ARB + CCB atau Thiazide-like diuretic (Indapamid); Step 3: A + C + D.',
+        'Step 4 (Hipertensi Resisten): konfirmasi kepatuhan & cek kalium — bila K+ ≤4,5 mmol/L tambahkan Spironolakton dosis rendah (25 mg).',
+        'Lakukan skrining kerusakan organ target (EKG 12 sadapan, funduskopi, ACR urin, eGFR, elektrolit, HbA1c, profil lipid).'
+      ],
+      redFlags: 'TD ≥180/120 mmHg dengan perdarahan retina/papiledema (hipertensi akselerasi/maligna) atau gejala nyeri dada/sesak/defisit neurologis → rujuk IGD hari yang sama!',
+      sourceLabel: 'NICE UK NG136 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng136'
+    },
+    {
+      id: 'gl-ipd-nice-af-hf',
+      dept: 'IPD',
+      topic: 'AFib & Gagal Jantung (NICE UK)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG196 & NG106)',
+      title: 'NICE NG196 (Atrial Fibrillation) & NG106 (Chronic Heart Failure in Adults)',
+      keyUpdates: [
+        'NG196 AFib: gunakan DOAC (Apixaban, Rivaroxaban, Edoxaban, Dabigatran) sebagai antikoagulan lini pertama untuk pencegahan stroke; JANGAN pakai Aspirin monoterapi untuk pencegahan stroke pada AFib!',
+        'Rate control lini pertama AFib: Beta-blocker standar atau CCB nondihidropiridin (Diltiazem/Verapamil — hindari CCB nondihidropiridin pada HFrEF!).',
+        'NG106 Chronic Heart Failure: periksa NT-proBNP pada kecurigaan gagal jantung (NT-proBNP >2000 ng/L → rujuk ekokardiografi dalam 2 minggu; 400–2000 → dalam 6 minggu).',
+        'Optimalisasi terapi HFrEF (ACEi/ARB/ARNI + Beta-blocker + MRA + SGLT2i) + rehabilitasi jantung terstruktur.'
+      ],
+      redFlags: 'NT-proBNP sangat tinggi disertai edema paru akut, hipotensi (SBP <90 mmHg), atau AFib cepat tidak stabil → tatalaksana kegawatdaruratan kardiovaskular segera.',
+      sourceLabel: 'NICE UK NG196 / NG106',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng196'
+    },
+    {
+      id: 'gl-ipd-nice-asthma-2024',
+      dept: 'IPD',
+      topic: 'Asma (BTS/NICE/SIGN 2024)',
+      scope: 'internasional',
+      year: '2024',
+      org: 'BTS / NICE / SIGN (NG245)',
+      title: 'BTS/NICE/SIGN NG245 (2024): Asthma — Diagnosis, Monitoring and Chronic Management',
+      keyUpdates: [
+        'Pedoman gabungan terbaru UK (akhir 2024): diagnosis objektif memakai pemeriksaan eosinofil darah / FeNO (≥50 ppb dewasa) atau spirometri dengan reversibilitas bronkodilator.',
+        'Sejalan dengan GINA: melarang peresepan SABA tunggal tanpa ICS pada semua pasien asma baru (≥12 tahun).',
+        'Lini pertama langsung menggunakan kombinasi ICS-Formoterol dosis rendah sebagai Anti-Inflammatory Reliever (AIR) lalu naik ke MART bila gejala belum terkontrol.',
+        'Setiap pasien wajib memiliki rencana aksi asma tertulis (Personalized Asthma Action Plan).'
+      ],
+      redFlags: 'Pemakaian pelega meningkat cepat, terbangun malam karena sesak, atau PEF <50% nilai terbaik → eksaserbasi berat yang memerlukan steroid sistemik & penilaian IGD.',
+      sourceLabel: 'NICE UK NG245 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng245'
+    },
+    {
+      id: 'gl-bedah-nice-trauma',
+      dept: 'Bedah',
+      topic: 'Trauma Mayor (NICE UK)',
+      scope: 'internasional',
+      year: '2024',
+      org: 'NICE UK (NG39)',
+      title: 'NICE NG39: Major Trauma — Assessment and Initial Management',
+      keyUpdates: [
+        'Pengendalian perdarahan masif: tekan langsung + balut tekan; pasang tourniquet pada perdarahan ekstremitas mengancam nyawa; pasang pelvic binder segera bila curiga fraktur pelvis berdarah.',
+        'Berikan Asam Traneksamat (TXA) 1 g IV bolus dalam ≤3 jam sejak trauma (diikuti 1 g infus 8 jam) pada semua pasien trauma mayor dengan perdarahan aktif/dicurigai.',
+        'Resusitasi cairan hemodinamik: utamakan rasio darah seimbang (PRC:FFP 1:1) daripada kristaloid masif yang memicu koagulopati dilusional & hipotermia.',
+        'Whole-body CT (CT Pan-scan) menjadi standar pada trauma tumpul multipel dewasa bila hemodinamik memungkinkan.'
+      ],
+      redFlags: 'Trias mematikan trauma (hipotermia, asidosis, koagulopati), syok refrakter, atau tension pneumothorax → aktivasi Tim Trauma & protokol transfusi masif!',
+      sourceLabel: 'NICE UK NG39 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng39'
+    },
+    {
+      id: 'gl-bedah-nice-head-injury',
+      dept: 'Bedah',
+      topic: 'Cedera Kepala (NICE NG232)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG232)',
+      title: 'NICE NG232: Head Injury — Assessment and Early Management',
+      keyUpdates: [
+        'Indikasi CT Kepala cito dalam ≤1 JAM (dewasa): GCS <13 saat datang, GCS <15 pada 2 jam pasca cedera, curiga fraktur tengkorak terbuka/depresi, tanda fraktur basis kranii (raccoon eyes, Battle sign, hemotimpanum, otorea/rinorea CSF), kejang pasca trauma, defisit neurologis fokal, atau muntah >1×.',
+        'Pasien pengguna antikoagulan (Warfarin/DOAC) dengan cedera kepala disertai kehilangan kesadaran/amnesia → wajib CT kepala dalam ≤8 jam (atau ≤1 jam bila ada faktor risiko lain) & evaluasi reversal antikoagulan.',
+        'Proteksi C-spine menggunakan Canadian C-Spine Rules; intubasi segera bila GCS ≤8 atau jalan napas terancam.',
+        'Pemulangan pasien cedera kepala ringan wajib disertai lembar tertulis tanda bahaya (head injury advice card) & pengawas 24 jam.'
+      ],
+      redFlags: 'Lucid interval diikuti penurunan kesadaran cepat (curiga EDH), pupil anisokor dilatasi, atau bradikardia + hipertensi (Trias Cushing) → dekompresi bedah saraf emergensi!',
+      sourceLabel: 'NICE UK NG232 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng232'
+    },
+    {
+      id: 'gl-anak-kdigo-ns-2025',
+      dept: 'Anak',
+      topic: 'Sindrom Nefrotik Anak (KDIGO 2025)',
+      scope: 'internasional',
+      year: '2025',
+      org: 'KDIGO',
+      title: 'KDIGO 2025 Clinical Practice Guideline for Nephrotic Syndrome in Children',
+      keyUpdates: [
+        'Edisi terbaru 2025: diagnosis SN anak = edema + proteinuria masif (uPCR ≥200 mg/mmol atau dipstik ≥3+) + hipoalbuminemia (<3,0 g/dL).',
+        'Terapi inisial episode pertama (usia 1–12 thn tanpa tanda atipikal): Prednison/Prednisolon 60 mg/m²/hari (atau 2 mg/kg/hari, maks 60 mg) selama 4–6 minggu, lalu 40 mg/m² selang sehari selama 4–6 minggu (total 8–12 minggu).',
+        'Klasifikasi respons: SSNS (remisi dalam 4 minggu steroid) vs SRNS (tidak remisi setelah 4–6 minggu → wajib biopsi ginjal & tes genetik serta pertimbangan CNI seperti Takrolimus/Siklosporin).',
+        'Edema berat/hipovolemia: restriksi garam + hati-hati diuretik; pertimbangkan Albumin 20% IV + Furosemid bila ada tanda hipovolemia intravaskular/anasarka berat.'
+      ],
+      redFlags: 'Nyeri perut hebat + demam (Peritonitis Bakterial Spontan — biasanya S. pneumoniae), sesak/nyeri tungkai (tromboemboli), atau oliguria/AKI → rawat inap & antibiotik IV segera!',
+      sourceLabel: 'KDIGO 2025 Pediatric NS',
+      sourceUrl: 'https://kdigo.org/guidelines/gd/'
+    },
+    {
+      id: 'gl-anak-nice-sepsis-2025',
+      dept: 'Anak',
+      topic: 'Sepsis Anak (NICE NG254 2025)',
+      scope: 'internasional',
+      year: '2025',
+      org: 'NICE UK (NG254)',
+      title: 'NICE NG254 (2025): Suspected Sepsis in People Aged Under 16',
+      keyUpdates: [
+        'Pembaruan 2025 menggantikan bagian pediatrik NG51: stratifikasi risiko tinggi (High Risk) berbasis usia (neonatus, <5 thn, 5–11 thn, 12–15 thn) menilai kesadaran, napas (grunting/retraksi/apnea), nadi, perfusi (mottling/sianosis/ruam non-blanching), & suhu (<36°C atau ≥38°C pada bayi <3 bln).',
+        'Kriteria High Risk → tinjauan dokter senior segera, kultur darah & laktat, antibiotik IV spektrum luas dalam ≤1 JAM, dan bolus cairan 10–20 mL/kg bila hipoperfusi/laktat >2 mmol/L.',
+        'Setiap bayi usia <3 bulan dengan demam ≥38°C otomatis masuk kategori risiko tinggi infeksi bakteri serius.',
+        'Evaluasi ulang klinis ketat pasca tiap bolus cairan (pantau ronki, hepatomegali, & kerja napas).'
+      ],
+      redFlags: 'Ruam petekie/purpura tidak memudar saat ditekan (non-blanching), bayi <3 bulan demam ≥38°C, grunting/apnea, atau letargi sulit dibangunkan → antibiotik IV ≤1 jam!',
+      sourceLabel: 'NICE UK NG254 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng254'
+    },
+    {
+      id: 'gl-anak-nice-meningitis-2024',
+      dept: 'Anak',
+      topic: 'Meningitis Bakterial (NICE NG240)',
+      scope: 'internasional',
+      year: '2024',
+      org: 'NICE UK (NG240)',
+      title: 'NICE NG240 (2024): Bacterial Meningitis and Meningococcal Disease',
+      keyUpdates: [
+        'Jangan menunggu hasil pungsi lumbal (LP) atau CT kepala bila curiga kuat meningitis bakterial/meningokokemia → berikan antibiotik IV empiris (Ceftriaxone IV, tambahkan Ampisilin pada bayi <3 bln untuk Listeria) dalam ≤1 JAM.',
+        'Berikan Deksametason IV bersamaan atau segera sebelum/sesudah dosis antibiotik pertama pada anak >3 bulan dengan kecurigaan meningitis bakterial (terutama S. pneumoniae/H. influenzae) untuk menurunkan sekuele tuli.',
+        'Kontraindikasi LP sebelum stabilisasi/CT: syok, koagulopati/purpura luas, GCS ≤8 atau turun cepat, tanda peningkatan TIK/papiledema, kejang berulang, atau defisit neurologis fokal.',
+        'Wajib evaluasi fungsi pendengaran (audiometri) pasca sembuh dari meningitis bakterial.'
+      ],
+      redFlags: 'Ruam purpura menyebar cepat, kaku kuduk + penurunan kesadaran, ubun-ubun membonjol pada bayi, atau tanda syok → Ceftriaxone IV & resusitasi segera!',
+      sourceLabel: 'NICE UK NG240 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng240'
+    },
+    {
+      id: 'gl-anak-nice-fever-u5',
+      dept: 'Anak',
+      topic: 'Demam Balita (Traffic Light)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG143)',
+      title: 'NICE NG143: Fever in Under 5s — Assessment and Initial Management',
+      keyUpdates: [
+        'Sistem Lampu Lalu Lintas (Traffic Light: Hijau/Kuning/Merah) menilai 5 domain: Warna kulit, Aktivitas, Respirasi, Hidrasi, & Tanda Lain (demam ≥5 hari → pikirkan Kawasaki!).',
+        'Lampu Merah (rujuk/rawat darurat): pucat/mottled/biru, tidak responsif/menangis lemah nada tinggi, grunting, RR >60, turgor sangat lambat, usia <3 bulan suhu ≥38°C, kaku kuduk, atau ruam non-blanching.',
+        'Antipiretik (Parasetamol atau Ibuprofen — jangan berikan bersamaan sekaligus) digunakan hanya bila anak tampak tidak nyaman/distres, bukan semata menurunkan angka termometer atau mencegah kejang demam.',
+        'JANGAN melakukan tepid sponging dingin atau membungkus berlapis berlebihan pada anak demam.'
+      ],
+      redFlags: 'Demam ≥5 hari + mata merah bilateral + bibir pecah-pecah/lidah stroberi + ruam + limfadenopati servikal → curiga Penyakit Kawasaki (risiko aneurisma koroner)!',
+      sourceLabel: 'NICE UK NG143 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng143'
+    },
+    {
+      id: 'gl-anak-nice-bronchiolitis',
+      dept: 'Anak',
+      topic: 'Bronkiolitis Anak (NICE NG9)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG9)',
+      title: 'NICE NG9: Bronchiolitis in Children — Diagnosis and Management',
+      keyUpdates: [
+        'Diagnosis klinis pada bayi (<2 thn, puncak 3–6 bln): gejala ISPA 1–3 hari diikuti batuk persisten, takipnea/retraksi dada, dan ronki halus/mengi saat auskultasi (tersering RSV).',
+        'Terapi UTAMA bersifat suportif: oksigen bila SpO2 persisten <92% (atau <90% pada usia ≥6 minggu sesuai evaluasi klinis), suction hidung lembut sebelum menyusu, dan nutrisi/cairan (NGT/IV bila asupan <50–75%).',
+        'JANGAN berikan rutin: antibiotik, Salbutamol/bronkodilator, kortikosteroid sistemik/inhalasi, Montelukast, atau foto toraks rutin (kecuali pertimbangan ICU/diagnosis banding).',
+        'Indikasi rawat inap: apnea, SpO2 <92%, distres napas berat (grunting/retraksi hebat/RR >70), atau asupan cairan <50% normal.'
+      ],
+      redFlags: 'Episode apnea (terutama bayi <6 minggu/prematur), kelelahan otot napas, sianosis sentral, atau desaturasi berat → pasang HFNC/CPAP & konsul PICU!',
+      sourceLabel: 'NICE UK NG9 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng9'
+    },
+    {
+      id: 'gl-obgyn-nice-intrapartum',
+      dept: 'Obgyn',
+      topic: 'Persalinan & CTG (NICE NG235)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG235)',
+      title: 'NICE NG235: Intrapartum Care — Clinical Management & Fetal Monitoring',
+      keyUpdates: [
+        'Kala I fase aktif: pemantauan DJJ intermiten tiap 15 menit pada risiko rendah; CTG kontinyu hanya bila ada faktor risiko maternal/janin, induksi oksitosin, mekonium signifikan, atau kelainan DJJ.',
+        'Kala III aktif: Oksitosin 10 IU IM segera saat bahu anterior/bayi lahir + penjepitan tali pusat tertunda (delayed cord clamping ≥1 menit bila bayi bugar) + peregangan tali pusat terkendali.',
+        'Tatalaksana distosia bahu (HELPERR): panggil bantuan, posisi McRoberts + tekanan suprapubik (JANGAN tekan fundus!).',
+        'Deteksi dini & perbaikan robekan perineum derajat III–IV (OASIS) di kamar operasi oleh dokter kompeten.'
+      ],
+      redFlags: 'CTG patologis persisten (bradikardia <100 bpm >3 menit / deselerasi lambat berulang), prolaps tali pusat, atau perdarahan antepartum aktif → seksio sesarea kategori 1 cito!',
+      sourceLabel: 'NICE UK NG235 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng235'
+    },
+    {
+      id: 'gl-obgyn-nice-ectopic',
+      dept: 'Obgyn',
+      topic: 'KET & Abortus (NICE NG126)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG126)',
+      title: 'NICE NG126: Ectopic Pregnancy and Miscarriage — Diagnosis and Initial Management',
+      keyUpdates: [
+        'Setiap wanita usia reproduksi dengan nyeri perut bawah ± perdarahan pervaginam/amenore WAJIB tes kehamilan urin (β-hCG) untuk menyingkirkan Kehamilan Ektopik Terganggu (KET)!',
+        'USG transvaginal (TVS) adalah modalitas pilihan: bila tidak tampak kantong gestasi intrauterin (PUL), pantau tren β-hCG serum 48 jam (kehamilan intrauterin viable umumnya naik >63%).',
+        'KET belum ruptur & stabil (massa <35 mm, tanpa detak jantung janin, β-hCG <1500–5000 IU/L): dapat dipertimbangkan Metotreksat sistemik; bila nyeri hebat/ruptur/massa besar/DJJ+ → pembedahan laparoskopi/laparotomi cito.',
+        'Abortus inkomplit/missed miscarriage: pilihan tatalaksana ekspektatif, medikamentosa (Misoprostol), atau aspirasi vakum manual (AVM/kuretase) + Anti-D pada ibu Rh-negatif sesuai indikasi.'
+      ],
+      redFlags: 'Nyeri perut mendadak hebat, nyeri bahu (tanda iritasi diafragma/hemoperitoneum), pingsan/pucat, takikardia & hipotensi → KET Ruptur → resusitasi 2 jalur IV + laparotomi emergensi!',
+      sourceLabel: 'NICE UK NG126 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng126'
+    },
+    {
+      id: 'gl-psik-nice-depression-bipolar',
+      dept: 'Psikiatri',
+      topic: 'Depresi & Bipolar (NICE UK)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG222 & CG185)',
+      title: 'NICE NG222 (Depression in Adults) & CG185 (Bipolar Disorder)',
+      keyUpdates: [
+        'NG222 Depresi: bedakan depresi ringan (less severe — prioritaskan psikoterapi CBT/aktivasi perilaku, jangan rutin antidepresan sebagai lini pertama) vs sedang-berat (more severe — kombinasi CBT + SSRI seperti Sertralin/Fluoksetin/Escitalopram).',
+        'Evaluasi ulang 1–2 minggu setelah memulai antidepresan (terutama usia <25–30 thn) untuk memantau risiko agitasi atau peningkatan ide bunuh diri awal.',
+        'CG185 Bipolar: episode mania akut → antipsikotik (Haloperidol, Olanzapin, Quetiapin, atau Risperidon) dan HENTIKAN antidepresan segera (berisiko memicu mania/rapid cycling!).',
+        'Terapi rumatan jangka panjang Bipolar: Lithium adalah lini pertama (wajib pantau kadar serum Lithium, fungsi ginjal eGFR, & tiroid TSH berkala) atau Valproat (HINDARI Valproat pada wanita usia subur karena teratogenik!).'
+      ],
+      redFlags: 'Episode depresi berat dengan gejala psikotik/katatonia, mania dengan perilaku membahayakan, atau toksisitas Lithium (tremor kasar, ataksia, muntah, bingung) → rawat inap & cek kadar Lithium segera!',
+      sourceLabel: 'NICE UK NG222 / CG185',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng222'
+    },
+    {
+      id: 'gl-psik-nice-self-harm',
+      dept: 'Psikiatri',
+      topic: 'Self-Harm & Bunuh Diri (NICE NG225)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG225)',
+      title: 'NICE NG225: Self-Harm — Assessment, Management and Preventing Recurrence',
+      keyUpdates: [
+        'Setiap pasien yang datang dengan self-harm (sayatan, keracunan obat, percobaan bunuh diri) berhak mendapat tatalaksana medis fisik sekaligus asesmen psikososial penuh yang empatik & tidak menghakimi.',
+        'TIDAK menggunakan alat skor risiko tunggal (risk stratification tools) untuk memprediksi bunuh diri atau menentukan kelayakan pulang — gunakan formulasi klinis menyeluruh + safety plan kolaboratif!',
+        'Pastikan keselamatan lingkungan di IGD/bangsal dan susun Safety Plan tertulis (pemicu, strategi koping, kontak dukungan, & nomor krisis) sebelum pemulangan.',
+        'Tindak lanjut rawat jalan wajib dijadwalkan cepat dalam ≤48 jam pasca pemulangan pada pasien berisiko.'
+      ],
+      redFlags: 'Intoksikasi parasetamol/pestisida/obat psikoaktif (cek kadar & antidot segera!), niat bunuh diri persisten, atau tidak ada pengawas aman di rumah → jangan pulangkan; konsul Sp.KJ cito!',
+      sourceLabel: 'NICE UK NG225 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng225'
+    },
+    {
+      id: 'gl-tht-epos-2020',
+      dept: 'THT-KL',
+      topic: 'Rinosinusitis (EPOS 2020 & NICE)',
+      scope: 'internasional',
+      year: '2020–2024',
+      org: 'EPOS 2020 & NICE NG79',
+      title: 'EPOS 2020 European Position Paper on Rhinosinusitis and Nasal Polyps & NICE NG79',
+      keyUpdates: [
+        'Klasifikasi EPOS 2020: Acute Viral Rhinosinusitis (<10 hari), Acute Post-viral (>10 hari atau memburuk setelah hari ke-5), dan Acute Bacterial Rhinosinusitis (ABRS — hanya <2% kasus! Minimal 3 dari: sekret berubah warna, nyeri lokal hebat, demam >38°C, CRP/LED tinggi, double sickening).',
+        'Rinosinusitis viral & post-viral ringan: terapi simtomatik (irigasi salin hidung, analgetik, steroid intranasal) — HINDARI antibiotik yang tidak perlu!',
+        'Rinosinusitis Kronik (≥12 minggu): dibagi tipe primer (Tipe 2 vs Non-Tipe 2) dan sekunder; terapi pilar utama adalah irigasi salin + kortikosteroid intranasal jangka panjang; pertimbangkan bedah sinus endoskopi (FESS) bila refrakter.',
+        'NICE NG79: bila gejala >10 hari pertimbangkan steroid intranasal dosis tinggi dulu; antibiotik lini pertama bila bakterial berat adalah Fenoksimetilpenisilin / Amoksisilin / Amoksiklav.'
+      ],
+      redFlags: 'Edema/eritema periorbita, proptosis, diplopia/visus turun, nyeri kepala frontal berat, atau tanda meningeal (komplikasi orbita/intrakranial) → CT sinus & rujuk THT-KL cito!',
+      sourceLabel: 'EPOS 2020 Rhinology Official',
+      sourceUrl: 'https://www.rhinologyjournal.com'
+    },
+    {
+      id: 'gl-tht-nice-oma',
+      dept: 'THT-KL',
+      topic: 'Otitis Media Akut (NICE NG91)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG91)',
+      title: 'NICE NG91: Otitis Media (Acute) — Antimicrobial Prescribing',
+      keyUpdates: [
+        'Mayoritas OMA membaik spontan dalam 3 hari: berikan analgetik rutin (Parasetamol atau Ibuprofen) pada semua pasien.',
+        'Indikasi antibiotik SEGERA: anak usia <2 tahun dengan OMA bilateral, anak/dewasa dengan otorea (perforasi membran timpani), gejala sistemik berat, atau risiko tinggi komplikasi (imunokompromais/kelainan kraniofasial).',
+        'Antibiotik lini pertama: Amoksisilin 5–7 hari (alternatif alergi penisilin: Klaritromisin atau Eritromisin).',
+        'Pada anak ≥2 tahun tanpa otorea & gejala ringan: strategi tunda resep (back-up prescription) 3 hari sangat direkomendasikan untuk mencegah resistensi antibiotik.'
+      ],
+      redFlags: 'Nyeri tekan/bengkak belakang telinga dengan daun telinga terdorong ke depan (Mastoiditis akut), paresis wajah, atau kaku kuduk → rujuk THT-KL/IGD segera!',
+      sourceLabel: 'NICE UK NG91 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng91'
+    },
+    {
+      id: 'gl-kulit-nice-acne-eczema',
+      dept: 'Kulit & Kelamin',
+      topic: 'Akne & Dermatitis Atopik (NICE)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG198 & CG57)',
+      title: 'NICE NG198 (Acne Vulgaris) & CG57 (Atopic Eczema in Under 12s)',
+      keyUpdates: [
+        'NG198 Akne Vulgaris: lini pertama kombinasi tetap topikal (Adapalen + Benzoil Peroksida, Tretinoin + Klindamisin, atau BPO + Klindamisin) selama 12 minggu — JANGAN pakai antibiotik topikal/oral monoterapi atau kombinasi antibiotik topikal + oral sekaligus!',
+        'Akne sedang-berat: tambahkan antibiotik oral (Doksisiklin/Limesiklin maks 12 minggu, selalu didampingi BPO topikal); rujuk Sp.D.V.E bila akne nodulokistik/konglobata/risiko skar untuk evaluasi Isotretinoin.',
+        'CG57 Dermatitis Atopik Anak: pilar utama adalah emolien melimpah setiap hari (bahkan saat kulit tampak bersih) + steroid topikal sesuai derajat keparahan & lokasi (Hidrokortison 1% untuk wajah/ringan, potensi sedang-kuat singkat untuk badan saat flare).',
+        'Jangan gunakan antihistamin sedatif secara rutin untuk gatal dermatitis atopik kecuali gangguan tidur berat sementara.'
+      ],
+      redFlags: 'Vesikel berkelompok nyeri menyebar cepat disertai demam pada pasien eksim (Eczema Herpeticum — HSV) → terapi Asiklovir sistemik segera!',
+      sourceLabel: 'NICE UK NG198 / CG57',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng198'
+    },
+    {
+      id: 'gl-igd-nice-sepsis-2025',
+      dept: 'IGD & Anestesi',
+      topic: 'Sepsis Dewasa (NICE NG253 2025)',
+      scope: 'internasional',
+      year: '2025',
+      org: 'NICE UK (NG253)',
+      title: 'NICE NG253 (2025): Suspected Sepsis in People Aged 16 or Over (NEWS2 Risk Framework)',
+      keyUpdates: [
+        'Pembaruan 2025 menggunakan skor NEWS2 (National Early Warning Score 2) untuk memetakan risiko sepsis dewasa: NEWS2 ≥7 (High Risk — antibiotik IV dalam ≤1 JAM!), NEWS2 5–6 (Moderate Risk — evaluasi senior & antibiotik dalam ≤3 jam), NEWS2 1–4 (Low Risk).',
+        'Sepsis Six / Bundle 1 jam pada risiko tinggi: oksigen target SpO2 94–98% (88–92% pada risiko gagal napas hiperkapnia), kultur darah, antibiotik IV spektrum luas, cek laktat & DPL/elektrolit, bolus kristaloid seimbang bila hipotensi/laktat >2, & pantau output urin.',
+        'Wajib tanyakan sumber infeksi & status imunokompromais (mis. kemoterapi → curiga Neutropenic Sepsis yang selalu masuk risiko tinggi!).',
+        'Dokumentasikan waktu pemberian antibiotik & rencana eskalasi ICU sejak awal.'
+      ],
+      redFlags: 'NEWS2 ≥7, laktat >4 mmol/L, SBP <90 mmHg tidak respons cairan, mottling kulit, atau neutropenia febril → antibiotik IV ≤1 jam & konsul ICU!',
+      sourceLabel: 'NICE UK NG253 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng253'
+    },
+    {
+      id: 'gl-igd-nice-ari',
+      dept: 'IGD & Anestesi',
+      topic: 'Infeksi Napas Akut (NICE NG237)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG237)',
+      title: 'NICE NG237: Suspected Acute Respiratory Infection in Over 16s',
+      keyUpdates: [
+        'Triase cepat infeksi saluran napas akut di IGD/layanan primer menggunakan tanda vital lengkap (SpO2, RR, HR, TD, suhu, status mental) + skor CRB-65 / CURB-65 untuk pneumonia.',
+        'Bedakan ISPA viral/bronkitis akut (tidak butuh antibiotik) vs Pneumonia Komunitas (CAP — butuh antibiotik segera dalam ≤4 jam setelah diagnosis).',
+        'Pertimbangkan pemeriksaan CRP cepat (point-of-care) bila diagnosis pneumonia meragukan: CRP <20 mg/L umumnya tidak butuh antibiotik, CRP >100 mg/L indikasi antibiotik.',
+        'Evaluasi faktor risiko komplikasi: usia >65 thn, komorbid jantung/paru/ginjal/imunokompromais, & kehamilan.'
+      ],
+      redFlags: 'SpO2 <92% (atau turun ≥3% dari baseline PPOK), RR ≥30×/mnt, kebingungan akut baru, atau TD <90/60 mmHg → rawat inap / oksigenasi & antibiotik IV segera!',
+      sourceLabel: 'NICE UK NG237 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng237'
+    },
+    {
+      id: 'gl-for-nice-child-abuse',
+      dept: 'Forensik',
+      topic: 'Kekerasan Anak (NICE NG76)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG76)',
+      title: 'NICE NG76: Child Abuse and Neglect — Recognition & Clinical Forensics',
+      keyUpdates: [
+        'Kenali tanda peringatan klinis kekerasan fisik anak (TEN-4-FACESp): memar pada Torso, Telinga (Ear), Leher (Neck) pada anak ≤4 tahun atau memar di mana saja pada bayi yang belum bisa merangkak/berjalan ("those who don’t cruise rarely bruise").',
+        'Waspadai riwayat cedera yang tidak sesuai mekanisme/tahap perkembangan anak, keterlambatan berobat tanpa alasan wajar, luka bakar pola celupan (glove/stocking) berbatas tegas, atau fraktur metafisis/iga posterior.',
+        'Dokumentasikan seluruh temuan secara objektif, detail anatomis, ukuran, warna, & verbatim ucapan anak/pengantar di rekam medis tanpa menuduh.',
+        'Prioritaskan keselamatan anak & segera koordinasikan dengan DPJP, tim perlindungan anak RS (PKT/PPA), serta pelaporan hukum sesuai prosedur.'
+      ],
+      redFlags: 'Bayi <1 tahun dengan perdarahan retina + SDH (curiga Abusive Head Trauma), fraktur multipel berbeda usia penyembuhan, atau curiga kekerasan seksual anak → rawat inap protektif & visum!',
+      sourceLabel: 'NICE UK NG76 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng76'
+    },
+    {
+      id: 'gl-ikm-nice-vaccine',
+      dept: 'IKM',
+      topic: 'Cakupan Imunisasi (NICE NG218)',
+      scope: 'internasional',
+      year: '2023–2025',
+      org: 'NICE UK (NG218)',
+      title: 'NICE NG218: Vaccine Uptake in the General Population',
+      keyUpdates: [
+        'Strategi berbasis bukti untuk meningkatkan cakupan imunisasi populasi: pengingat aktif (recall/reminder SMS/WA), penjadwalan fleksibel, serta pemeriksaan status vaksinasi di setiap kontak faskes.',
+        'Pendekatan komunikasi empatik tanpa menghakimi untuk mengatasi keraguan vaksin (vaccine hesitancy): dengarkan kekhawatiran spesifik keluarga, berikan bukti keamanan jelas, dan rujuk sumber resmi.',
+        'Identifikasi kelompok rentan / cakupan rendah (daerah terpencil, migran, keluarga prasejahtera) melalui audit data wilayah setempat (PWS) dan layanan jemput bola/Posyandu.',
+        'Pastikan rantai dingin (cold chain 2–8°C) dan pencatatan imunisasi digital akurat (ASIK/SatuSehat).'
+      ],
+      redFlags: 'Cakupan imunisasi dasar/campak-rubela <80% di suatu wilayah kerja → risiko tinggi KLB PD3I (Difteri, Campak, Polio) → lakukan sweeping/ORI segera!',
+      sourceLabel: 'NICE UK NG218 Official',
+      sourceUrl: 'https://www.nice.org.uk/guidance/ng218'
+    },
+    {
+      id: 'gl-rad-acr-contrast',
+      dept: 'Radiologi',
+      topic: 'Media Kontras & Reaksi (ACR)',
+      scope: 'internasional',
+      year: '2024–2026',
+      org: 'American College of Radiology (ACR)',
+      title: 'ACR Manual on Contrast Media & Adult Contrast Reaction Card',
+      keyUpdates: [
+        'Skrining fungsi ginjal (eGFR) sebelum kontras iodin IV pada pasien berisiko: risiko nefropati kontras sangat rendah bila eGFR ≥45; pada eGFR <30 (atau AKI) evaluasi ketat rasio manfaat-risiko & hidrasi NaCl 0,9% IV.',
+        'Metformin: pada eGFR ≥30 tanpa AKI TIDAK perlu menghentikan Metformin sebelum kontras iodin IV; hentikan 48 jam hanya bila eGFR <30, AKI, atau prosedur kateterisasi intra-arterial berisiko emboli ginjal.',
+        'Reaksi kontras akut berat (bronkospasme berat, edema laring, hipotensi anafilaktoid): Epinefrin 1:1000 IM 0,3 mg (dewasa) di paha anterolateral + oksigen aliran tinggi + cairan IV cepat (tersedia ACR Contrast Reaction Card!).',
+        'Premedikasi steroid (Metilprednisolon/Prednison) hanya ditujukan untuk riwayat reaksi alergi-like terhadap kontras sebelumnya, BUKAN untuk alergi seafood/udang (mitos yang sudah dibantah ACR!).'
+      ],
+      redFlags: 'Stridor/edema laring, bronkospasme berat, hipotensi syok, atau kejang segera setelah injeksi kontras → aktifkan Code Blue & berikan Epinefrin IM segera!',
+      sourceLabel: 'ACR Contrast Manual Official',
+      sourceUrl: 'https://www.acr.org/Clinical-Resources/Contrast-Manual'
     }
   ];
 

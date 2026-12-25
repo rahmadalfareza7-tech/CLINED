@@ -423,10 +423,12 @@ test('Official Guidelines & Consensus dataset covers all 13 clinical stases with
   const gl = wGl.CLINED_COASS_GUIDELINES;
   assert.ok(gl);
   assert.equal(gl.DEPARTMENTS.length, 13);
-  assert.ok(gl.ITEMS.length >= 50, `Expected >=50 curated guidelines, got ${gl.ITEMS.length}`);
+  assert.ok(gl.ITEMS.length >= 75, `Expected >=75 curated guidelines, got ${gl.ITEMS.length}`);
+  const kdigoCount = gl.ITEMS.filter(i => /KDIGO/i.test(i.org || '')).length;
+  assert.ok(kdigoCount >= 7, `Expected full KDIGO suite (>=7 guidelines), got ${kdigoCount}`);
   const counts = gl.countsByDept();
   for (const dept of gl.DEPARTMENTS) {
-    assert.ok((counts[dept] || 0) >= 2, `Expected >=2 official guidelines for stase ${dept}, got ${counts[dept]}`);
+    assert.ok((counts[dept] || 0) >= 3, `Expected >=3 official guidelines for stase ${dept}, got ${counts[dept]}`);
   }
   const ids = new Set();
   for (const item of gl.ITEMS) {
