@@ -5,8 +5,9 @@
   'use strict';
 
   const DEPARTMENTS = [
-    'IPD', 'Bedah', 'Anak', 'Obgyn', 'IGD', 'Anestesi',
-    'Neurologi', 'Kulit & Kelamin', 'Mata', 'THT-KL', 'Psikiatri', 'Radiologi', 'Forensik', 'IKM'
+    'IPD', 'Bedah', 'Anak', 'Obgyn', 'Neurologi', 'Psikiatri',
+    'Mata', 'THT-KL', 'Kulit & Kelamin', 'IGD & Anestesi',
+    'Forensik', 'IKM', 'Radiologi'
   ];
 
   const UNITS = [

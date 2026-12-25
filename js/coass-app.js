@@ -50,8 +50,13 @@
     alarmTimerId: null,
     swapDraft: null,
 
-    // MOD-08 Filters
+    // MOD-08 Filters & SKDI 2026 Per-Stase Catalog
+    skdiTab: 'logbook', // 'logbook' | 'catalog'
     skdiShowForm: false,
+    skdiFormDept: '',
+    skdiFormPreset: null,
+    skdiCatalogDept: '',
+    skdiCatalogQuery: '',
     skdiFilterSkill: 'ALL',
     skdiFilterDept: 'ALL',
     skdiShowTrash: false,
@@ -71,6 +76,17 @@
   function store() { return window.CLINED_COASS_STORE; }
   function clinicalUI() { return window.CLINED_COASS_CLINICAL_UI; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
+  function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
+
+  function normDept(d) {
+    return skdi2026()?.normalizeDept ? skdi2026().normalizeDept(d) : String(d || 'IPD');
+  }
+
+  function getAllSkdiSkills() {
+    const s26 = skdi2026();
+    if (s26?.ALL_SKILLS?.length) return s26.ALL_SKILLS;
+    return coassData().SKDI_4A_SKILLS || [];
+  }
 
   function activeRoom() {
     return state.rooms.find(r => String(r.id) === String(state.activeRoomId)) || state.rooms[0] || null;
@@ -311,59 +327,97 @@
     </div>`;
   }
 
-  /* ── MOD-08: SkillTracker (SKDI 4A + Hands-On History + Timeline) ───── */
+  /* ── MOD-08: Logbook & Kompetensi SKDI 2026 per Stase (KKI 2183/2026) ─ */
+  function slugCode(prefix, text) {
+    return `${prefix}-${String(text || '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 22)}`;
+  }
+
   function renderMod08() {
-    const catalog = coassData().SKDI_4A_SKILLS || [];
-    const depts = coassData().DEPARTMENTS || ['IGD', 'IPD', 'Bedah', 'Anak', 'Obgyn'];
+    const s26 = skdi2026();
+    const staseList = s26?.STASE_LIST || [];
+    const catalog = getAllSkdiSkills();
+    const depts = s26?.DEPARTMENTS || coassData().DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn'];
     const units = coassData().UNITS || ['IGD', 'Bangsal', 'Poli Rawat Jalan', 'OK', 'VK/Kamar Bersalin'];
     const levels = coassData().PARTICIPATION_LEVELS || [];
+    const room = activeRoom();
+    const activeStaseDept = room ? normDept(room.department) : '';
     const visibleLogs = state.skdiLogs.filter(x => state.skdiShowTrash ? !!x.deleted_at : !x.deleted_at);
     const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
 
     const filteredLogs = visibleLogs.filter(x => {
-      if (state.skdiFilterDept !== 'ALL' && x.department !== state.skdiFilterDept) return false;
+      if (state.skdiFilterDept !== 'ALL' && normDept(x.department) !== state.skdiFilterDept) return false;
       if (state.skdiFilterSkill !== 'ALL' && (x.skdi_code || x.skill_code) !== state.skdiFilterSkill) return false;
       return true;
     }).sort((a, b) => new Date(b.logged_at || b.updated_at || 0) - new Date(a.logged_at || a.updated_at || 0));
 
     const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
-    const uniqueSkills = new Set(activeLogs.map(x => x.skdi_code || x.skill_code)).size;
-    const deptGroups = ['IGD', 'IPD', 'Bedah', 'Anak', 'Obgyn'].map(d => {
-      const targetSkills = catalog.filter(s => s.dept === d);
-      const doneSkills = targetSkills.filter(s => activeLogs.some(l => (l.skdi_code || l.skill_code) === s.code)).length;
-      const pct = targetSkills.length ? Math.round((doneSkills / targetSkills.length) * 100) : 0;
-      return { dept: d, done: doneSkills, total: targetSkills.length, pct };
+    const uniqueSkills = new Set(activeLogs.filter(x => x.entry_type !== 'case').map(x => x.skdi_code || x.skill_code)).size;
+    const orderedStases = [...staseList].sort((a, b) => (a.dept === activeStaseDept ? -1 : (b.dept === activeStaseDept ? 1 : 0)));
+    const deptGroups = orderedStases.map(st => {
+      const doneSkills = st.procedures.filter(p => activeLogs.some(l => (l.skdi_code || l.skill_code) === p.code)).length;
+      const loggedCases = activeLogs.filter(l => normDept(l.department) === st.dept && l.entry_type === 'case').length;
+      const pct = st.procedures.length ? Math.round((doneSkills / st.procedures.length) * 100) : 0;
+      return { dept: st.dept, label: st.label, done: doneSkills, total: st.procedures.length, cases: loggedCases, pct, isActive: st.dept === activeStaseDept };
     });
+
+    const formDept = normDept(state.skdiFormPreset?.dept || state.skdiFormDept || (state.skdiFilterDept !== 'ALL' ? state.skdiFilterDept : (activeStaseDept || 'IPD')));
+    const formStase = s26?.getStase ? s26.getStase(formDept) : (staseList[0] || { dept: formDept, procedures: [], diseasesTuntas: [], diseasesRujuk: [] });
+    const presetCode = state.skdiFormPreset?.code || '';
+
+    const catDept = normDept(state.skdiCatalogDept || (state.skdiFilterDept !== 'ALL' ? state.skdiFilterDept : (activeStaseDept || 'IPD')));
+    const catStase = s26?.getStase ? s26.getStase(catDept) : formStase;
+    const cq = String(state.skdiCatalogQuery || '').trim().toLowerCase();
+    const matchQ = txt => !cq || String(txt || '').toLowerCase().includes(cq);
+    const catProcs = (catStase.procedures || []).filter(p => matchQ(`${p.name} ${p.icd10 || ''}`));
+    const catTuntas = (catStase.diseasesTuntas || []).filter(matchQ);
+    const catRujuk = (catStase.diseasesRujuk || []).filter(matchQ);
+
+    const logCountByCode = code => activeLogs.filter(l => (l.skdi_code || l.skill_code) === code).length;
+    const tab = state.skdiTab === 'catalog' ? 'catalog' : 'logbook';
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/analytics-chart.svg" alt="" width="22" height="22"> Logbook SKDI &amp; Riwayat Tindakan</h3>
-          <small>Tercatat: <b>${activeLogs.length}</b> · Hands-On: <b>${handsOnTotal}</b> · Skill tercapai: <b>${uniqueSkills}/${catalog.length}</b>.</small>
+          <h3><img src="assets/icons/duo/analytics-chart.svg" alt="" width="22" height="22"> Logbook &amp; Target SKDI 2026</h3>
+          <small>Sesuai <b>KKI No. HK.01.02/KKI/2183/2026</b> (13 Stase) · Tercatat: <b>${activeLogs.length}</b> · Hands-On: <b>${handsOnTotal}</b> · Prosedur: <b>${uniqueSkills}/${catalog.length}</b>.</small>
         </div>
         <div class="coass-row-actions">
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-toggle-form">${state.skdiShowForm ? '✕ Tutup Form' : '+ Catat Tindakan'}</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-toggle-form">${state.skdiShowForm ? '✕ Tutup Form' : '+ Catat'}</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-csv">📊 CSV</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-print">🖨️ PDF</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-toggle-trash">${state.skdiShowTrash ? '← Aktif' : '🗑️ Sampah'}</button>
         </div>
       </div>
 
-      <div class="coass-howto">💡 <span><b>Cara pakai:</b> Klik <b>+ Catat Tindakan</b> setiap selesai pasang infus, hecting, EKG, atau tindakan lain. Data tersimpan permanen meski offline.</span></div>
-
-      <div class="coass-grid-3" style="margin-bottom:12px">
-        ${deptGroups.map(g => `<div class="coass-list-item" style="margin:0;padding:10px 12px">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span>${esc(g.dept)}</span><span>${g.done}/${g.total} (${g.pct}%)</span></div>
-          <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${g.pct}%"></div></div>
-        </div>`).join('')}
+      <div class="coass-seg-tabs" role="tablist">
+        <button type="button" class="coass-seg-btn ${tab === 'logbook' ? 'active' : ''}" data-coass-act="skdi-tab" data-tab="logbook">📋 Logbook Saya (${activeLogs.length})</button>
+        <button type="button" class="coass-seg-btn ${tab === 'catalog' ? 'active' : ''}" data-coass-act="skdi-tab" data-tab="catalog">📖 Kompetensi per Stase (SKDI 2026)</button>
       </div>
 
-      ${state.skdiShowForm ? `<form class="coass-list-item" data-coass-submit="skdi-add">
-        <b>+ Catat Pengalaman Tindakan Baru (Tanpa Identitas Pasien)</b>
+      ${state.skdiShowForm ? `<form class="coass-list-item" data-coass-submit="skdi-add" style="margin-bottom:12px">
+        <b>+ Catat Prosedur / Kasus SKDI 2026 — Stase ${esc(formDept)}</b>
         <div class="coass-grid-3" style="margin-top:8px">
-          <div class="coass-field"><label>Tindakan / Skill SKDI 4A</label>
+          <div class="coass-field"><label>Stase (13 Stase SKDI 2026)</label>
+            <select name="department" class="coass-select" data-coass-change="skdi-form-dept">
+              ${depts.map(d => `<option value="${esc(d)}" ${d === formDept ? 'selected' : ''}>${esc(d)}${d === activeStaseDept ? ' (Stase Room Aktif)' : ''}</option>`).join('')}
+            </select>
+          </div>
+          <div class="coass-field"><label>Prosedur / Penyakit SKDI 2026</label>
             <select name="skillCode" class="coass-select">
-              ${catalog.map(s => `<option value="${esc(s.code)}">[${esc(s.dept)}] ${esc(s.name)}</option>`).join('')}
+              <optgroup label="🛠️ Prosedur &amp; Keterampilan (${esc(formDept)})">
+                ${(formStase.procedures || []).map(p => `<option value="${esc(p.code)}" ${presetCode === p.code ? 'selected' : ''}>${esc(p.name)}${p.icd10 ? ` [${esc(p.icd10)}]` : ''}</option>`).join('')}
+              </optgroup>
+              <optgroup label="✅ Penyakit — Tuntas / Mandiri (${esc(formDept)})">
+                ${(formStase.diseasesTuntas || []).map(dis => {
+                  const c = slugCode('TUNTAS', dis);
+                  return `<option value="${esc(c)}" data-entry-type="case" ${presetCode === c ? 'selected' : ''}>[Tuntas] ${esc(dis)}</option>`;
+                }).join('')}
+              </optgroup>
+              <optgroup label="🚑 Penyakit — Tatalaksana Awal &amp; Rujuk (${esc(formDept)})">
+                ${(formStase.diseasesRujuk || []).map(dis => {
+                  const c = slugCode('RUJUK', dis);
+                  return `<option value="${esc(c)}" data-entry-type="case" ${presetCode === c ? 'selected' : ''}>[Awal &amp; Rujuk] ${esc(dis)}</option>`;
+                }).join('')}
+              </optgroup>
               <option value="CUSTOM">Lainnya (Ketik di Catatan)</option>
             </select>
           </div>
@@ -377,64 +431,135 @@
               ${units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('')}
             </select>
           </div>
-          <div class="coass-field"><label>Stase</label>
-            <select name="department" class="coass-select">
-              ${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}
-            </select>
-          </div>
           <div class="coass-field"><label>Inisial Pembimbing (opsional)</label><input name="supervisorInitial" class="coass-input" placeholder="dr. R / Ns. D"></div>
           <div class="coass-field"><label>Tanggal</label><input name="performedAt" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}"></div>
         </div>
         <div class="coass-grid-2">
-          <div class="coass-field"><label>Catatan Teknis (ukuran alat / kendala)</label><input name="technicalNotes" class="coass-input" placeholder="Contoh: IV line 20G 1x tusuk berhasil"></div>
+          <div class="coass-field"><label>Catatan Teknis (tanpa nama/No. RM pasien)</label><input name="technicalNotes" class="coass-input" placeholder="Contoh: IV line 20G 1x tusuk berhasil / pasien KAD GDS 410"></div>
           <div class="coass-field"><label>Refleksi Belajar (opsional)</label><input name="reflection" class="coass-input" placeholder="Hal yang perlu diingat untuk berikutnya..."></div>
         </div>
         <div class="coass-row-actions">
-          <button type="submit" class="coass-btn">💾 Simpan ke Logbook</button>
-          <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="skdi-toggle-form">Batal</button>
+          <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan ke Logbook</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-toggle-form">Batal</button>
         </div>
       </form>` : ''}
 
-      <div class="coass-grid-2" style="margin-top:10px">
-        <div class="coass-field"><label>Filter Timeline per Tindakan (Cek kapan terakhir kali melakukannya)</label>
-          <select class="coass-select" data-coass-change="skdi-filter-skill">
-            <option value="ALL">Semua Tindakan</option>
-            ${catalog.map(s => `<option value="${esc(s.code)}" ${state.skdiFilterSkill === s.code ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
-          </select>
+      ${tab === 'logbook' ? `
+        <div class="coass-grid-3" style="margin-bottom:12px">
+          ${deptGroups.map(g => `<button type="button" class="coass-list-item" style="margin:0;padding:10px 12px;text-align:left;cursor:pointer;${state.skdiFilterDept === g.dept ? 'border-color:var(--sky)' : ''}" data-coass-act="skdi-pick-dept" data-dept="${esc(g.dept)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;font-weight:800">
+              <span>${g.isActive ? '★ ' : ''}${esc(g.dept)}</span>
+              <span>${g.done}/${g.total}</span>
+            </div>
+            <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${g.pct}%"></div></div>
+            ${g.cases ? `<div style="font-size:10.5px;color:var(--muted);margin-top:3px">+ ${g.cases} kasus penyakit</div>` : ''}
+          </button>`).join('')}
         </div>
-        <div class="coass-field"><label>Filter Stase</label>
-          <select class="coass-select" data-coass-change="skdi-filter-dept">
-            <option value="ALL">Semua Stase</option>
-            ${depts.map(d => `<option value="${esc(d)}" ${state.skdiFilterDept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
 
-      <div>
-        ${filteredLogs.map(row => {
-          const lvlBadge = row.participation_level === 'hands_on' ? 'coass-badge-green' : (row.participation_level === 'assist' ? 'coass-badge-amber' : 'coass-badge-slate');
-          const catMatch = catalog.find(s => s.code === (row.skdi_code || row.skill_code));
-          const displaySkill = row.skill_name || catMatch?.name || row.skdi_code || 'Tindakan Klinik';
-          return `<div class="coass-list-item">
-            <div class="coass-card-head" style="margin-bottom:4px">
-              <div>
-                <span class="coass-badge ${lvlBadge}">${esc(row.participation_level)}</span>
-                <span class="coass-badge">${esc(row.department)} · ${esc(row.unit_location)}</span>
-                <b>${esc(displaySkill)}</b>
+        <div class="coass-card-head" style="margin-bottom:8px">
+          <div class="coass-row-actions">
+            <select class="coass-room-select-inline" data-coass-change="skdi-filter-dept" aria-label="Filter Stase">
+              <option value="ALL" ${state.skdiFilterDept === 'ALL' ? 'selected' : ''}>Semua Stase (13)</option>
+              ${depts.map(d => `<option value="${esc(d)}" ${state.skdiFilterDept === d ? 'selected' : ''}>Stase ${esc(d)}</option>`).join('')}
+            </select>
+            <select class="coass-room-select-inline" data-coass-change="skdi-filter-skill" aria-label="Filter Prosedur">
+              <option value="ALL">Semua Prosedur</option>
+              ${catalog.filter(s => state.skdiFilterDept === 'ALL' || s.dept === state.skdiFilterDept).map(s => `<option value="${esc(s.code)}" ${state.skdiFilterSkill === s.code ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-toggle-trash">${state.skdiShowTrash ? '← Aktif' : '🗑️ Sampah'}</button>
+        </div>
+
+        <div>
+          ${filteredLogs.map(row => {
+            const lvlBadge = row.participation_level === 'hands_on' ? 'coass-badge-green' : (row.participation_level === 'assist' ? 'coass-badge-amber' : 'coass-badge-slate');
+            const catMatch = catalog.find(s => s.code === (row.skdi_code || row.skill_code));
+            const displaySkill = row.skill_name || catMatch?.name || row.skdi_code || 'Tindakan Klinik';
+            return `<div class="coass-list-item">
+              <div class="coass-card-head" style="margin-bottom:4px">
+                <div>
+                  <span class="coass-badge ${lvlBadge}">${esc(row.participation_level)}</span>
+                  <span class="coass-badge">${esc(normDept(row.department))} · ${esc(row.unit_location)}</span>
+                  ${catMatch?.icd10 ? `<span class="coass-badge coass-badge-slate">ICD-10: ${esc(catMatch.icd10)}</span>` : ''}
+                  <b>${esc(displaySkill)}</b>
+                </div>
+                <small>${esc(String(row.logged_at || row.updated_at || '').slice(0, 10))}${row.supervisor_initial ? ` · ${esc(row.supervisor_initial)}` : ''}</small>
               </div>
-              <small>${esc(String(row.logged_at || row.updated_at || '').slice(0, 10))}${row.supervisor_initial ? ` · Pembimbing: ${esc(row.supervisor_initial)}` : ''}</small>
-            </div>
-            ${row.technical_notes ? `<div style="font-size:12.5px"><b>Teknis:</b> ${esc(row.technical_notes)}</div>` : ''}
-            ${row.reflection ? `<div style="font-size:12px;opacity:.85;margin-top:2px"><b>Refleksi:</b> ${esc(row.reflection)}</div>` : ''}
-            <div class="coass-row-actions" style="margin-top:6px">
-              ${row.deleted_at
-                ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-restore" data-id="${esc(row.id)}">♻️ Pulihkan</button>
-                   <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="skdi-hard-delete" data-id="${esc(row.id)}">✕ Hapus Permanen</button>`
-                : `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-delete" data-id="${esc(row.id)}">🗑️ Pindah ke Sampah</button>`}
-            </div>
-          </div>`;
-        }).join('') || `<div class="coass-list-item">${state.skdiShowTrash ? 'Tempat sampah kosong.' : 'Belum ada riwayat tindakan pada filter ini. Catat pengalaman Observe / Assist / Hands-On pertamamu di atas!'}</div>`}
-      </div>
+              ${row.technical_notes ? `<div style="font-size:12.5px"><b>Teknis:</b> ${esc(row.technical_notes)}</div>` : ''}
+              ${row.reflection ? `<div style="font-size:12px;opacity:.85;margin-top:2px"><b>Refleksi:</b> ${esc(row.reflection)}</div>` : ''}
+              <div class="coass-row-actions" style="margin-top:6px">
+                ${row.deleted_at
+                  ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-restore" data-id="${esc(row.id)}">♻️ Pulihkan</button>
+                     <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="skdi-hard-delete" data-id="${esc(row.id)}">✕ Hapus Permanen</button>`
+                  : `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-delete" data-id="${esc(row.id)}">🗑️ Sampah</button>`}
+              </div>
+            </div>`;
+          }).join('') || `<div class="coass-list-item">${state.skdiShowTrash ? 'Tempat sampah kosong.' : 'Belum ada catatan pada filter ini. Klik <b>+ Catat</b> di atas atau pilih langsung dari tab <b>Kompetensi per Stase</b>.'}</div>`}
+        </div>
+      ` : `
+        <div class="coass-subnav" style="margin-bottom:10px">
+          ${orderedStases.map(st => `<button type="button" class="coass-pill-btn ${catDept === st.dept ? 'active' : ''}" data-coass-act="skdi-cat-dept" data-dept="${esc(st.dept)}">${st.dept === activeStaseDept ? '★ ' : ''}${esc(st.dept)}</button>`).join('')}
+        </div>
+
+        <div class="coass-list-item" style="margin-bottom:10px">
+          <b>${esc(catStase.label || catDept)}</b>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Sistem SKD KKI 2026: ${esc(catStase.systems || '')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+            <span class="coass-badge coass-badge-green">✅ ${(catStase.diseasesTuntas || []).length} Penyakit Tuntas</span>
+            <span class="coass-badge coass-badge-amber">🚑 ${(catStase.diseasesRujuk || []).length} Awal &amp; Rujuk</span>
+            <span class="coass-badge">🛠️ ${(catStase.procedures || []).length} Prosedur Klinis</span>
+          </div>
+        </div>
+
+        <div class="coass-field">
+          <input type="search" class="coass-input" data-coass-input="skdi-cat-search" value="${esc(state.skdiCatalogQuery)}" placeholder="Cari penyakit, prosedur, atau kode ICD-10 di stase ${esc(catDept)}...">
+        </div>
+
+        <details class="coass-list-item" open>
+          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">🛠️ Keterampilan &amp; Prosedur Klinis — Tabel 6 &amp; 7 (${catProcs.length})</summary>
+          <div style="margin-top:8px">
+            ${catProcs.map(p => {
+              const cnt = logCountByCode(p.code);
+              return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)">
+                <div style="font-size:12.5px">
+                  <b>${esc(p.name)}</b>
+                  ${p.icd10 ? `<span class="coass-badge coass-badge-slate" style="margin-left:4px">${esc(p.icd10)}</span>` : ''}
+                  <span class="coass-badge ${cnt >= (p.target || 1) ? 'coass-badge-green' : 'coass-badge-amber'}" style="margin-left:4px">${cnt}/${p.target || 3}</span>
+                </div>
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-quick-log" data-dept="${esc(catDept)}" data-code="${esc(p.code)}" data-name="${esc(p.name)}" data-type="skill">+ Catat</button>
+              </div>`;
+            }).join('') || '<div style="font-size:12px;color:var(--muted);margin-top:6px">Tidak ada prosedur cocok.</div>'}
+          </div>
+        </details>
+
+        <details class="coass-list-item" open>
+          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">✅ Penyakit Tuntas / Mandiri — Tabel 4 (${catTuntas.length})</summary>
+          <div style="margin-top:8px">
+            ${catTuntas.map(dis => {
+              const c = slugCode('TUNTAS', dis);
+              const cnt = logCountByCode(c);
+              return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)">
+                <span style="font-size:12.5px">${cnt ? '✅ ' : ''}${esc(dis)}${cnt ? ` <span class="coass-badge coass-badge-green">${cnt}×</span>` : ''}</span>
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-quick-log" data-dept="${esc(catDept)}" data-code="${esc(c)}" data-name="[Tuntas] ${esc(dis)}" data-type="case">+ Catat</button>
+              </div>`;
+            }).join('') || '<div style="font-size:12px;color:var(--muted);margin-top:6px">Tidak ada penyakit cocok.</div>'}
+          </div>
+        </details>
+
+        <details class="coass-list-item">
+          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">🚑 Penyakit Tatalaksana Awal &amp; Rujuk — Tabel 4 (${catRujuk.length})</summary>
+          <div style="margin-top:8px">
+            ${catRujuk.map(dis => {
+              const c = slugCode('RUJUK', dis);
+              const cnt = logCountByCode(c);
+              return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)">
+                <span style="font-size:12.5px">${cnt ? '✅ ' : ''}${esc(dis)}${cnt ? ` <span class="coass-badge coass-badge-amber">${cnt}×</span>` : ''}</span>
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-quick-log" data-dept="${esc(catDept)}" data-code="${esc(c)}" data-name="[Awal &amp; Rujuk] ${esc(dis)}" data-type="case">+ Catat</button>
+              </div>`;
+            }).join('') || '<div style="font-size:12px;color:var(--muted);margin-top:6px">Tidak ada penyakit cocok.</div>'}
+          </div>
+        </details>
+      `}
     </div>`;
   }
 
@@ -803,9 +928,9 @@
 
   /* ── Co-Ass Beranda Hub (Clean 3-Section Layout — Zero Clutter) ──────── */
   function renderCoassHome(room, syncCls) {
-    const catalog = coassData().SKDI_4A_SKILLS || [];
+    const catalog = getAllSkdiSkills();
     const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
-    const uniqueSkills = new Set(activeLogs.map(x => x.skdi_code || x.skill_code)).size;
+    const uniqueSkills = new Set(activeLogs.filter(x => x.entry_type !== 'case').map(x => x.skdi_code || x.skill_code)).size;
     const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
     const skdiPct = catalog.length ? Math.min(100, Math.round((uniqueSkills / catalog.length) * 100)) : 0;
     const curUser = window.authCurrentUser?.() || {};
@@ -829,7 +954,7 @@
 
             <div class="coass-xp-track"><i class="coass-xp-bar" style="width:${skdiPct}%"></i></div>
             <div class="coass-xp-meta">
-              <span><b>${uniqueSkills} / ${catalog.length}</b> skill SKDI 4A</span>
+              <span><b>${uniqueSkills} / ${catalog.length}</b> prosedur SKDI 2026</span>
               <span><b>${handsOnTotal}</b> Hands-On</span>
             </div>
 
@@ -921,8 +1046,8 @@
           <span class="coass-spotlight-lead">
             <span class="coass-spotlight-ico"><img src="assets/icons/duo/analytics-chart.svg" alt="" width="26" height="26"></span>
             <span class="coass-spotlight-txt">
-              <b>Logbook SKDI 4A</b>
-              <small>Catat infus, hecting, EKG · Simpan otomatis &amp; ekspor PDF/CSV</small>
+              <b>Logbook &amp; Target SKDI 2026</b>
+              <small>13 Stase Resmi KKI 2026 (Tuntas · Awal &amp; Rujuk · ICD-10) · Ekspor PDF/CSV</small>
             </span>
           </span>
           <span class="coass-spotlight-pill">LOGBOOK</span>
@@ -1082,7 +1207,39 @@
       }
       if (act === 'copilot-tab') { state.copilotTab = btn.dataset.tab; render(); return; }
       if (act === 'calc-tab') { state.calcTab = btn.dataset.tab; state.calcOut = ''; render(); return; }
-      if (act === 'skdi-toggle-form') { state.skdiShowForm = !state.skdiShowForm; render(); return; }
+      if (act === 'skdi-toggle-form') {
+        state.skdiShowForm = !state.skdiShowForm;
+        if (!state.skdiShowForm) state.skdiFormPreset = null;
+        render();
+        return;
+      }
+      if (act === 'skdi-tab') { state.skdiTab = btn.dataset.tab === 'catalog' ? 'catalog' : 'logbook'; render(); return; }
+      if (act === 'skdi-pick-dept') {
+        const d = btn.dataset.dept || 'ALL';
+        state.skdiFilterDept = state.skdiFilterDept === d ? 'ALL' : d;
+        state.skdiFilterSkill = 'ALL';
+        render();
+        return;
+      }
+      if (act === 'skdi-cat-dept') {
+        state.skdiCatalogDept = btn.dataset.dept || 'IPD';
+        state.skdiCatalogQuery = '';
+        render();
+        return;
+      }
+      if (act === 'skdi-quick-log') {
+        state.skdiFormPreset = {
+          dept: btn.dataset.dept || 'IPD',
+          code: btn.dataset.code || 'CUSTOM',
+          name: btn.dataset.name || '',
+          entryType: btn.dataset.type || 'skill'
+        };
+        state.skdiFormDept = state.skdiFormPreset.dept;
+        state.skdiShowForm = true;
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
       if (act === 'open-room-modal') {
         state.roomModal = btn.dataset.mode === 'create' ? 'create' : 'join';
         state.roomModalHint = btn.dataset.hint || '';
@@ -1368,13 +1525,19 @@
         }
         return;
       }
+      if (el.dataset.coassInput === 'skdi-cat-search') {
+        state.skdiCatalogQuery = el.value;
+        render();
+        return;
+      }
       clinicalUI()?.handleClinicalInput(el, render);
     });
 
     host.addEventListener('change', e => {
       const el = e.target;
       if (el.dataset.coassChange === 'skdi-filter-skill') { state.skdiFilterSkill = el.value; render(); return; }
-      if (el.dataset.coassChange === 'skdi-filter-dept') { state.skdiFilterDept = el.value; render(); return; }
+      if (el.dataset.coassChange === 'skdi-filter-dept') { state.skdiFilterDept = el.value; state.skdiFilterSkill = 'ALL'; render(); return; }
+      if (el.dataset.coassChange === 'skdi-form-dept') { state.skdiFormDept = el.value; state.skdiFormPreset = null; render(); return; }
       if (el.dataset.coassChange === 'referat-filter-hosp') {
         state.referatHospitalId = el.value === 'all' ? 'all' : (Number(el.value) || null);
         loadRoomScoped().then(() => render());
@@ -1394,6 +1557,11 @@
         state.activeRoomId = el.value;
         state.referatHospitalId = null;
         loadRoomScoped().then(() => render());
+        return;
+      }
+      if (el.dataset.coassInput === 'skdi-cat-search') {
+        state.skdiCatalogQuery = el.value;
+        render();
         return;
       }
       clinicalUI()?.handleClinicalInput(el, render);
@@ -1548,13 +1716,19 @@
       }
       if (kind === 'skdi-add') {
         const code = String(fd.get('skillCode') || 'CUSTOM');
-        const found = (coassData().SKDI_4A_SKILLS || []).find(s => s.code === code);
+        const dept = normDept(fd.get('department') || 'IPD');
+        const foundSkill = getAllSkdiSkills().find(s => s.code === code);
+        const selOpt = form.querySelector('select[name="skillCode"]')?.selectedOptions?.[0];
+        const isCase = code.startsWith('TUNTAS-') || code.startsWith('RUJUK-') || selOpt?.dataset?.entryType === 'case';
+        const resolvedName = foundSkill
+          ? foundSkill.name
+          : (isCase && selOpt ? selOpt.textContent.trim() : (String(fd.get('technicalNotes') || '').slice(0, 60) || 'Tindakan Klinik'));
         try {
           await store().saveSkdiLocal({
             skdi_code: code,
-            skill_name: found ? found.name : (String(fd.get('technicalNotes') || '').slice(0, 60) || 'Tindakan Klinik'),
-            entry_type: 'skill',
-            department: String(fd.get('department') || 'IGD'),
+            skill_name: resolvedName,
+            entry_type: isCase ? 'case' : 'skill',
+            department: dept,
             hospital_id: activeHospital()?.id || null,
             participation_level: String(fd.get('participationLevel') || 'hands_on'),
             unit_location: String(fd.get('unitLocation') || 'IGD'),
@@ -1565,7 +1739,8 @@
           });
           state.skdiLogs = await store().getAll('skdi_logs');
           state.skdiShowForm = false;
-          window.showToast?.('✅ Tercatat di Logbook SKDI & Hands-On!');
+          state.skdiFormPreset = null;
+          window.showToast?.(`✅ Tercatat di Logbook SKDI 2026 (${dept})!`);
           render();
         } catch (err) { window.showToast?.(`🚨 ${err.message}`); }
         return;

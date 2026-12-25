@@ -400,3 +400,20 @@ test('Room RS Directory returns active rooms without leaking invite_code to non-
   assert.equal(data.rooms.length, 1);
   assert.equal(data.rooms[0].hospital_name, 'RSUD Pasar Rebo');
 });
+
+test('Official SKD/SKDI 2026 (KKI HK.01.02/KKI/2183/2026) per-stase catalog covers all 13 stase cleanly', () => {
+  const wSkdi = loadBrowserScript('js/coass-skdi-2026.js');
+  const s26 = wSkdi.CLINED_COASS_SKDI_2026;
+  assert.ok(s26);
+  assert.match(s26.META.regulation, /HK\.01\.02\/KKI\/2183\/2026/);
+  assert.equal(s26.STASE_LIST.length, 13);
+  for (const st of s26.STASE_LIST) {
+    assert.ok(st.diseasesTuntas.length >= 3, `${st.dept} must list Tuntas diseases`);
+    assert.ok(st.diseasesRujuk.length >= 2, `${st.dept} must list Awal & Rujuk diseases`);
+    assert.ok(st.procedures.length >= 4, `${st.dept} must list clinical procedures`);
+  }
+  assert.equal(s26.normalizeDept('IGD'), 'IGD & Anestesi');
+  assert.equal(s26.normalizeDept('Anestesi'), 'IGD & Anestesi');
+  assert.equal(s26.normalizeDept('Jiwa'), 'Psikiatri');
+  assert.ok(s26.ALL_SKILLS.length >= 80);
+});

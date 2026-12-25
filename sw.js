@@ -1,4 +1,4 @@
-const SW_VERSION = 'v358-coass-clean-room-referat';
+const SW_VERSION = 'v359-coass-skdi-2026-per-stase';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -51,6 +51,7 @@ const CORE = [
   './js/exam-toolkit.js',
   './js/uab-river.js',
   './js/coass-data.js',
+  './js/coass-skdi-2026.js',
   './js/coass-data-clinical.js',
   './js/coass-store.js',
   './js/coass-clinical.js',
