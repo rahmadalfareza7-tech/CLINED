@@ -636,8 +636,8 @@
 
 .coass-menu-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .coass-menu-tile {
@@ -1435,6 +1435,199 @@
 @media (max-width: 720px) {
   .coass-guide-steps {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── Unified Room RS Hub & Calm Beranda Components ────────────────────── */
+.coass-inline-verify {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 176, 32, 0.13);
+  border: 1.5px solid rgba(255, 176, 32, 0.38);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text, #1c282e);
+}
+
+.coass-room-home-card {
+  background: var(--card, #ffffff);
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  border-radius: var(--r-xl, 22px);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--depth, 0 2px 10px rgba(20, 32, 26, 0.045));
+}
+
+.coass-room-home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.coass-room-home-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.coass-room-home-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--sky-soft, rgba(28, 176, 246, 0.14));
+  border: 1.5px solid rgba(28, 176, 246, 0.32);
+  font-size: 20px;
+}
+
+.coass-room-home-title b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.coass-room-home-title small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted, #5d6e75);
+  margin-top: 2px;
+}
+
+.coass-room-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.coass-room-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  background: var(--surface-2, #f3f7f4);
+  color: var(--text, #1c282e);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.coass-room-shortcut:hover {
+  border-color: var(--sky, #1cb0f6);
+  background: var(--card, #ffffff);
+}
+
+.coass-room-shortcut:active {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+
+.coass-room-shortcut span.ico {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.coass-room-topbar {
+  background: var(--card, #ffffff);
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  border-radius: var(--r-xl, 20px);
+  padding: 13px 15px;
+  margin-bottom: 10px;
+}
+
+.coass-room-topbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coass-room-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--surface, #edf2ee);
+  border: 2px solid var(--line, #dbe4de);
+  margin-bottom: 12px;
+}
+
+.coass-room-tab {
+  min-height: 38px;
+  padding: 6px 6px;
+  border-radius: 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #5d6e75);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-room-tab.active {
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
+}
+
+.coass-room-select-inline {
+  max-width: 260px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--line, #dbe4de);
+  background: var(--surface-2, #f3f7f4);
+  color: var(--text, #1c282e);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .coass-room-shortcuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .coass-room-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .coass-room-tab {
+    flex: 0 0 auto;
+    padding: 6px 12px;
   }
 }
 
