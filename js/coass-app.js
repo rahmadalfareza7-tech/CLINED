@@ -26,6 +26,8 @@
     examinerQuestions: [],
     referatFiles: [],
     referatRequests: [],
+    referatHospitalId: null,
+    referatDept: '',
     jagaHolidays: [],
     jagaSchedules: [],
     jagaSwaps: [],
@@ -76,6 +78,13 @@
     const r = activeRoom();
     if (!r) return state.hospitals[0] || null;
     return state.hospitals.find(h => Number(h.id) === Number(r.hospital_id)) || { id: r.hospital_id, name: r.hospital_name || 'RS Jejaring' };
+  }
+
+  function effectiveReferatHospitalId() {
+    if (state.referatHospitalId === 'all') return 0;
+    const explicit = Number(state.referatHospitalId || 0);
+    if (explicit > 0) return explicit;
+    return Number(activeHospital()?.id || 0);
   }
 
   function playChime() {
@@ -131,9 +140,14 @@
       if (Array.isArray(radRes?.posts)) state.radarPosts = radRes.posts;
       if (Array.isArray(exRes?.questions)) state.examinerQuestions = exRes.questions;
     }
+    const refHospId = effectiveReferatHospitalId();
+    const refQs = new URLSearchParams();
+    if (refHospId > 0) refQs.set('hospitalId', String(refHospId));
+    if (state.referatDept) refQs.set('department', state.referatDept);
+    const refUrl = refQs.toString() ? `/api/coass/referat?${refQs.toString()}` : '/api/coass/referat';
     const [appRes, refRes] = await Promise.all([
       st.apiFetch(room ? `/api/coass/appraise?roomId=${encodeURIComponent(room.id)}` : '/api/coass/appraise').catch(() => null),
-      st.apiFetch('/api/coass/referat').catch(() => null)
+      st.apiFetch(refUrl).catch(() => null)
     ]);
     if (Array.isArray(appRes?.notes)) state.appraiseNotes = appRes.notes;
     if (Array.isArray(refRes?.referats)) state.referatFiles = refRes.referats;
@@ -863,11 +877,15 @@
       me: state.me,
       activeRoom: room,
       activeHospital: activeHospital(),
+      hospitals: state.hospitals,
       protaps: state.protaps,
       appraiseNotes: state.appraiseNotes,
       examinerQuestions: state.examinerQuestions,
       referatFiles: state.referatFiles,
       referatRequests: state.referatRequests,
+      referatHospitalId: effectiveReferatHospitalId(),
+      referatFilterRaw: state.referatHospitalId,
+      referatDept: state.referatDept,
       jagaHolidays: state.jagaHolidays,
       jagaSchedules: state.jagaSchedules,
       jagaSwaps: state.jagaSwaps
@@ -1025,6 +1043,7 @@
           render();
         } else if (act === 'room-select') {
           state.activeRoomId = btn.dataset.id;
+          state.referatHospitalId = null;
           await loadRoomScoped();
           render();
         } else if (act === 'room-delete') {
@@ -1212,6 +1231,16 @@
       const el = e.target;
       if (el.dataset.coassChange === 'skdi-filter-skill') { state.skdiFilterSkill = el.value; render(); return; }
       if (el.dataset.coassChange === 'skdi-filter-dept') { state.skdiFilterDept = el.value; render(); return; }
+      if (el.dataset.coassChange === 'referat-filter-hosp') {
+        state.referatHospitalId = el.value === 'all' ? 'all' : (Number(el.value) || null);
+        loadRoomScoped().then(() => render());
+        return;
+      }
+      if (el.dataset.coassChange === 'referat-filter-dept') {
+        state.referatDept = el.value || '';
+        loadRoomScoped().then(() => render());
+        return;
+      }
       clinicalUI()?.handleClinicalInput(el, render);
     });
 
@@ -1549,9 +1578,14 @@
         const file = fd.get('pdfFile');
         if (!r || !file) return;
         if (file.size > 15 * 1024 * 1024) { window.showToast?.('⚠️ Ukuran file maksimal 15 MB.'); return; }
+        const chosenHospId = Number(fd.get('hospitalId') || r.hospital_id) || Number(r.hospital_id);
+        const chosenDept = String(fd.get('department') || r.department || '').trim();
+        const chosenHospName = state.hospitals.find(h => Number(h.id) === chosenHospId)?.name || r.hospital_name || 'RS Jejaring';
         try {
           const qs = new URLSearchParams({
             roomId: String(r.id),
+            hospitalId: String(chosenHospId),
+            department: chosenDept,
             title: String(fd.get('title') || file.name),
             optIn: '1'
           });
@@ -1561,7 +1595,8 @@
             headers: { 'Content-Type': 'application/pdf' },
             body: file
           });
-          window.showToast?.('✅ Referat PDF berhasil diunggah!');
+          state.referatHospitalId = chosenHospId;
+          window.showToast?.(`✅ Referat PDF masuk ke Arsip ${chosenHospName}!`);
           await loadRoomScoped();
           render();
         } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }

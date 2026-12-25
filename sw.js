@@ -1,4 +1,4 @@
-const SW_VERSION = 'v354-coass-dedupe-and-delete';
+const SW_VERSION = 'v355-coass-referat-per-rs';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

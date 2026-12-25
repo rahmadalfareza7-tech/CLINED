@@ -315,3 +315,58 @@ test('Backend /api/coass DELETE & leave routes enforce RBAC properly', async () 
   await coass.handle(makeReq('DELETE', `/api/coass/jaga?roomId=${roomId}`), rJagaOk, { id: uidChief, role: 'member', is_coass_verified: true }, '/jaga');
   assert.equal(rJagaOk.statusCode, 200);
 });
+
+test('Arsip Referat strictly scopes GET list and POST upload per Hospital (RS)', async () => {
+  const uidChief = '11111111-1111-4111-8111-111111111111';
+  const roomId = '33333333-3333-4333-8333-333333333333';
+  const queries = [];
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-coass-ref-rs-'));
+
+  try {
+    const mockPool = {
+      async query(sql, params) {
+        queries.push({ sql, params });
+        if (/FROM room_members rm/i.test(sql)) {
+          return { rows: [{ room_id: roomId, user_id: uidChief, role: 'chief', department: 'IPD', hospital_id: 3 }] };
+        }
+        if (/SELECT id FROM hospitals/i.test(sql)) {
+          return { rows: [{ id: params[0] }], rowCount: 1 };
+        }
+        if (/INSERT INTO referat_files/i.test(sql)) {
+          return { rows: [{ id: params[0], room_id: params[1], department: params[2], hospital_id: params[3], title: params[4] }], rowCount: 1 };
+        }
+        return { rows: [], rowCount: 0 };
+      }
+    };
+    const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_REFERAT_DIR: tmpDir } });
+
+    // GET /referat?hospitalId=3 filters strictly by hospital_id
+    const rGet = makeRes();
+    await coass.handle(makeReq('GET', '/api/coass/referat?hospitalId=3'), rGet, { id: uidChief, role: 'member', is_coass_verified: true }, '/referat');
+    assert.equal(rGet.statusCode, 200);
+    const listQuery = queries.find(q => /FROM referat_files rf/i.test(q.sql));
+    assert.ok(listQuery && /rf\.hospital_id = \$2/.test(listQuery.sql) && listQuery.params[1] === 3);
+
+    // POST /referat/upload inserts with matching hospital_id (room default or chosen RS)
+    const pdfReq = Readable.from([Buffer.from('%PDF-1.7\n%%EOF\n')]);
+    pdfReq.method = 'POST';
+    pdfReq.url = `/api/coass/referat/upload?roomId=${roomId}&hospitalId=3&department=IPD&title=Referat+RSUD+Bekasi&optIn=1`;
+    pdfReq.headers = { 'content-type': 'application/pdf' };
+    const rUp = makeRes();
+    await coass.handle(pdfReq, rUp, { id: uidChief, role: 'member', is_coass_verified: true }, '/referat/upload');
+    assert.equal(rUp.statusCode, 201);
+    const parsed = JSON.parse(rUp.body);
+    assert.equal(parsed.referat.hospital_id, 3);
+    assert.equal(parsed.referat.department, 'IPD');
+
+    // Frontend wires hospitalId filter & RS selector cleanly
+    const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+    assert.match(appSrc, /effectiveReferatHospitalId/);
+    assert.match(appSrc, /referat-filter-hosp/);
+    const clinSrc = fs.readFileSync(path.join(ROOT, 'js/coass-clinical.js'), 'utf8');
+    assert.match(clinSrc, /data-coass-change="referat-filter-hosp"/);
+    assert.match(clinSrc, /name="hospitalId"/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
