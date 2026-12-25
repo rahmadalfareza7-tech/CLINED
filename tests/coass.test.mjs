@@ -370,3 +370,33 @@ test('Arsip Referat strictly scopes GET list and POST upload per Hospital (RS)',
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('Room RS Directory returns active rooms without leaking invite_code to non-members', async () => {
+  const uid = '11111111-1111-4111-8111-111111111111';
+  let capturedSql = '';
+  const mockPool = {
+    async query(sql) {
+      capturedSql = sql;
+      return {
+        rows: [{
+          id: '33333333-3333-4333-8333-333333333333',
+          department: 'IPD',
+          hospital_id: 2,
+          hospital_name: 'RSUD Pasar Rebo',
+          period_label: 'Gel. 3',
+          member_count: 5,
+          chief_name: 'Reza',
+          is_member: false
+        }]
+      };
+    }
+  };
+  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: {} });
+  const res = makeRes();
+  await coass.handle(makeReq('GET', '/api/coass/rooms/directory?hospitalId=2'), res, { id: uid, role: 'member', is_coass_verified: true }, '/rooms/directory');
+  assert.equal(res.statusCode, 200);
+  assert.doesNotMatch(capturedSql, /invite_code/i, 'Directory query must never leak invite_code');
+  const data = JSON.parse(res.body);
+  assert.equal(data.rooms.length, 1);
+  assert.equal(data.rooms[0].hospital_name, 'RSUD Pasar Rebo');
+});
