@@ -1,4 +1,4 @@
-const SW_VERSION = 'v360-coass-skdi-badges';
+const SW_VERSION = 'v361-coass-skdi-clean-tags';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
