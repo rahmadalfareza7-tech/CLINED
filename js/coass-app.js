@@ -10,10 +10,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const state = {
-    tab: 'alat',        // 'alat' | 'workspace' | 'grup'
-    subAlat: 'mod06',   // 'mod06' | 'mod04' | 'mod01' | 'mod02' | 'mod03' | 'mod05'
-    subWork: 'mod08',   // 'mod08' | 'mod09' | 'mod07'
-    subGrup: 'rooms',   // 'rooms' | 'handover' | 'mod10' | 'radar' | 'mod11'
+    view: 'home',       // 'home' | 'mod06' | 'mod04' | 'mod01' | 'mod02' | 'mod03' | 'mod05' | 'mod08' | 'mod09' | 'mod07' | 'rooms' | 'handover' | 'mod10' | 'radar' | 'mod11'
+    homeSearch: '',
 
     me: null,
     hospitals: [],
@@ -612,6 +610,180 @@
     </div>`;
   }
 
+  /* ── Co-Ass Beranda Hub (Twin of Pre-Klinik Home) ────────────────────── */
+  function renderCoassHome(room, syncCls) {
+    const catalog = coassData().SKDI_4A_SKILLS || [];
+    const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
+    const uniqueSkills = new Set(activeLogs.map(x => x.skdi_code || x.skill_code)).size;
+    const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
+    const skdiPct = catalog.length ? Math.min(100, Math.round((uniqueSkills / catalog.length) * 100)) : 0;
+    const curUser = window.authCurrentUser?.() || {};
+    const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
+    const charSrc = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src') || '';
+
+    return `
+      <div class="coass-player-card">
+        <div class="coass-player-main">
+          <div class="coass-player-left">
+            <div class="coass-player-top">
+              <div>
+                <div class="coass-eyebrow">CO-ASS CLINICAL PROGRESS</div>
+                <div class="coass-player-name-row">
+                  <span class="coass-level-pill">${state.me?.isCoassVerified ? 'Co-Ass ✓' : 'Dokter Muda'}</span>
+                  <span class="coass-player-name">${esc(displayName)}</span>
+                </div>
+              </div>
+              <span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>
+            </div>
+
+            <div class="coass-xp-track"><i class="coass-xp-bar" style="width:${skdiPct}%"></i></div>
+            <div class="coass-xp-meta">
+              <span><b>${uniqueSkills} / ${catalog.length}</b> skill SKDI 4A</span>
+              <span><b>${handsOnTotal}</b> Hands-On tercatat</span>
+            </div>
+
+            <div class="coass-room-strip">
+              <span>🏥 ${room ? `<b>${esc(roomLabel(room))}</b>` : 'Belum tergabung di Room Stase RS'}</span>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="rooms">${room ? 'Kelola Room' : '+ Gabung Room'}</button>
+            </div>
+          </div>
+
+          <aside class="coass-char-dock" aria-label="Karakter Co-Ass">
+            <button type="button" class="coass-char-stage" data-coass-act="open-verify" title="Profil & Verifikasi Co-Ass">
+              ${charSrc
+                ? `<img class="is-avatar" src="${esc(charSrc)}" alt="Karakter Co-Ass">`
+                : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Co-Ass">'}
+            </button>
+            <button type="button" class="coass-char-btn" data-coass-act="open-verify">${state.me?.isCoassVerified ? 'Profil Co-Ass' : 'Verifikasi'}</button>
+          </aside>
+        </div>
+      </div>
+
+      <section class="coass-hud-strip" aria-label="Ringkasan Co-Ass">
+        <button type="button" class="coass-hud-item" data-coass-act="go" data-view="mod08">
+          <img src="assets/icons/duo/analytics-chart.svg" alt="" width="22" height="22">
+          <b>${uniqueSkills}</b>
+          <small>SKDI 4A</small>
+        </button>
+        <button type="button" class="coass-hud-item" data-coass-act="go" data-view="mod08">
+          <img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="22" height="22">
+          <b>${handsOnTotal}</b>
+          <small>Hands-On</small>
+        </button>
+        <button type="button" class="coass-hud-item" data-coass-act="go" data-view="rooms">
+          <img src="assets/icons/duo/calendar-exam.svg" alt="" width="22" height="22">
+          <b>${state.rooms.length}</b>
+          <small>Room RS</small>
+        </button>
+        <button type="button" class="coass-hud-item" data-coass-act="go" data-view="mod09">
+          <img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22">
+          <b>80</b>
+          <small>Kasus</small>
+        </button>
+      </section>
+
+      <form class="coass-search-bar" data-coass-submit="home-search" role="search">
+        <span aria-hidden="true">⌕</span>
+        <input name="q" type="search" value="${esc(state.homeSearch)}" placeholder="Cari 80 kasus klinis, obat Fornas, atau red flags..." autocomplete="off">
+        <button type="submit">Cari</button>
+      </form>
+
+      <section class="coass-launcher-card" aria-label="Aksi Jaga Utama">
+        <div class="coass-section-title">
+          <span>Aksi Jaga Utama</span>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sync-now">↻ Sync</button>
+        </div>
+        <div class="coass-hero-grid">
+          <button type="button" class="coass-hero-tile is-green" data-coass-act="go" data-view="mod06">
+            <span class="coass-hero-tile-ico"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="28" height="28"></span>
+            <b>Shift Copilot</b>
+            <small>Kalkulator · SOAP · Alarm</small>
+          </button>
+          <button type="button" class="coass-hero-tile is-sky" data-coass-act="go" data-view="mod09">
+            <span class="coass-hero-tile-ico"><img src="assets/icons/duo/materials-books.svg" alt="" width="28" height="28"></span>
+            <b>80 Kasus Klinis</b>
+            <small>IPD · Bedah · Anak · Obgyn</small>
+          </button>
+        </div>
+        <button type="button" class="coass-spotlight-banner" data-coass-act="go" data-view="mod08">
+          <span class="coass-spotlight-lead">
+            <span class="coass-spotlight-ico"><img src="assets/icons/duo/analytics-chart.svg" alt="" width="26" height="26"></span>
+            <span class="coass-spotlight-txt">
+              <b>Logbook SKDI &amp; Riwayat Hands-On</b>
+              <small>Catat Observe / Assist / Hands-On · Timeline lintas RS · Export CSV/PDF</small>
+            </span>
+          </span>
+          <span class="coass-spotlight-pill">LOGBOOK</span>
+        </button>
+      </section>
+
+      <div class="coass-quick-row">
+        <button type="button" class="coass-quick-tile" data-coass-act="go" data-view="handover">
+          <span class="coass-quick-ico"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="24" height="24"></span>
+          <span><b>Operan Jaga</b><small>${room ? esc(room.department) : 'Gabung Room RS'}</small></span>
+        </button>
+        <button type="button" class="coass-quick-tile" data-coass-act="go" data-view="mod10">
+          <span class="coass-quick-ico is-sky"><img src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24"></span>
+          <span><b>JagaSync</b><small>Auto-Jadwal · Swap · .ICS</small></span>
+        </button>
+      </div>
+
+      <section class="coass-menu-card" aria-label="Alat dan Latihan Co-Ass">
+        <div class="coass-section-title"><span>Alat &amp; Latihan Co-Ass</span></div>
+        <div class="coass-menu-grid">
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod04">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/study-lab-brain.svg" alt="" width="24" height="24"></span>
+            <b>DDx-Tree IGD</b>
+            <small>10 keluhan</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod01">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24"></span>
+            <b>Sim-Konsul</b>
+            <small>SBAR 12 kasus</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod02">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/lab-flask.svg" alt="" width="24" height="24"></span>
+            <b>ResepLab</b>
+            <small>32 obat Fornas</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod03">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/xp-bolt.svg" alt="" width="24" height="24"></span>
+            <b>PenunjangDrill</b>
+            <small>16 EKG &amp; AGD</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod05">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/energy-heart.svg" alt="" width="24" height="24"></span>
+            <b>KIE-Visual</b>
+            <small>8 lembar WA</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod07">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="24" height="24"></span>
+            <b>AppraiseKit</b>
+            <small>PICO &amp; Referat</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod11">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/timer-clock.svg" alt="" width="24" height="24"></span>
+            <b>OSCE-Partner</b>
+            <small>8 stasiun 15m</small>
+          </button>
+          <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="radar">
+            <span class="coass-menu-tile-ico"><img src="assets/icons/duo/wrong-target.svg" alt="" width="24" height="24"></span>
+            <b>Radar Kasus</b>
+            <small>Oper kasus RS</small>
+          </button>
+        </div>
+      </section>
+
+      <aside class="coass-legal-footer" aria-label="Disclaimer Supervisi Klinis">
+        <div>⚕️ <b>Supervisi Klinis &amp; Privasi:</b> Seluruh alat bantu di Mode Co-Ass hanya untuk pembelajaran di bawah supervisi DPJP/residen &amp; Protap RS. Dilarang menyimpan Nama Lengkap Pasien, No. RM, NIK, atau BPJS.</div>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="switch-preklinik">‹ Kembali ke Mode Preklinik</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="open-verify">🎓 Profil &amp; Kode Angkatan</button>
+        </div>
+      </aside>
+    `;
+  }
+
   /* ── Main Render ────────────────────────────────────────────────────── */
   function render() {
     const host = document.getElementById('coassHost');
@@ -636,99 +808,45 @@
       ? 'is-offline'
       : (state.syncStatus.pendingCount > 0 ? 'is-pending' : '');
 
-    let bodyHtml = '';
-    if (state.tab === 'alat') {
-      bodyHtml = `
-        <div class="coass-subnav">
-          ${[
-            ['mod06', '🩺 Shift Copilot'],
-            ['mod04', '🌳 DDx-Tree (10 IGD)'],
-            ['mod01', '📞 Sim-Konsul SBAR'],
-            ['mod02', '💊 ResepLab Fornas'],
-            ['mod03', '⚡ PenunjangDrill 60s'],
-            ['mod05', '🗣️ KIE-Visual (8)']
-          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.subAlat === id ? 'active' : ''}" data-coass-act="sub-alat" data-val="${id}">${lbl}</button>`).join('')}
-        </div>
-        ${state.subAlat === 'mod06' ? renderMod06() : ''}
-        ${state.subAlat === 'mod04' && ui ? ui.renderMod04() : ''}
-        ${state.subAlat === 'mod01' && ui ? ui.renderMod01() : ''}
-        ${state.subAlat === 'mod02' && ui ? ui.renderMod02() : ''}
-        ${state.subAlat === 'mod03' && ui ? ui.renderMod03() : ''}
-        ${state.subAlat === 'mod05' && ui ? ui.renderMod05() : ''}
-      `;
-    } else if (state.tab === 'workspace') {
-      bodyHtml = `
-        <div class="coass-subnav">
-          ${[
-            ['mod08', '📋 SkillTracker SKDI & Hands-On'],
-            ['mod09', '📚 Knowledge Hub (80 Kasus) + Protap RS'],
-            ['mod07', '📑 AppraiseKit & Referat Vault']
-          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.subWork === id ? 'active' : ''}" data-coass-act="sub-work" data-val="${id}">${lbl}</button>`).join('')}
-        </div>
-        ${state.subWork === 'mod08' ? renderMod08() : ''}
-        ${state.subWork === 'mod09' && ui ? ui.renderMod09(ctx) : ''}
-        ${state.subWork === 'mod07' && ui ? ui.renderMod07(ctx) : ''}
-      `;
+    let contentHtml = '';
+    if (state.view === 'home') {
+      contentHtml = renderCoassHome(room, syncCls);
     } else {
-      bodyHtml = `
-        <div class="coass-subnav">
-          ${[
-            ['rooms', '🏥 Room & Anggota'],
-            ['handover', '🔄 Operan Jaga'],
-            ['mod10', '📅 JagaSync'],
-            ['radar', '📡 Radar Kasus Langka'],
-            ['mod11', '⏱️ OSCE-Partner']
-          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.subGrup === id ? 'active' : ''}" data-coass-act="sub-grup" data-val="${id}">${lbl}</button>`).join('')}
+      const groupPills = ['rooms', 'handover', 'mod10', 'radar'].includes(state.view)
+        ? [['rooms', '🏥 Room RS'], ['handover', '🔄 Operan'], ['mod10', '📅 JagaSync'], ['radar', '📡 Radar']]
+        : [];
+      let modHtml = '';
+      if (state.view === 'mod06') modHtml = renderMod06();
+      else if (state.view === 'mod08') modHtml = renderMod08();
+      else if (state.view === 'rooms') modHtml = renderGroupRooms();
+      else if (state.view === 'handover') modHtml = renderGroupHandover();
+      else if (state.view === 'radar') modHtml = renderGroupRadar();
+      else if (ui) {
+        if (state.view === 'mod01') modHtml = ui.renderMod01();
+        else if (state.view === 'mod02') modHtml = ui.renderMod02();
+        else if (state.view === 'mod03') modHtml = ui.renderMod03();
+        else if (state.view === 'mod04') modHtml = ui.renderMod04();
+        else if (state.view === 'mod05') modHtml = ui.renderMod05();
+        else if (state.view === 'mod07') modHtml = ui.renderMod07(ctx);
+        else if (state.view === 'mod09') modHtml = ui.renderMod09(ctx);
+        else if (state.view === 'mod10') modHtml = ui.renderMod10(ctx);
+        else if (state.view === 'mod11') modHtml = ui.renderMod11();
+      }
+      contentHtml = `
+        <div class="coass-subpage-bar">
+          <button type="button" class="coass-back-btn" data-coass-act="go" data-view="home">‹ Beranda Co-Ass</button>
+          <div class="coass-row-actions">
+            <span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sync-now">↻</button>
+          </div>
         </div>
-        ${state.subGrup === 'rooms' ? renderGroupRooms() : ''}
-        ${state.subGrup === 'handover' ? renderGroupHandover() : ''}
-        ${state.subGrup === 'mod10' && ui ? ui.renderMod10(ctx) : ''}
-        ${state.subGrup === 'radar' ? renderGroupRadar() : ''}
-        ${state.subGrup === 'mod11' && ui ? ui.renderMod11() : ''}
+        ${groupPills.length ? `<div class="coass-subnav">${groupPills.map(([v, l]) => `<button type="button" class="coass-pill-btn ${state.view === v ? 'active' : ''}" data-coass-act="go" data-view="${v}">${l}</button>`).join('')}</div>` : ''}
+        ${modHtml}
       `;
     }
 
     host.innerHTML = `<div class="coass-shell">
-      <div class="coass-topbar">
-        <div class="coass-topbar-lead">
-          <div class="coass-topbar-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="28" height="28"></div>
-          <div class="coass-topbar-left">
-            <span class="coass-topbar-kicker">CLINED · MODE CO-ASS OFFLINE-FIRST</span>
-            <h2 class="coass-topbar-title">Kepaniteraan Klinik${room ? ` · ${esc(roomLabel(room))}` : ''}</h2>
-          </div>
-        </div>
-        <div class="coass-topbar-actions">
-          <span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sync-now">↻ Sync</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="open-verify">🎓 ${state.me?.isCoassVerified ? 'Co-Ass ✓' : 'Verifikasi'}</button>
-          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="switch-preklinik">‹ Preklinik</button>
-        </div>
-      </div>
-
-      <details class="coass-disclaimer">
-        <summary><span>⚕️ Supervisi Klinis &amp; Privasi Zero-Patient-ID (Ketuk detail)</span><span>▾</span></summary>
-        <p>Seluruh kalkulator, ringkasan 80 kasus, dan template hanya alat bantu belajar di bawah supervisi DPJP/residen &amp; Protap RS setempat. <b>DILARANG</b> memasukkan Nama Lengkap Pasien, No. RM, NIK, atau BPJS.</p>
-      </details>
-
-      <nav class="coass-tabs" aria-label="Menu Utama Co-Ass">
-        <button type="button" class="coass-tab-btn ${state.tab === 'alat' ? 'active' : ''}" data-coass-act="tab" data-val="alat">
-          <img class="coass-tab-ico" src="assets/icons/duo/ambulance-igd.svg" alt="" width="24" height="24">
-          <span>Alat Jaga &amp; Latihan</span>
-          <small>Copilot · DDx · SBAR · Resep</small>
-        </button>
-        <button type="button" class="coass-tab-btn ${state.tab === 'workspace' ? 'active' : ''}" data-coass-act="tab" data-val="workspace">
-          <img class="coass-tab-ico" src="assets/icons/duo/materials-books.svg" alt="" width="24" height="24">
-          <span>Workspace Stase</span>
-          <small>SKDI · 80 Kasus · AppraiseKit</small>
-        </button>
-        <button type="button" class="coass-tab-btn ${state.tab === 'grup' ? 'active' : ''}" data-coass-act="tab" data-val="grup">
-          <img class="coass-tab-ico" src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24">
-          <span>Grup Stase</span>
-          <small>Room RS · Operan · JagaSync</small>
-        </button>
-      </nav>
-
-      ${bodyHtml}
+      ${contentHtml}
       ${renderVerifyModal()}
       ${renderSwapModal()}
     </div>`;
@@ -747,10 +865,12 @@
 
       if (clinicalUI()?.handleClinicalAction(act, btn, render)) return;
 
-      if (act === 'tab') { state.tab = btn.dataset.val; render(); return; }
-      if (act === 'sub-alat') { state.subAlat = btn.dataset.val; render(); return; }
-      if (act === 'sub-work') { state.subWork = btn.dataset.val; render(); return; }
-      if (act === 'sub-grup') { state.subGrup = btn.dataset.val; render(); return; }
+      if (act === 'go') {
+        state.view = btn.dataset.view || 'home';
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
       if (act === 'calc-tab') { state.calcTab = btn.dataset.tab; state.calcOut = ''; render(); return; }
       if (act === 'toggle-night') { state.nightShiftMode = !state.nightShiftMode; render(); return; }
       if (act === 'open-verify') { state.showVerifyModal = true; render(); return; }
@@ -960,6 +1080,15 @@
       const kind = form.dataset.coassSubmit;
       const fd = new FormData(form);
 
+      if (kind === 'home-search') {
+        const q = String(fd.get('q') || '').trim();
+        state.homeSearch = q;
+        clinicalUI()?.setKhQuery?.(q);
+        state.view = 'mod09';
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
       if (kind === 'calc-pedi') {
         const kg = Number(fd.get('kg')) || 0;
         const drug = String(fd.get('drug'));
@@ -1068,7 +1197,7 @@
                 needRender = true;
               }
             }
-            if (state.tab === 'alat' && state.subAlat === 'mod06' && (state.alarms.length || needRender)) render();
+            if (state.view === 'mod06' && (state.alarms.length || needRender)) render();
           }, 1000);
         }
         render();
@@ -1351,8 +1480,7 @@
       bindEvents();
     }
 
-    if (opts.tab) state.tab = opts.tab;
-    if (opts.subGrup) state.subGrup = opts.subGrup;
+    if (opts.view) state.view = opts.view;
     render();
     await loadCore();
 
@@ -1364,8 +1492,7 @@
         const res = await store().apiFetch('/api/coass/rooms/join', { method: 'POST', body: { inviteCode: joinCode } });
         if (res.room) {
           state.activeRoomId = res.room.id;
-          state.tab = params.get('coass_ref') ? 'workspace' : 'grup';
-          state.subWork = 'mod07';
+          state.view = params.get('coass_ref') ? 'mod07' : 'rooms';
           await loadCore();
         }
       } catch {}

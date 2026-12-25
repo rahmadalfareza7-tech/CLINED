@@ -1051,6 +1051,7 @@
     openWatermarkedPdfModal,
     handleClinicalAction,
     handleClinicalInput,
-    buildWaUrl
+    buildWaUrl,
+    setKhQuery: q => { uiState.khQuery = String(q || ''); uiState.khDept = 'ALL'; }
   };
 })();

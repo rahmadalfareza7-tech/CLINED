@@ -75,13 +75,13 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=2'],
+      styles: ['css/coass.css?v=3'],
       scripts: [
         'js/coass-data.js?v=1',
         'js/coass-data-clinical.js?v=1',
         'js/coass-store.js?v=1',
-        'js/coass-clinical.js?v=2',
-        'js/coass-app.js?v=2'
+        'js/coass-clinical.js?v=3',
+        'js/coass-app.js?v=3'
       ]
     },
     admin: {
