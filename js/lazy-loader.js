@@ -80,8 +80,8 @@
         'js/coass-data.js?v=1',
         'js/coass-data-clinical.js?v=1',
         'js/coass-store.js?v=2',
-        'js/coass-clinical.js?v=7',
-        'js/coass-app.js?v=8'
+        'js/coass-clinical.js?v=8',
+        'js/coass-app.js?v=9'
       ]
     },
     admin: {

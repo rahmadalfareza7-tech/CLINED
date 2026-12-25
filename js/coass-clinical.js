@@ -487,48 +487,29 @@
 
   /* ── Arsip Referat RS (Mounted Directly Inside Room RS Hub) ─────────── */
   function renderReferatPanel(ctx) {
-    const depts = window.CLINED_COASS_DATA?.DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn'];
-    const canApprove = ctx.activeRoom && ['chief', 'co_chief'].includes(ctx.activeRoom.role);
-    const hospitals = ctx.hospitals || [];
-    const activeHospId = Number(ctx.activeRoom?.hospital_id || ctx.activeHospital?.id || 0);
-    const filterRaw = ctx.referatFilterRaw;
-    const selectedHospId = filterRaw === 'all' ? 'all' : String(ctx.referatHospitalId || activeHospId || '');
-    const selectedHospName = selectedHospId === 'all'
-      ? 'Semua RS Jejaring'
-      : (hospitals.find(h => String(h.id) === selectedHospId)?.name || ctx.activeHospital?.name || 'RS Aktif');
-    const selectedDept = ctx.referatDept || '';
+    const room = ctx.activeRoom;
+    const canApprove = room && ['chief', 'co_chief'].includes(room.role);
+    const roomHospName = room?.hospital_name || ctx.activeHospital?.name || 'RS Aktif';
+    const roomDept = room?.department || '';
+    const scope = ctx.referatScope === 'rs' ? 'rs' : 'room';
     const refFiles = ctx.referatFiles || [];
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>📄 Arsip Referat — ${esc(selectedHospName)}</h3>
-          <small>Otomatis terkelompok sesuai RS. Baca PDF aman dengan watermark Nama + NPM.</small>
+          <h3>📄 Arsip Referat — ${esc(roomHospName)}${scope === 'room' && roomDept ? ` · ${esc(roomDept)}` : ''}</h3>
+          <small>Otomatis sesuai Room aktif. Baca PDF aman dengan watermark Nama + NPM.</small>
         </div>
-        ${ctx.activeRoom ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-referat-form">${uiState.showReferatForm ? '✕ Tutup Form' : '+ Unggah PDF'}</button>` : ''}
+        ${room ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-referat-form">${uiState.showReferatForm ? '✕ Tutup' : '+ Unggah PDF'}</button>` : ''}
       </div>
 
-      ${ctx.activeRoom && uiState.showReferatForm ? `<form class="coass-list-item" data-coass-submit="referat-upload">
+      ${room && uiState.showReferatForm ? `<form class="coass-list-item" data-coass-submit="referat-upload">
         <div class="coass-grid-2">
-          <div class="coass-field">
-            <label>Rumah Sakit Tujuan Arsip</label>
-            <select name="hospitalId" class="coass-select">
-              ${hospitals.map(h => `<option value="${esc(h.id)}" ${Number(h.id) === Number(ctx.activeRoom.hospital_id) ? 'selected' : ''}>${esc(h.name)}${Number(h.id) === Number(ctx.activeRoom.hospital_id) ? ' (RS Room Aktif)' : ''}</option>`).join('')}
-            </select>
-          </div>
-          <div class="coass-field">
-            <label>Departemen / Stase</label>
-            <select name="department" class="coass-select">
-              ${depts.map(d => `<option value="${esc(d)}" ${d === ctx.activeRoom.department ? 'selected' : ''}>${esc(d)}</option>`).join('')}
-            </select>
-          </div>
-        </div>
-        <div class="coass-grid-2">
-          <div class="coass-field"><label>Judul Referat / Jurnal PDF</label><input name="title" class="coass-input" required placeholder="Referat KAD 2026 - Stase IPD"></div>
+          <div class="coass-field"><label>Judul Referat / Jurnal PDF</label><input name="title" class="coass-input" required placeholder="Contoh: Referat KAD 2026"></div>
           <div class="coass-field"><label>File PDF (Maks 15 MB)</label><input name="pdfFile" type="file" accept="application/pdf" class="coass-input" required></div>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px">
-          <input type="checkbox" name="optIn" required> Saya menyetujui dokumen ini masuk ke arsip RS terpilih secara sukarela.
+          <input type="checkbox" name="optIn" required> Saya menyetujui PDF ini masuk ke arsip <b>${esc(roomHospName)} · ${esc(roomDept)}</b> secara sukarela.
         </label>
         <div class="coass-row-actions">
           <button type="submit" class="coass-btn coass-btn-sm">⬆️ Unggah PDF</button>
@@ -536,44 +517,30 @@
         </div>
       </form>` : ''}
 
-      <div class="coass-grid-2" style="margin-bottom:6px">
-        <div class="coass-field">
-          <label>🏥 Rumah Sakit</label>
-          <select class="coass-select" data-coass-change="referat-filter-hosp">
-            ${hospitals.map(h => `<option value="${esc(h.id)}" ${String(h.id) === selectedHospId ? 'selected' : ''}>${esc(h.name)}${Number(h.id) === activeHospId ? ' (RS Aktif)' : ''}</option>`).join('')}
-            <option value="all" ${selectedHospId === 'all' ? 'selected' : ''}>Semua RS Jejaring</option>
-          </select>
-        </div>
-        <div class="coass-field">
-          <label>🩺 Departemen</label>
-          <select class="coass-select" data-coass-change="referat-filter-dept">
-            <option value="" ${!selectedDept ? 'selected' : ''}>Semua Departemen</option>
-            ${depts.map(d => `<option value="${esc(d)}" ${selectedDept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
+      ${room ? `<div class="coass-subnav" style="margin-bottom:10px">
+        <button type="button" class="coass-pill-btn ${scope === 'room' ? 'active' : ''}" data-coass-act="referat-scope" data-scope="room">Stase ${esc(roomDept)}</button>
+        <button type="button" class="coass-pill-btn ${scope === 'rs' ? 'active' : ''}" data-coass-act="referat-scope" data-scope="rs">Semua Stase di RS Ini</button>
+      </div>` : ''}
 
       ${refFiles.map(f => {
-        const shareUrl = ctx.activeRoom
-          ? `${location.origin}${location.pathname}?coass_room=${encodeURIComponent(ctx.activeRoom.invite_code)}&coass_ref=${f.id}`
+        const shareUrl = room
+          ? `${location.origin}${location.pathname}?coass_room=${encodeURIComponent(room.invite_code)}&coass_ref=${f.id}`
           : `${location.origin}${location.pathname}?coass_ref=${f.id}`;
         const canOpen = Boolean(f.is_owner_room || f.has_approved_access);
         return `<div class="coass-list-item">
           <div class="coass-card-head" style="margin-bottom:4px">
-            <div><b>📄 ${esc(f.title)}</b> <small>(${Number(f.file_size_mb || 0).toFixed(2)} MB · ${esc(f.department)} · 🏥 ${esc(f.hospital_name || '')})</small></div>
+            <div><b>📄 ${esc(f.title)}</b> <small>(${Number(f.file_size_mb || 0).toFixed(2)} MB · ${esc(f.department)})</small></div>
             <span class="coass-badge ${canOpen ? 'coass-badge-green' : 'coass-badge-amber'}">${canOpen ? 'terbuka' : 'terkunci'}</span>
           </div>
           <div class="coass-row-actions">
             ${canOpen
               ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-open" data-id="${esc(f.id)}" data-title="${esc(f.title)}">👁️ Baca PDF</button>`
-              : (ctx.activeRoom
-                ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">🔑 Minta Akses</button>`
-                : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="go" data-view="rooms">🚀 Gabung Room</button>`)}
+              : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">🔑 Minta Akses</button>`}
             <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(`Izin Chief, mohon acc akses Referat "${f.title}" di CLINED Co-Ass: ${shareUrl}`))}" target="_blank" rel="noopener noreferrer">📲 WA Chief</a>
             ${(f.is_owner_room || ctx.me?.role === 'admin') ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="referat-delete" data-id="${esc(f.id)}">🗑️ Hapus</button>` : ''}
           </div>
         </div>`;
-      }).join('') || `<div class="coass-list-item">Belum ada file Referat di arsip <b>${esc(selectedHospName)}</b>${selectedDept ? ` (${esc(selectedDept)})` : ''}. ${ctx.activeRoom ? 'Klik <b>+ Unggah PDF</b> di atas untuk menambah.' : ''}</div>`}
+      }).join('') || `<div class="coass-list-item">Belum ada file Referat di ${esc(roomHospName)}${scope === 'room' && roomDept ? ` (${esc(roomDept)})` : ''}. Klik <b>+ Unggah PDF</b> di atas untuk menambah.</div>`}
 
       ${canApprove && (ctx.referatRequests || []).length ? `<div class="coass-list-item" style="margin-top:10px">
         <b>Permintaan Akses Masuk (Chief/Co-Chief):</b>

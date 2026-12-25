@@ -359,13 +359,13 @@ test('Arsip Referat strictly scopes GET list and POST upload per Hospital (RS)',
     assert.equal(parsed.referat.hospital_id, 3);
     assert.equal(parsed.referat.department, 'IPD');
 
-    // Frontend wires hospitalId filter & RS selector cleanly
+    // Frontend automatically derives hospitalId & department from active Room (no redundant selects)
     const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
-    assert.match(appSrc, /effectiveReferatHospitalId/);
-    assert.match(appSrc, /referat-filter-hosp/);
+    assert.match(appSrc, /refQs\.set\('hospitalId'/);
+    assert.match(appSrc, /referatScope/);
     const clinSrc = fs.readFileSync(path.join(ROOT, 'js/coass-clinical.js'), 'utf8');
-    assert.match(clinSrc, /data-coass-change="referat-filter-hosp"/);
-    assert.match(clinSrc, /name="hospitalId"/);
+    assert.match(clinSrc, /data-coass-act="referat-scope"/);
+    assert.doesNotMatch(clinSrc, /Rumah Sakit Tujuan Arsip/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

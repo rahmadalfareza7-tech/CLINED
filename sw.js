@@ -1,4 +1,4 @@
-const SW_VERSION = 'v357-coass-room-list-ux';
+const SW_VERSION = 'v358-coass-clean-room-referat';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
