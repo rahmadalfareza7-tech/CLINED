@@ -473,13 +473,20 @@
         <div>
           ${filteredLogs.map(row => {
             const lvlBadge = row.participation_level === 'hands_on' ? 'coass-badge-green' : (row.participation_level === 'assist' ? 'coass-badge-amber' : 'coass-badge-slate');
-            const catMatch = catalog.find(s => s.code === (row.skdi_code || row.skill_code));
-            const displaySkill = row.skill_name || catMatch?.name || row.skdi_code || 'Tindakan Klinik';
+            const rowCode = String(row.skdi_code || row.skill_code || '');
+            const catMatch = catalog.find(s => s.code === rowCode);
+            const displaySkill = row.skill_name || catMatch?.name || rowCode || 'Tindakan Klinik';
+            const skdiBadge = rowCode.startsWith('TUNTAS-')
+              ? '<span class="coass-badge coass-badge-green" title="KKI 2026 Tabel 4: Penatalaksanaan Tuntas / Mandiri (setara 4A)">SKDI · Tuntas (≈4A)</span>'
+              : (rowCode.startsWith('RUJUK-')
+                ? '<span class="coass-badge coass-badge-amber" title="KKI 2026 Tabel 4: Tatalaksana Awal &amp; Rujuk (setara 3A/3B)">SKDI · Awal &amp; Rujuk (≈3A/3B)</span>'
+                : (catMatch ? '<span class="coass-badge" title="KKI 2026 Tabel 6 &amp; 7: Prosedur Klinis">SKDI · Prosedur</span>' : ''));
             return `<div class="coass-list-item">
               <div class="coass-card-head" style="margin-bottom:4px">
-                <div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px">
                   <span class="coass-badge ${lvlBadge}">${esc(row.participation_level)}</span>
                   <span class="coass-badge">${esc(normDept(row.department))} · ${esc(row.unit_location)}</span>
+                  ${skdiBadge}
                   ${catMatch?.icd10 ? `<span class="coass-badge coass-badge-slate">ICD-10: ${esc(catMatch.icd10)}</span>` : ''}
                   <b>${esc(displaySkill)}</b>
                 </div>
@@ -504,9 +511,10 @@
         <div class="coass-list-item" style="margin-bottom:10px">
           <b>${esc(catStase.label || catDept)}</b>
           <div style="font-size:12px;color:var(--muted);margin-top:3px">Sistem SKD KKI 2026: ${esc(catStase.systems || '')}</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px">KKI 2026 (<b>HK.01.02/KKI/2183/2026</b>) mengganti angka 4A/3B/3A menjadi 2 level resmi: <b>Tuntas (≈4A)</b> dan <b>Awal &amp; Rujuk (≈3A/3B)</b>.</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
-            <span class="coass-badge coass-badge-green">✅ ${(catStase.diseasesTuntas || []).length} Penyakit Tuntas</span>
-            <span class="coass-badge coass-badge-amber">🚑 ${(catStase.diseasesRujuk || []).length} Awal &amp; Rujuk</span>
+            <span class="coass-badge coass-badge-green">✅ ${(catStase.diseasesTuntas || []).length} Tuntas (≈4A)</span>
+            <span class="coass-badge coass-badge-amber">🚑 ${(catStase.diseasesRujuk || []).length} Awal &amp; Rujuk (≈3A/3B)</span>
             <span class="coass-badge">🛠️ ${(catStase.procedures || []).length} Prosedur Klinis</span>
           </div>
         </div>
@@ -521,10 +529,11 @@
             ${catProcs.map(p => {
               const cnt = logCountByCode(p.code);
               return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)">
-                <div style="font-size:12.5px">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px">
                   <b>${esc(p.name)}</b>
-                  ${p.icd10 ? `<span class="coass-badge coass-badge-slate" style="margin-left:4px">${esc(p.icd10)}</span>` : ''}
-                  <span class="coass-badge ${cnt >= (p.target || 1) ? 'coass-badge-green' : 'coass-badge-amber'}" style="margin-left:4px">${cnt}/${p.target || 3}</span>
+                  <span class="coass-badge" title="KKI 2026 Tabel 6 &amp; 7: Prosedur Klinis">SKDI · Prosedur</span>
+                  ${p.icd10 ? `<span class="coass-badge coass-badge-slate">ICD-10: ${esc(p.icd10)}</span>` : ''}
+                  <span class="coass-badge ${cnt >= (p.target || 1) ? 'coass-badge-green' : 'coass-badge-amber'}">${cnt}/${p.target || 3}</span>
                 </div>
                 <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-quick-log" data-dept="${esc(catDept)}" data-code="${esc(p.code)}" data-name="${esc(p.name)}" data-type="skill">+ Catat</button>
               </div>`;
@@ -533,27 +542,35 @@
         </details>
 
         <details class="coass-list-item" open>
-          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">✅ Penyakit Tuntas / Mandiri — Tabel 4 (${catTuntas.length})</summary>
+          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">✅ Penyakit Tuntas / Mandiri (≈4A) — Tabel 4 (${catTuntas.length})</summary>
           <div style="margin-top:8px">
             ${catTuntas.map(dis => {
               const c = slugCode('TUNTAS', dis);
               const cnt = logCountByCode(c);
               return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)">
-                <span style="font-size:12.5px">${cnt ? '✅ ' : ''}${esc(dis)}${cnt ? ` <span class="coass-badge coass-badge-green">${cnt}×</span>` : ''}</span>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px">
+                  <span>${cnt ? '✅ ' : ''}<b>${esc(dis)}</b></span>
+                  <span class="coass-badge coass-badge-green" title="KKI 2026 Tabel 4: Penatalaksanaan Tuntas / Mandiri (setara SKDI 4A)">SKDI · Tuntas (≈4A)</span>
+                  ${cnt ? `<span class="coass-badge coass-badge-green">${cnt}×</span>` : ''}
+                </div>
                 <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-quick-log" data-dept="${esc(catDept)}" data-code="${esc(c)}" data-name="[Tuntas] ${esc(dis)}" data-type="case">+ Catat</button>
               </div>`;
             }).join('') || '<div style="font-size:12px;color:var(--muted);margin-top:6px">Tidak ada penyakit cocok.</div>'}
           </div>
         </details>
 
-        <details class="coass-list-item">
-          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">🚑 Penyakit Tatalaksana Awal &amp; Rujuk — Tabel 4 (${catRujuk.length})</summary>
+        <details class="coass-list-item" ${cq ? 'open' : ''}>
+          <summary style="cursor:pointer;font-weight:900;font-size:13.5px">🚑 Penyakit Tatalaksana Awal &amp; Rujuk (≈3A/3B) — Tabel 4 (${catRujuk.length})</summary>
           <div style="margin-top:8px">
             ${catRujuk.map(dis => {
               const c = slugCode('RUJUK', dis);
               const cnt = logCountByCode(c);
               return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)">
-                <span style="font-size:12.5px">${cnt ? '✅ ' : ''}${esc(dis)}${cnt ? ` <span class="coass-badge coass-badge-amber">${cnt}×</span>` : ''}</span>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px">
+                  <span>${cnt ? '✅ ' : ''}<b>${esc(dis)}</b></span>
+                  <span class="coass-badge coass-badge-amber" title="KKI 2026 Tabel 4: Tatalaksana Awal &amp; Rujuk (setara SKDI 3A/3B)">SKDI · Awal &amp; Rujuk (≈3A/3B)</span>
+                  ${cnt ? `<span class="coass-badge coass-badge-amber">${cnt}×</span>` : ''}
+                </div>
                 <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-quick-log" data-dept="${esc(catDept)}" data-code="${esc(c)}" data-name="[Awal &amp; Rujuk] ${esc(dis)}" data-type="case">+ Catat</button>
               </div>`;
             }).join('') || '<div style="font-size:12px;color:var(--muted);margin-top:6px">Tidak ada penyakit cocok.</div>'}

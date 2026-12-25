@@ -1,4 +1,4 @@
-const SW_VERSION = 'v359-coass-skdi-2026-per-stase';
+const SW_VERSION = 'v360-coass-skdi-badges';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
