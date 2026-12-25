@@ -110,17 +110,16 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="22" height="22"> Latihan Konsul DPJP (SBAR)</h3>
-          <small>Latihan lapor pasien lewat telepon/WA secara ringkas dalam 2–3 menit.</small>
+          <small>Susun laporan singkat pasien ke DPJP dalam 2–3 menit.</small>
         </div>
         <div class="coass-row-actions">
           <span class="coass-badge coass-badge-green" id="coassSbarTimer">${formatMMSS(uiState.sbarTimerSec)}</span>
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="sbar-timer-toggle">${uiState.sbarTimerId ? '⏸ Jeda' : '▶ Mulai'}</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="sbar-timer-toggle">${uiState.sbarTimerId ? 'Jeda' : 'Mulai'}</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sbar-timer-reset">↺</button>
         </div>
       </div>
-      <div class="coass-howto">💡 <span><b>Cara pakai:</b> 1) Pilih &amp; baca kasus → 2) Isi kotak S-B-A-R (atau klik chip bantu di bawah) → 3) Klik <b>Cek Skor</b>.</span></div>
       <div class="coass-field">
-        <label for="coassSbarSelect">Langkah 1 · Pilih Kasus (${scenarios.length} Skenario)</label>
+        <label for="coassSbarSelect">Kasus (${scenarios.length} Skenario)</label>
         <select id="coassSbarSelect" class="coass-select" data-coass-change="sbar-select">
           ${scenarios.map((s, i) => `<option value="${i}" ${i === uiState.sbarIdx ? 'selected' : ''}>[${esc(s.dept)}] ${esc(s.title)}</option>`).join('')}
         </select>
@@ -131,39 +130,39 @@
         <div style="margin-top:4px"><b>Penunjang:</b> ${esc(cur.labs)}</div>
       </div>
       <div class="coass-chip-bar" aria-label="Bantu isi cepat">
-        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="S">+ Isi Contoh S</button>
-        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="B">+ Isi Contoh B</button>
-        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="A">+ Isi Contoh A</button>
-        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="R">+ Isi Contoh R</button>
+        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="S">+ Contoh S</button>
+        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="B">+ Contoh B</button>
+        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="A">+ Contoh A</button>
+        <button type="button" class="coass-chip" data-coass-act="sbar-chip" data-part="R">+ Contoh R</button>
       </div>
       <div class="coass-grid-2">
         <div class="coass-field">
-          <label for="sbarS">S — Situation (Identitas Bed/Inisial, Keluhan &amp; Suspek Utama)</label>
+          <label for="sbarS">S — Situation</label>
           <textarea id="sbarS" class="coass-textarea" rows="3" data-coass-sbar="S" placeholder="Izin melapor Dok, pasien Bed ...">${esc(uiState.sbarDraft.S)}</textarea>
         </div>
         <div class="coass-field">
-          <label for="sbarB">B — Background (Riwayat Penyakit, Obat, Faktor Risiko)</label>
-          <textarea id="sbarB" class="coass-textarea" rows="3" data-coass-sbar="B" placeholder="Riwayat penyakit / pemicu relevan...">${esc(uiState.sbarDraft.B)}</textarea>
+          <label for="sbarB">B — Background</label>
+          <textarea id="sbarB" class="coass-textarea" rows="3" data-coass-sbar="B" placeholder="Riwayat penyakit, obat, atau faktor risiko...">${esc(uiState.sbarDraft.B)}</textarea>
         </div>
         <div class="coass-field">
-          <label for="sbarA">A — Assessment (TTV, PF Kritis, Lab/EKG, Tindakan Awal)</label>
-          <textarea id="sbarA" class="coass-textarea" rows="3" data-coass-sbar="A" placeholder="TD/N/RR/SpO2, hasil EKG/lab, terapi awal...">${esc(uiState.sbarDraft.A)}</textarea>
+          <label for="sbarA">A — Assessment</label>
+          <textarea id="sbarA" class="coass-textarea" rows="3" data-coass-sbar="A" placeholder="TTV, PF kritis, hasil EKG/lab, terapi awal...">${esc(uiState.sbarDraft.A)}</textarea>
         </div>
         <div class="coass-field">
-          <label for="sbarR">R — Recommendation (Permintaan Advis / Rencana Tindak Lanjut)</label>
+          <label for="sbarR">R — Recommendation</label>
           <textarea id="sbarR" class="coass-textarea" rows="3" data-coass-sbar="R" placeholder="Mohon advis terkait terapi / rawat / tindakan...">${esc(uiState.sbarDraft.R)}</textarea>
         </div>
       </div>
       <div class="coass-row-actions">
-        <button type="button" class="coass-btn" data-coass-act="sbar-eval">✅ Evaluasi Kelengkapan SBAR</button>
-        <button type="button" class="coass-btn coass-btn-blue" data-coass-act="sbar-fill-model">💡 Lihat Jawaban Ideal DPJP</button>
-        <button type="button" class="coass-btn coass-btn-wa" data-coass-act="sbar-copy">📋 Salin Teks Konsul</button>
+        <button type="button" class="coass-btn" data-coass-act="sbar-eval">Evaluasi SBAR</button>
+        <button type="button" class="coass-btn coass-btn-blue" data-coass-act="sbar-fill-model">Jawaban Ideal</button>
+        <button type="button" class="coass-btn coass-btn-wa" data-coass-act="sbar-copy">Salin Teks</button>
       </div>
       ${uiState.sbarFeedback ? `<div class="coass-result-box">
         <div><b>Skor Kelengkapan: ${uiState.sbarFeedback.score}/100</b></div>
         ${uiState.sbarFeedback.missing.length
           ? `<div style="margin-top:6px"><b>Yang perlu dilengkapi:</b><ul style="margin:4px 0 0 18px">${uiState.sbarFeedback.missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`
-          : '<div style="margin-top:6px">🎉 Mantap! Keempat blok SBAR dan data vital/penunjang kritis sudah lengkap dan ringkas.</div>'}
+          : '<div style="margin-top:6px">Keempat blok SBAR dan data vital/penunjang kritis sudah lengkap dan ringkas.</div>'}
       </div>` : ''}
     </div>`;
   }
@@ -183,18 +182,17 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/lab-flask.svg" alt="" width="22" height="22"> Latihan Resep BPJS (Fornas)</h3>
-          <small>Cari obat SKDI 4A, susun E-Resep, dan cek otomatis interaksi/kontraindikasi.</small>
+          <small>Susun E-Resep SKDI 4A dan cek otomatis kontraindikasi atau interaksi obat.</small>
         </div>
-        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-demo">✨ Coba Contoh</button>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-demo">Coba Contoh</button>
       </div>
-      <div class="coass-howto">💡 <span><b>Cara pakai:</b> 1) Klik obat di kiri → 2) Klik <b>+ Masukkan ke E-Resep</b> → 3) Isi kondisi pasien (mis. hamil) → 4) Klik <b>Validasi Resep</b>.</span></div>
       <div class="coass-grid-2">
         <div>
           <div class="coass-field">
-            <label for="coassFornasSearch">Cari Diagnosis SKDI 4A atau Nama Obat Fornas</label>
-            <input id="coassFornasSearch" class="coass-input" type="search" data-coass-input="fornas-search" value="${esc(uiState.fornasQuery)}" placeholder="Contoh: Hipertensi, Amoksisilin, Skabies, Diare...">
+            <label for="coassFornasSearch">Cari Diagnosis atau Obat Fornas</label>
+            <input id="coassFornasSearch" class="coass-input" type="search" data-coass-input="fornas-search" value="${esc(uiState.fornasQuery)}" placeholder="Hipertensi, Amoksisilin, Skabies, Diare...">
           </div>
-          <div style="max-height:280px;overflow-y:auto;padding-right:4px">
+          <div style="max-height:360px;overflow-y:auto;padding-right:4px">
             ${filtered.map(d => `<button type="button" class="coass-option-btn ${sel && sel.id === d.id ? 'is-correct' : ''}" data-coass-act="fornas-pick" data-id="${esc(d.id)}">
               <div><b>${esc(d.drug)}</b> (${esc(d.strength)}) <span class="coass-badge">${esc(d.dept)}</span></div>
               <div style="font-size:11.5px;opacity:.8">${esc(d.diagnosis)}</div>
@@ -214,24 +212,24 @@
             </div>
           </div>` : ''}
           <div class="coass-field">
-            <label for="coassResepCond">Kondisi Pasien (untuk Cek Kontraindikasi Otomatis)</label>
-            <input id="coassResepCond" class="coass-input" type="text" data-coass-input="resep-cond" value="${esc(uiState.resepCondition)}" placeholder="Contoh: hamil TM1, eGFR 22, DBD, anak 5 th, alergi penisilin...">
+            <label for="coassResepCond">Kondisi Pasien (cek kontraindikasi otomatis)</label>
+            <input id="coassResepCond" class="coass-input" type="text" data-coass-input="resep-cond" value="${esc(uiState.resepCondition)}" placeholder="hamil TM1, eGFR 22, DBD, alergi penisilin...">
           </div>
           <div class="coass-list-item">
             <div class="coass-card-head" style="margin-bottom:6px">
-              <b>Preview E-Resep (${uiState.resepItems.length} R/)</b>
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-clear">Bersihkan Semua</button>
+              <b>Draft E-Resep (${uiState.resepItems.length} R/)</b>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-clear">Bersihkan</button>
             </div>
             ${uiState.resepItems.length
               ? uiState.resepItems.map((it, idx) => `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
                   <pre style="margin:0;white-space:pre-wrap;font:600 12px/1.4 ui-monospace,monospace">R/ ${esc(it.drug)} ${esc(it.strength)} ${esc(it.form)} No. ${esc(it.qty)}\n   ${esc(it.signa)}</pre>
                   <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-rm" data-idx="${idx}" title="Hapus obat ini">✕</button>
                 </div>`).join('')
-              : '<div style="font-size:12.5px;color:var(--muted)">Belum ada obat di lembar resep. Pilih obat di kiri lalu klik "+ Masukkan ke E-Resep".</div>'}
+              : '<div style="font-size:12.5px;color:var(--muted)">Belum ada obat di lembar resep. Pilih obat di kiri lalu tambahkan ke E-Resep.</div>'}
           </div>
           <div class="coass-row-actions">
-            <button type="button" class="coass-btn coass-btn-blue" data-coass-act="resep-validate">🔎 Validasi Resep</button>
-            <button type="button" class="coass-btn coass-btn-wa" data-coass-act="resep-copy">📋 Salin Resep</button>
+            <button type="button" class="coass-btn coass-btn-blue" data-coass-act="resep-validate">Validasi Resep</button>
+            <button type="button" class="coass-btn coass-btn-wa" data-coass-act="resep-copy">Salin Resep</button>
           </div>
           ${uiState.resepValidation ? `<div class="coass-result-box">
             <b>Hasil Validasi (${uiState.resepValidation.ok ? 'AMAN' : 'PERLU KOREKSI'}):</b>
@@ -254,16 +252,15 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/xp-bolt.svg" alt="" width="22" height="22"> Latihan Cepat Baca EKG &amp; AGD</h3>
-          <small>Kasus <b>${uiState.drillIdx + 1} dari ${drills.length}</b> · Tuntas benar: <b>${masteredCount}/${drills.length}</b>.</small>
+          <h3><img src="assets/icons/duo/xp-bolt.svg" alt="" width="22" height="22"> Kuis EKG &amp; AGD</h3>
+          <small>Kasus <b>${uiState.drillIdx + 1}/${drills.length}</b> · Tuntas benar <b>${masteredCount}/${drills.length}</b>.</small>
         </div>
         <div class="coass-row-actions">
           <span class="coass-badge ${uiState.drillTimerSec <= 15 ? 'coass-badge-red' : 'coass-badge-amber'}" id="coassDrillTimer">${formatMMSS(uiState.drillTimerSec)}</span>
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="drill-start-60">⏱ 60 dtk</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="drill-agd-toggle">📘 Rumus AGD</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="drill-start-60">60 dtk</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="drill-agd-toggle">Rumus AGD</button>
         </div>
       </div>
-      <div class="coass-howto">💡 <span><b>Cara pakai:</b> Baca gambar/panel di bawah, pilih 1 jawaban paling tepat, lalu baca pembahasannya.</span></div>
       <div class="coass-prog-track" style="margin-bottom:12px"><div class="coass-prog-fill" style="width:${drillPct}%"></div></div>
       ${uiState.drillShowAgdGuide ? `<div class="coass-list-item" style="margin-bottom:12px">
         <b>Panduan Interpretasi AGD Sistematis (5 Langkah):</b>
@@ -409,57 +406,57 @@
         ${orderedDepts.map(d => `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="gl-dept" data-dept="${esc(d)}">${d === activeStase ? '★ ' : ''}${esc(d)} (${counts[d] || 0})</button>`).join('')}
       </div>
 
-      ${folderHref ? `<div class="coass-list-item" style="margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px">
+      ${folderHref ? `<div class="coass-drive-strip">
         <div style="font-size:12.5px">
-          <b>📂 Perpustakaan PDF Google Drive${curDept !== 'ALL' ? ` — Stase ${esc(curDept)}` : ' — CLINED COASS'}</b>
-          <div style="font-size:11.5px;color:var(--muted)">Baca langsung PDF resmi &amp; Buku Saku Ringkasan per stase di Google Drive.</div>
+          <b>Perpustakaan PDF Google Drive${curDept !== 'ALL' ? ` — ${esc(curDept)}` : ''}</b>
+          <div style="font-size:11.5px;color:var(--muted)">Baca langsung PDF resmi &amp; Buku Saku Ringkasan per stase.</div>
         </div>
         <div class="coass-row-actions">
-          ${pocketHref ? `<a class="coass-btn coass-btn-sm" href="${esc(pocketHref)}" target="_blank" rel="noopener noreferrer">📘 Buku Saku PDF</a>` : ''}
-          <a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(folderHref)}" target="_blank" rel="noopener noreferrer">📁 Buka Folder Drive ↗</a>
+          ${pocketHref ? `<a class="coass-btn coass-btn-sm" href="${esc(pocketHref)}" target="_blank" rel="noopener noreferrer">Buku Saku PDF ↗</a>` : ''}
+          <a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(folderHref)}" target="_blank" rel="noopener noreferrer">Buka Folder Drive ↗</a>
         </div>
       </div>` : ''}
 
       <div class="coass-subnav" style="margin-bottom:8px">
-        <button type="button" class="coass-pill-btn ${curScope === 'all' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="all">Semua Sumber (${natCount + intCount})</button>
-        <button type="button" class="coass-pill-btn ${curScope === 'nasional' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="nasional">🇮🇩 Nasional / PNPK (${natCount})</button>
-        <button type="button" class="coass-pill-btn ${curScope === 'internasional' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="internasional">🌍 Internasional (${intCount})</button>
+        <button type="button" class="coass-pill-btn ${curScope === 'all' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="all">Semua (${natCount + intCount})</button>
+        <button type="button" class="coass-pill-btn ${curScope === 'nasional' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="nasional">Nasional / PNPK (${natCount})</button>
+        <button type="button" class="coass-pill-btn ${curScope === 'internasional' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="internasional">Internasional (${intCount})</button>
       </div>
 
       <div class="coass-field">
-        <input type="search" class="coass-input" data-coass-input="gl-search" value="${esc(uiState.glQuery)}" placeholder="Cari guideline, organisasi, obat, atau tahun (PERKENI, KDIGO, ATLS, xABCDE, Phoenix, E-MOTIVE, 2026)...">
+        <input type="search" class="coass-input" data-coass-input="gl-search" value="${esc(uiState.glQuery)}" placeholder="Cari guideline, organisasi, atau tahun (PERKENI, KDIGO, NICE, ATLS, 2026)...">
       </div>
 
       <div style="display:flex;flex-direction:column;gap:8px">
         ${filtered.map(item => `<details class="coass-list-item" style="margin:0" ${q.length >= 2 ? 'open' : ''}>
-          <summary style="cursor:pointer;list-style:none">
+          <summary>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:4px">
               <span class="coass-badge">${esc(item.dept)}</span>
-              <span class="coass-badge ${item.scope === 'nasional' ? 'coass-badge-green' : 'coass-badge-slate'}">${item.scope === 'nasional' ? '🇮🇩 Nasional' : '🌍 Internasional'}</span>
+              <span class="coass-badge ${item.scope === 'nasional' ? 'coass-badge-green' : 'coass-badge-slate'}">${item.scope === 'nasional' ? 'Nasional' : 'Internasional'}</span>
               <span class="coass-badge coass-badge-amber">${esc(item.year)}</span>
               <span class="coass-badge coass-badge-slate">${esc(item.topic)}</span>
-              ${item.isOfficialPdf ? '<span class="coass-badge coass-badge-green">📄 PDF Resmi</span>' : ''}
+              ${item.isOfficialPdf ? '<span class="coass-badge coass-badge-green">PDF Resmi</span>' : ''}
             </div>
-            <div style="font-weight:900;font-size:13.5px;line-height:1.35">${esc(item.title)}</div>
+            <div style="font-weight:800;font-size:13.5px;line-height:1.35">${esc(item.title)}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(item.org)}</div>
           </summary>
           <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55">
-            <div style="font-weight:800;margin-bottom:4px">Poin Klinis &amp; Update Utama:</div>
+            <div style="font-weight:800;margin-bottom:4px">Poin Klinis &amp; Update Utama</div>
             <ul style="margin:0 0 8px 18px;padding:0">
               ${(item.keyUpdates || []).map(u => `<li style="margin-bottom:4px">${esc(u)}</li>`).join('')}
             </ul>
-            ${item.redFlags ? `<div style="margin:6px 0 10px;color:#b91c1c"><b>🚨 Red Flags / Eskalasi:</b> ${esc(item.redFlags)}</div>` : ''}
+            ${item.redFlags ? `<div style="margin:6px 0 10px;color:#b91c1c"><b>Red Flags / Eskalasi:</b> ${esc(item.redFlags)}</div>` : ''}
             <div class="coass-row-actions">
-              ${item.pdfUrl ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">📄 Baca ${esc(item.pdfLabel || 'PDF')} ↗</a>` : ''}
-              ${item.pdfUrl2 ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl2)}" target="_blank" rel="noopener noreferrer">📄 Baca ${esc(item.pdfLabel2 || 'PDF 2')} ↗</a>` : ''}
-              ${item.sourceUrl ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(item.sourceLabel || 'Portal Resmi')} ↗</a>` : ''}
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">📋 Salin</button>
+              ${item.pdfUrl ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">Baca ${esc(item.pdfLabel || 'PDF')} ↗</a>` : ''}
+              ${item.pdfUrl2 ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl2)}" target="_blank" rel="noopener noreferrer">Baca ${esc(item.pdfLabel2 || 'PDF 2')} ↗</a>` : ''}
+              ${item.sourceUrl ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.sourceLabel || 'Portal Resmi')} ↗</a>` : ''}
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">Salin</button>
             </div>
           </div>
         </details>`).join('') || '<div class="coass-list-item">Tidak ada guideline yang cocok dengan filter atau kata kunci.</div>'}
       </div>
 
-      ${gl?.META?.disclaimer ? `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">⚕️ ${esc(gl.META.disclaimer)}</div>` : ''}
+      ${gl?.META?.disclaimer ? `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">${esc(gl.META.disclaimer)}</div>` : ''}
     `;
   }
 
@@ -492,15 +489,15 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Panduan Klinis &amp; Edukasi</h3>
-          <small>80 Kasus Klinis, Guideline &amp; Konsensus 13 Stase, Protap Lokal RS, dan Lembar Edukasi Pasien.</small>
+          <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Panduan Klinis</h3>
+          <small>80 kasus klinis, guideline 13 stase, protap lokal RS, &amp; lembar KIE pasien.</small>
         </div>
       </div>
       <div class="coass-seg-tabs" role="tablist">
-        <button type="button" class="coass-seg-btn ${tab === 'cases' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="cases">📚 80 Kasus</button>
-        <button type="button" class="coass-seg-btn ${tab === 'guidelines' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="guidelines">📜 Guideline</button>
-        <button type="button" class="coass-seg-btn ${tab === 'protap' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="protap">🏥 Protap RS</button>
-        <button type="button" class="coass-seg-btn ${tab === 'kie' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="kie">🗣️ KIE</button>
+        <button type="button" class="coass-seg-btn ${tab === 'cases' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="cases">80 Kasus</button>
+        <button type="button" class="coass-seg-btn ${tab === 'guidelines' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="guidelines">Guideline</button>
+        <button type="button" class="coass-seg-btn ${tab === 'protap' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="protap">Protap RS</button>
+        <button type="button" class="coass-seg-btn ${tab === 'kie' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="kie">KIE</button>
       </div>
 
       ${tab === 'guidelines' ? renderGuidelinesBody(ctx) : ''}
@@ -510,21 +507,21 @@
           ${['ALL', 'IPD', 'Bedah', 'Anak', 'Obgyn'].map(d => `<button type="button" class="coass-pill-btn ${uiState.khDept === d ? 'active' : ''}" data-coass-act="kh-dept" data-dept="${d}">${d === 'ALL' ? 'Semua (80)' : d + ' (20)'}</button>`).join('')}
         </div>
         <div class="coass-field">
-          <input type="search" class="coass-input" data-coass-input="kh-search" value="${esc(uiState.khQuery)}" placeholder="Cari penyakit, skor, obat, atau red flag (STEMI, Parkland, PEB, DSS)...">
+          <input type="search" class="coass-input" data-coass-input="kh-search" value="${esc(uiState.khQuery)}" placeholder="Cari penyakit, skor, obat, atau tanda bahaya (STEMI, Parkland, PEB, DSS)...">
         </div>
-        <div style="max-height:500px;overflow-y:auto;padding-right:4px">
+        <div>
           ${filtered.map(t => `<details class="coass-list-item">
-            <summary style="cursor:pointer;font-weight:800;font-size:13.5px">
+            <summary style="font-weight:800;font-size:13.5px">
               <span class="coass-badge">${esc(t.department)}</span>
               <span class="coass-badge coass-badge-slate">SKDI ${esc(t.skdi)}</span>
               ${esc(t.title)}
             </summary>
-            <div style="margin-top:8px;font-size:12.5px;line-height:1.5">
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55">
               <div><b>Pendekatan Klinis:</b> ${esc(t.approach)}</div>
               <div style="margin-top:4px"><b>Pemeriksaan Penunjang:</b> ${esc(t.workup)}</div>
               <div style="margin-top:4px"><b>Interpretasi Kunci:</b> ${esc(t.interpretation)}</div>
               <div style="margin-top:4px"><b>Tatalaksana Awal:</b> ${esc(t.management)}</div>
-              <div style="margin-top:4px;color:#b91c1c"><b>🚨 Red Flags:</b> ${esc(t.redFlags)}</div>
+              <div style="margin-top:4px;color:#b91c1c"><b>Red Flags:</b> ${esc(t.redFlags)}</div>
               <div style="margin-top:4px;opacity:.72"><i>Acuan: ${esc(t.refEdition)} · Ikuti instruksi DPJP &amp; Protap RS setempat.</i></div>
             </div>
           </details>`).join('') || '<div class="coass-list-item">Tidak ada topik yang cocok dengan kata kunci.</div>'}
@@ -534,13 +531,13 @@
       ${tab === 'protap' ? `
         <div class="coass-card-head" style="margin-bottom:10px">
           <div>
-            <b>🏥 Protap Lokal ${ctx.activeHospital ? esc(ctx.activeHospital.name) : 'RS Jejaring'}</b>
-            <div style="font-size:12px;color:var(--muted)">Catatan kebiasaan DPJP/protap lokal per RS.</div>
+            <b>Protap Lokal ${ctx.activeHospital ? esc(ctx.activeHospital.name) : 'RS Jejaring'}</b>
+            <div style="font-size:12px;color:var(--muted)">Catatan kebiasaan DPJP dan protap lokal per RS.</div>
           </div>
           <div class="coass-row-actions">
-            ${ctx.activeHospital ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-protap-form">${uiState.showProtapForm ? '✕ Tutup' : '+ Tulis Protap'}</button>` : ''}
+            ${ctx.activeHospital ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-protap-form">${uiState.showProtapForm ? 'Tutup' : '+ Tulis Protap'}</button>` : ''}
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="kh-toggle-archived">
-              ${uiState.khShowArchivedProtap ? '← Aktif' : '🗂️ Arsip'}
+              ${uiState.khShowArchivedProtap ? '← Aktif' : 'Arsip'}
             </button>
           </div>
         </div>
@@ -604,22 +601,22 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>📄 Arsip Referat — ${esc(roomHospName)}${scope === 'room' && roomDept ? ` · ${esc(roomDept)}` : ''}</h3>
-          <small>Otomatis sesuai Room aktif. Baca PDF aman dengan watermark Nama + NPM.</small>
+          <h3>Arsip Referat — ${esc(roomHospName)}${scope === 'room' && roomDept ? ` · ${esc(roomDept)}` : ''}</h3>
+          <small>Otomatis sesuai Room aktif · PDF terbaca aman dengan watermark Nama &amp; NPM.</small>
         </div>
-        ${room ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-referat-form">${uiState.showReferatForm ? '✕ Tutup' : '+ Unggah PDF'}</button>` : ''}
+        ${room ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-referat-form">${uiState.showReferatForm ? 'Tutup' : '+ Unggah PDF'}</button>` : ''}
       </div>
 
       ${room && uiState.showReferatForm ? `<form class="coass-list-item" data-coass-submit="referat-upload">
         <div class="coass-grid-2">
-          <div class="coass-field"><label>Judul Referat / Jurnal PDF</label><input name="title" class="coass-input" required placeholder="Contoh: Referat KAD 2026"></div>
+          <div class="coass-field"><label>Judul Referat / Jurnal PDF</label><input name="title" class="coass-input" required placeholder="Referat KAD 2026"></div>
           <div class="coass-field"><label>File PDF (Maks 15 MB)</label><input name="pdfFile" type="file" accept="application/pdf" class="coass-input" required></div>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px">
           <input type="checkbox" name="optIn" required> Saya menyetujui PDF ini masuk ke arsip <b>${esc(roomHospName)} · ${esc(roomDept)}</b> secara sukarela.
         </label>
         <div class="coass-row-actions">
-          <button type="submit" class="coass-btn coass-btn-sm">⬆️ Unggah PDF</button>
+          <button type="submit" class="coass-btn coass-btn-sm">Unggah PDF</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-referat-form">Batal</button>
         </div>
       </form>` : ''}
@@ -636,18 +633,18 @@
         const canOpen = Boolean(f.is_owner_room || f.has_approved_access);
         return `<div class="coass-list-item">
           <div class="coass-card-head" style="margin-bottom:4px">
-            <div><b>📄 ${esc(f.title)}</b> <small>(${Number(f.file_size_mb || 0).toFixed(2)} MB · ${esc(f.department)})</small></div>
-            <span class="coass-badge ${canOpen ? 'coass-badge-green' : 'coass-badge-amber'}">${canOpen ? 'terbuka' : 'terkunci'}</span>
+            <div><b>${esc(f.title)}</b> <small>(${Number(f.file_size_mb || 0).toFixed(2)} MB · ${esc(f.department)})</small></div>
+            <span class="coass-badge ${canOpen ? 'coass-badge-green' : 'coass-badge-amber'}">${canOpen ? 'Terbuka' : 'Terkunci'}</span>
           </div>
           <div class="coass-row-actions">
             ${canOpen
-              ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-open" data-id="${esc(f.id)}" data-title="${esc(f.title)}">👁️ Baca PDF</button>`
-              : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">🔑 Minta Akses</button>`}
-            <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(`Izin Chief, mohon acc akses Referat "${f.title}" di CLINED Co-Ass: ${shareUrl}`))}" target="_blank" rel="noopener noreferrer">📲 WA Chief</a>
-            ${(f.is_owner_room || ctx.me?.role === 'admin') ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="referat-delete" data-id="${esc(f.id)}">🗑️ Hapus</button>` : ''}
+              ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-open" data-id="${esc(f.id)}" data-title="${esc(f.title)}">Baca PDF</button>`
+              : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">Minta Akses</button>`}
+            <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(`Izin Chief, mohon acc akses Referat "${f.title}" di CLINED Co-Ass: ${shareUrl}`))}" target="_blank" rel="noopener noreferrer">WA Chief</a>
+            ${(f.is_owner_room || ctx.me?.role === 'admin') ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="referat-delete" data-id="${esc(f.id)}">Hapus</button>` : ''}
           </div>
         </div>`;
-      }).join('') || `<div class="coass-list-item">Belum ada file Referat di ${esc(roomHospName)}${scope === 'room' && roomDept ? ` (${esc(roomDept)})` : ''}. Klik <b>+ Unggah PDF</b> di atas untuk menambah.</div>`}
+      }).join('') || `<div class="coass-list-item">Belum ada file Referat di ${esc(roomHospName)}${scope === 'room' && roomDept ? ` (${esc(roomDept)})` : ''}.</div>`}
 
       ${canApprove && (ctx.referatRequests || []).length ? `<div class="coass-list-item" style="margin-top:10px">
         <b>Permintaan Akses Masuk (Chief/Co-Chief):</b>
@@ -670,14 +667,14 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="22" height="22"> Bedah Jurnal &amp; Bank Penguji</h3>
-          <small>Catat bedah jurnal (PICO) dan kumpulan pertanyaan penguji RS.</small>
+          <h3><img src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="22" height="22"> Bedah Jurnal &amp; Penguji</h3>
+          <small>Catatan bedah jurnal (PICO/VIA) dan bank pertanyaan penguji RS.</small>
         </div>
-        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="referat">📄 Arsip Referat di Room RS ›</button>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="referat">Arsip Referat ›</button>
       </div>
       <div class="coass-seg-tabs" role="tablist">
-        <button type="button" class="coass-seg-btn ${tab === 'pico' ? 'active' : ''}" data-coass-act="appraise-tab" data-tab="pico">📝 Bedah Jurnal (PICO)</button>
-        <button type="button" class="coass-seg-btn ${tab === 'examiner' ? 'active' : ''}" data-coass-act="appraise-tab" data-tab="examiner">🎯 Bank Penguji</button>
+        <button type="button" class="coass-seg-btn ${tab === 'pico' ? 'active' : ''}" data-coass-act="appraise-tab" data-tab="pico">Bedah Jurnal (PICO)</button>
+        <button type="button" class="coass-seg-btn ${tab === 'examiner' ? 'active' : ''}" data-coass-act="appraise-tab" data-tab="examiner">Bank Penguji</button>
       </div>
 
       ${tab === 'pico' ? `
@@ -771,13 +768,13 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>📅 Jadwal Jaga — ${esc(roomTitle)}</h3>
-          <small>Bagi jadwal adil (anti 2 malam berturut-turut), tukar jaga, &amp; bagikan ke WA/Kalender.</small>
+          <h3>Jadwal Jaga — ${esc(roomTitle)}</h3>
+          <small>Pembagian jaga adil, tukar shift 2-arah, &amp; ekspor ke WA atau kalender.</small>
         </div>
         <div class="coass-row-actions">
-          ${isChief ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-jaga-config">${showCfg ? '✕ Tutup Pengaturan' : '⚙️ Atur Jadwal'}</button>` : ''}
-          <a class="coass-btn coass-btn-blue coass-btn-sm" href="/api/coass/jaga/ics?roomId=${encodeURIComponent(ctx.activeRoom.id)}" target="_blank" rel="noopener noreferrer">📆 Kalender</a>
-          <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(waScheduleText))}" target="_blank" rel="noopener noreferrer">📲 WA</a>
+          ${isChief ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-jaga-config">${showCfg ? 'Tutup Pengaturan' : 'Atur Jadwal'}</button>` : ''}
+          <a class="coass-btn coass-btn-blue coass-btn-sm" href="/api/coass/jaga/ics?roomId=${encodeURIComponent(ctx.activeRoom.id)}" target="_blank" rel="noopener noreferrer">Kalender .ics</a>
+          <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(waScheduleText))}" target="_blank" rel="noopener noreferrer">Kirim WA</a>
         </div>
       </div>
 
@@ -859,12 +856,12 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/timer-clock.svg" alt="" width="22" height="22"> Simulasi OSCE (15 Menit)</h3>
-          <small>Latihan berdua: 1 orang jadi kandidat, 1 orang buka Skrip Pasien &amp; centang rubrik penilaian.</small>
+          <small>Latihan berpasangan: kandidat menjalankan stasiun, partner membuka skrip pasien &amp; rubrik.</small>
         </div>
         <div class="coass-row-actions">
           <span class="coass-timer-big" id="coassOsceTimer">${formatMMSS(uiState.osceSec)}</span>
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-toggle">${uiState.osceTimerId ? '⏸ Jeda' : '▶ Mulai 15 Mnt'}</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-reset">↺ Reset</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-toggle">${uiState.osceTimerId ? 'Jeda' : 'Mulai 15 Mnt'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-reset">↺</button>
         </div>
       </div>
       <div class="coass-field">

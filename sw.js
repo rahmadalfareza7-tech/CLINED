@@ -1,4 +1,4 @@
-const SW_VERSION = 'v365-coass-admin-lock';
+const SW_VERSION = 'v366-coass-clean-ui';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
