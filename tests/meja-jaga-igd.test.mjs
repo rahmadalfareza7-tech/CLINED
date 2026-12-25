@@ -498,7 +498,7 @@ test('App wiring: view, menu, lazy SKDI bundle (data+gen+engine), timer HUD, Gam
   assert.match(appHtml, /css\/motion\.css\?v=auth-layout-v8/);
   assert.match(appHtml, /js\/update-notice\.js\?v=\d+/);
   assert.match(appHtml, /js\/app\.js\?v=static-banks-v\d+/);
-  assert.match(appHtml, /js\/lazy-loader\.js\?v=52/);
+  assert.match(appHtml, /js\/lazy-loader\.js\?v=53/);
   assert.match(lazyJs, /css\/meja-jaga-igd\.css\?v=14/);
   assert.match(lazyJs, /js\/meja-jaga-igd-data\.js\?v=3/);
   assert.match(lazyJs, /js\/meja-jaga-igd-gen\.js\?v=1/);
@@ -562,5 +562,5 @@ test('App wiring: view, menu, lazy SKDI bundle (data+gen+engine), timer HUD, Gam
   const swVer = swJs.match(/const SW_VERSION = '([^']+)'/)?.[1];
   const updVer = updJs.match(/const APP_SW_VERSION = '([^']+)'/)?.[1];
   assert.ok(swVer && updVer && swVer === updVer, `SW_VERSION (${swVer}) must match APP_SW_VERSION (${updVer})`);
-  assert.equal(swVer, 'v351-coass-home-redesign');
+  assert.equal(swVer, 'v352-coass-simple-ux');
 });

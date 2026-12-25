@@ -1256,6 +1256,188 @@
   gap: 8px;
 }
 
+/* ── Guided Onboarding, How-To Strip, Segmented Tabs & Empty CTA ───────── */
+.coass-guide-card {
+  background: linear-gradient(135deg, var(--sky-soft, rgba(28, 176, 246, 0.12)), var(--brand-soft, rgba(88, 204, 2, 0.09))), var(--card, #ffffff);
+  border: 2px solid rgba(28, 176, 246, 0.36);
+  border-bottom-width: 4px;
+  border-radius: var(--r-xl, 22px);
+  padding: 14px 15px;
+  margin-bottom: 12px;
+}
+
+.coass-guide-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.coass-guide-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.coass-guide-step:hover {
+  border-color: var(--sky, #1cb0f6);
+}
+
+.coass-guide-step.is-done {
+  border-color: rgba(88, 204, 2, 0.5);
+  background: var(--brand-soft, rgba(88, 204, 2, 0.1));
+}
+
+.coass-guide-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--sky, #1cb0f6);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.coass-guide-step.is-done .coass-guide-num {
+  background: var(--brand, #58cc02);
+}
+
+.coass-guide-step b {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.coass-guide-step small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted, #5d6e75);
+  line-height: 1.3;
+}
+
+.coass-howto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: var(--sky-soft, rgba(28, 176, 246, 0.11));
+  border: 1.5px solid rgba(28, 176, 246, 0.28);
+  color: var(--text, #1c282e);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.coass-seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--surface, #edf2ee);
+  border: 2px solid var(--line, #dbe4de);
+}
+
+.coass-seg-btn {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #5d6e75);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-seg-btn.active {
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.coass-empty-cta {
+  text-align: center;
+  padding: 26px 18px;
+  border-radius: 18px;
+  border: 2px dashed var(--line, #dbe4de);
+  background: var(--surface-2, #f3f7f4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.coass-empty-cta b {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.coass-empty-cta p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted, #5d6e75);
+  line-height: 1.45;
+}
+
+.coass-chip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.coass-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coass-chip:hover {
+  border-color: var(--sky, #1cb0f6);
+  background: var(--sky-soft, rgba(28, 176, 246, 0.1));
+}
+
+.coass-ddx-top {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--brand, #58cc02);
+  background: linear-gradient(135deg, var(--brand-soft, rgba(88, 204, 2, 0.14)), transparent 80%), var(--card, #ffffff);
+  margin-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .coass-guide-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 .coass-modal-backdrop {
   position: fixed;
   inset: 0;

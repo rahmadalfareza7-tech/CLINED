@@ -31,6 +31,7 @@
     jagaSwaps: [],
 
     // MOD-06 Copilot local state
+    copilotTab: 'calc', // 'calc' | 'soap' | 'alarm'
     calcTab: 'pedi',
     calcOut: '',
     nightShiftMode: false,
@@ -41,9 +42,13 @@
     swapDraft: null,
 
     // MOD-08 Filters
+    skdiShowForm: false,
     skdiFilterSkill: 'ALL',
     skdiFilterDept: 'ALL',
     skdiShowTrash: false,
+
+    // Onboarding guide
+    guideDismissed: (() => { try { return localStorage.getItem('clined_coass_guide_done_v1') === '1'; } catch { return false; } })(),
 
     // Handover filter
     handoverFilter: 'active',
@@ -149,125 +154,135 @@
     }
   }
 
-  /* ── MOD-06: Co-Ass Shift & Visite Copilot (CLINED Tactile + Night Toggle) ─ */
+  /* ── MOD-06: Shift Copilot (3 Clean Segmented Tabs: 1 Task per Screen) ─ */
   function renderMod06() {
     return `<div class="coass-card-night ${state.nightShiftMode ? 'is-night' : ''}">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="22" height="22"> MOD-06 · Shift &amp; Visite Copilot</h3>
-          <small>Kalkulator klinis instan, template SOAP Zero-Patient-ID, &amp; alarm re-evaluasi (100% offline).</small>
+          <h3><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="22" height="22"> Kalkulator &amp; Catatan Jaga</h3>
+          <small>Pilih 1 alat di bawah. Semua langsung jalan tanpa sinyal (100% offline).</small>
         </div>
         <div class="coass-row-actions">
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-night">${state.nightShiftMode ? '☀️ Mode Standar' : '🌙 Mode Jaga Gelap'}</button>
-          <span class="coass-badge coass-badge-green">Siap Jaga</span>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-night">${state.nightShiftMode ? '☀️ Terang' : '🌙 Gelap'}</button>
         </div>
       </div>
 
-      <div class="coass-subnav">
-        ${[
-          ['pedi', '👶 Dosis Pediatri'],
-          ['fluid', '💧 Cairan (Holliday-Segar / Parkland)'],
-          ['elec', '⚗️ Koreksi Na / K'],
-          ['scores', '📊 GCS · CURB-65 · Wells']
-        ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.calcTab === id ? 'active' : ''}" data-coass-act="calc-tab" data-tab="${id}">${lbl}</button>`).join('')}
+      <div class="coass-seg-tabs" role="tablist">
+        <button type="button" class="coass-seg-btn ${state.copilotTab === 'calc' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="calc">🧮 Kalkulator</button>
+        <button type="button" class="coass-seg-btn ${state.copilotTab === 'soap' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="soap">📝 Catatan SOAP</button>
+        <button type="button" class="coass-seg-btn ${state.copilotTab === 'alarm' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="alarm">⏰ Alarm${state.alarms.length ? ` (${state.alarms.length})` : ''}</button>
       </div>
 
-      ${state.calcTab === 'pedi' ? `<form class="coass-list-item" data-coass-submit="calc-pedi">
-        <div class="coass-grid-3">
-          <div class="coass-field"><label>Berat Badan Anak (kg)</label><input name="kg" type="number" step="0.1" min="1" max="100" class="coass-input" value="12" required></div>
-          <div class="coass-field"><label>Obat Pediatri</label>
-            <select name="drug" class="coass-select">
-              <option value="pct">Parasetamol (10-15 mg/kg/kali, maks 4000 mg/hr)</option>
-              <option value="amox">Amoksisilin (40-50 mg/kg/hr bagi 3; maks 1500-3000 mg/hr)</option>
-              <option value="ceftri">Ceftriaxone IV (50-100 mg/kg/hr; maks 4000 mg/hr)</option>
-              <option value="diaz">Diazepam IV Kejang (0.3-0.5 mg/kg; maks 10 mg/kali)</option>
-              <option value="fenitoin">Fenitoin Loading IV (20 mg/kg; maks 1000 mg)</option>
-            </select>
+      ${state.copilotTab === 'calc' ? `
+        <div class="coass-howto">💡 <span><b>Cara pakai:</b> Pilih jenis hitungan di bawah → masukkan angka pasien → klik <b>Hitung</b>.</span></div>
+        <div class="coass-subnav">
+          ${[
+            ['pedi', '👶 Dosis Anak'],
+            ['fluid', '💧 Cairan Infus'],
+            ['elec', '⚗️ Natrium / Kalium'],
+            ['scores', '📊 GCS · CURB · Wells']
+          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.calcTab === id ? 'active' : ''}" data-coass-act="calc-tab" data-tab="${id}">${lbl}</button>`).join('')}
+        </div>
+
+        ${state.calcTab === 'pedi' ? `<form class="coass-list-item" data-coass-submit="calc-pedi">
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Berat Badan Anak (kg)</label><input name="kg" type="number" step="0.1" min="1" max="100" class="coass-input" value="12" required></div>
+            <div class="coass-field"><label>Pilih Obat</label>
+              <select name="drug" class="coass-select">
+                <option value="pct">Parasetamol (10-15 mg/kg/kali)</option>
+                <option value="amox">Amoksisilin (40-50 mg/kg/hr)</option>
+                <option value="ceftri">Ceftriaxone IV (50-100 mg/kg/hr)</option>
+                <option value="diaz">Diazepam IV Kejang (0.3-0.5 mg/kg)</option>
+                <option value="fenitoin">Fenitoin Loading IV (20 mg/kg)</option>
+              </select>
+            </div>
+            <div class="coass-field"><label>Sirup (mg per 5 mL)</label><input name="conc" type="number" step="1" class="coass-input" value="120"></div>
           </div>
-          <div class="coass-field"><label>Konsentrasi Sirup (opsional mg/5 mL)</label><input name="conc" type="number" step="1" class="coass-input" value="120"></div>
-        </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung Dosis Aman</button>
-      </form>` : ''}
+          <button type="submit" class="coass-btn">Hitung Dosis Aman</button>
+        </form>` : ''}
 
-      ${state.calcTab === 'fluid' ? `<form class="coass-list-item" data-coass-submit="calc-fluid">
-        <div class="coass-grid-3">
-          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
-          <div class="coass-field"><label>%TBSA Luka Bakar (kosongkan jika Holliday-Segar)</label><input name="tbsa" type="number" step="1" min="0" max="100" class="coass-input" placeholder="0 = Holliday-Segar"></div>
-          <div class="coass-field"><label>Faktor Tetes Infus</label><select name="drop" class="coass-select"><option value="20">Makro (20 tpm/mL)</option><option value="60">Mikro (60 tpm/mL)</option></select></div>
-        </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung Cairan &amp; Tetes/Menit</button>
-      </form>` : ''}
+        ${state.calcTab === 'fluid' ? `<form class="coass-list-item" data-coass-submit="calc-fluid">
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
+            <div class="coass-field"><label>% Luka Bakar (kosongkan = Rumatan)</label><input name="tbsa" type="number" step="1" min="0" max="100" class="coass-input" placeholder="0 = Holliday-Segar"></div>
+            <div class="coass-field"><label>Set Infus</label><select name="drop" class="coass-select"><option value="20">Makro (20 tpm/mL)</option><option value="60">Mikro (60 tpm/mL)</option></select></div>
+          </div>
+          <button type="submit" class="coass-btn">Hitung Cairan &amp; Tetes/Menit</button>
+        </form>` : ''}
 
-      ${state.calcTab === 'elec' ? `<form class="coass-list-item" data-coass-submit="calc-elec">
-        <div class="coass-grid-3">
-          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" class="coass-input" value="60" required></div>
-          <div class="coass-field"><label>Natrium Serum (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
-          <div class="coass-field"><label>Kalium Serum (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
-        </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung Defisit &amp; Batas Aman Koreksi</button>
-      </form>` : ''}
+        ${state.calcTab === 'elec' ? `<form class="coass-list-item" data-coass-submit="calc-elec">
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" class="coass-input" value="60" required></div>
+            <div class="coass-field"><label>Natrium (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
+            <div class="coass-field"><label>Kalium (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
+          </div>
+          <button type="submit" class="coass-btn">Hitung Koreksi Aman</button>
+        </form>` : ''}
 
-      ${state.calcTab === 'scores' ? `<form class="coass-list-item" data-coass-submit="calc-scores">
-        <div class="coass-grid-3">
-          <div class="coass-field"><label>GCS Eye (1-4)</label><input name="e" type="number" min="1" max="4" class="coass-input" value="4"></div>
-          <div class="coass-field"><label>GCS Verbal (1-5)</label><input name="v" type="number" min="1" max="5" class="coass-input" value="5"></div>
-          <div class="coass-field"><label>GCS Motor (1-6)</label><input name="m" type="number" min="1" max="6" class="coass-input" value="6"></div>
-        </div>
-        <div style="font-size:12px;font-weight:800;margin:6px 0 4px">CURB-65 (Pneumonia):</div>
-        <div class="coass-row-actions" style="font-size:12.5px;margin-bottom:8px">
-          <label><input type="checkbox" name="c_conf"> Confusion</label>
-          <label><input type="checkbox" name="c_urea"> Urea &gt;42</label>
-          <label><input type="checkbox" name="c_rr"> RR &ge;30</label>
-          <label><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
-          <label><input type="checkbox" name="c_age"> Usia &ge;65</label>
-        </div>
-        <div style="font-size:12px;font-weight:800;margin:6px 0 4px">Wells Score (Emboli Paru / PE):</div>
-        <div class="coass-row-actions" style="font-size:12px;margin-bottom:8px">
-          <label><input type="checkbox" name="w_dvt"> Tanda Klinis DVT (+3)</label>
-          <label><input type="checkbox" name="w_alt"> PE Diagnosis Paling Mungkin (+3)</label>
-          <label><input type="checkbox" name="w_hr"> HR &gt;100 (+1.5)</label>
-          <label><input type="checkbox" name="w_immob"> Imobilisasi / Operasi &le;4 mgg (+1.5)</label>
-          <label><input type="checkbox" name="w_prev"> Riwayat DVT/PE (+1.5)</label>
-          <label><input type="checkbox" name="w_hemo"> Hemoptisis (+1)</label>
-          <label><input type="checkbox" name="w_malig"> Keganasan (+1)</label>
-        </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung GCS, CURB-65 &amp; Wells</button>
-      </form>` : ''}
+        ${state.calcTab === 'scores' ? `<form class="coass-list-item" data-coass-submit="calc-scores">
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>GCS Eye (1-4)</label><input name="e" type="number" min="1" max="4" class="coass-input" value="4"></div>
+            <div class="coass-field"><label>GCS Verbal (1-5)</label><input name="v" type="number" min="1" max="5" class="coass-input" value="5"></div>
+            <div class="coass-field"><label>GCS Motor (1-6)</label><input name="m" type="number" min="1" max="6" class="coass-input" value="6"></div>
+          </div>
+          <div style="font-size:12px;font-weight:800;margin:6px 0 4px">CURB-65 (Pneumonia):</div>
+          <div class="coass-row-actions" style="font-size:12.5px;margin-bottom:8px">
+            <label><input type="checkbox" name="c_conf"> Confusion</label>
+            <label><input type="checkbox" name="c_urea"> Urea &gt;42</label>
+            <label><input type="checkbox" name="c_rr"> RR &ge;30</label>
+            <label><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
+            <label><input type="checkbox" name="c_age"> Usia &ge;65</label>
+          </div>
+          <div style="font-size:12px;font-weight:800;margin:6px 0 4px">Wells Score (Emboli Paru):</div>
+          <div class="coass-row-actions" style="font-size:12px;margin-bottom:8px">
+            <label><input type="checkbox" name="w_dvt"> Tanda DVT (+3)</label>
+            <label><input type="checkbox" name="w_alt"> PE Paling Mungkin (+3)</label>
+            <label><input type="checkbox" name="w_hr"> HR &gt;100 (+1.5)</label>
+            <label><input type="checkbox" name="w_immob"> Imobilisasi/Op (+1.5)</label>
+            <label><input type="checkbox" name="w_prev"> Riwayat DVT/PE (+1.5)</label>
+            <label><input type="checkbox" name="w_hemo"> Hemoptisis (+1)</label>
+            <label><input type="checkbox" name="w_malig"> Keganasan (+1)</label>
+          </div>
+          <button type="submit" class="coass-btn">Hitung Skor Klinis</button>
+        </form>` : ''}
 
-      ${state.calcOut ? `<div class="coass-result-box">${state.calcOut}</div>` : ''}
+        ${state.calcOut ? `<div class="coass-result-box">${state.calcOut}</div>` : ''}
+      ` : ''}
 
-      <div class="coass-grid-2" style="margin-top:14px">
+      ${state.copilotTab === 'soap' ? `
+        <div class="coass-howto">💡 <span><b>Cara pakai:</b> Tulis pakai inisial/Bed saja (tanpa nama lengkap / No. RM), lalu klik <b>Salin SOAP</b> untuk ditempel ke WA/EMR.</span></div>
         <div class="coass-list-item">
-          <div class="coass-card-head" style="margin-bottom:6px">
-            <b>📝 Template SOAP Visite (Zero-Patient-ID)</b>
-            <button type="button" class="coass-btn coass-btn-wa coass-btn-sm" data-coass-act="soap-copy">📋 Salin SOAP</button>
-          </div>
           ${state.soapWarning ? `<div class="coass-alert-red">🚨 ${esc(state.soapWarning)}</div>` : ''}
-          <div class="coass-field"><label>Bed / Inisial (DILARANG Nama Lengkap / No. RM / NIK)</label><input class="coass-input" data-coass-soap="bed" value="${esc(state.soapDraft.bed)}" placeholder="Bed 4 / Tn. A"></div>
-          <div class="coass-field"><label>S (Subjective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="s" placeholder="Keluhan utama hari rawat ke-...">${esc(state.soapDraft.s)}</textarea></div>
-          <div class="coass-field"><label>O (Objective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="o" placeholder="GCS, TD, N, RR, S, SpO2, PF fokus, lab terbaru...">${esc(state.soapDraft.o)}</textarea></div>
-          <div class="coass-field"><label>A (Assessment)</label><input class="coass-input" data-coass-soap="a" value="${esc(state.soapDraft.a)}" placeholder="Diagnosis kerja + masalah aktif"></div>
-          <div class="coass-field"><label>P (Plan)</label><textarea class="coass-textarea" rows="2" data-coass-soap="p" placeholder="Terapi, rencana pemeriksaan, target monitoring...">${esc(state.soapDraft.p)}</textarea></div>
+          <div class="coass-field"><label>Bed / Inisial Pasien</label><input class="coass-input" data-coass-soap="bed" value="${esc(state.soapDraft.bed)}" placeholder="Contoh: Bed 4 / Tn. A"></div>
+          <div class="coass-field"><label>S — Keluhan Pasien (Subjective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="s" placeholder="Sesak berkurang, demam turun...">${esc(state.soapDraft.s)}</textarea></div>
+          <div class="coass-field"><label>O — TTV, PF &amp; Lab (Objective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="o" placeholder="GCS 15, TD 120/80, N 84, RR 20, SpO2 98%...">${esc(state.soapDraft.o)}</textarea></div>
+          <div class="coass-field"><label>A — Diagnosis Kerja (Assessment)</label><input class="coass-input" data-coass-soap="a" value="${esc(state.soapDraft.a)}" placeholder="Contoh: CAP perbaikan hari ke-2"></div>
+          <div class="coass-field"><label>P — Rencana Terapi &amp; Follow-up (Plan)</label><textarea class="coass-textarea" rows="2" data-coass-soap="p" placeholder="Lanjut antibiotik, cek DPL ulang besok...">${esc(state.soapDraft.p)}</textarea></div>
+          <button type="button" class="coass-btn coass-btn-wa" data-coass-act="soap-copy">📋 Salin Teks SOAP</button>
         </div>
+      ` : ''}
 
+      ${state.copilotTab === 'alarm' ? `
+        <div class="coass-howto">💡 <span><b>Cara pakai:</b> Buat pengingat cepat saat jaga (misal cek GDS ulang 15 menit lagi atau cek lab Bed 3).</span></div>
         <div class="coass-list-item">
-          <b>⏰ Alarm Re-evaluasi Pasien Jaga</b>
-          <form style="margin-top:8px" data-coass-submit="alarm-add">
-            <div class="coass-field"><label>Label Tugas Re-evaluasi (Tanpa Nama Lengkap)</label><input name="label" class="coass-input" required placeholder="Contoh: Bed 3 · Cek GDS ulang pasca D40%"></div>
-            <div class="coass-field"><label>Durasi (menit)</label><input name="minutes" type="number" min="1" max="480" class="coass-input" value="15" required></div>
-            <button type="submit" class="coass-btn coass-btn-sm">+ Setel Alarm</button>
+          <form data-coass-submit="alarm-add">
+            <div class="coass-grid-2">
+              <div class="coass-field"><label>Tugas Pengingat (Pakai Bed/Inisial)</label><input name="label" class="coass-input" required placeholder="Contoh: Bed 3 · Cek GDS ulang"></div>
+              <div class="coass-field"><label>Bunyikan dalam (menit)</label><input name="minutes" type="number" min="1" max="480" class="coass-input" value="15" required></div>
+            </div>
+            <button type="submit" class="coass-btn">+ Pasang Alarm Jaga</button>
           </form>
-          <div style="margin-top:10px" id="coassAlarmList">
+          <div style="margin-top:12px" id="coassAlarmList">
             ${state.alarms.map(al => {
               const rem = Math.max(0, Math.ceil((al.endsAt - Date.now()) / 1000));
-              return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(148,163,184,.2)">
-                <span style="font-size:12.5px"><b>${esc(al.label)}</b> · <span class="coass-badge ${rem === 0 ? 'coass-badge-red' : 'coass-badge-amber'}">${rem === 0 ? 'WAKTUNYA CEK!' : `${Math.floor(rem / 60)}m ${rem % 60}d`}</span></span>
+              return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)">
+                <span style="font-size:13px"><b>${esc(al.label)}</b> · <span class="coass-badge ${rem === 0 ? 'coass-badge-red' : 'coass-badge-amber'}">${rem === 0 ? 'WAKTUNYA CEK!' : `${Math.floor(rem / 60)}m ${rem % 60}d`}</span></span>
                 <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="alarm-del" data-id="${esc(al.id)}">✕</button>
               </div>`;
-            }).join('') || '<div style="font-size:12px;opacity:.75;margin-top:8px">Belum ada alarm aktif.</div>'}
+            }).join('') || '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">Belum ada alarm aktif.</div>'}
           </div>
         </div>
-      </div>
+      ` : ''}
     </div>`;
   }
 
@@ -298,16 +313,18 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/analytics-chart.svg" alt="" width="22" height="22"> MOD-08 · SkillTracker (SKDI 4A &amp; Riwayat Hands-On)</h3>
-          <small>Total: <b>${activeLogs.length}</b> catatan · <b>${handsOnTotal}</b> Hands-On · <b>${uniqueSkills}/${catalog.length}</b> tindakan pernah dialami.</small>
+          <h3><img src="assets/icons/duo/analytics-chart.svg" alt="" width="22" height="22"> Logbook SKDI &amp; Riwayat Tindakan</h3>
+          <small>Tercatat: <b>${activeLogs.length}</b> · Hands-On: <b>${handsOnTotal}</b> · Skill tercapai: <b>${uniqueSkills}/${catalog.length}</b>.</small>
         </div>
         <div class="coass-row-actions">
-          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="export-csv">📊 CSV</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-json">💾 JSON</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-print">🖨️ Cetak PDF</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-toggle-trash">${state.skdiShowTrash ? '← Logbook Aktif' : '🗑️ Sampah'}</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-toggle-form">${state.skdiShowForm ? '✕ Tutup Form' : '+ Catat Tindakan'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-csv">📊 CSV</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-print">🖨️ PDF</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-toggle-trash">${state.skdiShowTrash ? '← Aktif' : '🗑️ Sampah'}</button>
         </div>
       </div>
+
+      <div class="coass-howto">💡 <span><b>Cara pakai:</b> Klik <b>+ Catat Tindakan</b> setiap selesai pasang infus, hecting, EKG, atau tindakan lain. Data tersimpan permanen meski offline.</span></div>
 
       <div class="coass-grid-3" style="margin-bottom:12px">
         ${deptGroups.map(g => `<div class="coass-list-item" style="margin:0;padding:10px 12px">
@@ -316,39 +333,42 @@
         </div>`).join('')}
       </div>
 
-      <form class="coass-list-item" data-coass-submit="skdi-add">
-        <b>+ Catat Pengalaman Tindakan / Kasus SKDI (Zero-Patient-ID)</b>
+      ${state.skdiShowForm ? `<form class="coass-list-item" data-coass-submit="skdi-add">
+        <b>+ Catat Pengalaman Tindakan Baru (Tanpa Identitas Pasien)</b>
         <div class="coass-grid-3" style="margin-top:8px">
           <div class="coass-field"><label>Tindakan / Skill SKDI 4A</label>
             <select name="skillCode" class="coass-select">
               ${catalog.map(s => `<option value="${esc(s.code)}">[${esc(s.dept)}] ${esc(s.name)}</option>`).join('')}
-              <option value="CUSTOM">Lainnya (Ketik di Catatan Teknis)</option>
+              <option value="CUSTOM">Lainnya (Ketik di Catatan)</option>
             </select>
           </div>
-          <div class="coass-field"><label>Level Partisipasi</label>
+          <div class="coass-field"><label>Peran Kamu</label>
             <select name="participationLevel" class="coass-select">
               ${levels.map(l => `<option value="${esc(l.value)}" ${l.value === 'hands_on' ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}
             </select>
           </div>
-          <div class="coass-field"><label>Unit Lokasi</label>
+          <div class="coass-field"><label>Lokasi Unit</label>
             <select name="unitLocation" class="coass-select">
               ${units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('')}
             </select>
           </div>
-          <div class="coass-field"><label>Stase / Departemen</label>
+          <div class="coass-field"><label>Stase</label>
             <select name="department" class="coass-select">
               ${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}
             </select>
           </div>
           <div class="coass-field"><label>Inisial Pembimbing (opsional)</label><input name="supervisorInitial" class="coass-input" placeholder="dr. R / Ns. D"></div>
-          <div class="coass-field"><label>Tanggal Tindakan</label><input name="performedAt" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}"></div>
+          <div class="coass-field"><label>Tanggal</label><input name="performedAt" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}"></div>
         </div>
         <div class="coass-grid-2">
-          <div class="coass-field"><label>Catatan Teknis (Ukuran abocath/NGT/kateter, benang, kendala)</label><input name="technicalNotes" class="coass-input" placeholder="Contoh: Berhasil 1x tusuk IV line 20G vena sefalika; atau Hecting 4 simpul Silk 3.0"></div>
-          <div class="coass-field"><label>Refleksi Belajar</label><input name="reflection" class="coass-input" placeholder="Hal yang perlu diperbaiki pada tindakan berikutnya..."></div>
+          <div class="coass-field"><label>Catatan Teknis (ukuran alat / kendala)</label><input name="technicalNotes" class="coass-input" placeholder="Contoh: IV line 20G 1x tusuk berhasil"></div>
+          <div class="coass-field"><label>Refleksi Belajar (opsional)</label><input name="reflection" class="coass-input" placeholder="Hal yang perlu diingat untuk berikutnya..."></div>
         </div>
-        <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan ke Logbook Permanen</button>
-      </form>
+        <div class="coass-row-actions">
+          <button type="submit" class="coass-btn">💾 Simpan ke Logbook</button>
+          <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="skdi-toggle-form">Batal</button>
+        </div>
+      </form>` : ''}
 
       <div class="coass-grid-2" style="margin-top:10px">
         <div class="coass-field"><label>Filter Timeline per Tindakan (Cek kapan terakhir kali melakukannya)</label>
@@ -477,7 +497,15 @@
   function renderGroupHandover() {
     const room = activeRoom();
     if (!room) {
-      return `<div class="coass-card"><h3>🔄 Operan Jaga Kelompok</h3><p>Pilih atau gabung Room Stase dulu di sub-tab <b>Room &amp; Anggota</b>.</p></div>`;
+      return `<div class="coass-card"><div class="coass-empty-cta">
+        <img src="assets/icons/duo/ambulance-igd.svg" alt="" width="44" height="44">
+        <b>Belum Ada Room Stase Aktif</b>
+        <p>Operan Jaga dipakai bareng teman satu kelompok stase di RS yang sama. Yuk buat Room baru atau masukkan kode undangan dari Chief dulu.</p>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn" data-coass-act="go" data-view="rooms">🚀 Buat / Gabung Room Stase</button>
+          ${!state.me?.isCoassVerified ? '<button type="button" class="coass-btn coass-btn-blue" data-coass-act="open-verify">🎓 Verifikasi Kode Angkatan</button>' : ''}
+        </div>
+      </div></div>`;
     }
     const items = state.handovers.filter(n => !n.deleted_at && (state.handoverFilter === 'all' || n.status === state.handoverFilter));
     const waText = `Operan Jaga ${roomLabel(room)} (${new Date().toLocaleDateString('id-ID')}):\n` +
@@ -621,7 +649,33 @@
     const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
     const charSrc = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src') || '';
 
+    const showGuide = !state.guideDismissed && (!state.me?.isCoassVerified || activeLogs.length === 0 || state.rooms.length === 0);
+
     return `
+      ${showGuide ? `<section class="coass-guide-card" aria-label="Panduan Mulai Cepat">
+        <div class="coass-section-title" style="margin-bottom:4px">
+          <span>👋 Baru di Mode Co-Ass? Mulai dari 3 Langkah Ini</span>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="dismiss-guide">Tutup</button>
+        </div>
+        <div class="coass-guide-steps">
+          <button type="button" class="coass-guide-step ${state.me?.isCoassVerified ? 'is-done' : ''}" data-coass-act="open-verify">
+            <span class="coass-guide-num">${state.me?.isCoassVerified ? '✓' : '1'}</span>
+            <b>Verifikasi Co-Ass</b>
+            <small>Masukkan NPM &amp; kode angkatan (mis. COASS2023).</small>
+          </button>
+          <button type="button" class="coass-guide-step ${activeLogs.length > 0 ? 'is-done' : ''}" data-coass-act="go" data-view="mod06">
+            <span class="coass-guide-num">${activeLogs.length > 0 ? '✓' : '2'}</span>
+            <b>Coba Alat Jaga</b>
+            <small>Buka Kalkulator, SOAP, atau 80 Kasus (bisa offline).</small>
+          </button>
+          <button type="button" class="coass-guide-step ${state.rooms.length > 0 ? 'is-done' : ''}" data-coass-act="go" data-view="rooms">
+            <span class="coass-guide-num">${state.rooms.length > 0 ? '✓' : '3'}</span>
+            <b>Gabung Room RS</b>
+            <small>Untuk Operan Jaga, Jadwal Jaga, &amp; Arsip Referat grup.</small>
+          </button>
+        </div>
+      </section>` : ''}
+
       <div class="coass-player-card">
         <div class="coass-player-main">
           <div class="coass-player-left">
@@ -690,18 +744,18 @@
 
       <section class="coass-launcher-card" aria-label="Aksi Jaga Utama">
         <div class="coass-section-title">
-          <span>Aksi Jaga Utama</span>
+          <span>Sedang Jaga di IGD / Bangsal?</span>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sync-now">↻ Sync</button>
         </div>
         <div class="coass-hero-grid">
           <button type="button" class="coass-hero-tile is-green" data-coass-act="go" data-view="mod06">
             <span class="coass-hero-tile-ico"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="28" height="28"></span>
-            <b>Shift Copilot</b>
-            <small>Kalkulator · SOAP · Alarm</small>
+            <b>Kalkulator &amp; SOAP</b>
+            <small>Dosis · Cairan · Skor · Alarm</small>
           </button>
           <button type="button" class="coass-hero-tile is-sky" data-coass-act="go" data-view="mod09">
             <span class="coass-hero-tile-ico"><img src="assets/icons/duo/materials-books.svg" alt="" width="28" height="28"></span>
-            <b>80 Kasus Klinis</b>
+            <b>Panduan 80 Kasus</b>
             <small>IPD · Bedah · Anak · Obgyn</small>
           </button>
         </div>
@@ -709,8 +763,8 @@
           <span class="coass-spotlight-lead">
             <span class="coass-spotlight-ico"><img src="assets/icons/duo/analytics-chart.svg" alt="" width="26" height="26"></span>
             <span class="coass-spotlight-txt">
-              <b>Logbook SKDI &amp; Riwayat Hands-On</b>
-              <small>Catat Observe / Assist / Hands-On · Timeline lintas RS · Export CSV/PDF</small>
+              <b>Logbook SKDI &amp; Catatan Tindakan</b>
+              <small>Catat infus, hecting, EKG, dll. · Simpan otomatis &amp; ekspor PDF/CSV</small>
             </span>
           </span>
           <span class="coass-spotlight-pill">LOGBOOK</span>
@@ -720,56 +774,56 @@
       <div class="coass-quick-row">
         <button type="button" class="coass-quick-tile" data-coass-act="go" data-view="handover">
           <span class="coass-quick-ico"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="24" height="24"></span>
-          <span><b>Operan Jaga</b><small>${room ? esc(room.department) : 'Gabung Room RS'}</small></span>
+          <span><b>Operan Jaga Grup</b><small>${room ? esc(room.department) : 'Catatan shift bareng tim'}</small></span>
         </button>
         <button type="button" class="coass-quick-tile" data-coass-act="go" data-view="mod10">
           <span class="coass-quick-ico is-sky"><img src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24"></span>
-          <span><b>JagaSync</b><small>Auto-Jadwal · Swap · .ICS</small></span>
+          <span><b>Jadwal &amp; Tukar Jaga</b><small>Bagi jadwal adil · WA · Cal</small></span>
         </button>
       </div>
 
-      <section class="coass-menu-card" aria-label="Alat dan Latihan Co-Ass">
-        <div class="coass-section-title"><span>Alat &amp; Latihan Co-Ass</span></div>
+      <section class="coass-menu-card" aria-label="Latihan dan Alat Pendukung">
+        <div class="coass-section-title"><span>Latihan &amp; Alat Pendukung</span></div>
         <div class="coass-menu-grid">
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod04">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/study-lab-brain.svg" alt="" width="24" height="24"></span>
-            <b>DDx-Tree IGD</b>
-            <small>10 keluhan</small>
+            <b>Alur Diagnosis</b>
+            <small>Cek gejala &amp; red flag</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod01">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24"></span>
-            <b>Sim-Konsul</b>
-            <small>SBAR 12 kasus</small>
+            <b>Latihan Konsul</b>
+            <small>Susun SBAR ke DPJP</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod02">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/lab-flask.svg" alt="" width="24" height="24"></span>
-            <b>ResepLab</b>
-            <small>32 obat Fornas</small>
+            <b>Latihan Resep</b>
+            <small>Obat BPJS &amp; dosis</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod03">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/xp-bolt.svg" alt="" width="24" height="24"></span>
-            <b>PenunjangDrill</b>
-            <small>16 EKG &amp; AGD</small>
+            <b>Baca EKG &amp; AGD</b>
+            <small>Kuis cepat 60 detik</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod05">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/energy-heart.svg" alt="" width="24" height="24"></span>
-            <b>KIE-Visual</b>
-            <small>8 lembar WA</small>
+            <b>Edukasi Pasien</b>
+            <small>Poster &amp; kirim WA</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod07">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="24" height="24"></span>
-            <b>AppraiseKit</b>
-            <small>PICO &amp; Referat</small>
+            <b>Jurnal &amp; Referat</b>
+            <small>Bedah PICO + PDF</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="mod11">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/timer-clock.svg" alt="" width="24" height="24"></span>
-            <b>OSCE-Partner</b>
-            <small>8 stasiun 15m</small>
+            <b>Simulasi OSCE</b>
+            <small>Timer 15 mnt &amp; nilai</small>
           </button>
           <button type="button" class="coass-menu-tile" data-coass-act="go" data-view="radar">
             <span class="coass-menu-tile-ico"><img src="assets/icons/duo/wrong-target.svg" alt="" width="24" height="24"></span>
-            <b>Radar Kasus</b>
-            <small>Oper kasus RS</small>
+            <b>Radar Kasus RS</b>
+            <small>Cari tindakan langka</small>
           </button>
         </div>
       </section>
@@ -871,7 +925,15 @@
         render();
         return;
       }
+      if (act === 'copilot-tab') { state.copilotTab = btn.dataset.tab; render(); return; }
       if (act === 'calc-tab') { state.calcTab = btn.dataset.tab; state.calcOut = ''; render(); return; }
+      if (act === 'skdi-toggle-form') { state.skdiShowForm = !state.skdiShowForm; render(); return; }
+      if (act === 'dismiss-guide') {
+        state.guideDismissed = true;
+        try { localStorage.setItem('clined_coass_guide_done_v1', '1'); } catch {}
+        render();
+        return;
+      }
       if (act === 'toggle-night') { state.nightShiftMode = !state.nightShiftMode; render(); return; }
       if (act === 'open-verify') { state.showVerifyModal = true; render(); return; }
       if (act === 'close-verify') { state.showVerifyModal = false; render(); return; }
@@ -1221,6 +1283,7 @@
             logged_at: String(fd.get('performedAt') || new Date().toISOString().slice(0, 10)) + 'T08:00:00Z'
           });
           state.skdiLogs = await store().getAll('skdi_logs');
+          state.skdiShowForm = false;
           window.showToast?.('✅ Tercatat di Logbook SKDI & Hands-On!');
           render();
         } catch (err) { window.showToast?.(`🚨 ${err.message}`); }
