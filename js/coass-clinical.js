@@ -1,0 +1,1015 @@
+/* CLINED Goes to Co-Ass · Clinical Modules Renderer (MOD-01..05, MOD-07, MOD-09, MOD-10, MOD-11)
+   Strict CSP compliant: ZERO inline event handlers. Uses delegated data-coass-* attributes. */
+(() => {
+  'use strict';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const uiState = {
+    sbarIdx: 0,
+    sbarTimerSec: 180,
+    sbarTimerId: null,
+    sbarDraft: { S: '', B: '', A: '', R: '' },
+    sbarFeedback: null,
+
+    fornasQuery: '',
+    fornasSelectedId: 'ht-amlodipine',
+    resepItems: [],
+    resepCondition: '',
+    resepValidation: null,
+
+    drillIdx: 0,
+    drillTimerSec: 60,
+    drillTimerId: null,
+    drillPicked: null,
+    drillShowAgdGuide: false,
+    drillStats: {},
+
+    ddxId: 'ddx-chest-pain',
+    kieId: 'kie-ht',
+
+    khDept: 'ALL',
+    khQuery: '',
+    khShowArchivedProtap: false,
+
+    osceIdx: 0,
+    osceSec: 900,
+    osceTimerId: null,
+    osceShowPatient: false,
+    osceChecked: {},
+    osceRedFlags: {}
+  };
+
+  function buildWaUrl(text) {
+    return `https://wa.me/?text=${encodeURIComponent(String(text || ''))}`;
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  /* ── Synthetic Crisp SVG for EKG/AGD/KIE (100% Offline, Flat Vector) ── */
+  function renderDrillVisual(item) {
+    if (item.img) {
+      return `<img class="coass-drill-img" src="${esc(item.img)}" alt="${esc(item.title)}" loading="eager">`;
+    }
+    if (item.svgType === 'stemi_ant' || item.svgType === 'stemi_inf') {
+      const label = item.svgType === 'stemi_ant' ? 'V1–V4 · ST Elevasi Konveks (Tombstone)' : 'II, III, aVF · ST Elevasi + Reciprocal aVL';
+      return `<svg viewBox="0 0 600 180" class="coass-drill-img" role="img" aria-label="${esc(label)}">
+        <rect width="600" height="180" fill="#fff5f5"/>
+        <path d="M0 30H600M0 60H600M0 90H600M0 120H600M0 150H600M60 0V180M120 0V180M180 0V180M240 0V180M300 0V180M360 0V180M420 0V180M480 0V180M540 0V180" stroke="#fecdd3" stroke-width="1"/>
+        <path d="M10 110 H55 Q65 98 75 110 H92 L98 122 L108 32 L116 68 Q138 44 162 110 H215 Q225 98 235 110 H252 L258 122 L268 32 L276 68 Q298 44 322 110 H375 Q385 98 395 110 H412 L418 122 L428 32 L436 68 Q458 44 482 110 H590" fill="none" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+        <text x="16" y="22" font-size="13" font-weight="800" fill="#be123c">${esc(label)}</text>
+      </svg>`;
+    }
+    const entries = Object.entries(item.labPanel || {});
+    return `<div class="coass-card-dark" style="margin-bottom:10px">
+      <div style="font-size:11px;font-weight:800;color:#5eead4;margin-bottom:8px">${esc(item.type)} PANEL · FLASH-READ</div>
+      <div class="coass-grid-3">
+        ${entries.map(([k, v]) => `<div class="coass-list-item" style="margin:0"><div style="font-size:11px;opacity:.75">${esc(k)}</div><div style="font-size:16px;font-weight:900;color:#f8fafc">${esc(v)}</div></div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderKieSvg(kie) {
+    return `<svg viewBox="0 0 640 160" class="coass-kie-svg" role="img" aria-label="${esc(kie.title)}">
+      <rect width="640" height="160" rx="14" fill="#f8fafc"/>
+      <rect x="0" y="0" width="14" height="160" fill="${esc(kie.accent)}"/>
+      <circle cx="88" cy="80" r="46" fill="${esc(kie.accent)}" opacity="0.16"/>
+      <circle cx="88" cy="80" r="30" fill="${esc(kie.accent)}"/>
+      <rect x="78" y="62" width="20" height="36" rx="4" fill="#ffffff"/>
+      <rect x="70" y="70" width="36" height="20" rx="4" fill="#ffffff"/>
+      <text x="156" y="54" font-size="13" font-weight="800" fill="${esc(kie.accent)}">LEMBAR EDUKASI PASIEN · ${esc(kie.dept.toUpperCase())}</text>
+      <text x="156" y="84" font-size="21" font-weight="900" fill="#0f172a">${esc(kie.title)}</text>
+      <text x="156" y="114" font-size="13" font-weight="600" fill="#334155">${esc(kie.summary.slice(0, 88))}</text>
+      <rect x="156" y="128" width="160" height="10" rx="5" fill="${esc(kie.accent)}" opacity="0.35"/>
+      <rect x="326" y="128" width="100" height="10" rx="5" fill="#cbd5e1"/>
+    </svg>`;
+  }
+
+  /* ── MOD-01: Sim-Konsul DPJP (Guided SBAR Builder) ──────────────────── */
+  function renderMod01() {
+    const scenarios = window.CLINED_COASS_DATA?.SBAR_SCENARIOS || [];
+    const cur = scenarios[uiState.sbarIdx] || scenarios[0];
+    if (!cur) return '';
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📞 MOD-01 · Sim-Konsul DPJP (SBAR 2–3 Menit)</h3>
+          <small>Latihan laporan klinis terstruktur 100% offline. Target selesai &lt; 3 menit.</small>
+        </div>
+        <div class="coass-row-actions">
+          <span class="coass-badge coass-badge-green" id="coassSbarTimer">${formatMMSS(uiState.sbarTimerSec)}</span>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="sbar-timer-toggle">${uiState.sbarTimerId ? '⏸ Jeda' : '▶ Mulai Timer'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sbar-timer-reset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="coass-field">
+        <label for="coassSbarSelect">Pilih Kasus Konsul (${scenarios.length} Skenario)</label>
+        <select id="coassSbarSelect" class="coass-select" data-coass-change="sbar-select">
+          ${scenarios.map((s, i) => `<option value="${i}" ${i === uiState.sbarIdx ? 'selected' : ''}>[${esc(s.dept)}] ${esc(s.title)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="coass-list-item">
+        <div><b>Vignette:</b> ${esc(cur.vignette)}</div>
+        <div style="margin-top:4px"><b>TTV:</b> ${esc(cur.vitals)}</div>
+        <div style="margin-top:4px"><b>Penunjang:</b> ${esc(cur.labs)}</div>
+      </div>
+      <div class="coass-grid-2">
+        <div class="coass-field">
+          <label for="sbarS">S — Situation (Identitas Bed/Inisial, Keluhan &amp; Suspek Utama)</label>
+          <textarea id="sbarS" class="coass-textarea" rows="3" data-coass-sbar="S" placeholder="Izin melapor Dok, pasien Bed ...">${esc(uiState.sbarDraft.S)}</textarea>
+        </div>
+        <div class="coass-field">
+          <label for="sbarB">B — Background (Riwayat Penyakit, Obat, Faktor Risiko)</label>
+          <textarea id="sbarB" class="coass-textarea" rows="3" data-coass-sbar="B" placeholder="Riwayat penyakit / pemicu relevan...">${esc(uiState.sbarDraft.B)}</textarea>
+        </div>
+        <div class="coass-field">
+          <label for="sbarA">A — Assessment (TTV, PF Kritis, Lab/EKG, Tindakan Awal)</label>
+          <textarea id="sbarA" class="coass-textarea" rows="3" data-coass-sbar="A" placeholder="TD/N/RR/SpO2, hasil EKG/lab, terapi awal...">${esc(uiState.sbarDraft.A)}</textarea>
+        </div>
+        <div class="coass-field">
+          <label for="sbarR">R — Recommendation (Permintaan Advis / Rencana Tindak Lanjut)</label>
+          <textarea id="sbarR" class="coass-textarea" rows="3" data-coass-sbar="R" placeholder="Mohon advis terkait terapi / rawat / tindakan...">${esc(uiState.sbarDraft.R)}</textarea>
+        </div>
+      </div>
+      <div class="coass-row-actions">
+        <button type="button" class="coass-btn" data-coass-act="sbar-eval">✅ Evaluasi Kelengkapan SBAR</button>
+        <button type="button" class="coass-btn coass-btn-blue" data-coass-act="sbar-fill-model">💡 Lihat Jawaban Ideal DPJP</button>
+        <button type="button" class="coass-btn coass-btn-wa" data-coass-act="sbar-copy">📋 Salin Teks Konsul</button>
+      </div>
+      ${uiState.sbarFeedback ? `<div class="coass-result-box">
+        <div><b>Skor Kelengkapan: ${uiState.sbarFeedback.score}/100</b></div>
+        ${uiState.sbarFeedback.missing.length
+          ? `<div style="margin-top:6px"><b>Yang perlu dilengkapi:</b><ul style="margin:4px 0 0 18px">${uiState.sbarFeedback.missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>`
+          : '<div style="margin-top:6px">🎉 Mantap! Keempat blok SBAR dan data vital/penunjang kritis sudah lengkap dan ringkas.</div>'}
+      </div>` : ''}
+    </div>`;
+  }
+
+  /* ── MOD-02: ResepLab (Fornas BPJS SKDI 4A) ─────────────────────────── */
+  function renderMod02() {
+    const drugs = window.CLINED_COASS_DATA?.FORNAS_DRUGS || [];
+    const meta = window.CLINED_COASS_DATA?.FORNAS_META || {};
+    const q = uiState.fornasQuery.trim().toLowerCase();
+    const filtered = q
+      ? drugs.filter(d => `${d.diagnosis} ${d.drug} ${d.dept}`.toLowerCase().includes(q))
+      : drugs;
+    const sel = drugs.find(d => d.id === uiState.fornasSelectedId) || filtered[0] || drugs[0];
+    const resepText = uiState.resepItems.map(it => `R/ ${it.drug} ${it.strength} ${it.form} No. ${it.qty}\n   ${it.signa}`).join('\n\n');
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>💊 MOD-02 · ResepLab (${esc(meta.version || 'Fornas BPJS')})</h3>
+          <small>Database terversi ${drugs.length} obat SKDI 4A · Validasi dosis, interaksi &amp; kontraindikasi 100% offline.</small>
+        </div>
+        <span class="coass-badge coass-badge-green">Fornas Sync ${esc(meta.updatedAt || '2026')}</span>
+      </div>
+      <div class="coass-grid-2">
+        <div>
+          <div class="coass-field">
+            <label for="coassFornasSearch">Cari Diagnosis SKDI 4A atau Nama Obat Fornas</label>
+            <input id="coassFornasSearch" class="coass-input" type="search" data-coass-input="fornas-search" value="${esc(uiState.fornasQuery)}" placeholder="Contoh: Hipertensi, Amoksisilin, Skabies, Diare...">
+          </div>
+          <div style="max-height:280px;overflow-y:auto;padding-right:4px">
+            ${filtered.map(d => `<button type="button" class="coass-option-btn ${sel && sel.id === d.id ? 'is-correct' : ''}" data-coass-act="fornas-pick" data-id="${esc(d.id)}">
+              <div><b>${esc(d.drug)}</b> (${esc(d.strength)}) <span class="coass-badge">${esc(d.dept)}</span></div>
+              <div style="font-size:11.5px;opacity:.8">${esc(d.diagnosis)}</div>
+            </button>`).join('')}
+          </div>
+        </div>
+        <div>
+          ${sel ? `<div class="coass-list-item">
+            <div><b>${esc(sel.drug)}</b> · ${esc(sel.form)} ${esc(sel.strength)}</div>
+            <div style="font-size:12px;margin-top:4px"><b>Diagnosis:</b> ${esc(sel.diagnosis)}</div>
+            <div style="font-size:12px;margin-top:3px"><b>Signa baku:</b> ${esc(sel.signa)} · No. ${esc(sel.qty)} (${sel.duration} hari)</div>
+            <div style="font-size:12px;margin-top:3px"><b>Dosis Maks:</b> ${esc(sel.maxDaily)}</div>
+            <div style="font-size:12px;margin-top:3px;color:#b91c1c"><b>Kontraindikasi:</b> ${esc(sel.contra)}</div>
+            <div style="font-size:12px;margin-top:3px;color:#b45309"><b>Interaksi Penting:</b> ${esc(sel.interaction)}</div>
+            <div class="coass-row-actions" style="margin-top:8px">
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="resep-add" data-id="${esc(sel.id)}">+ Masukkan ke E-Resep</button>
+            </div>
+          </div>` : ''}
+          <div class="coass-field">
+            <label for="coassResepCond">Kondisi Pasien (untuk Cek Kontraindikasi Otomatis)</label>
+            <input id="coassResepCond" class="coass-input" type="text" data-coass-input="resep-cond" value="${esc(uiState.resepCondition)}" placeholder="Contoh: hamil TM1, eGFR 22, DBD, anak 5 th, alergi penisilin...">
+          </div>
+          <div class="coass-list-item">
+            <div class="coass-card-head" style="margin-bottom:6px">
+              <b>Preview E-Resep (${uiState.resepItems.length} R/)</b>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="resep-clear">Bersihkan</button>
+            </div>
+            <pre style="margin:0;white-space:pre-wrap;font:600 12.5px/1.45 ui-monospace,monospace">${esc(resepText || 'Belum ada obat di lembar resep. Pilih obat di kiri lalu klik "+ Masukkan ke E-Resep".')}</pre>
+          </div>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-blue" data-coass-act="resep-validate">🔎 Validasi Resep</button>
+            <button type="button" class="coass-btn coass-btn-wa" data-coass-act="resep-copy">📋 Salin Resep</button>
+          </div>
+          ${uiState.resepValidation ? `<div class="coass-result-box">
+            <b>Hasil Validasi (${uiState.resepValidation.ok ? 'AMAN' : 'PERLU KOREKSI'}):</b>
+            <ul style="margin:6px 0 0 18px">${uiState.resepValidation.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ── MOD-03: PenunjangDrill (60s Flash-Read EKG/AGD/Lab) ────────────── */
+  function renderMod03() {
+    const drills = window.CLINED_COASS_DATA?.PENUNJANG_DRILLS || [];
+    const agdGuide = window.CLINED_COASS_DATA?.AGD_STEP_GUIDE || [];
+    const cur = drills[uiState.drillIdx] || drills[0];
+    if (!cur) return '';
+    const masteredCount = Object.values(uiState.drillStats).filter(x => x && x.correct > 0).length;
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>⚡ MOD-03 · PenunjangDrill (Flash-Read 60 Detik)</h3>
+          <small>EKG 12 lead, AGD &amp; Lab Kritis · Tuntas: ${masteredCount}/${drills.length} kasus (100% offline).</small>
+        </div>
+        <div class="coass-row-actions">
+          <span class="coass-badge ${uiState.drillTimerSec <= 15 ? 'coass-badge-red' : 'coass-badge-amber'}" id="coassDrillTimer">${formatMMSS(uiState.drillTimerSec)}</span>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="drill-start-60">⏱ Mulai 60 dtk</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="drill-agd-toggle">📘 Panduan 5-Langkah AGD</button>
+        </div>
+      </div>
+      ${uiState.drillShowAgdGuide ? `<div class="coass-list-item" style="margin-bottom:12px">
+        <b>Panduan Interpretasi AGD Sistematis (5 Langkah):</b>
+        <ol style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.5">${agdGuide.map(g => `<li><b>${esc(g.step)}:</b> ${esc(g.rule)}</li>`).join('')}</ol>
+      </div>` : ''}
+      <div class="coass-subnav">
+        ${drills.map((d, i) => `<button type="button" class="coass-pill-btn ${i === uiState.drillIdx ? 'active' : ''}" data-coass-act="drill-go" data-idx="${i}">${i + 1}. ${esc(d.type)}${uiState.drillStats[d.id]?.correct ? ' ✓' : ''}</button>`).join('')}
+      </div>
+      <div style="margin-bottom:8px"><b>${esc(cur.title)}</b></div>
+      <div class="coass-list-item">${esc(cur.vignette)}</div>
+      ${renderDrillVisual(cur)}
+      <div style="font-weight:800;margin-bottom:8px">${esc(cur.question)}</div>
+      <div>
+        ${cur.options.map((opt, idx) => {
+          let cls = '';
+          if (uiState.drillPicked !== null) {
+            if (idx === cur.answer) cls = 'is-correct';
+            else if (idx === uiState.drillPicked) cls = 'is-wrong';
+          }
+          return `<button type="button" class="coass-option-btn ${cls}" data-coass-act="drill-pick" data-opt="${idx}">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
+        }).join('')}
+      </div>
+      ${uiState.drillPicked !== null ? `<div class="coass-result-box">
+        <div><b>${uiState.drillPicked === cur.answer ? '✅ Tepat!' : '❌ Kurang Tepat'}</b></div>
+        <div style="margin-top:4px">${esc(cur.explanation)}</div>
+        <div class="coass-row-actions" style="margin-top:8px">
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="drill-next">Kasus Berikutnya →</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  /* ── MOD-04: DDx-Tree (10 IGD Chief Complaints) ─────────────────────── */
+  function renderMod04() {
+    const trees = window.CLINED_COASS_DATA?.DDX_TREES || [];
+    const cur = trees.find(t => t.id === uiState.ddxId) || trees[0];
+    if (!cur) return '';
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>🌳 MOD-04 · DDx-Tree (10 Keluhan Utama Tersering IGD)</h3>
+          <small>Alur diagnosis banding cepat, Red Flags wajib eksklusi, &amp; pemeriksaan penunjang pembeda.</small>
+        </div>
+      </div>
+      <div class="coass-subnav">
+        ${trees.map(t => `<button type="button" class="coass-pill-btn ${t.id === cur.id ? 'active' : ''}" data-coass-act="ddx-pick" data-id="${esc(t.id)}">${esc(t.icon)} ${esc(t.title)}</button>`).join('')}
+      </div>
+      <div class="coass-alert-red">
+        <div>🚨 RED FLAGS WAJIB EKSKLUSI — ${esc(cur.title.toUpperCase())}:</div>
+        <ul style="margin:6px 0 0 18px;font-weight:600">${cur.redFlags.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+      </div>
+      <div>
+        ${cur.branches.map((b, i) => `<div class="coass-list-item">
+          <div style="font-size:12px;font-weight:800;color:#0284c7">PERTANYAAN PEMBEDA #${i + 1}</div>
+          <div style="font-weight:800;margin:3px 0">${esc(b.q)}</div>
+          <div><span class="coass-badge coass-badge-green">→ Arah Diagnosis</span> <b>${esc(b.yes)}</b></div>
+          <div style="font-size:12.5px;margin-top:4px;opacity:.9"><b>Penunjang &amp; Aksi Kunci:</b> ${esc(b.workup)}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  /* ── MOD-05: KIE-Visual (8 Local 2D Flat-Vector Patient Sheets) ─────── */
+  function renderMod05() {
+    const items = window.CLINED_COASS_DATA?.KIE_VISUALS || [];
+    const cur = items.find(x => x.id === uiState.kieId) || items[0];
+    if (!cur) return '';
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>🗣️ MOD-05 · KIE-Visual (8 Lembar Edukasi Pasien)</h3>
+          <small>Infografik vektor lokal 100% offline. Share via WhatsApp tanpa menyimpan nomor HP pasien di server.</small>
+        </div>
+      </div>
+      <div class="coass-subnav">
+        ${items.map(k => `<button type="button" class="coass-pill-btn ${k.id === cur.id ? 'active' : ''}" data-coass-act="kie-pick" data-id="${esc(k.id)}">${esc(k.title)}</button>`).join('')}
+      </div>
+      ${renderKieSvg(cur)}
+      <div class="coass-list-item">
+        <div style="font-weight:800;margin-bottom:6px">${esc(cur.summary)}</div>
+        <ol style="margin:0 0 0 18px;line-height:1.55;font-size:13px">${cur.points.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+      </div>
+      <div class="coass-row-actions">
+        <a class="coass-btn coass-btn-wa" href="${esc(buildWaUrl(cur.waText))}" target="_blank" rel="noopener noreferrer">📲 Bagikan ke WhatsApp (wa.me)</a>
+        <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="kie-copy" data-id="${esc(cur.id)}">📋 Salin Teks Edukasi</button>
+      </div>
+    </div>`;
+  }
+
+  /* ── MOD-09: Clinical Knowledge Hub (80 Cases) & Shared Protap Lokal ── */
+  function renderMod09(ctx) {
+    const topics = window.CLINED_COASS_CLINICAL?.TOPICS || [];
+    const q = uiState.khQuery.trim().toLowerCase();
+    const filtered = topics.filter(t => {
+      if (uiState.khDept !== 'ALL' && t.department !== uiState.khDept) return false;
+      if (!q) return true;
+      return `${t.title} ${t.department} ${t.approach} ${t.management} ${t.redFlags}`.toLowerCase().includes(q);
+    });
+    const protaps = (ctx.protaps || []).filter(p => uiState.khShowArchivedProtap ? p.status === 'archived' : p.status !== 'archived');
+    const canManageProtap = ctx.activeRoom && ['chief', 'co_chief'].includes(ctx.activeRoom.role);
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📚 MOD-09 · Clinical Knowledge Hub (${topics.length} Kasus 4 Stase Mayor)</h3>
+          <small>IPD (20) · Bedah (20) · Anak (20) · Obgyn (20) — 100% offline + Shared Protap Lokal RS.</small>
+        </div>
+      </div>
+      <div class="coass-subnav">
+        ${['ALL', 'IPD', 'Bedah', 'Anak', 'Obgyn'].map(d => `<button type="button" class="coass-pill-btn ${uiState.khDept === d ? 'active' : ''}" data-coass-act="kh-dept" data-dept="${d}">${d === 'ALL' ? 'Semua (80)' : d + ' (20)'}</button>`).join('')}
+      </div>
+      <div class="coass-field">
+        <input type="search" class="coass-input" data-coass-input="kh-search" value="${esc(uiState.khQuery)}" placeholder="Cari penyakit, skor, obat, atau red flag (contoh: STEMI, Parkland, PEB, KDIGO, DSS)...">
+      </div>
+      <div style="max-height:460px;overflow-y:auto;padding-right:4px">
+        ${filtered.map(t => `<details class="coass-list-item">
+          <summary style="cursor:pointer;font-weight:800;font-size:13.5px">
+            <span class="coass-badge">${esc(t.department)}</span>
+            <span class="coass-badge coass-badge-slate">SKDI ${esc(t.skdi)}</span>
+            ${esc(t.title)}
+          </summary>
+          <div style="margin-top:8px;font-size:12.5px;line-height:1.5">
+            <div><b>Pendekatan Klinis:</b> ${esc(t.approach)}</div>
+            <div style="margin-top:4px"><b>Pemeriksaan Penunjang:</b> ${esc(t.workup)}</div>
+            <div style="margin-top:4px"><b>Interpretasi Kunci:</b> ${esc(t.interpretation)}</div>
+            <div style="margin-top:4px"><b>Tatalaksana Awal:</b> ${esc(t.management)}</div>
+            <div style="margin-top:4px;color:#b91c1c"><b>🚨 Red Flags:</b> ${esc(t.redFlags)}</div>
+            <div style="margin-top:4px;opacity:.72"><i>Acuan: ${esc(t.refEdition)} · Ikuti instruksi DPJP &amp; Protap RS setempat.</i></div>
+          </div>
+        </details>`).join('') || '<div class="coass-list-item">Tidak ada topik yang cocok dengan kata kunci.</div>'}
+      </div>
+    </div>
+
+    <div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>🏥 Shared Protap Lokal RS ${ctx.activeHospital ? `— ${esc(ctx.activeHospital.name)}` : ''}</h3>
+          <small>Catatan kebiasaan/protap lokal per RS dengan atribusi penulis &amp; voting validitas (1 vote/user).</small>
+        </div>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="kh-toggle-archived">
+          ${uiState.khShowArchivedProtap ? '← Kembali ke Protap Aktif' : '🗂️ Riwayat Protap Lama'}
+        </button>
+      </div>
+      ${ctx.activeHospital ? `
+        <form id="coassProtapForm" class="coass-list-item" data-coass-submit="protap-create">
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Judul Protap / Kebiasaan DPJP Lokal</label><input name="title" class="coass-input" required placeholder="Contoh: Protap Infus KAD di IGD RS ini"></div>
+            <div class="coass-field"><label>Departemen</label>
+              <select name="department" class="coass-select">
+                ${(window.CLINED_COASS_DATA?.DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn']).map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="coass-field"><label>Isi Ringkas Protap (Tanpa Identitas Pasien)</label><textarea name="body" class="coass-textarea" rows="2" required placeholder="Tulis poin praktis yang sering dipakai di RS jejaring ini..."></textarea></div>
+          <button type="submit" class="coass-btn coass-btn-sm">+ Simpan Protap Lokal</button>
+        </form>
+        ${protaps.map(p => `<div class="coass-list-item">
+          <div class="coass-card-head" style="margin-bottom:4px">
+            <div>
+              ${p.status === 'pinned' ? '<span class="coass-badge coass-badge-amber">📌 PIN</span> ' : ''}
+              <span class="coass-badge">${esc(p.department)}</span>
+              <b>${esc(p.topic_slug)}</b>
+            </div>
+            <span class="coass-badge ${p.status === 'archived' ? 'coass-badge-slate' : 'coass-badge-green'}">${esc(p.status)}</span>
+          </div>
+          <div style="font-size:13px;white-space:pre-wrap;margin:6px 0">${esc(p.content)}</div>
+          <div style="font-size:11.5px;opacity:.78;margin-bottom:6px">
+            Ditulis oleh <b>${esc(p.created_by_name || 'Co-Ass')}</b>${p.updated_by_name ? ` · Diperbarui ${esc(p.updated_by_name)}` : ''}
+          </div>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'valid' ? '' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="valid">✅ Masih Berlaku (${Number(p.valid_votes || 0)})</button>
+            <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'outdated' ? 'coass-btn-danger' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="outdated">⚠️ Tandai Usang (${Number(p.outdated_flags || 0)})</button>
+            ${canManageProtap ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'pinned' ? 'active' : 'pinned'}">${p.status === 'pinned' ? 'Lepas Pin' : '📌 Pin'}</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'archived' ? 'active' : 'archived'}">${p.status === 'archived' ? 'Aktifkan' : 'Arsipkan'}</button>` : ''}
+          </div>
+        </div>`).join('') || '<div class="coass-list-item">Belum ada protap lokal pada filter ini.</div>'}
+      ` : '<div class="coass-list-item">Pilih/buat Room Stase di tab <b>Grup Stase</b> terlebih dahulu untuk melihat &amp; berbagi Protap Lokal RS jejaring.</div>'}
+    </div>`;
+  }
+
+  /* ── MOD-07: AppraiseKit & Referat Vault (PDF Watermark Canvas) ─────── */
+  function renderMod07(ctx) {
+    const depts = window.CLINED_COASS_DATA?.DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn'];
+    const canApprove = ctx.activeRoom && ['chief', 'co_chief'].includes(ctx.activeRoom.role);
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📑 MOD-07 · AppraiseKit (PICO / VIA &amp; Bank Pertanyaan Penguji)</h3>
+          <small>Workspace telaah kritis jurnal + daftar pertanyaan favorit penguji per RS &amp; departemen.</small>
+        </div>
+      </div>
+      <form class="coass-list-item" data-coass-submit="appraise-save">
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>Judul Jurnal / Referat</label><input name="title" class="coass-input" required placeholder="Contoh: Efektivitas SGLT2i pada PGK Non-DM"></div>
+          <div class="coass-field"><label>Desain Studi</label>
+            <select name="studyDesign" class="coass-select">
+              <option>RCT</option><option>Cohort</option><option>Case-Control</option><option>Cross-Sectional</option><option>Diagnostic</option><option>Systematic Review / Meta-Analysis</option>
+            </select>
+          </div>
+        </div>
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>P (Population)</label><input name="picoP" class="coass-input" placeholder="Pasien PGK stadium 2-4..."></div>
+          <div class="coass-field"><label>I (Intervention / Exposure)</label><input name="picoI" class="coass-input" placeholder="Dapagliflozin 10 mg..."></div>
+          <div class="coass-field"><label>C (Comparison)</label><input name="picoC" class="coass-input" placeholder="Plasebo + terapi standar..."></div>
+          <div class="coass-field"><label>O (Outcome)</label><input name="picoO" class="coass-input" placeholder="Penurunan eGFR >=50%, ESRD, kematian..."></div>
+        </div>
+        <div class="coass-field"><label>Catatan VIA (Validity · Importance · Applicability)</label><textarea name="viaSummary" class="coass-textarea" rows="2" placeholder="Randomisasi baik, blinding ganda, NNT=19, tersedia di RS Indonesia..."></textarea></div>
+        <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan Telaah PICO/VIA</button>
+      </form>
+      ${(ctx.appraiseNotes || []).map(n => {
+        const pico = n.pico_json || {};
+        const via = n.via_json || {};
+        return `<div class="coass-list-item">
+          <div><b>${esc(n.title)}</b> <span class="coass-badge">${esc(n.study_design)}</span></div>
+          <div style="font-size:12px;margin-top:4px"><b>P:</b> ${esc(pico.P || '-')} | <b>I:</b> ${esc(pico.I || '-')} | <b>C:</b> ${esc(pico.C || '-')} | <b>O:</b> ${esc(pico.O || '-')}</div>
+          ${via.summary || n.notes ? `<div style="font-size:12px;margin-top:4px">${esc(via.summary || n.notes)}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>🔒 Private Referat &amp; Jurnal PDF Vault (Maks 15 MB · Watermark Nama + NPM)</h3>
+          <small>Opt-in oleh pemilik file. Akses dibatasi lewat persetujuan Chief/Co-Chief (berlaku 7 hari).</small>
+        </div>
+      </div>
+      ${ctx.activeRoom ? `
+        <form class="coass-list-item" data-coass-submit="referat-upload">
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Judul Referat / Jurnal PDF</label><input name="title" class="coass-input" required placeholder="Referat KAD 2026 - Stase IPD"></div>
+            <div class="coass-field"><label>File PDF (Maks 15 MB)</label><input name="pdfFile" type="file" accept="application/pdf" class="coass-input" required></div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px">
+            <input type="checkbox" name="optIn" required> Saya menyetujui dokumen ini diunggah secara sukarela (opt-in) ke arsip internal grup stase ini.
+          </label>
+          <button type="submit" class="coass-btn coass-btn-sm">⬆️ Unggah Referat PDF</button>
+        </form>
+        ${(ctx.referatFiles || []).map(f => {
+          const shareUrl = `${location.origin}${location.pathname}?coass_room=${encodeURIComponent(ctx.activeRoom.invite_code)}&coass_ref=${f.id}`;
+          const canOpen = Boolean(f.is_owner_room || f.has_approved_access);
+          return `<div class="coass-list-item">
+            <div class="coass-card-head" style="margin-bottom:4px">
+              <div><b>📄 ${esc(f.title)}</b> <small>(${Number(f.file_size_mb || 0).toFixed(2)} MB · ${esc(f.department)} · ${esc(f.hospital_name || '')} · oleh ${esc(f.uploader_name || 'Anggota')})</small></div>
+              <span class="coass-badge ${canOpen ? 'coass-badge-green' : 'coass-badge-amber'}">${canOpen ? 'terbuka' : 'terkunci'}</span>
+            </div>
+            <div class="coass-row-actions">
+              ${canOpen
+                ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-open" data-id="${esc(f.id)}" data-title="${esc(f.title)}">👁️ Buka PDF (Watermark)</button>`
+                : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">🔑 Minta Akses 1× Kelompok</button>`}
+              <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(`Izin Chief, mohon acc akses Referat "${f.title}" di CLINED Co-Ass: ${shareUrl}`))}" target="_blank" rel="noopener noreferrer">📲 WA Chief</a>
+            </div>
+          </div>`;
+        }).join('') || '<div class="coass-list-item">Belum ada file Referat di arsip.</div>'}
+        ${canApprove && (ctx.referatRequests || []).length ? `<div class="coass-list-item">
+          <b>Antrean Permintaan Akses Referat (Chief/Co-Chief):</b>
+          ${ctx.referatRequests.map(rq => `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(148,163,184,.2);margin-top:6px">
+            <span style="font-size:12.5px"><b>${esc(rq.requester_name)}</b> (${esc(rq.requester_hospital_name || '')} ${esc(rq.requester_period || '')}) → <i>${esc(rq.referat_title)}</i> <span class="coass-badge">${esc(rq.status)}</span></span>
+            <div class="coass-row-actions">
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-decide" data-id="${esc(rq.id)}" data-decision="approved">✓ Setujui</button>
+              <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="referat-decide" data-id="${esc(rq.id)}" data-decision="revoked">✕ Cabut/Tolak</button>
+            </div>
+          </div>`).join('')}
+        </div>` : ''}
+      ` : '<div class="coass-list-item">Masuk ke Room Stase di tab <b>Grup Stase</b> untuk mengunggah atau mengakses Referat PDF.</div>'}
+    </div>
+
+    <div class="coass-card">
+      <div class="coass-card-head"><h3>🎯 Bank Pertanyaan Penguji (${(ctx.examinerQuestions || []).length})</h3></div>
+      <form class="coass-list-item" data-coass-submit="examiner-add">
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>Departemen</label>
+            <select name="department" class="coass-select">${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+          </div>
+          <div class="coass-field"><label>Desain Studi / Topik</label><input name="studyDesign" class="coass-input" placeholder="RCT / Diagnostik / Kasus"></div>
+        </div>
+        <div class="coass-field"><label>Pertanyaan Penguji</label><input name="question" class="coass-input" required placeholder="Contoh: Kenapa memilih NNT dibanding OR pada jurnal ini?"></div>
+        <div class="coass-field"><label>Poin Jawaban Kunci</label><textarea name="answerPoints" class="coass-textarea" rows="2" placeholder="Ringkas jawaban yang diharapkan penguji..."></textarea></div>
+        <button type="submit" class="coass-btn coass-btn-sm">+ Tambah Pertanyaan Penguji</button>
+      </form>
+      ${(ctx.examinerQuestions || []).map(q => `<div class="coass-list-item">
+        <div><span class="coass-badge">${esc(q.department)}</span> <span class="coass-badge coass-badge-slate">${esc(q.study_design)}</span> <b>${esc(q.question_text)}</b></div>
+        ${q.suggested_answer ? `<div style="font-size:12.5px;margin-top:4px;opacity:.9">${esc(q.suggested_answer)}</div>` : ''}
+      </div>`).join('')}
+    </div>`;
+  }
+
+  /* ── MOD-10: JagaSync (Auto-Scheduler, Swap, WA, .ICS) ──────────────── */
+  function renderMod10(ctx) {
+    if (!ctx.activeRoom) {
+      return `<div class="coass-card"><h3>📅 MOD-10 · JagaSync</h3><p>Pilih atau buat Room Stase dulu di bagian atas tab <b>Grup Stase</b> untuk mengatur jadwal jaga kelompok.</p></div>`;
+    }
+    const isChief = ['chief', 'co_chief'].includes(ctx.activeRoom.role);
+    const schedules = ctx.jagaSchedules || [];
+    const swaps = ctx.jagaSwaps || [];
+    const holidays = ctx.jagaHolidays || [];
+    const roomTitle = `${ctx.activeRoom.department} — ${ctx.activeRoom.hospital_name || ''} (${ctx.activeRoom.period_label || ''})`;
+    const waScheduleText = `Jadwal Jaga ${roomTitle}:\n` +
+      schedules.slice(0, 31).map(s => `- ${String(s.shift_date).slice(0, 10)} (${s.post_name || 'Jaga Malam'}): ${s.assigned_name || 'Co-Ass'}`).join('\n');
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📅 MOD-10 · JagaSync — ${esc(roomTitle)}</h3>
+          <small>Auto-scheduler adil (bobot weekday/weekend/tanggal merah, anti 2 malam berturut-turut) + Swap atomik + .ICS.</small>
+        </div>
+        <div class="coass-row-actions">
+          <a class="coass-btn coass-btn-blue coass-btn-sm" href="/api/coass/jaga/ics?roomId=${encodeURIComponent(ctx.activeRoom.id)}" target="_blank" rel="noopener noreferrer">📆 Ekspor Google Cal (.ICS)</a>
+          <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(waScheduleText))}" target="_blank" rel="noopener noreferrer">📲 Share Jadwal ke WA</a>
+        </div>
+      </div>
+      ${isChief ? `<div class="coass-grid-2">
+        <form class="coass-list-item" data-coass-submit="jaga-holiday">
+          <b>1. Tandai Tanggal Merah / Libur Nasional</b>
+          <div class="coass-grid-2" style="margin-top:6px">
+            <input name="holidayDate" type="date" class="coass-input" required>
+            <input name="label" class="coass-input" placeholder="Nama Hari Libur">
+          </div>
+          <button type="submit" class="coass-btn coass-btn-sm" style="margin-top:8px">+ Tambah Tanggal Merah</button>
+          ${holidays.length ? `<div style="font-size:11.5px;margin-top:6px">Tersimpan: ${holidays.map(h => `${String(h.holiday_date).slice(0, 10)} (${esc(h.label)})`).join(', ')}</div>` : ''}
+        </form>
+        <form class="coass-list-item" data-coass-submit="jaga-generate">
+          <b>2. Generate / Re-Schedule Parsial Otomatis</b>
+          <div class="coass-grid-2" style="margin-top:6px">
+            <input name="startDate" type="date" class="coass-input" value="${esc(String(ctx.activeRoom.start_date || new Date().toISOString().slice(0, 10)).slice(0, 10))}" required>
+            <input name="endDate" type="date" class="coass-input" value="${esc(String(ctx.activeRoom.end_date || new Date(Date.now() + 13 * 86400000).toISOString().slice(0, 10)).slice(0, 10))}" required>
+          </div>
+          <div class="coass-row-actions" style="margin-top:8px">
+            <button type="submit" class="coass-btn coass-btn-sm">⚡ Generate Jadwal Adil</button>
+          </div>
+        </form>
+      </div>` : ''}
+
+      <div class="coass-table-wrap" style="margin-top:10px">
+        <table class="coass-table">
+          <thead><tr><th>Tanggal</th><th>Pos Jaga</th><th>Petugas Jaga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${schedules.map(s => `<tr>
+              <td><b>${esc(String(s.shift_date).slice(0, 10))}</b></td>
+              <td>${esc(s.post_name || 'Jaga Malam')}</td>
+              <td>${esc(s.assigned_name || s.assigned_username || 'Co-Ass')}</td>
+              <td>${s.is_locked ? '<span class="coass-badge coass-badge-amber">🔒 Locked</span>' : 'Terbuka'}</td>
+              <td>
+                ${String(s.assigned_user_id) === String(ctx.me?.id || '') && !s.is_locked
+                  ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-swap-open" data-id="${esc(s.id)}" data-date="${esc(String(s.shift_date).slice(0, 10))}">🔄 Oper / Tukar</button>`
+                  : ''}
+              </td>
+            </tr>`).join('') || '<tr><td colspan="5">Belum ada jadwal jaga. Chief dapat menjalankan Auto-Scheduler di atas.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+
+      ${swaps.length ? `<div class="coass-list-item" style="margin-top:12px">
+        <b>Permintaan Oper / Tukar Jaga (${swaps.length}):</b>
+        ${swaps.map(sw => `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(148,163,184,.2);margin-top:6px">
+          <span style="font-size:12.5px"><b>${esc(sw.requester_name)}</b> (${esc(String(sw.source_date || '').slice(0, 10))}) → <b>${esc(sw.target_name)}</b> ${sw.target_date ? `(2-Arah: ${esc(String(sw.target_date).slice(0, 10))})` : '(Oper 1-Arah)'} <span class="coass-badge">${esc(sw.status)}</span></span>
+          ${sw.status === 'pending' && String(sw.target_user_id) === String(ctx.me?.id || '') ? `<div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-sm" data-coass-act="jaga-swap-decide" data-id="${esc(sw.id)}" data-decision="accepted">✓ Terima</button>
+            <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="jaga-swap-decide" data-id="${esc(sw.id)}" data-decision="rejected">✕ Tolak</button>
+          </div>` : ''}
+        </div>`).join('')}
+      </div>` : ''}
+    </div>`;
+  }
+
+  /* ── MOD-11: OSCE-Partner (15-Min Station + Examiner Checklist) ─────── */
+  function renderMod11() {
+    const stations = window.CLINED_COASS_DATA?.OSCE_STATIONS || [];
+    const cur = stations[uiState.osceIdx] || stations[0];
+    if (!cur) return '';
+    const total = cur.checklist.length;
+    const done = cur.checklist.filter((_, i) => uiState.osceChecked[`${cur.id}_${i}`]).length;
+    const redCount = cur.redFlags.filter((_, i) => uiState.osceRedFlags[`${cur.id}_${i}`]).length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>⏱️ MOD-11 · OSCE-Partner (Simulasi 15 Menit)</h3>
+          <small>Mode duet 1-on-1 atau kelompok: Timer 15 menit, skrip pasien standar, rubrik penguji &amp; deteksi Red Flag.</small>
+        </div>
+        <div class="coass-row-actions">
+          <span class="coass-timer-big" id="coassOsceTimer">${formatMMSS(uiState.osceSec)}</span>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-toggle">${uiState.osceTimerId ? '⏸ Jeda' : '▶ Mulai 15 Mnt'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-reset">↺ Reset</button>
+        </div>
+      </div>
+      <div class="coass-field">
+        <label>Pilih Stasiun OSCE (${stations.length} Stasiun)</label>
+        <select class="coass-select" data-coass-change="osce-select">
+          ${stations.map((s, i) => `<option value="${i}" ${i === uiState.osceIdx ? 'selected' : ''}>[${esc(s.dept)}] ${esc(s.title)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="coass-list-item">
+        <div><b>Instruksi Kandidat (Co-Ass):</b> ${esc(cur.candidateBrief)}</div>
+        <div style="margin-top:8px">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-toggle-patient">${uiState.osceShowPatient ? '🙈 Sembunyikan Skrip Pasien Standar' : '🎭 Tampilkan Skrip Pasien Standar (Khusus Partner)'}</button>
+        </div>
+        ${uiState.osceShowPatient ? `<div class="coass-result-box" style="margin-top:8px"><b>Skrip Pasien Standar:</b> ${esc(cur.patientScript)}</div>` : ''}
+      </div>
+      <div class="coass-grid-2">
+        <div class="coass-list-item">
+          <b>Rubrik Penilaian Penguji (${done}/${total} · ${pct}%)</b>
+          ${cur.checklist.map((c, i) => {
+            const k = `${cur.id}_${i}`;
+            return `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:12.5px;cursor:pointer">
+              <input type="checkbox" data-coass-osce-chk="${esc(k)}" ${uiState.osceChecked[k] ? 'checked' : ''}>
+              <span><span class="coass-badge">${esc(c.domain)}</span> ${esc(c.item)}</span>
+            </label>`;
+          }).join('')}
+        </div>
+        <div class="coass-list-item">
+          <b style="color:#dc2626">🚨 Deteksi Kesalahan Fatal / Red Flags (${redCount})</b>
+          ${cur.redFlags.map((rf, i) => {
+            const k = `${cur.id}_${i}`;
+            return `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:12.5px;cursor:pointer">
+              <input type="checkbox" data-coass-osce-rf="${esc(k)}" ${uiState.osceRedFlags[k] ? 'checked' : ''}>
+              <span>${esc(rf)}</span>
+            </label>`;
+          }).join('')}
+          <div class="coass-result-box" style="margin-top:12px">
+            <b>Ringkasan Rapor Otomatis:</b><br>
+            Skor Checklist: <b>${pct}%</b> (${done}/${total})<br>
+            Status Global: <b>${redCount > 0 ? '⚠️ TIDAK LULUS (Ada Red Flag Kritis!)' : (pct >= 75 ? '✅ KOMPETEN / LULUS' : '📝 BORDERLINE — Perlu Latihan Ulang')}</b>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ── PDF.js Watermarked Canvas Modal (MOD-07) ───────────────────────── */
+  async function openWatermarkedPdfModal(referatId, title, user) {
+    const existing = document.getElementById('coassPdfViewerModal');
+    if (existing) existing.remove();
+    const wmText = `${user?.name || user?.username || 'Co-Ass'} · ${user?.npm || 'CLINED'}`;
+    const modal = document.createElement('div');
+    modal.id = 'coassPdfViewerModal';
+    modal.className = 'coass-modal-backdrop';
+    modal.innerHTML = `<div class="coass-modal-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📄 ${esc(title || 'Referat PDF')}</h3>
+          <small>Mode Baca Terproteksi · Watermark Dinamis: <b>${esc(wmText)}</b></small>
+        </div>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-close-pdf-modal>✕ Tutup</button>
+      </div>
+      <div class="coass-row-actions" style="margin-bottom:8px">
+        <button type="button" class="coass-btn coass-btn-sm" id="coassPdfPrev">‹ Halaman Sebelumnya</button>
+        <span id="coassPdfPageInfo" class="coass-badge">Memuat PDF...</span>
+        <button type="button" class="coass-btn coass-btn-sm" id="coassPdfNext">Halaman Berikutnya ›</button>
+      </div>
+      <div class="coass-pdf-stage">
+        <div class="coass-pdf-canvas-wrap">
+          <canvas id="coassPdfCanvas"></canvas>
+          <div class="coass-pdf-watermark" aria-hidden="true">
+            ${Array.from({ length: 6 }, () => `<span>${esc(wmText)}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', e => {
+      if (e.target === modal || e.target.closest('[data-close-pdf-modal]')) modal.remove();
+    });
+
+    try {
+      const pdfjsLib = await import('/vendor/pdfjs/pdf.min.mjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+      const loadingTask = pdfjsLib.getDocument({
+        url: `/api/coass/referat/${referatId}/stream`,
+        withCredentials: true
+      });
+      const pdfDoc = await loadingTask.promise;
+      let pageNum = 1;
+      const canvas = modal.querySelector('#coassPdfCanvas');
+      const info = modal.querySelector('#coassPdfPageInfo');
+      const renderPage = async n => {
+        const page = await pdfDoc.getPage(n);
+        const viewport = page.getViewport({ scale: 1.35 });
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        info.textContent = `Halaman ${n} / ${pdfDoc.numPages}`;
+      };
+      modal.querySelector('#coassPdfPrev').addEventListener('click', () => {
+        if (pageNum > 1) { pageNum--; renderPage(pageNum); }
+      });
+      modal.querySelector('#coassPdfNext').addEventListener('click', () => {
+        if (pageNum < pdfDoc.numPages) { pageNum++; renderPage(pageNum); }
+      });
+      await renderPage(1);
+    } catch (err) {
+      const info = modal.querySelector('#coassPdfPageInfo');
+      if (info) info.textContent = `Gagal memuat PDF: ${err?.message || 'Akses ditolak / kadaluarsa'}`;
+    }
+  }
+
+  /* ── Actions Handler for Clinical Modules ───────────────────────────── */
+  function handleClinicalAction(act, el, rerender) {
+    const data = window.CLINED_COASS_DATA || {};
+    if (act === 'sbar-timer-toggle') {
+      if (uiState.sbarTimerId) {
+        clearInterval(uiState.sbarTimerId);
+        uiState.sbarTimerId = null;
+      } else {
+        uiState.sbarTimerId = setInterval(() => {
+          uiState.sbarTimerSec = Math.max(0, uiState.sbarTimerSec - 1);
+          const badge = document.getElementById('coassSbarTimer');
+          if (badge) badge.textContent = formatMMSS(uiState.sbarTimerSec);
+          if (uiState.sbarTimerSec === 0) { clearInterval(uiState.sbarTimerId); uiState.sbarTimerId = null; }
+        }, 1000);
+      }
+      rerender();
+      return true;
+    }
+    if (act === 'sbar-timer-reset') {
+      if (uiState.sbarTimerId) clearInterval(uiState.sbarTimerId);
+      uiState.sbarTimerId = null;
+      uiState.sbarTimerSec = 180;
+      rerender();
+      return true;
+    }
+    if (act === 'sbar-eval') {
+      const missing = [];
+      if (uiState.sbarDraft.S.trim().length < 15) missing.push('Situation terlalu singkat (cantumkan Bed/Inisial, keluhan utama & suspek).');
+      if (uiState.sbarDraft.B.trim().length < 10) missing.push('Background kurang lengkap (riwayat penyakit/obat/pemicu).');
+      if (uiState.sbarDraft.A.trim().length < 18) missing.push('Assessment wajib memuat TTV, temuan PF/EKG/lab & tindakan awal.');
+      if (uiState.sbarDraft.R.trim().length < 12) missing.push('Recommendation wajib menyebut permintaan advis/rencana konkret ke DPJP.');
+      const combined = `${uiState.sbarDraft.S} ${uiState.sbarDraft.B} ${uiState.sbarDraft.A} ${uiState.sbarDraft.R}`;
+      if (!/\b(?:td|tensi|nadi|rr|spo2|gcs|suhu|\d{2,3}\/\d{2,3})\b/i.test(combined)) {
+        missing.push('Data TTV numerik (TD/N/RR/SpO2/GCS) belum tercantum.');
+      }
+      const pii = window.CLINED_COASS_STORE?.detectPatientIdentifier(combined);
+      if (pii) missing.push(`PRIVASI: ${pii}`);
+      uiState.sbarFeedback = { score: Math.max(0, 100 - missing.length * 20), missing };
+      rerender();
+      return true;
+    }
+    if (act === 'sbar-fill-model') {
+      const cur = (data.SBAR_SCENARIOS || [])[uiState.sbarIdx];
+      if (cur?.modelAnswer) {
+        uiState.sbarDraft = Object.assign({}, cur.modelAnswer);
+        uiState.sbarFeedback = null;
+      }
+      rerender();
+      return true;
+    }
+    if (act === 'sbar-copy') {
+      const txt = `S: ${uiState.sbarDraft.S}\nB: ${uiState.sbarDraft.B}\nA: ${uiState.sbarDraft.A}\nR: ${uiState.sbarDraft.R}`;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      window.showToast?.('📋 Teks konsul SBAR disalin!');
+      return true;
+    }
+    if (act === 'fornas-pick') {
+      uiState.fornasSelectedId = el.dataset.id;
+      rerender();
+      return true;
+    }
+    if (act === 'resep-add') {
+      const found = (data.FORNAS_DRUGS || []).find(d => d.id === el.dataset.id);
+      if (found) uiState.resepItems.push(found);
+      uiState.resepValidation = null;
+      rerender();
+      return true;
+    }
+    if (act === 'resep-clear') {
+      uiState.resepItems = [];
+      uiState.resepValidation = null;
+      rerender();
+      return true;
+    }
+    if (act === 'resep-validate') {
+      const notes = [];
+      const cond = uiState.resepCondition.toLowerCase();
+      if (!uiState.resepItems.length) {
+        notes.push('Lembar resep masih kosong.');
+      } else {
+        for (const it of uiState.resepItems) {
+          if (cond.includes('hamil') && /kaptopril|kandesartan|siprofloksasin|simvastatin|ibuprofen|kotrimoksazol/i.test(it.drug)) {
+            notes.push(`🚨 KONTRAINDIKASI KEHAMILAN pada ${it.drug}: ${it.contra}`);
+          }
+          if ((cond.includes('egfr') || cond.includes('ginjal') || cond.includes('pgk')) && /metformin|ibuprofen|kolkisin|antasida/i.test(it.drug)) {
+            notes.push(`⚠️ PERHATIAN FUNGSI GINJAL pada ${it.drug}: ${it.contra}`);
+          }
+          if (cond.includes('dbd') && /ibuprofen/i.test(it.drug)) {
+            notes.push(`🚨 BAHAYA PERDARAHAN DBD: Jangan resepkan NSAID (${it.drug})! Ganti Parasetamol.`);
+          }
+          if (cond.includes('penisilin') && /amoksisilin/i.test(it.drug)) {
+            notes.push(`🚨 ALERGI PENISILIN pada ${it.drug}! Pilih alternatif non-beta-laktam.`);
+          }
+        }
+        const names = uiState.resepItems.map(x => x.drug.toLowerCase());
+        if (names.some(n => n.includes('kaptopril')) && names.some(n => n.includes('kandesartan'))) {
+          notes.push('🚨 INTERAKSI: Hindari kombinasi ACEi (Kaptopril) + ARB (Kandesartan) secara bersamaan!');
+        }
+        if (names.some(n => n.includes('antasida')) && names.some(n => n.includes('siprofloksasin') || n.includes('ferrous'))) {
+          notes.push('⚠️ INTERAKSI ABSORPSI: Beri jeda minimal 2 jam antara Antasida dan Siprofloksasin/Zat Besi.');
+        }
+      }
+      const ok = notes.length === 0;
+      if (ok) notes.push('✅ Semua obat terverifikasi masuk Fornas BPJS SKDI 4A dan tidak ditemukan benturan kontraindikasi/interaksi dari kondisi yang diisi.');
+      uiState.resepValidation = { ok, notes };
+      rerender();
+      return true;
+    }
+    if (act === 'resep-copy') {
+      const txt = uiState.resepItems.map(it => `R/ ${it.drug} ${it.strength} ${it.form} No. ${it.qty}\n   ${it.signa}`).join('\n\n');
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      window.showToast?.('📋 Draft E-Resep disalin!');
+      return true;
+    }
+    if (act === 'drill-go') {
+      uiState.drillIdx = Number(el.dataset.idx) || 0;
+      uiState.drillPicked = null;
+      rerender();
+      return true;
+    }
+    if (act === 'drill-start-60') {
+      if (uiState.drillTimerId) clearInterval(uiState.drillTimerId);
+      uiState.drillTimerSec = 60;
+      uiState.drillPicked = null;
+      uiState.drillTimerId = setInterval(() => {
+        uiState.drillTimerSec = Math.max(0, uiState.drillTimerSec - 1);
+        const badge = document.getElementById('coassDrillTimer');
+        if (badge) badge.textContent = formatMMSS(uiState.drillTimerSec);
+        if (uiState.drillTimerSec === 0) { clearInterval(uiState.drillTimerId); uiState.drillTimerId = null; }
+      }, 1000);
+      rerender();
+      return true;
+    }
+    if (act === 'drill-agd-toggle') {
+      uiState.drillShowAgdGuide = !uiState.drillShowAgdGuide;
+      rerender();
+      return true;
+    }
+    if (act === 'drill-pick') {
+      const drills = data.PENUNJANG_DRILLS || [];
+      const cur = drills[uiState.drillIdx];
+      const opt = Number(el.dataset.opt);
+      uiState.drillPicked = opt;
+      if (cur) {
+        const st = uiState.drillStats[cur.id] || { seen: 0, correct: 0 };
+        st.seen += 1;
+        if (opt === cur.answer) st.correct += 1;
+        uiState.drillStats[cur.id] = st;
+      }
+      if (uiState.drillTimerId) { clearInterval(uiState.drillTimerId); uiState.drillTimerId = null; }
+      rerender();
+      return true;
+    }
+    if (act === 'drill-next') {
+      const drills = data.PENUNJANG_DRILLS || [];
+      uiState.drillIdx = (uiState.drillIdx + 1) % Math.max(1, drills.length);
+      uiState.drillPicked = null;
+      uiState.drillTimerSec = 60;
+      rerender();
+      return true;
+    }
+    if (act === 'ddx-pick') {
+      uiState.ddxId = el.dataset.id;
+      rerender();
+      return true;
+    }
+    if (act === 'kie-pick') {
+      uiState.kieId = el.dataset.id;
+      rerender();
+      return true;
+    }
+    if (act === 'kie-copy') {
+      const found = (data.KIE_VISUALS || []).find(k => k.id === el.dataset.id);
+      if (found) navigator.clipboard?.writeText(found.waText).catch(() => {});
+      window.showToast?.('📋 Teks edukasi pasien disalin!');
+      return true;
+    }
+    if (act === 'kh-dept') {
+      uiState.khDept = el.dataset.dept || 'ALL';
+      rerender();
+      return true;
+    }
+    if (act === 'kh-toggle-archived') {
+      uiState.khShowArchivedProtap = !uiState.khShowArchivedProtap;
+      rerender();
+      return true;
+    }
+    if (act === 'osce-toggle') {
+      if (uiState.osceTimerId) {
+        clearInterval(uiState.osceTimerId);
+        uiState.osceTimerId = null;
+      } else {
+        uiState.osceTimerId = setInterval(() => {
+          uiState.osceSec = Math.max(0, uiState.osceSec - 1);
+          const t = document.getElementById('coassOsceTimer');
+          if (t) t.textContent = formatMMSS(uiState.osceSec);
+          if (uiState.osceSec === 0) { clearInterval(uiState.osceTimerId); uiState.osceTimerId = null; }
+        }, 1000);
+      }
+      rerender();
+      return true;
+    }
+    if (act === 'osce-reset') {
+      if (uiState.osceTimerId) clearInterval(uiState.osceTimerId);
+      uiState.osceTimerId = null;
+      uiState.osceSec = 900;
+      rerender();
+      return true;
+    }
+    if (act === 'osce-toggle-patient') {
+      uiState.osceShowPatient = !uiState.osceShowPatient;
+      rerender();
+      return true;
+    }
+    return false;
+  }
+
+  function handleClinicalInput(el, rerender) {
+    if (el.dataset.coassSbar) {
+      uiState.sbarDraft[el.dataset.coassSbar] = el.value;
+      return true;
+    }
+    if (el.dataset.coassInput === 'fornas-search') {
+      uiState.fornasQuery = el.value;
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassInput === 'resep-cond') {
+      uiState.resepCondition = el.value;
+      return true;
+    }
+    if (el.dataset.coassInput === 'kh-search') {
+      uiState.khQuery = el.value;
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassChange === 'sbar-select') {
+      uiState.sbarIdx = Number(el.value) || 0;
+      uiState.sbarDraft = { S: '', B: '', A: '', R: '' };
+      uiState.sbarFeedback = null;
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassChange === 'osce-select') {
+      uiState.osceIdx = Number(el.value) || 0;
+      uiState.osceSec = 900;
+      uiState.osceShowPatient = false;
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassOsceChk) {
+      uiState.osceChecked[el.dataset.coassOsceChk] = !!el.checked;
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassOsceRf) {
+      uiState.osceRedFlags[el.dataset.coassOsceRf] = !!el.checked;
+      rerender();
+      return true;
+    }
+    return false;
+  }
+
+  window.CLINED_COASS_CLINICAL_UI = {
+    renderMod01,
+    renderMod02,
+    renderMod03,
+    renderMod04,
+    renderMod05,
+    renderMod07,
+    renderMod09,
+    renderMod10,
+    renderMod11,
+    openWatermarkedPdfModal,
+    handleClinicalAction,
+    handleClinicalInput,
+    buildWaUrl
+  };
+})();

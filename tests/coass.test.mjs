@@ -1,0 +1,255 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import { Readable } from 'node:stream';
+import {
+  detectPatientIdentifier,
+  generateJagaSchedule,
+  buildJagaIcs,
+  buildSkdiCsv,
+  evaluateSbarBlocks,
+  validateFornasPrescription,
+  isPdfMagic
+} from '../lib/coass-logic.mjs';
+import { createCoass } from '../lib/coass.mjs';
+import { isSingleSessionRole } from '../lib/session-policy.mjs';
+
+const ROOT = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+
+function loadBrowserScript(relPath, sandbox = {}) {
+  const code = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+  const ctx = vm.createContext(Object.assign({ window: {} }, sandbox));
+  ctx.window = ctx.window || {};
+  vm.runInContext(code, ctx);
+  return ctx.window;
+}
+
+function makeRes() {
+  const res = {
+    statusCode: 200,
+    headers: {},
+    body: '',
+    chunks: [],
+    writeHead(code, hdrs = {}) {
+      this.statusCode = code;
+      Object.assign(this.headers, hdrs);
+    },
+    write(chunk) {
+      this.chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      return true;
+    },
+    end(chunk) {
+      if (chunk) this.chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      this.body = Buffer.concat(this.chunks).toString('utf8');
+      this.ended = true;
+      if (this._resolve) this._resolve();
+    },
+    on() { return this; },
+    once() { return this; },
+    emit() { return true; },
+    done: null
+  };
+  res.done = new Promise(r => { res._resolve = r; });
+  return res;
+}
+
+function makeReq(method, url, jsonBody, headers = {}) {
+  const raw = jsonBody !== undefined ? JSON.stringify(jsonBody) : '';
+  const req = Readable.from(raw ? [Buffer.from(raw)] : []);
+  req.method = method;
+  req.url = url;
+  req.headers = headers;
+  return req;
+}
+
+const helpers = {
+  json(res, status, data) {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(data));
+  },
+  fail(res, status, msg) {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: msg }));
+  },
+  async body(req) {
+    const bufs = [];
+    for await (const c of req) bufs.push(Buffer.isBuffer(c) ? c : Buffer.from(c));
+    const s = Buffer.concat(bufs).toString('utf8');
+    return s ? JSON.parse(s) : {};
+  },
+  origin() {},
+  limit() { return true; }
+};
+
+test('Unlimited multi-device login enabled for all roles', () => {
+  for (const role of ['member', 'donator', 'helper', 'admin', '']) {
+    assert.equal(isSingleSessionRole(role), false);
+  }
+});
+
+test('Zero-Patient-Identifier detector catches RM/NIK/Full Name and permits Bed/Initial', () => {
+  assert.equal(detectPatientIdentifier('Bed 4 / Tn. A, KAD sedang H1, GDS 268').safe, true);
+  assert.equal(detectPatientIdentifier('IGD-2 / Ny. S.R. post loading RL 1L').safe, true);
+  assert.equal(detectPatientIdentifier('Pasien No RM: 00-12-34-56').safe, false);
+  assert.equal(detectPatientIdentifier('NIK 3174051203990001').safe, false);
+  assert.equal(detectPatientIdentifier('Tn. Budi Santoso dirawat di Bed 4').safe, false);
+});
+
+test('JagaSync Auto-Scheduler balances weights, avoids consecutive nights, and preserves locked slots', () => {
+  const members = ['u1', 'u2', 'u3', 'u4'];
+  const plan = generateJagaSchedule({
+    startDate: '2026-12-01',
+    endDate: '2026-12-14',
+    members,
+    posts: ['Jaga Malam'],
+    holidays: ['2026-12-10'],
+    lockedSchedules: [{ shiftDate: '2026-12-01', postName: 'Jaga Malam', assignedUserId: 'u2' }]
+  });
+  assert.ok(!plan.error);
+  assert.equal(plan.schedules.length, 14);
+  assert.equal(plan.schedules[0].assignedUserId, 'u2');
+  assert.equal(plan.schedules[0].isLocked, true);
+
+  // Anti 2-consecutive-nights cooldown
+  for (let i = 1; i < plan.schedules.length; i++) {
+    assert.notEqual(
+      plan.schedules[i].assignedUserId,
+      plan.schedules[i - 1].assignedUserId,
+      `Consecutive shift detected on ${plan.schedules[i].shiftDate}`
+    );
+  }
+  const weights = Object.values(plan.summary).map(s => s.weight);
+  assert.ok(Math.max(...weights) - Math.min(...weights) <= 2.0, `Imbalanced weights: ${weights.join(', ')}`);
+});
+
+test('ICS, CSV, SBAR, Fornas & PDF magic helpers work accurately', () => {
+  const ics = buildJagaIcs([{ id: '1', shift_date: '2026-12-25', post_name: 'IGD', assigned_name: 'Reza' }], 'Stase IPD');
+  assert.match(ics, /BEGIN:VCALENDAR/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20261225/);
+  assert.match(ics, /SUMMARY:\[Jaga\] IGD — Reza/);
+
+  const csv = buildSkdiCsv([{ logged_at: '2026-12-25', department: 'IGD', skdi_code: 'SKILL-IV-LINE', participation_level: 'hands_on', technical_notes: 'Abocath 20G, lancar' }]);
+  assert.match(csv, /SKILL-IV-LINE/);
+  assert.match(csv, /"Abocath 20G, lancar"/);
+
+  const sbar = evaluateSbarBlocks(['onset', 'ekg'], ['onset', 'ekg', 'ttv']);
+  assert.equal(sbar.passed, false);
+  assert.deepEqual(sbar.missed, ['ttv']);
+
+  const rxBad = validateFornasPrescription(
+    { drug: 'Kaptopril', signa: 'S 2 dd tab I', qty: 30, durationDays: 30, patientFlag: 'hamil' },
+    { expectedDrug: 'Kaptopril', minDays: 14, contraindication: 'hamil' }
+  );
+  assert.equal(rxBad.valid, false);
+
+  assert.equal(isPdfMagic(Buffer.from('%PDF-1.7\n')), true);
+  assert.equal(isPdfMagic(Buffer.from('NOTPDF')), false);
+});
+
+test('Backend /api/coass enforces verification, Last-Chief-Standing, Zero-Patient-ID, & 206 Range PDF stream', async () => {
+  const uid1 = '11111111-1111-4111-8111-111111111111';
+  const uid2 = '22222222-2222-4222-8222-222222222222';
+  const roomId = '33333333-3333-4333-8333-333333333333';
+  const refId = '44444444-4444-4444-8444-444444444444';
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clined-coass-ref-'));
+  const samplePdfPath = path.join(tmpDir, `${refId}.pdf`);
+  fs.writeFileSync(samplePdfPath, Buffer.from('%PDF-1.7\n1 0 obj<<>>endobj\n%%EOF\n'));
+
+  try {
+    let allowStream = false;
+    const mockClient = {
+      async query(sql) {
+        if (/SELECT user_id, role FROM room_members/i.test(sql)) {
+          return { rows: [{ user_id: uid1, role: 'chief' }, { user_id: uid2, role: 'member' }] };
+        }
+        return { rows: [], rowCount: 1 };
+      },
+      release() {}
+    };
+    const mockPool = {
+      async connect() { return mockClient; },
+      async query(sql) {
+        if (/FROM referat_files rf/i.test(sql)) {
+          return {
+            rows: [{ id: refId, room_id: roomId, title: 'Ref Test', storage_path: samplePdfPath, is_owner: false, is_approved: allowStream }]
+          };
+        }
+        if (/INSERT INTO skdi_logs/i.test(sql)) {
+          return { rows: [{ id: '99999999-9999-4999-8999-999999999999', skdi_code: 'SKILL-IV-LINE' }] };
+        }
+        return { rows: [], rowCount: 0 };
+      }
+    };
+
+    const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_REFERAT_DIR: tmpDir } });
+
+    // 1. Unverified user blocked from creating room (403)
+    const rUnver = makeRes();
+    await coass.handle(makeReq('POST', '/api/coass/rooms', { department: 'IPD', hospitalId: 1, periodLabel: 'Gel 1' }), rUnver, { id: uid1, role: 'member', is_coass_verified: false }, '/rooms');
+    assert.equal(rUnver.statusCode, 403);
+
+    // 2. Last-Chief-Standing blocks Chief self-demotion (409)
+    const rSelfDemote = makeRes();
+    await coass.handle(makeReq('PATCH', `/api/coass/rooms/${roomId}/role`, { userId: uid1, role: 'member' }), rSelfDemote, { id: uid1, role: 'member', is_coass_verified: true }, `/rooms/${roomId}/role`);
+    assert.equal(rSelfDemote.statusCode, 409);
+
+    // 3. Atomic Chief transfer succeeds (200)
+    const rTransfer = makeRes();
+    await coass.handle(makeReq('PATCH', `/api/coass/rooms/${roomId}/role`, { userId: uid2, role: 'chief' }), rTransfer, { id: uid1, role: 'member', is_coass_verified: true }, `/rooms/${roomId}/role`);
+    assert.equal(rTransfer.statusCode, 200);
+
+    // 4. SKDI sync blocks patient identifier (422) & accepts clean data (200)
+    const rPii = makeRes();
+    await coass.handle(makeReq('POST', '/api/coass/skdi/sync', { items: [{ skdiCode: 'SKILL-IV-LINE', technicalNotes: 'Pasien Tn. Budi Santoso No RM 12-34-56' }] }), rPii, { id: uid1, role: 'member', is_coass_verified: true }, '/skdi/sync');
+    assert.equal(rPii.statusCode, 422);
+
+    const rClean = makeRes();
+    await coass.handle(makeReq('POST', '/api/coass/skdi/sync', { items: [{ skdiCode: 'SKILL-IV-LINE', technicalNotes: 'Bed 4 / Tn. A abocath 20G' }] }), rClean, { id: uid1, role: 'member', is_coass_verified: true }, '/skdi/sync');
+    assert.equal(rClean.statusCode, 200);
+
+    // 5. Referat PDF stream: 403 when unapproved, 206 Partial Content when approved
+    const rDeny = makeRes();
+    await coass.handle(makeReq('GET', `/api/coass/referat/${refId}/stream`), rDeny, { id: uid2, role: 'member', is_coass_verified: true }, `/referat/${refId}/stream`);
+    assert.equal(rDeny.statusCode, 403);
+
+    allowStream = true;
+    const rRange = makeRes();
+    await coass.handle(makeReq('GET', `/api/coass/referat/${refId}/stream`, undefined, { range: 'bytes=0-7' }), rRange, { id: uid2, role: 'member', is_coass_verified: true }, `/referat/${refId}/stream`);
+    await rRange.done;
+    assert.equal(rRange.statusCode, 206);
+    assert.equal(rRange.body, '%PDF-1.7');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Frontend datasets completeness (80 Knowledge Hub cases, 10 DDx, 12 SBAR, 30+ Fornas, 16 Drills, 8 KIE, 8 OSCE) & CSS/CSP hygiene', () => {
+  const wData = loadBrowserScript('js/coass-data.js');
+  const wClin = loadBrowserScript('js/coass-data-clinical.js');
+
+  assert.equal(wClin.CLINED_COASS_CLINICAL.TOPICS.length, 80);
+  for (const dept of ['IPD', 'Bedah', 'Anak', 'Obgyn']) {
+    const n = wClin.CLINED_COASS_CLINICAL.TOPICS.filter(t => t.department === dept).length;
+    assert.equal(n, 20, `Expected 20 topics for ${dept}, got ${n}`);
+  }
+  assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 10);
+  assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 12);
+  assert.ok(wData.CLINED_COASS_DATA.FORNAS_DRUGS.length >= 30);
+  assert.equal(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length, 16);
+  assert.equal(wData.CLINED_COASS_DATA.KIE_VISUALS.length, 8);
+  assert.equal(wData.CLINED_COASS_DATA.OSCE_STATIONS.length, 8);
+
+  // Zero !important in css/coass.css
+  const coassCss = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.equal((coassCss.match(/!important/g) || []).length, 0);
+
+  // Zero inline on*= handlers in Co-Ass frontend JS
+  for (const f of ['js/coass-app.js', 'js/coass-clinical.js', 'js/coass-store.js']) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.equal((src.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0, `Inline handler found in ${f}`);
+  }
+});

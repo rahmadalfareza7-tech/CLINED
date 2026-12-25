@@ -1,0 +1,1299 @@
+/* CLINED Goes to Co-Ass · Main Application Shell, MOD-06 Shift Copilot, MOD-08 SKDI/Hands-On & Group Rooms
+   3 Main Tabs:
+   1. Alat Jaga & Latihan (MOD-06 Shift Copilot, MOD-04 DDx-Tree, MOD-01 SBAR, MOD-02 ResepLab, MOD-03 PenunjangDrill, MOD-05 KIE-Visual)
+   2. Workspace Stase (MOD-08 SkillTracker SKDI & Hands-On, MOD-09 Clinical Knowledge Hub 80 Kasus + Protap Lokal, MOD-07 AppraiseKit & Referat Vault)
+   3. Grup Stase (Multi-RS Rooms, Chief Vouch/Transfer, MOD-06 Handover Board, MOD-10 JagaSync, MOD-08 Radar Kasus, MOD-11 OSCE-Partner)
+   Strict CSP: ZERO inline event handlers. */
+(() => {
+  'use strict';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const state = {
+    tab: 'alat',        // 'alat' | 'workspace' | 'grup'
+    subAlat: 'mod06',   // 'mod06' | 'mod04' | 'mod01' | 'mod02' | 'mod03' | 'mod05'
+    subWork: 'mod08',   // 'mod08' | 'mod09' | 'mod07'
+    subGrup: 'rooms',   // 'rooms' | 'handover' | 'mod10' | 'radar' | 'mod11'
+
+    me: null,
+    hospitals: [],
+    rooms: [],
+    activeRoomId: null,
+    roomMembers: [],
+    handovers: [],
+    skdiLogs: [],
+    radarPosts: [],
+    protaps: [],
+    appraiseNotes: [],
+    examinerQuestions: [],
+    referatFiles: [],
+    referatRequests: [],
+    jagaHolidays: [],
+    jagaSchedules: [],
+    jagaSwaps: [],
+
+    // MOD-06 Copilot local state
+    calcTab: 'pedi',
+    calcOut: '',
+    soapDraft: { bed: '', s: '', o: '', a: '', p: '' },
+    soapWarning: null,
+    alarms: [],
+    alarmTimerId: null,
+
+    // MOD-08 Filters
+    skdiFilterSkill: 'ALL',
+    skdiFilterDept: 'ALL',
+    skdiShowTrash: false,
+
+    // Handover filter
+    handoverFilter: 'active',
+
+    // Sync badge
+    syncStatus: { online: true, syncing: false, pendingCount: 0, label: 'Tersimpan di Server' },
+    booted: false,
+    showVerifyModal: false
+  };
+
+  function store() { return window.CLINED_COASS_STORE; }
+  function clinicalUI() { return window.CLINED_COASS_CLINICAL_UI; }
+  function coassData() { return window.CLINED_COASS_DATA || {}; }
+
+  function activeRoom() {
+    return state.rooms.find(r => String(r.id) === String(state.activeRoomId)) || state.rooms[0] || null;
+  }
+
+  function roomLabel(r) {
+    if (!r) return '';
+    return `${r.department} — ${r.hospital_name || 'RS'} (${r.period_label || ''})`;
+  }
+
+  function activeHospital() {
+    const r = activeRoom();
+    if (!r) return state.hospitals[0] || null;
+    return state.hospitals.find(h => Number(h.id) === Number(r.hospital_id)) || { id: r.hospital_id, name: r.hospital_name || 'RS Jejaring' };
+  }
+
+  function playChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.52);
+    } catch {}
+  }
+
+  /* ── Data Loaders ───────────────────────────────────────────────────── */
+  async function loadCore() {
+    const st = store();
+    if (!st) return;
+    try {
+      const profRes = await st.apiFetch('/api/coass/profile').catch(() => null);
+      if (profRes) {
+        const curUser = window.authCurrentUser?.() || {};
+        state.me = Object.assign({ id: curUser.id }, profRes.profile || {});
+        if (Array.isArray(profRes.hospitals)) state.hospitals = profRes.hospitals;
+        if (Array.isArray(profRes.rooms)) {
+          state.rooms = profRes.rooms;
+          if (!state.activeRoomId && state.rooms.length) state.activeRoomId = state.rooms[0].id;
+        }
+      }
+    } catch {}
+    state.skdiLogs = await st.pullSkdiFromServer();
+    await loadRoomScoped();
+  }
+
+  async function loadRoomScoped() {
+    const st = store();
+    const room = activeRoom();
+    const hosp = activeHospital();
+    if (!st) return;
+    if (hosp) {
+      const [protRes, radRes, exRes] = await Promise.all([
+        st.apiFetch(`/api/coass/protap?hospitalId=${hosp.id}`).catch(() => null),
+        st.apiFetch(`/api/coass/radar?hospitalId=${hosp.id}`).catch(() => null),
+        st.apiFetch(`/api/coass/examiner-qa?hospitalId=${hosp.id}`).catch(() => null)
+      ]);
+      if (Array.isArray(protRes?.notes)) state.protaps = protRes.notes;
+      if (Array.isArray(radRes?.posts)) state.radarPosts = radRes.posts;
+      if (Array.isArray(exRes?.questions)) state.examinerQuestions = exRes.questions;
+    }
+    const [appRes, refRes] = await Promise.all([
+      st.apiFetch(room ? `/api/coass/appraise?roomId=${encodeURIComponent(room.id)}` : '/api/coass/appraise').catch(() => null),
+      st.apiFetch('/api/coass/referat').catch(() => null)
+    ]);
+    if (Array.isArray(appRes?.notes)) state.appraiseNotes = appRes.notes;
+    if (Array.isArray(refRes?.referats)) state.referatFiles = refRes.referats;
+    if (Array.isArray(refRes?.requests)) state.referatRequests = refRes.requests;
+
+    if (room) {
+      state.handovers = await st.pullHandoverFromServer(room.id);
+      const [memRes, jagaRes] = await Promise.all([
+        st.apiFetch(`/api/coass/rooms/${encodeURIComponent(room.id)}/members`).catch(() => null),
+        st.apiFetch(`/api/coass/jaga?roomId=${encodeURIComponent(room.id)}`).catch(() => null)
+      ]);
+      if (Array.isArray(memRes?.members)) state.roomMembers = memRes.members;
+      if (jagaRes) {
+        state.jagaHolidays = jagaRes.holidays || [];
+        state.jagaSchedules = jagaRes.schedules || [];
+        state.jagaSwaps = jagaRes.swaps || [];
+      }
+    }
+  }
+
+  /* ── MOD-06: Co-Ass Shift & Visite Copilot (Dark Mode Default) ──────── */
+  function renderMod06() {
+    return `<div class="coass-card-dark">
+      <div class="coass-card-head">
+        <div>
+          <h3>🩺 MOD-06 · Co-Ass Shift &amp; Visite Copilot (Dark Mode Jaga)</h3>
+          <small style="color:#94a3b8">Kalkulator Klinis + Template SOAP Zero-Patient-ID + Alarm Re-evaluasi (100% offline).</small>
+        </div>
+        <span class="coass-badge coass-badge-green">Siap Jaga IGD/Bangsal</span>
+      </div>
+
+      <div class="coass-subnav">
+        ${[
+          ['pedi', '👶 Dosis Pediatri'],
+          ['fluid', '💧 Cairan (Holliday-Segar / Parkland)'],
+          ['elec', '⚗️ Koreksi Na / K'],
+          ['scores', '📊 GCS · CURB-65 · Wells']
+        ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.calcTab === id ? 'active' : ''}" data-coass-act="calc-tab" data-tab="${id}">${lbl}</button>`).join('')}
+      </div>
+
+      ${state.calcTab === 'pedi' ? `<form class="coass-list-item" data-coass-submit="calc-pedi">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Berat Badan Anak (kg)</label><input name="kg" type="number" step="0.1" min="1" max="100" class="coass-input" value="12" required></div>
+          <div class="coass-field"><label>Obat Pediatri</label>
+            <select name="drug" class="coass-select">
+              <option value="pct">Parasetamol (10-15 mg/kg/kali, maks 4000 mg/hr)</option>
+              <option value="amox">Amoksisilin (40-50 mg/kg/hr bagi 3; maks 1500-3000 mg/hr)</option>
+              <option value="ceftri">Ceftriaxone IV (50-100 mg/kg/hr; maks 4000 mg/hr)</option>
+              <option value="diaz">Diazepam IV Kejang (0.3-0.5 mg/kg; maks 10 mg/kali)</option>
+              <option value="fenitoin">Fenitoin Loading IV (20 mg/kg; maks 1000 mg)</option>
+            </select>
+          </div>
+          <div class="coass-field"><label>Konsentrasi Sirup (opsional mg/5 mL)</label><input name="conc" type="number" step="1" class="coass-input" value="120"></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Dosis Aman</button>
+      </form>` : ''}
+
+      ${state.calcTab === 'fluid' ? `<form class="coass-list-item" data-coass-submit="calc-fluid">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
+          <div class="coass-field"><label>%TBSA Luka Bakar (kosongkan jika Holliday-Segar)</label><input name="tbsa" type="number" step="1" min="0" max="100" class="coass-input" placeholder="0 = Holliday-Segar"></div>
+          <div class="coass-field"><label>Faktor Tetes Infus</label><select name="drop" class="coass-select"><option value="20">Makro (20 tpm/mL)</option><option value="60">Mikro (60 tpm/mL)</option></select></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Cairan &amp; Tetes/Menit</button>
+      </form>` : ''}
+
+      ${state.calcTab === 'elec' ? `<form class="coass-list-item" data-coass-submit="calc-elec">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" class="coass-input" value="60" required></div>
+          <div class="coass-field"><label>Natrium Serum (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
+          <div class="coass-field"><label>Kalium Serum (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Defisit &amp; Batas Aman Koreksi</button>
+      </form>` : ''}
+
+      ${state.calcTab === 'scores' ? `<form class="coass-list-item" data-coass-submit="calc-scores">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>GCS Eye (1-4)</label><input name="e" type="number" min="1" max="4" class="coass-input" value="4"></div>
+          <div class="coass-field"><label>GCS Verbal (1-5)</label><input name="v" type="number" min="1" max="5" class="coass-input" value="5"></div>
+          <div class="coass-field"><label>GCS Motor (1-6)</label><input name="m" type="number" min="1" max="6" class="coass-input" value="6"></div>
+        </div>
+        <div class="coass-row-actions" style="font-size:12.5px;margin:8px 0">
+          <label><input type="checkbox" name="c_conf"> CURB: Confusion</label>
+          <label><input type="checkbox" name="c_urea"> Urea &gt;42 mg/dL</label>
+          <label><input type="checkbox" name="c_rr"> RR &ge;30</label>
+          <label><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
+          <label><input type="checkbox" name="c_age"> Usia &ge;65</label>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Skor GCS &amp; CURB-65</button>
+      </form>` : ''}
+
+      ${state.calcOut ? `<div class="coass-result-box">${state.calcOut}</div>` : ''}
+
+      <div class="coass-grid-2" style="margin-top:14px">
+        <div class="coass-list-item">
+          <div class="coass-card-head" style="margin-bottom:6px">
+            <b>📝 Template SOAP Visite (Zero-Patient-ID)</b>
+            <button type="button" class="coass-btn coass-btn-wa coass-btn-sm" data-coass-act="soap-copy">📋 Salin SOAP</button>
+          </div>
+          ${state.soapWarning ? `<div class="coass-alert-red">🚨 ${esc(state.soapWarning)}</div>` : ''}
+          <div class="coass-field"><label>Bed / Inisial (DILARANG Nama Lengkap / No. RM / NIK)</label><input class="coass-input" data-coass-soap="bed" value="${esc(state.soapDraft.bed)}" placeholder="Bed 4 / Tn. A"></div>
+          <div class="coass-field"><label>S (Subjective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="s" placeholder="Keluhan utama hari rawat ke-...">${esc(state.soapDraft.s)}</textarea></div>
+          <div class="coass-field"><label>O (Objective)</label><textarea class="coass-textarea" rows="2" data-coass-soap="o" placeholder="GCS, TD, N, RR, S, SpO2, PF fokus, lab terbaru...">${esc(state.soapDraft.o)}</textarea></div>
+          <div class="coass-field"><label>A (Assessment)</label><input class="coass-input" data-coass-soap="a" value="${esc(state.soapDraft.a)}" placeholder="Diagnosis kerja + masalah aktif"></div>
+          <div class="coass-field"><label>P (Plan)</label><textarea class="coass-textarea" rows="2" data-coass-soap="p" placeholder="Terapi, rencana pemeriksaan, target monitoring...">${esc(state.soapDraft.p)}</textarea></div>
+        </div>
+
+        <div class="coass-list-item">
+          <b>⏰ Alarm Re-evaluasi Pasien Jaga</b>
+          <form style="margin-top:8px" data-coass-submit="alarm-add">
+            <div class="coass-field"><label>Label Tugas Re-evaluasi (Tanpa Nama Lengkap)</label><input name="label" class="coass-input" required placeholder="Contoh: Bed 3 · Cek GDS ulang pasca D40%"></div>
+            <div class="coass-field"><label>Durasi (menit)</label><input name="minutes" type="number" min="1" max="480" class="coass-input" value="15" required></div>
+            <button type="submit" class="coass-btn coass-btn-sm">+ Setel Alarm</button>
+          </form>
+          <div style="margin-top:10px" id="coassAlarmList">
+            ${state.alarms.map(al => {
+              const rem = Math.max(0, Math.ceil((al.endsAt - Date.now()) / 1000));
+              return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(148,163,184,.2)">
+                <span style="font-size:12.5px"><b>${esc(al.label)}</b> · <span class="coass-badge ${rem === 0 ? 'coass-badge-red' : 'coass-badge-amber'}">${rem === 0 ? 'WAKTUNYA CEK!' : `${Math.floor(rem / 60)}m ${rem % 60}d`}</span></span>
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="alarm-del" data-id="${esc(al.id)}">✕</button>
+              </div>`;
+            }).join('') || '<div style="font-size:12px;opacity:.75;margin-top:8px">Belum ada alarm aktif.</div>'}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ── MOD-08: SkillTracker (SKDI 4A + Hands-On History + Timeline) ───── */
+  function renderMod08() {
+    const catalog = coassData().SKDI_4A_SKILLS || [];
+    const depts = coassData().DEPARTMENTS || ['IGD', 'IPD', 'Bedah', 'Anak', 'Obgyn'];
+    const units = coassData().UNITS || ['IGD', 'Bangsal', 'Poli Rawat Jalan', 'OK', 'VK/Kamar Bersalin'];
+    const levels = coassData().PARTICIPATION_LEVELS || [];
+    const visibleLogs = state.skdiLogs.filter(x => state.skdiShowTrash ? !!x.deleted_at : !x.deleted_at);
+    const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
+
+    const filteredLogs = visibleLogs.filter(x => {
+      if (state.skdiFilterDept !== 'ALL' && x.department !== state.skdiFilterDept) return false;
+      if (state.skdiFilterSkill !== 'ALL' && (x.skdi_code || x.skill_code) !== state.skdiFilterSkill) return false;
+      return true;
+    }).sort((a, b) => new Date(b.logged_at || b.updated_at || 0) - new Date(a.logged_at || a.updated_at || 0));
+
+    const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
+    const uniqueSkills = new Set(activeLogs.map(x => x.skdi_code || x.skill_code)).size;
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📋 MOD-08 · SkillTracker (SKDI 4A &amp; Riwayat Hands-On Permanen)</h3>
+          <small>Total: <b>${activeLogs.length}</b> catatan · <b>${handsOnTotal}</b> Hands-On · <b>${uniqueSkills}/${catalog.length}</b> tindakan pernah dialami · Offline-First.</small>
+        </div>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="export-csv">📊 CSV</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-json">💾 JSON</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-print">🖨️ Cetak PDF</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-toggle-trash">${state.skdiShowTrash ? '← Logbook Aktif' : '🗑️ Sampah (30 Hr)'}</button>
+        </div>
+      </div>
+
+      <form class="coass-list-item" data-coass-submit="skdi-add">
+        <b>+ Catat Pengalaman Tindakan / Kasus SKDI (Zero-Patient-ID)</b>
+        <div class="coass-grid-3" style="margin-top:8px">
+          <div class="coass-field"><label>Tindakan / Skill SKDI 4A</label>
+            <select name="skillCode" class="coass-select">
+              ${catalog.map(s => `<option value="${esc(s.code)}">[${esc(s.dept)}] ${esc(s.name)}</option>`).join('')}
+              <option value="CUSTOM">Lainnya (Ketik di Catatan Teknis)</option>
+            </select>
+          </div>
+          <div class="coass-field"><label>Level Partisipasi</label>
+            <select name="participationLevel" class="coass-select">
+              ${levels.map(l => `<option value="${esc(l.value)}" ${l.value === 'hands_on' ? 'selected' : ''}>${esc(l.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="coass-field"><label>Unit Lokasi</label>
+            <select name="unitLocation" class="coass-select">
+              ${units.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="coass-field"><label>Stase / Departemen</label>
+            <select name="department" class="coass-select">
+              ${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="coass-field"><label>Inisial Pembimbing (opsional)</label><input name="supervisorInitial" class="coass-input" placeholder="dr. R / Ns. D"></div>
+          <div class="coass-field"><label>Tanggal Tindakan</label><input name="performedAt" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}"></div>
+        </div>
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>Catatan Teknis (Ukuran abocath/NGT/kateter, benang, kendala)</label><input name="technicalNotes" class="coass-input" placeholder="Contoh: Berhasil 1x tusuk IV line 20G vena sefalika; atau Hecting 4 simpul Silk 3.0"></div>
+          <div class="coass-field"><label>Refleksi Belajar</label><input name="reflection" class="coass-input" placeholder="Hal yang perlu diperbaiki pada tindakan berikutnya..."></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan ke Logbook Permanen</button>
+      </form>
+
+      <div class="coass-grid-2" style="margin-top:10px">
+        <div class="coass-field"><label>Filter Timeline per Tindakan (Cek kapan terakhir kali melakukannya)</label>
+          <select class="coass-select" data-coass-change="skdi-filter-skill">
+            <option value="ALL">Semua Tindakan</option>
+            ${catalog.map(s => `<option value="${esc(s.code)}" ${state.skdiFilterSkill === s.code ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="coass-field"><label>Filter Stase</label>
+          <select class="coass-select" data-coass-change="skdi-filter-dept">
+            <option value="ALL">Semua Stase</option>
+            ${depts.map(d => `<option value="${esc(d)}" ${state.skdiFilterDept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        ${filteredLogs.map(row => {
+          const lvlBadge = row.participation_level === 'hands_on' ? 'coass-badge-green' : (row.participation_level === 'assist' ? 'coass-badge-amber' : 'coass-badge-slate');
+          const catMatch = catalog.find(s => s.code === (row.skdi_code || row.skill_code));
+          const displaySkill = row.skill_name || catMatch?.name || row.skdi_code || 'Tindakan Klinik';
+          return `<div class="coass-list-item">
+            <div class="coass-card-head" style="margin-bottom:4px">
+              <div>
+                <span class="coass-badge ${lvlBadge}">${esc(row.participation_level)}</span>
+                <span class="coass-badge">${esc(row.department)} · ${esc(row.unit_location)}</span>
+                <b>${esc(displaySkill)}</b>
+              </div>
+              <small>${esc(String(row.logged_at || row.updated_at || '').slice(0, 10))}${row.supervisor_initial ? ` · Pembimbing: ${esc(row.supervisor_initial)}` : ''}</small>
+            </div>
+            ${row.technical_notes ? `<div style="font-size:12.5px"><b>Teknis:</b> ${esc(row.technical_notes)}</div>` : ''}
+            ${row.reflection ? `<div style="font-size:12px;opacity:.85;margin-top:2px"><b>Refleksi:</b> ${esc(row.reflection)}</div>` : ''}
+            <div class="coass-row-actions" style="margin-top:6px">
+              ${row.deleted_at
+                ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-restore" data-id="${esc(row.id)}">♻️ Pulihkan</button>`
+                : `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skdi-delete" data-id="${esc(row.id)}">🗑️ Pindah ke Sampah</button>`}
+            </div>
+          </div>`;
+        }).join('') || `<div class="coass-list-item">${state.skdiShowTrash ? 'Tempat sampah kosong.' : 'Belum ada riwayat tindakan pada filter ini. Catat pengalaman Observe / Assist / Hands-On pertamamu di atas!'}</div>`}
+      </div>
+    </div>`;
+  }
+
+  /* ── Grup Stase: Rooms, Handover Board, Radar Kasus ─────────────────── */
+  function renderGroupRooms() {
+    const depts = coassData().DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn'];
+    const room = activeRoom();
+    const isChief = room && room.role === 'chief';
+    const isCoChief = room && ['chief', 'co_chief'].includes(room.role);
+    const inviteUrl = room ? `${location.origin}${location.pathname}?coass_room=${encodeURIComponent(room.invite_code)}` : '';
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>🏥 Multi-RS Stase Rooms &amp; Verifikasi Co-Ass</h3>
+          <small>Status Akun: ${state.me?.isCoassVerified ? '<b style="color:#16a34a">✅ Terverifikasi Co-Ass</b>' : '<b style="color:#d97706">⏳ Belum Verifikasi (Redeem Kode Angkatan / Vouch Chief)</b>'} · NPM: ${esc(state.me?.npm || '-')}</small>
+        </div>
+        <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-verify">🎓 Profil &amp; Kode Angkatan</button>
+      </div>
+
+      <div class="coass-grid-2">
+        <form class="coass-list-item" data-coass-submit="room-create">
+          <b>Buat Room Stase Baru</b>
+          <div class="coass-field" style="margin-top:6px"><label>Periode / Gelombang Stase</label><input name="periodLabel" class="coass-input" required placeholder="Contoh: Gel. 3 · Des 2026"></div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>RS Jejaring</label>
+              <select name="hospitalId" class="coass-select">
+                ${state.hospitals.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="coass-field"><label>Departemen</label>
+              <select name="department" class="coass-select">${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+            </div>
+            <div class="coass-field"><label>Mulai Stase</label><input name="startDate" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}" required></div>
+            <div class="coass-field"><label>Selesai Stase</label><input name="endDate" type="date" class="coass-input" value="${new Date(Date.now() + 27 * 86400000).toISOString().slice(0, 10)}" required></div>
+          </div>
+          <button type="submit" class="coass-btn coass-btn-sm">+ Buat Room (Jadi Chief)</button>
+        </form>
+
+        <form class="coass-list-item" data-coass-submit="room-join">
+          <b>Gabung Room Stase Pakai Kode Undangan</b>
+          <div class="coass-field" style="margin-top:6px"><label>Kode Undangan (Contoh: CO-AB12CD)</label><input name="inviteCode" class="coass-input" required placeholder="Masukkan kode dari Chief..."></div>
+          <button type="submit" class="coass-btn coass-btn-blue coass-btn-sm">🚪 Gabung Room</button>
+          <div style="margin-top:12px">
+            <b>Room Saya (${state.rooms.length}):</b>
+            <div class="coass-subnav" style="margin-top:6px">
+              ${state.rooms.map(r => `<button type="button" class="coass-pill-btn ${room && String(room.id) === String(r.id) ? 'active' : ''}" data-coass-act="room-select" data-id="${esc(r.id)}">${esc(roomLabel(r))} (${esc(r.role)})</button>`).join('') || '<small>Belum tergabung di Room manapun.</small>'}
+            </div>
+          </div>
+        </form>
+      </div>
+
+      ${room ? `<div class="coass-list-item" style="margin-top:10px">
+        <div class="coass-card-head">
+          <div>
+            <b>Room Aktif: ${esc(roomLabel(room))}</b> · Kode: <code>${esc(room.invite_code)}</code>
+            <span class="coass-badge ${room.status === 'archived' ? 'coass-badge-slate' : 'coass-badge-green'}">${esc(room.status)}</span>
+          </div>
+          <div class="coass-row-actions">
+            <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(clinicalUI().buildWaUrl(`Yuk gabung Room Stase ${roomLabel(room)} di CLINED Co-Ass!\nKode Room: ${room.invite_code}\nLink langsung: ${inviteUrl}`))}" target="_blank" rel="noopener noreferrer">📲 Undang via WA</a>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="room-copy-code" data-code="${esc(room.invite_code)}">📋 Salin Kode</button>
+          </div>
+        </div>
+        <div class="coass-table-wrap">
+          <table class="coass-table">
+            <thead><tr><th>Anggota</th><th>NPM</th><th>Role</th><th>Verifikasi</th><th>Aksi Chief</th></tr></thead>
+            <tbody>
+              ${state.roomMembers.map(m => `<tr>
+                <td><b>${esc(m.name || m.username)}</b></td>
+                <td>${esc(m.npm || '-')}</td>
+                <td><span class="coass-badge">${esc(m.role)}</span></td>
+                <td>${m.is_coass_verified ? '✅ Co-Ass' : '⏳ Pending'}</td>
+                <td class="coass-row-actions">
+                  ${isCoChief && !m.is_coass_verified ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="member-vouch" data-uid="${esc(m.user_id)}">✓ Vouch Co-Ass</button>` : ''}
+                  ${isChief && m.role !== 'chief' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="member-role" data-uid="${esc(m.user_id)}" data-role="${m.role === 'co_chief' ? 'member' : 'co_chief'}">${m.role === 'co_chief' ? 'Jadikan Member' : 'Angkat Co-Chief'}</button>
+                  <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="member-role" data-uid="${esc(m.user_id)}" data-role="chief">👑 Transfer Chief</button>` : ''}
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  function renderGroupHandover() {
+    const room = activeRoom();
+    if (!room) {
+      return `<div class="coass-card"><h3>🔄 Operan Jaga Kelompok</h3><p>Pilih atau gabung Room Stase dulu di sub-tab <b>Room &amp; Anggota</b>.</p></div>`;
+    }
+    const items = state.handovers.filter(n => !n.deleted_at && (state.handoverFilter === 'all' || n.status === state.handoverFilter));
+    const waText = `Operan Jaga ${roomLabel(room)} (${new Date().toLocaleDateString('id-ID')}):\n` +
+      items.map(n => `• ${n.bed_label}: ${n.summary_text}`).join('\n');
+
+    return `<div class="coass-card-dark">
+      <div class="coass-card-head">
+        <div>
+          <h3>🔄 Operan Jaga &amp; Follow-up Kelompok — ${esc(roomLabel(room))}</h3>
+          <small style="color:#94a3b8">Anti-Auto-Delete: Active → Resolved → Archived (Read-Only). Zero-Patient-ID wajib!</small>
+        </div>
+        <div class="coass-row-actions">
+          <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(clinicalUI().buildWaUrl(waText))}" target="_blank" rel="noopener noreferrer">📲 Salin ke WA</a>
+        </div>
+      </div>
+
+      ${room.status !== 'archived' ? `<form class="coass-list-item" data-coass-submit="handover-add">
+        <div class="coass-field"><label>Label Bed / Inisial (Zero-Patient-ID)</label><input name="bedLabel" class="coass-input" required placeholder="Bed 4 / Tn. A"></div>
+        <div class="coass-field"><label>Ringkasan Klinis, TTV &amp; Tugas Follow-up (Operan)</label><textarea name="summaryText" class="coass-textarea" rows="3" required placeholder="KAD sedang H1 perbaikan | TD 118/76, GDS 268, K+ 3.9 | PR: Cek GDS jam 02.00 + ganti D5% bila <250"></textarea></div>
+        <button type="submit" class="coass-btn coass-btn-sm">+ Tambah Catatan Operan</button>
+      </form>` : '<div class="coass-alert-red">Room ini sudah berstatus Read-Only Archive. Catatan tetap aman untuk dibaca &amp; diekspor.</div>'}
+
+      <div class="coass-subnav" style="margin-top:10px">
+        ${[['active', 'Aktif'], ['resolved', 'Selesai'], ['archived', 'Arsip'], ['all', 'Semua']].map(([v, lbl]) =>
+          `<button type="button" class="coass-pill-btn ${state.handoverFilter === v ? 'active' : ''}" data-coass-act="handover-filter" data-val="${v}">${lbl}</button>`
+        ).join('')}
+      </div>
+
+      ${items.map(n => `<div class="coass-list-item">
+        <div class="coass-card-head" style="margin-bottom:4px">
+          <div><b>${esc(n.bed_label)}</b></div>
+          <span class="coass-badge ${n.status === 'active' ? 'coass-badge-amber' : 'coass-badge-green'}">${esc(n.status)}</span>
+        </div>
+        <div style="font-size:13px;color:#e2e8f0;white-space:pre-wrap">${esc(n.summary_text)}</div>
+        <div class="coass-row-actions" style="margin-top:8px">
+          ${n.status === 'active' ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="handover-status" data-id="${esc(n.id)}" data-status="resolved">✓ Tandai Selesai</button>` : ''}
+          ${n.status === 'resolved' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="handover-status" data-id="${esc(n.id)}" data-status="archived">📦 Arsipkan</button>` : ''}
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="handover-to-skdi" data-id="${esc(n.id)}">📋 Salin ke Logbook SKDI/Hands-On</button>
+        </div>
+      </div>`).join('') || '<div class="coass-list-item">Belum ada catatan operan pada filter ini.</div>'}
+    </div>`;
+  }
+
+  function renderGroupRadar() {
+    const hosp = activeHospital();
+    const room = activeRoom();
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>📡 Radar Oper Kasus Langka — ${esc(hosp?.name || 'RS Jejaring')}</h3>
+          <small>Saling bantu cari kasus SKDI langka di RS jejaring yang sama (Zero-Patient-ID).</small>
+        </div>
+      </div>
+      ${room ? `<form class="coass-list-item" data-coass-submit="radar-add">
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>Unit Lokasi</label><input name="unitLocation" class="coass-input" required placeholder="IGD / Poli Bedah / VK"></div>
+          <div class="coass-field"><label>Kasus / Tindakan Tersedia</label><input name="caseLabel" class="coass-input" required placeholder="Contoh: Pasien Hecting / Benda Asing Telinga / Partus"></div>
+        </div>
+        <div class="coass-field"><label>Catatan Singkat (Tanpa Identitas Pasien)</label><input name="notes" class="coass-input" placeholder="Yang masih kurang target SKDI boleh merapat sekarang..."></div>
+        <button type="submit" class="coass-btn coass-btn-sm">📡 Kirim Radar Kasus</button>
+      </form>` : '<div class="coass-list-item">Gabung ke Room Stase di sub-tab <b>Room &amp; Anggota</b> agar bisa mengirim Radar Kasus.</div>'}
+      ${state.radarPosts.map(p => `<div class="coass-list-item">
+        <div class="coass-card-head" style="margin-bottom:4px">
+          <div><span class="coass-badge">${esc(p.department)} · ${esc(p.unit_location)}</span> <b>${esc(p.case_label)}</b></div>
+          <small>oleh ${esc(p.author_name || 'Co-Ass')}</small>
+        </div>
+        ${p.notes ? `<div style="font-size:12.5px;margin-bottom:6px">${esc(p.notes)}</div>` : ''}
+        <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(clinicalUI().buildWaUrl(`📡 Radar Kasus CLINED (${p.hospital_name || hosp?.name || 'RS'}): [${p.department} - ${p.unit_location}] ${p.case_label}. ${p.notes || ''}`))}" target="_blank" rel="noopener noreferrer">📲 Teruskan ke Grup WA</a>
+      </div>`).join('') || '<div class="coass-list-item">Belum ada radar kasus aktif di RS ini.</div>'}
+    </div>`;
+  }
+
+  /* ── Verify / Profile Modal ─────────────────────────────────────────── */
+  function renderVerifyModal() {
+    if (!state.showVerifyModal) return '';
+    return `<div class="coass-modal-backdrop" id="coassVerifyModal">
+      <div class="coass-modal-card" style="max-width:520px">
+        <div class="coass-card-head">
+          <h3>🎓 Profil Co-Ass &amp; Verifikasi Angkatan</h3>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="close-verify">✕</button>
+        </div>
+        <form class="coass-list-item" data-coass-submit="profile-save">
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>NPM (Dipakai untuk Watermark Referat PDF)</label><input name="npm" class="coass-input" value="${esc(state.me?.npm || '')}" placeholder="1102023xxx"></div>
+            <div class="coass-field"><label>Angkatan</label><input name="angkatan" class="coass-input" value="${esc(state.me?.angkatan || '')}" placeholder="2023"></div>
+          </div>
+          <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan Profil Co-Ass</button>
+        </form>
+        <form class="coass-list-item" data-coass-submit="cohort-redeem">
+          <b>Redeem Kode Angkatan (Verifikasi Otomatis)</b>
+          <div class="coass-field" style="margin-top:6px"><label>Kode Angkatan (contoh: COASS2023 / COASS2024 / COASS2025 / COASS2026)</label><input name="code" class="coass-input" required placeholder="COASS2023"></div>
+          <button type="submit" class="coass-btn coass-btn-blue coass-btn-sm">✅ Verifikasi Akun Co-Ass</button>
+        </form>
+      </div>
+    </div>`;
+  }
+
+  /* ── Main Render ────────────────────────────────────────────────────── */
+  function render() {
+    const host = document.getElementById('coassHost');
+    if (!host) return;
+    const ui = clinicalUI();
+    const room = activeRoom();
+    const ctx = {
+      me: state.me,
+      activeRoom: room,
+      activeHospital: activeHospital(),
+      protaps: state.protaps,
+      appraiseNotes: state.appraiseNotes,
+      examinerQuestions: state.examinerQuestions,
+      referatFiles: state.referatFiles,
+      referatRequests: state.referatRequests,
+      jagaHolidays: state.jagaHolidays,
+      jagaSchedules: state.jagaSchedules,
+      jagaSwaps: state.jagaSwaps
+    };
+
+    const syncCls = !state.syncStatus.online
+      ? 'is-offline'
+      : (state.syncStatus.pendingCount > 0 ? 'is-pending' : '');
+
+    let bodyHtml = '';
+    if (state.tab === 'alat') {
+      bodyHtml = `
+        <div class="coass-subnav">
+          ${[
+            ['mod06', '🩺 Shift Copilot'],
+            ['mod04', '🌳 DDx-Tree (10 IGD)'],
+            ['mod01', '📞 Sim-Konsul SBAR'],
+            ['mod02', '💊 ResepLab Fornas'],
+            ['mod03', '⚡ PenunjangDrill 60s'],
+            ['mod05', '🗣️ KIE-Visual (8)']
+          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.subAlat === id ? 'active' : ''}" data-coass-act="sub-alat" data-val="${id}">${lbl}</button>`).join('')}
+        </div>
+        ${state.subAlat === 'mod06' ? renderMod06() : ''}
+        ${state.subAlat === 'mod04' && ui ? ui.renderMod04() : ''}
+        ${state.subAlat === 'mod01' && ui ? ui.renderMod01() : ''}
+        ${state.subAlat === 'mod02' && ui ? ui.renderMod02() : ''}
+        ${state.subAlat === 'mod03' && ui ? ui.renderMod03() : ''}
+        ${state.subAlat === 'mod05' && ui ? ui.renderMod05() : ''}
+      `;
+    } else if (state.tab === 'workspace') {
+      bodyHtml = `
+        <div class="coass-subnav">
+          ${[
+            ['mod08', '📋 SkillTracker SKDI & Hands-On'],
+            ['mod09', '📚 Knowledge Hub (80 Kasus) + Protap RS'],
+            ['mod07', '📑 AppraiseKit & Referat Vault']
+          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.subWork === id ? 'active' : ''}" data-coass-act="sub-work" data-val="${id}">${lbl}</button>`).join('')}
+        </div>
+        ${state.subWork === 'mod08' ? renderMod08() : ''}
+        ${state.subWork === 'mod09' && ui ? ui.renderMod09(ctx) : ''}
+        ${state.subWork === 'mod07' && ui ? ui.renderMod07(ctx) : ''}
+      `;
+    } else {
+      bodyHtml = `
+        <div class="coass-subnav">
+          ${[
+            ['rooms', '🏥 Room & Anggota'],
+            ['handover', '🔄 Operan Jaga'],
+            ['mod10', '📅 JagaSync'],
+            ['radar', '📡 Radar Kasus Langka'],
+            ['mod11', '⏱️ OSCE-Partner']
+          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.subGrup === id ? 'active' : ''}" data-coass-act="sub-grup" data-val="${id}">${lbl}</button>`).join('')}
+        </div>
+        ${state.subGrup === 'rooms' ? renderGroupRooms() : ''}
+        ${state.subGrup === 'handover' ? renderGroupHandover() : ''}
+        ${state.subGrup === 'mod10' && ui ? ui.renderMod10(ctx) : ''}
+        ${state.subGrup === 'radar' ? renderGroupRadar() : ''}
+        ${state.subGrup === 'mod11' && ui ? ui.renderMod11() : ''}
+      `;
+    }
+
+    host.innerHTML = `<div class="coass-shell">
+      <div class="coass-topbar">
+        <div class="coass-topbar-left">
+          <span class="coass-topbar-kicker">CLINED GOES TO CO-ASS · V12 OFFLINE-FIRST</span>
+          <h2 class="coass-topbar-title">Workspace Kepaniteraan Klinik${room ? ` · ${esc(roomLabel(room))}` : ''}</h2>
+        </div>
+        <div class="coass-topbar-actions">
+          <span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="sync-now">↻ Sync</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="open-verify">🎓 ${state.me?.isCoassVerified ? 'Co-Ass ✓' : 'Verifikasi'}</button>
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="switch-preklinik">‹ Mode Preklinik</button>
+        </div>
+      </div>
+
+      <div class="coass-disclaimer" role="note">
+        <span>⚕️</span>
+        <div><b>Disclaimer Supervisi Klinis &amp; Privasi:</b> Seluruh kalkulator, ringkasan 80 kasus, dan template hanya sebagai alat bantu belajar di bawah supervisi DPJP/residen serta Protap RS setempat. <b>DILARANG</b> memasukkan Nama Lengkap Pasien, Nomor RM, NIK, atau Nomor BPJS.</div>
+      </div>
+
+      <nav class="coass-tabs" aria-label="Menu Utama Co-Ass">
+        <button type="button" class="coass-tab-btn ${state.tab === 'alat' ? 'active' : ''}" data-coass-act="tab" data-val="alat">
+          <span>🩺 Alat Jaga &amp; Latihan</span>
+          <small>Copilot · DDx · SBAR · Resep · EKG · KIE</small>
+        </button>
+        <button type="button" class="coass-tab-btn ${state.tab === 'workspace' ? 'active' : ''}" data-coass-act="tab" data-val="workspace">
+          <span>📋 Workspace Stase</span>
+          <small>SKDI Hands-On · 80 Kasus · AppraiseKit</small>
+        </button>
+        <button type="button" class="coass-tab-btn ${state.tab === 'grup' ? 'active' : ''}" data-coass-act="tab" data-val="grup">
+          <span>👥 Grup Stase</span>
+          <small>Room RS · Operan · JagaSync · Radar · OSCE</small>
+        </button>
+      </nav>
+
+      ${bodyHtml}
+      ${renderVerifyModal()}
+    </div>`;
+  }
+
+  /* ── Delegated Event Handlers (Zero Inline Handlers) ────────────────── */
+  function bindEvents() {
+    const host = document.getElementById('coassHost');
+    if (!host || host.dataset.coassBound === '1') return;
+    host.dataset.coassBound = '1';
+
+    host.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-coass-act]');
+      if (!btn) return;
+      const act = btn.dataset.coassAct;
+
+      if (clinicalUI()?.handleClinicalAction(act, btn, render)) return;
+
+      if (act === 'tab') { state.tab = btn.dataset.val; render(); return; }
+      if (act === 'sub-alat') { state.subAlat = btn.dataset.val; render(); return; }
+      if (act === 'sub-work') { state.subWork = btn.dataset.val; render(); return; }
+      if (act === 'sub-grup') { state.subGrup = btn.dataset.val; render(); return; }
+      if (act === 'calc-tab') { state.calcTab = btn.dataset.tab; state.calcOut = ''; render(); return; }
+      if (act === 'open-verify') { state.showVerifyModal = true; render(); return; }
+      if (act === 'close-verify') { state.showVerifyModal = false; render(); return; }
+      if (act === 'switch-preklinik') { window.CLINED_COASS?.setMode('preklinik'); return; }
+      if (act === 'sync-now') {
+        await store()?.syncAll();
+        await loadCore();
+        window.showToast?.('✅ Sinkronisasi Co-Ass selesai!');
+        render();
+        return;
+      }
+      if (act === 'soap-copy') {
+        const d = state.soapDraft;
+        const txt = `[${d.bed || 'Bed ?'}]\nS: ${d.s}\nO: ${d.o}\nA: ${d.a}\nP: ${d.p}`;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        window.showToast?.('📋 SOAP Zero-Patient-ID disalin!');
+        return;
+      }
+      if (act === 'alarm-del') {
+        state.alarms = state.alarms.filter(a => a.id !== btn.dataset.id);
+        render();
+        return;
+      }
+      if (act === 'export-csv') { await store()?.exportLocalData('csv'); return; }
+      if (act === 'export-json') { await store()?.exportLocalData('json'); return; }
+      if (act === 'export-print') { await store()?.exportLocalData('print'); return; }
+      if (act === 'skdi-toggle-trash') { state.skdiShowTrash = !state.skdiShowTrash; render(); return; }
+      if (act === 'skdi-delete') {
+        await store()?.softDeleteSkdiLocal(btn.dataset.id, false);
+        state.skdiLogs = await store().getAll('skdi_logs');
+        window.showToast?.('🗑️ Dipindahkan ke Sampah (dapat dipulihkan 30 hari).');
+        render();
+        return;
+      }
+      if (act === 'skdi-restore') {
+        await store()?.softDeleteSkdiLocal(btn.dataset.id, true);
+        state.skdiLogs = await store().getAll('skdi_logs');
+        window.showToast?.('♻️ Catatan logbook dipulihkan.');
+        render();
+        return;
+      }
+      if (act === 'room-select') {
+        state.activeRoomId = btn.dataset.id;
+        await loadRoomScoped();
+        render();
+        return;
+      }
+      if (act === 'room-copy-code') {
+        navigator.clipboard?.writeText(btn.dataset.code || '').catch(() => {});
+        window.showToast?.('📋 Kode Room disalin!');
+        return;
+      }
+      if (act === 'member-vouch') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/vouch`, { method: 'POST', body: { userId: btn.dataset.uid } });
+          window.showToast?.('✅ Anggota berhasil di-vouch sebagai Co-Ass!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'member-role') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/role`, {
+            method: 'PATCH',
+            body: { userId: btn.dataset.uid, role: btn.dataset.role }
+          });
+          window.showToast?.('✅ Peran anggota diperbarui!');
+          await loadCore();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'handover-filter') { state.handoverFilter = btn.dataset.val; render(); return; }
+      if (act === 'handover-status') {
+        const r = activeRoom();
+        if (!r) return;
+        await store().updateHandoverStatusLocal(r.id, btn.dataset.id, btn.dataset.status);
+        state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
+        render();
+        return;
+      }
+      if (act === 'handover-to-skdi') {
+        const note = state.handovers.find(h => String(h.id) === String(btn.dataset.id));
+        const r = activeRoom();
+        if (!note) return;
+        try {
+          await store().saveSkdiLocal({
+            skdi_code: 'CASE-HANDOVER',
+            skill_name: `Kasus Jaga: ${note.bed_label}`,
+            entry_type: 'case',
+            department: r?.department || 'IGD',
+            hospital_id: r?.hospital_id || null,
+            participation_level: 'assist',
+            unit_location: 'IGD',
+            technical_notes: `${note.bed_label} · ${note.summary_text || ''}`.trim()
+          });
+          state.skdiLogs = await store().getAll('skdi_logs');
+          window.showToast?.('✅ Disalin 1-klik ke Logbook SKDI / Hands-On!');
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'protap-vote') {
+        try {
+          await store().apiFetch(`/api/coass/protap/${encodeURIComponent(btn.dataset.id)}/vote`, { method: 'POST', body: { vote: btn.dataset.vote } });
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'protap-status') {
+        try {
+          await store().apiFetch('/api/coass/protap', { method: 'PATCH', body: { id: btn.dataset.id, status: btn.dataset.status } });
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'referat-request') {
+        const r = activeRoom();
+        if (!r) { window.showToast?.('⚠️ Pilih Room Stase terlebih dahulu untuk mengajukan akses 1 kelompok.'); return; }
+        try {
+          await store().apiFetch('/api/coass/referat/request', { method: 'POST', body: { referatId: btn.dataset.id, requesterRoomId: r.id } });
+          window.showToast?.('🔑 Permintaan akses 1 kelompok dikirim ke Chief/Co-Chief!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'referat-decide') {
+        try {
+          await store().apiFetch(`/api/coass/referat/request/${encodeURIComponent(btn.dataset.id)}`, {
+            method: 'PATCH',
+            body: { status: btn.dataset.decision }
+          });
+          window.showToast?.('✅ Status akses Referat diperbarui!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'referat-open') {
+        clinicalUI()?.openWatermarkedPdfModal(btn.dataset.id, btn.dataset.title, state.me);
+        return;
+      }
+      if (act === 'jaga-swap-open') {
+        const others = state.roomMembers.filter(m => String(m.user_id) !== String(state.me?.id || ''));
+        if (!others.length) { window.showToast?.('Belum ada anggota lain di Room ini untuk ditukar.'); return; }
+        const target = others[0];
+        try {
+          await store().apiFetch('/api/coass/jaga/swap', {
+            method: 'POST',
+            body: {
+              scheduleId: btn.dataset.id,
+              targetUserId: target.user_id
+            }
+          });
+          window.showToast?.(`🔄 Permintaan oper jaga ${btn.dataset.date} dikirim ke ${target.name || target.username}!`);
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (act === 'jaga-swap-decide') {
+        try {
+          await store().apiFetch(`/api/coass/jaga/swap/${encodeURIComponent(btn.dataset.id)}`, {
+            method: 'PATCH',
+            body: { status: btn.dataset.decision }
+          });
+          window.showToast?.('✅ Status tukar jaga diperbarui!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+      }
+    });
+
+    host.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.coassSoap) {
+        state.soapDraft[el.dataset.coassSoap] = el.value;
+        const combined = Object.values(state.soapDraft).join(' ');
+        const warn = store()?.detectPatientIdentifier(combined) || null;
+        if (warn !== state.soapWarning) {
+          state.soapWarning = warn;
+          render();
+        }
+        return;
+      }
+      clinicalUI()?.handleClinicalInput(el, render);
+    });
+
+    host.addEventListener('change', e => {
+      const el = e.target;
+      if (el.dataset.coassChange === 'skdi-filter-skill') { state.skdiFilterSkill = el.value; render(); return; }
+      if (el.dataset.coassChange === 'skdi-filter-dept') { state.skdiFilterDept = el.value; render(); return; }
+      clinicalUI()?.handleClinicalInput(el, render);
+    });
+
+    host.addEventListener('submit', async e => {
+      const form = e.target.closest('form[data-coass-submit]');
+      if (!form) return;
+      e.preventDefault();
+      const kind = form.dataset.coassSubmit;
+      const fd = new FormData(form);
+
+      if (kind === 'calc-pedi') {
+        const kg = Number(fd.get('kg')) || 0;
+        const drug = String(fd.get('drug'));
+        const conc = Number(fd.get('conc')) || 120;
+        let out = '';
+        if (drug === 'pct') {
+          const lo = Math.min(1000, +(kg * 10).toFixed(1));
+          const hi = Math.min(1000, +(kg * 15).toFixed(1));
+          const maxHr = Math.min(4000, +(kg * 60).toFixed(0));
+          out = `<b>Parasetamol (BB ${kg} kg):</b> ${lo}–${hi} mg/kali (q4-6h) · Sirup ${conc} mg/5mL = <b>${(lo * 5 / conc).toFixed(1)}–${(hi * 5 / conc).toFixed(1)} mL/kali</b>.<br>🛡️ <b>Batas Aman Maks Harian:</b> ${maxHr} mg/24 jam.`;
+        } else if (drug === 'amox') {
+          const dayLo = Math.min(3000, +(kg * 40).toFixed(0));
+          const dayHi = Math.min(3000, +(kg * 50).toFixed(0));
+          out = `<b>Amoksisilin (BB ${kg} kg):</b> ${dayLo}–${dayHi} mg/hari dibagi 3 dosis (${(dayLo / 3).toFixed(0)}–${(dayHi / 3).toFixed(0)} mg/kali). High-dose OMA: maks ${Math.min(3000, kg * 90)} mg/hr.`;
+        } else if (drug === 'ceftri') {
+          const lo = Math.min(4000, +(kg * 50).toFixed(0));
+          const hi = Math.min(4000, +(kg * 100).toFixed(0));
+          out = `<b>Ceftriaxone IV (BB ${kg} kg):</b> ${lo}–${hi} mg/hari (1-2 dosis; meningitis 100 mg/kg/hr). 🛡️ Maks: 4000 mg/hari.`;
+        } else if (drug === 'diaz') {
+          const lo = Math.min(10, +(kg * 0.3).toFixed(1));
+          const hi = Math.min(10, +(kg * 0.5).toFixed(1));
+          out = `<b>Diazepam IV Kejang (BB ${kg} kg):</b> ${lo}–${hi} mg IV pelan (maks 2 mg/mnt). 🛡️ Batas Maks 10 mg/kali.`;
+        } else {
+          const dose = Math.min(1000, +(kg * 20).toFixed(0));
+          out = `<b>Fenitoin Loading IV (BB ${kg} kg):</b> ${dose} mg dalam NaCl 0.9% (kecepatan maks 1 mg/kg/mnt, pantau EKG/TD). 🛡️ Maks: 1000 mg.`;
+        }
+        state.calcOut = out;
+        render();
+        return;
+      }
+      if (kind === 'calc-fluid') {
+        const kg = Number(fd.get('kg')) || 0;
+        const tbsa = Number(fd.get('tbsa')) || 0;
+        const drop = Number(fd.get('drop')) || 20;
+        if (tbsa > 0) {
+          const tot4 = 4 * kg * tbsa;
+          const tot2 = 2 * kg * tbsa;
+          const first8 = tot4 / 2;
+          const tpm8 = Math.round((first8 / 8) * drop / 60);
+          state.calcOut = `<b>Resusitasi Luka Bakar Parkland (${kg} kg, ${tbsa}% TBSA):</b><br>Rentang ABA (2–4 mL/kg/%): <b>${tot2.toLocaleString('id-ID')}–${tot4.toLocaleString('id-ID')} mL RL / 24 jam</b>.<br>Pada 4 mL: <b>${first8.toLocaleString('id-ID')} mL dalam 8 jam pertama</b> sejak kejadian (~${tpm8} tpm faktor ${drop}), sisanya 16 jam berikutnya. Titrasi target urin 0.5–1 mL/kg/jam.`;
+        } else {
+          const hs = kg <= 10 ? kg * 100 : (kg <= 20 ? 1000 + (kg - 10) * 50 : 1500 + (kg - 20) * 20);
+          const mlHr = +(hs / 24).toFixed(1);
+          const tpm = Math.round(mlHr * drop / 60);
+          state.calcOut = `<b>Cairan Rumatan Holliday-Segar (${kg} kg):</b><br>Total 24 jam: <b>${hs.toLocaleString('id-ID')} mL/hari</b> (${mlHr} mL/jam ≈ <b>${tpm} tpm</b> faktor ${drop}).`;
+        }
+        render();
+        return;
+      }
+      if (kind === 'calc-elec') {
+        const kg = Number(fd.get('kg')) || 60;
+        const na = Number(fd.get('na')) || 135;
+        const k = Number(fd.get('k')) || 4.0;
+        const tbw = 0.6 * kg;
+        const naDef = na < 135 ? Math.round(tbw * (Math.min(na + 8, 135) - na)) : 0;
+        const kDef = k < 3.5 ? Math.round((3.5 - k) * kg * 0.4) : 0;
+        state.calcOut = `<b>Estimasi Koreksi Elektrolit (${kg} kg, TBW ~${tbw.toFixed(1)} L):</b><br>• <b>Natrium (${na}):</b> Defisit aman 24 jam pertama (batas naik ≤8 mEq/24 jam cegah ODS): <b>${naDef} mEq Na+</b>.${na < 125 ? ' (Simtomatik berat: NaCl 3% 100-150 mL IV / 20 mnt).' : ''}<br>• <b>Kalium (${k}):</b> Estimasi defisit ringan: ~<b>${kDef} mEq K+</b> (Kecepatan perifer maks 10 mEq/jam, konsentrasi ≤40 mEq/L, cek EKG & urin adekuat).`;
+        render();
+        return;
+      }
+      if (kind === 'calc-scores') {
+        const eVal = Number(fd.get('e')) || 4;
+        const vVal = Number(fd.get('v')) || 5;
+        const mVal = Number(fd.get('m')) || 6;
+        const gcs = eVal + vVal + mVal;
+        const curb = ['c_conf', 'c_urea', 'c_rr', 'c_bp', 'c_age'].filter(k => fd.get(k)).length;
+        const gcsCat = gcs >= 13 ? 'Ringan (13-15)' : (gcs >= 9 ? 'Sedang (9-12)' : 'Berat (≤8 — Proteksi Airway!)');
+        const curbCat = curb <= 1 ? 'Rawat Jalan' : (curb === 2 ? 'Rawat Inap Bangsal' : 'Rawat Inap Berat / Pertimbangkan ICU');
+        state.calcOut = `<b>GCS: E${eVal}V${vVal}M${mVal} = ${gcs}/15</b> (${gcsCat})<br><b>CURB-65: ${curb}/5</b> (${curbCat})`;
+        render();
+        return;
+      }
+      if (kind === 'alarm-add') {
+        const label = String(fd.get('label') || '').trim();
+        const bad = store()?.detectPatientIdentifier(label);
+        if (bad) { window.showToast?.(`🚨 ${bad}`); return; }
+        const minutes = Math.max(1, Number(fd.get('minutes')) || 15);
+        state.alarms.push({ id: store().uuid(), label, endsAt: Date.now() + minutes * 60000, alerted: false });
+        if (!state.alarmTimerId) {
+          state.alarmTimerId = setInterval(() => {
+            let needRender = false;
+            for (const al of state.alarms) {
+              if (!al.alerted && Date.now() >= al.endsAt) {
+                al.alerted = true;
+                playChime();
+                window.showToast?.(`⏰ Waktunya re-evaluasi: ${al.label}`);
+                needRender = true;
+              }
+            }
+            if (state.tab === 'alat' && state.subAlat === 'mod06' && (state.alarms.length || needRender)) render();
+          }, 1000);
+        }
+        render();
+        return;
+      }
+      if (kind === 'skdi-add') {
+        const code = String(fd.get('skillCode') || 'CUSTOM');
+        const found = (coassData().SKDI_4A_SKILLS || []).find(s => s.code === code);
+        try {
+          await store().saveSkdiLocal({
+            skdi_code: code,
+            skill_name: found ? found.name : (String(fd.get('technicalNotes') || '').slice(0, 60) || 'Tindakan Klinik'),
+            entry_type: 'skill',
+            department: String(fd.get('department') || 'IGD'),
+            hospital_id: activeHospital()?.id || null,
+            participation_level: String(fd.get('participationLevel') || 'hands_on'),
+            unit_location: String(fd.get('unitLocation') || 'IGD'),
+            supervisor_initial: String(fd.get('supervisorInitial') || ''),
+            technical_notes: String(fd.get('technicalNotes') || ''),
+            reflection: String(fd.get('reflection') || ''),
+            logged_at: String(fd.get('performedAt') || new Date().toISOString().slice(0, 10)) + 'T08:00:00Z'
+          });
+          state.skdiLogs = await store().getAll('skdi_logs');
+          window.showToast?.('✅ Tercatat di Logbook SKDI & Hands-On!');
+          render();
+        } catch (err) { window.showToast?.(`🚨 ${err.message}`); }
+        return;
+      }
+      if (kind === 'profile-save') {
+        try {
+          const res = await store().apiFetch('/api/coass/profile', {
+            method: 'PATCH',
+            body: { npm: String(fd.get('npm') || '').trim(), angkatan: String(fd.get('angkatan') || '').trim() }
+          });
+          if (res.profile) state.me = Object.assign({}, state.me || {}, res.profile);
+          window.showToast?.('✅ Profil Co-Ass tersimpan!');
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'cohort-redeem') {
+        try {
+          const res = await store().apiFetch('/api/coass/profile', {
+            method: 'PATCH',
+            body: { cohortCode: String(fd.get('code') || '').trim() }
+          });
+          if (res.profile) state.me = Object.assign({}, state.me || {}, res.profile);
+          state.showVerifyModal = false;
+          window.showToast?.(res.message || '🎉 Akun Co-Ass berhasil terverifikasi!');
+          await loadCore();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'room-create') {
+        try {
+          const res = await store().apiFetch('/api/coass/rooms', {
+            method: 'POST',
+            body: {
+              periodLabel: String(fd.get('periodLabel') || ''),
+              hospitalId: Number(fd.get('hospitalId')),
+              department: String(fd.get('department') || 'IPD'),
+              startDate: String(fd.get('startDate') || ''),
+              endDate: String(fd.get('endDate') || '')
+            }
+          });
+          if (res.room) state.activeRoomId = res.room.id;
+          window.showToast?.('✅ Room Stase berhasil dibuat!');
+          await loadCore();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'room-join') {
+        try {
+          const res = await store().apiFetch('/api/coass/rooms/join', {
+            method: 'POST',
+            body: { inviteCode: String(fd.get('inviteCode') || '').trim() }
+          });
+          if (res.room) state.activeRoomId = res.room.id;
+          window.showToast?.(res.message || '✅ Berhasil bergabung ke Room Stase!');
+          await loadCore();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'handover-add') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          await store().saveHandoverLocal({
+            room_id: r.id,
+            bed_label: String(fd.get('bedLabel') || ''),
+            summary_text: String(fd.get('summaryText') || ''),
+            status: 'active'
+          });
+          state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
+          window.showToast?.('✅ Catatan operan tersimpan (Offline-First)!');
+          render();
+        } catch (err) { window.showToast?.(`🚨 ${err.message}`); }
+        return;
+      }
+      if (kind === 'radar-add') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          await store().apiFetch('/api/coass/radar', {
+            method: 'POST',
+            body: {
+              roomId: r.id,
+              unitLocation: String(fd.get('unitLocation') || 'IGD'),
+              caseLabel: String(fd.get('caseLabel') || ''),
+              notes: String(fd.get('notes') || '')
+            }
+          });
+          window.showToast?.('📡 Radar kasus terkirim ke RS jejaring!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'protap-create') {
+        const hosp = activeHospital();
+        if (!hosp) return;
+        try {
+          await store().apiFetch('/api/coass/protap', {
+            method: 'POST',
+            body: {
+              hospitalId: hosp.id,
+              department: String(fd.get('department') || 'IPD'),
+              topicSlug: String(fd.get('title') || ''),
+              content: String(fd.get('body') || '')
+            }
+          });
+          window.showToast?.('✅ Protap Lokal tersimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'appraise-save') {
+        try {
+          await store().apiFetch('/api/coass/appraise', {
+            method: 'POST',
+            body: {
+              roomId: activeRoom()?.id || null,
+              hospitalId: activeHospital()?.id || null,
+              department: activeRoom()?.department || 'IPD',
+              title: String(fd.get('title') || ''),
+              studyDesign: String(fd.get('studyDesign') || 'RCT'),
+              pico: {
+                P: String(fd.get('picoP') || ''),
+                I: String(fd.get('picoI') || ''),
+                C: String(fd.get('picoC') || ''),
+                O: String(fd.get('picoO') || '')
+              },
+              via: { summary: String(fd.get('viaSummary') || '') },
+              notes: String(fd.get('viaSummary') || '')
+            }
+          });
+          window.showToast?.('✅ Catatan PICO/VIA tersimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'examiner-add') {
+        const hosp = activeHospital();
+        if (!hosp) return;
+        try {
+          await store().apiFetch('/api/coass/examiner-qa', {
+            method: 'POST',
+            body: {
+              hospitalId: hosp.id,
+              department: String(fd.get('department') || 'IPD'),
+              studyDesign: String(fd.get('studyDesign') || 'Umum'),
+              questionText: String(fd.get('question') || ''),
+              suggestedAnswer: String(fd.get('answerPoints') || '')
+            }
+          });
+          window.showToast?.('✅ Pertanyaan penguji ditambahkan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'referat-upload') {
+        const r = activeRoom();
+        const file = fd.get('pdfFile');
+        if (!r || !file) return;
+        if (file.size > 15 * 1024 * 1024) { window.showToast?.('⚠️ Ukuran file maksimal 15 MB.'); return; }
+        try {
+          const qs = new URLSearchParams({
+            roomId: String(r.id),
+            title: String(fd.get('title') || file.name),
+            optIn: '1'
+          });
+          await store().apiFetch(`/api/coass/referat/upload?${qs.toString()}`, {
+            method: 'POST',
+            rawBody: true,
+            headers: { 'Content-Type': 'application/pdf' },
+            body: file
+          });
+          window.showToast?.('✅ Referat PDF berhasil diunggah!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'jaga-holiday') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          await store().apiFetch('/api/coass/jaga/holidays', {
+            method: 'POST',
+            body: { roomId: r.id, holidayDate: String(fd.get('holidayDate') || ''), label: String(fd.get('label') || 'Hari Libur') }
+          });
+          window.showToast?.('✅ Tanggal merah ditambahkan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        return;
+      }
+      if (kind === 'jaga-generate') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          const res = await store().apiFetch('/api/coass/jaga/generate', {
+            method: 'POST',
+            body: { roomId: r.id, startDate: String(fd.get('startDate') || ''), endDate: String(fd.get('endDate') || '') }
+          });
+          window.showToast?.(`⚡ Jadwal jaga dibuat (${res.count || 0} slot, jadwal terkunci dipertahankan)!`);
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+      }
+    });
+  }
+
+  /* ── Mode Switcher & Deep-Link Controller ───────────────────────────── */
+  function syncModeButton(mode) {
+    const btn = document.getElementById('coassModeSwitchBtn');
+    if (!btn) return;
+    const isCoass = mode === 'coass';
+    btn.classList.toggle('is-coass', isCoass);
+    btn.setAttribute('aria-pressed', isCoass ? 'true' : 'false');
+    const lbl = btn.querySelector('.coass-mode-pill-label');
+    if (lbl) lbl.textContent = isCoass ? 'Co-Ass' : 'Preklinik';
+  }
+
+  async function open(opts = {}) {
+    try { localStorage.setItem('clined_mode_preference_v1', 'coass'); } catch {}
+    syncModeButton('coass');
+    if (typeof window.show === 'function') {
+      window.show('coassPage', { force: true });
+    } else {
+      document.querySelectorAll('section.view').forEach(s => s.classList.remove('active'));
+      document.getElementById('coassPage')?.classList.add('active');
+    }
+    window.scrollTo(0, 0);
+    window.CLINED_ONLINE_GUARD?.refreshForMode?.();
+
+    if (!state.booted) {
+      state.booted = true;
+      store()?.subscribe(s => {
+        state.syncStatus = s;
+        const badge = document.getElementById('coassSyncBadge');
+        if (badge) {
+          badge.textContent = `● ${s.label}`;
+          badge.classList.toggle('is-offline', !s.online);
+          badge.classList.toggle('is-pending', s.online && s.pendingCount > 0);
+        }
+      });
+      bindEvents();
+    }
+
+    if (opts.tab) state.tab = opts.tab;
+    if (opts.subGrup) state.subGrup = opts.subGrup;
+    render();
+    await loadCore();
+
+    // Handle deep link ?coass_room=...&coass_ref=...
+    const params = new URLSearchParams(location.search);
+    const joinCode = opts.roomCode || params.get('coass_room');
+    if (joinCode) {
+      try {
+        const res = await store().apiFetch('/api/coass/rooms/join', { method: 'POST', body: { inviteCode: joinCode } });
+        if (res.room) {
+          state.activeRoomId = res.room.id;
+          state.tab = params.get('coass_ref') ? 'workspace' : 'grup';
+          state.subWork = 'mod07';
+          await loadCore();
+        }
+      } catch {}
+    }
+    render();
+    store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'coass' } }).catch(() => {});
+  }
+
+  function setMode(mode) {
+    if (mode === 'coass') {
+      open();
+    } else {
+      try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
+      syncModeButton('preklinik');
+      if (typeof window.show === 'function') window.show('home', { force: true });
+      window.CLINED_ONLINE_GUARD?.refreshForMode?.();
+      store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'preklinik' } }).catch(() => {});
+    }
+  }
+
+  window.CLINED_COASS = {
+    open,
+    setMode,
+    render,
+    syncNow: () => store()?.syncAll()
+  };
+})();

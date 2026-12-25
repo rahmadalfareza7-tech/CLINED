@@ -73,6 +73,17 @@
       styles: ['css/cbt-tryout.css?v=1'],
       scripts: ['js/cbt-tryout.js?v=1']
     },
+    coass: {
+      appendEnd: true,
+      styles: ['css/coass.css?v=1'],
+      scripts: [
+        'js/coass-data.js?v=1',
+        'js/coass-data-clinical.js?v=1',
+        'js/coass-store.js?v=1',
+        'js/coass-clinical.js?v=1',
+        'js/coass-app.js?v=1'
+      ]
+    },
     admin: {
       styles: ['css/admin-people.css?v=6'],
       scripts: ['js/admin-people.js?v=11', 'js/question-editor.js?v=1']
@@ -499,19 +510,90 @@
     'css/content-ergonomic.css?v=9'
   ];
 
+  async function openCoassMode(opts = {}) {
+    try {
+      const page = document.getElementById('coassPage');
+      if (page && !page.classList.contains('active')) {
+        window.show?.('coassPage', { force: true });
+        window.scrollTo(0, 0);
+      }
+      const host = document.getElementById('coassHost');
+      if (host && !host.querySelector('.coass-shell')) {
+        host.innerHTML = '<div class="coass-card-dark" style="text-align:center;padding:34px 18px"><div style="font-size:28px">🩺</div><div style="font-weight:900;font-size:17px;margin-top:6px">Membuka Mode Co-Ass…</div><div style="font-size:13px;color:#94a3b8;margin-top:4px">Menyiapkan kalkulator jaga, 80 kasus klinis, &amp; penyimpanan offline.</div></div>';
+      }
+      await load('coass');
+      await window.CLINED_COASS?.open?.(opts);
+    } catch (err) {
+      const host = document.getElementById('coassHost');
+      if (host) {
+        host.innerHTML = `<div class="coass-card-dark" style="text-align:center;padding:28px 18px"><div style="font-weight:900">Gagal memuat Mode Co-Ass</div><div style="font-size:12.5px;color:#fca5a5;margin-top:6px">${String(err?.message || 'Periksa koneksi').replace(/[<>&]/g, '')}</div></div>`;
+      }
+    }
+  }
+
+  function wireCoassModeButton() {
+    const btn = document.getElementById('coassModeSwitchBtn');
+    if (!btn || btn.dataset.coassWired === '1') return;
+    btn.dataset.coassWired = '1';
+    btn.addEventListener('click', () => {
+      const onCoass = document.getElementById('coassPage')?.classList.contains('active');
+      if (onCoass) {
+        if (window.CLINED_COASS?.setMode) window.CLINED_COASS.setMode('preklinik');
+        else {
+          try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
+          btn.classList.remove('is-coass');
+          const lbl = btn.querySelector('.coass-mode-pill-label');
+          if (lbl) lbl.textContent = 'Preklinik';
+          window.show?.('home', { force: true });
+        }
+      } else {
+        openCoassMode();
+      }
+    });
+    const params = new URLSearchParams(location.search);
+    const savedMode = (() => { try { return localStorage.getItem('clined_mode_preference_v1'); } catch { return null; } })();
+    if (params.get('coass_room') || params.get('mode') === 'coass' || savedMode === 'coass') {
+      openCoassMode({ roomCode: params.get('coass_room') || undefined });
+    }
+  }
+
   function boot() {
     injectMedCalcPlaceholders();
     injectIgdPlaceholders();
     syncMiniGamesHub();
     maybePreloadAdmin();
+    wireCoassModeButton();
     requestAnimationFrame(() => { SECONDARY_STYLES.forEach(loadStyle); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  window.addEventListener('clined:auth-ready', () => { maybePreloadAdmin(); syncMiniGamesHub(); });
+  window.addEventListener('clined:auth-ready', () => {
+    maybePreloadAdmin();
+    syncMiniGamesHub();
+    try {
+      const pref = window.authCurrentUser?.()?.modePreference;
+      const localPref = localStorage.getItem('clined_mode_preference_v1');
+      if (pref === 'coass' && localPref !== 'preklinik' && !document.getElementById('coassPage')?.classList.contains('active')) {
+        openCoassMode();
+      }
+    } catch {}
+  });
   window.addEventListener('clined:sync-applied', syncMiniGamesHub);
   window.addEventListener('clined:view-change', e => {
     if (e.detail === 'miniGamesPage') syncMiniGamesHub();
+    if (e.detail === 'coassPage' && !loaded.has('coass') && !pending.has('coass')) {
+      openCoassMode();
+    }
+    if (e.detail !== 'coassPage') {
+      const btn = document.getElementById('coassModeSwitchBtn');
+      if (btn) {
+        btn.classList.remove('is-coass');
+        btn.setAttribute('aria-pressed', 'false');
+        const lbl = btn.querySelector('.coass-mode-pill-label');
+        if (lbl) lbl.textContent = 'Preklinik';
+      }
+    }
+    window.CLINED_ONLINE_GUARD?.refreshForMode?.();
     if (e.detail === 'mejaJagaIgdPage' && !loaded.has('igd') && !pending.has('igd')) {
       window.CLINED_IGD.open(); // mis. dibuka ulang dari hash/riwayat: muat bundle lalu pasang game
     }

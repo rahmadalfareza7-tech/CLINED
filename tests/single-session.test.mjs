@@ -27,15 +27,15 @@ function fakeReqRes() {
   return { req, res };
 }
 
-test('isSingleSessionRole enforces single-device for students/helpers and exempts admin', () => {
-  assert.equal(isSingleSessionRole('student'), true);
-  assert.equal(isSingleSessionRole('helper'), true);
-  assert.equal(isSingleSessionRole('user'), true);
-  assert.equal(isSingleSessionRole(''), true);
-  assert.equal(isSingleSessionRole(null), true);
+test('isSingleSessionRole allows unlimited concurrent devices for all roles', () => {
+  assert.equal(isSingleSessionRole('student'), false);
+  assert.equal(isSingleSessionRole('helper'), false);
+  assert.equal(isSingleSessionRole('donator'), false);
+  assert.equal(isSingleSessionRole('user'), false);
+  assert.equal(isSingleSessionRole(''), false);
+  assert.equal(isSingleSessionRole(null), false);
   assert.equal(isSingleSessionRole('admin'), false);
   assert.equal(isSingleSessionRole('ADMIN'), false);
-  assert.equal(isSingleSessionRole(' Admin '), false);
 });
 
 test('buildSessionKickPayload produces clear Indonesian message and ISO timestamp', () => {

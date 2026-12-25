@@ -41,11 +41,19 @@
     return banner;
   }
 
+  function isCoassOfflineSafe() {
+    return Boolean(document.getElementById('coassPage')?.classList.contains('active'));
+  }
+
   function showOfflineBanner() {
     if (!document.body) return;
+    wasOffline = true;
+    if (isCoassOfflineSafe()) {
+      if (banner) banner.hidden = true;
+      return;
+    }
     const el = ensureBanner();
     el.hidden = false;
-    wasOffline = true;
   }
 
   function hideOfflineBanner(notifyReconnected = false) {
@@ -54,6 +62,7 @@
       wasOffline = false;
       try { window.showToast?.('✅ Koneksi internet kembali terhubung!'); } catch {}
       try { window.CLINED_ONLINE_SYNC?.sync?.({ force: true }); } catch {}
+      try { window.CLINED_COASS_STORE?.syncAll?.(); } catch {}
     }
   }
 
@@ -104,6 +113,13 @@
 
   window.CLINED_ONLINE_GUARD = {
     isOnline: () => typeof navigator === 'undefined' ? true : navigator.onLine !== false,
-    check: () => verifyConnection(true)
+    check: () => verifyConnection(true),
+    refreshForMode: () => {
+      if (isCoassOfflineSafe()) {
+        if (banner) banner.hidden = true;
+      } else if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        showOfflineBanner();
+      }
+    }
   };
 })();

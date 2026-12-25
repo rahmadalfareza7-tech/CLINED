@@ -1,4 +1,4 @@
-const SW_VERSION = 'v348-manual-sync-button';
+const SW_VERSION = 'v349-clined-goes-to-coass';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -25,6 +25,7 @@ const CORE = [
   './css/cbt-tryout.css',
   './css/exam-toolkit.css',
   './css/uab-river.css',
+  './css/coass.css',
   './js/error-monitor.js',
   './js/online-guard.js',
   './js/floating-nav.js',
@@ -49,6 +50,11 @@ const CORE = [
   './js/cbt-tryout.js',
   './js/exam-toolkit.js',
   './js/uab-river.js',
+  './js/coass-data.js',
+  './js/coass-data-clinical.js',
+  './js/coass-store.js',
+  './js/coass-clinical.js',
+  './js/coass-app.js',
   './js/latihan-materi.js',
   './js/onboarding.js',
   './js/userbank-parser.js',

@@ -1,0 +1,944 @@
+/* CLINED Goes to Co-Ass · Clinical Datasets (100% Offline-Ready)
+   Covers MOD-01 (SBAR), MOD-02 (Fornas BPJS), MOD-03 (PenunjangDrill),
+   MOD-04 (DDx-Tree), MOD-05 (KIE-Visual), MOD-08 (SKDI 4A Skills), MOD-11 (OSCE-Partner). */
+(() => {
+  'use strict';
+
+  const DEPARTMENTS = [
+    'IPD', 'Bedah', 'Anak', 'Obgyn', 'IGD', 'Anestesi',
+    'Neurologi', 'Kulit & Kelamin', 'Mata', 'THT-KL', 'Psikiatri', 'Radiologi', 'Forensik', 'IKM'
+  ];
+
+  const UNITS = [
+    'IGD', 'Poli Rawat Jalan', 'Bangsal', 'ICU/NICU/PICU', 'OK', 'VK/Kamar Bersalin'
+  ];
+
+  const PARTICIPATION_LEVELS = [
+    { value: 'observe', label: 'Observe (Melihat)', short: 'Observe' },
+    { value: 'assist', label: 'Assist (Membantu)', short: 'Assist' },
+    { value: 'hands_on', label: 'Hands-On (Melakukan Mandiri/Supervisi)', short: 'Hands-On' }
+  ];
+
+  /* ── MOD-08: SKDI 4A & Hands-On Core Skills Catalog ──────────────────── */
+  const SKDI_4A_SKILLS = [
+    { code: 'SKILL-IV-LINE', name: 'Pemasangan Infus (IV Line Perifer)', dept: 'IGD', skdi: '4A', target: 5 },
+    { code: 'SKILL-NGT', name: 'Pemasangan Nasogastric Tube (NGT)', dept: 'IGD', skdi: '4A', target: 3 },
+    { code: 'SKILL-KATETER', name: 'Pemasangan Kateter Uretra (Foley)', dept: 'Bedah', skdi: '4A', target: 3 },
+    { code: 'SKILL-HECTING', name: 'Penjahitan Luka (Hecting Simpel / Matras)', dept: 'Bedah', skdi: '4A', target: 5 },
+    { code: 'SKILL-AFF-HECTING', name: 'Pengangkatan Jahitan (Aff Hecting)', dept: 'Bedah', skdi: '4A', target: 3 },
+    { code: 'SKILL-RAWAT-LUKA', name: 'Perawatan Luka & Debridemen Ringan', dept: 'Bedah', skdi: '4A', target: 5 },
+    { code: 'SKILL-INSISI-ABSES', name: 'Insisi & Drainase Abses Superfisial', dept: 'Bedah', skdi: '4A', target: 2 },
+    { code: 'SKILL-SIRKUMSISI', name: 'Sirkumsisi', dept: 'Bedah', skdi: '4A', target: 2 },
+    { code: 'SKILL-EKG', name: 'Perekaman & Interpretasi EKG 12 Sadapan', dept: 'IPD', skdi: '4A', target: 5 },
+    { code: 'SKILL-AGD', name: 'Pengambilan Darah Arteri (AGD) & Interpretasi', dept: 'IPD', skdi: '4A', target: 3 },
+    { code: 'SKILL-FLEBOTOMI', name: 'Flebotomi Vena Perifer', dept: 'IPD', skdi: '4A', target: 5 },
+    { code: 'SKILL-INJEKSI', name: 'Injeksi IM / IV / SC / Intrakutan (Skin Test)', dept: 'IPD', skdi: '4A', target: 5 },
+    { code: 'SKILL-NEBUL', name: 'Terapi Inhalasi / Nebulisasi', dept: 'IPD', skdi: '4A', target: 3 },
+    { code: 'SKILL-O2', name: 'Pemberian Terapi Oksigen (NC / NRM / Masker)', dept: 'IGD', skdi: '4A', target: 5 },
+    { code: 'SKILL-RJP', name: 'Resusitasi Jantung Paru (BHD / RJP Dewasa)', dept: 'Anestesi', skdi: '4A', target: 3 },
+    { code: 'SKILL-BVM', name: 'Ventilasi Bag-Valve-Mask (BVM) & OPA/NPA', dept: 'Anestesi', skdi: '4A', target: 3 },
+    { code: 'SKILL-INTUBASI', name: 'Intubasi Endotrakeal (Supervisi)', dept: 'Anestesi', skdi: '3B', target: 2 },
+    { code: 'SKILL-BIDAI', name: 'Pemasangan Bidai / Splint Fraktur', dept: 'Bedah', skdi: '4A', target: 3 },
+    { code: 'SKILL-APN', name: 'Pertolongan Persalinan Normal (APN)', dept: 'Obgyn', skdi: '4A', target: 3 },
+    { code: 'SKILL-EPISIOTOMI', name: 'Penjahitan Ruptur Perineum Grade I-II', dept: 'Obgyn', skdi: '4A', target: 2 },
+    { code: 'SKILL-VT', name: 'Pemeriksaan Dalam (Vaginal Toucher) & Leopold', dept: 'Obgyn', skdi: '4A', target: 5 },
+    { code: 'SKILL-INSPEKULO', name: 'Pemeriksaan Inspekulo & IVA Test', dept: 'Obgyn', skdi: '4A', target: 3 },
+    { code: 'SKILL-RESUS-NEO', name: 'Resusitasi Neonatus & APGAR Score', dept: 'Anak', skdi: '4A', target: 3 },
+    { code: 'SKILL-ANTROPOMETRI', name: 'Penilaian Antropometri & Kurva WHO/CDC', dept: 'Anak', skdi: '4A', target: 5 },
+    { code: 'SKILL-IMUNISASI', name: 'Pemberian Imunisasi Dasar & Edukasi KIPI', dept: 'Anak', skdi: '4A', target: 3 },
+    { code: 'SKILL-GCS-NEURO', name: 'Pemeriksaan GCS, Saraf Kranial & Meningeal', dept: 'Neurologi', skdi: '4A', target: 5 },
+    { code: 'SKILL-TAMPON-ANT', name: 'Pemasangan Tampon Anterior Epistaksis', dept: 'THT-KL', skdi: '4A', target: 2 },
+    { code: 'SKILL-EKSTR-SERUMEN', name: 'Ekstraksi Serumen / Benda Asing Telinga-Hidung', dept: 'THT-KL', skdi: '4A', target: 2 },
+    { code: 'SKILL-VISUS-FUNDUS', name: 'Pemeriksaan Visus Snellen, TIO & Funduskopi', dept: 'Mata', skdi: '4A', target: 3 },
+    { code: 'SKILL-KOH-GRAM', name: 'Pemeriksaan Kerokan Kulit KOH & Pewarnaan Gram', dept: 'Kulit & Kelamin', skdi: '4A', target: 2 }
+  ];
+
+  /* ── MOD-01: Sim-Konsul DPJP (12 Guided SBAR Scenarios) ──────────────── */
+  const SBAR_SCENARIOS = [
+    {
+      id: 'sbar-stemi',
+      dept: 'IPD',
+      title: 'Nyeri Dada Tipikal + ST Elevasi V1-V4 (IGD)',
+      vignette: 'Tn. A (58 th), Bed 2 IGD, datang nyeri dada kiri menekan sejak 2 jam SMRS, menjalar ke rahang, keringat dingin. Riwayat HT & perokok 20 tahun.',
+      vitals: 'TD 150/92 mmHg, N 104x/m, RR 24x/m, SpO2 94% RA, S 36.7°C, VAS 8/10.',
+      labs: 'EKG: ST elevasi 3 mm di V1-V4. Troponin I sedang diproses. GDS 146 mg/dL.',
+      required: ['onset', 'ekg', 'ttv', 'terapi_awal', 'reperfusi'],
+      modelAnswer: {
+        S: 'Selamat malam Dok, saya Co-Ass jaga IGD izin melaporkan pasien Bed 2, Tn. A (58 th), keluhan nyeri dada tipikal 2 jam SMRS dengan suspek STEMI anterior.',
+        B: 'Riwayat hipertensi tidak rutin kontrol dan merokok 20 tahun. Tidak ada riwayat perdarahan aktif atau stroke.',
+        A: 'TD 150/92, N 104, RR 24, SpO2 94% RA, VAS 8/10. EKG menunjukkan ST elevasi 3 mm di V1-V4. Sudah diberikan O2 NC 3 Lpm, loading Aspilet 320 mg kunyah, dan ISDN 5 mg SL.',
+        R: 'Mohon advis Dok terkait rencana dual antiplatelet (Clopidogrel 300 mg / Ticagrelor 180 mg), aktivasi cath-lab untuk Primary PCI atau fibrinolitik, dan rencana rawat ICCU.'
+      }
+    },
+    {
+      id: 'sbar-dka',
+      dept: 'IPD',
+      title: 'Penurunan Kesadaran + Napas Kussmaul (KAD)',
+      vignette: 'Ny. S (29 th), Bed 5 IGD, datang lemas & muntah 6x sejak 1 hari, napas cepat dalam berbau aseton. Riwayat DM tipe 1 habis insulin 3 hari lalu.',
+      vitals: 'GCS E3V4M5 (12), TD 92/60 mmHg, N 122x/m, RR 32x/m dalam, SpO2 98% RA, S 37.8°C.',
+      labs: 'GDS 482 mg/dL, Keton urin +3, AGD pH 7.12, HCO3 9 mEq/L, K+ 3.3 mEq/L, Na+ 131 mEq/L.',
+      required: ['gcs', 'gds', 'kalium', 'cairan', 'insulin'],
+      modelAnswer: {
+        S: 'Izin melapor Dok, pasien Bed 5 IGD, Ny. S (29 th), suspek Ketoasidosis Diabetikum (KAD) berat dengan hipokalemia ringan (K+ 3.3).',
+        B: 'DM tipe 1 putus insulin 3 hari terakhir disertai muntah berulang 1 hari ini.',
+        A: 'GCS 12, TD 92/60, N 122, RR 32 Kussmaul. GDS 482, keton urin +3, pH 7.12, HCO3 9, K+ 3.3 mEq/L. Sudah terpasang 2 IV line dan loading NaCl 0.9% 1000 mL jam pertama.',
+        R: 'Karena K+ 3.3 (<3.5), kami menunda insulin drip sementara sambil menunggu advis koreksi KCl 20-40 mEq/jam dan evaluasi K+ ulang sebelum memulai insulin IV 0.1 U/kg/jam serta rawat ICU/HCU.'
+      }
+    },
+    {
+      id: 'sbar-sepsis',
+      dept: 'IPD',
+      title: 'Demam Tinggi + Hipotensi Pasca-ISK (Syok Sepsis)',
+      vignette: 'Ny. R (67 th), Bangsal Melati Bed 8, hari rawat ke-2 ISK komplikata, mendadak menggigil, tampak mengantuk, akral hangat namun TD turun.',
+      vitals: 'GCS 13, TD 78/48 mmHg (MAP 58), N 124x/m, RR 28x/m, SpO2 93% RA, S 39.2°C, diuresis 15 mL dalam 2 jam terakhir.',
+      labs: 'Leukosit 21.400, Laktat 4.2 mmol/L, Cr 2.1 mg/dL.',
+      required: ['map', 'laktat', 'cairan', 'antibiotik', 'vasopresor'],
+      modelAnswer: {
+        S: 'Izin melapor Dok, pasien Bangsal Melati Bed 8, Ny. R (67 th), mengalami perburukan hemodinamik dengan suspek syok sepsis dari fokus ISK.',
+        B: 'Rawat hari ke-2 ISK komplikata, riwayat DM tipe 2.',
+        A: 'GCS 13, TD 78/48 (MAP 58), N 124, RR 28, S 39.2°C, urin 15 mL/2 jam. Laktat 4.2, leukosit 21.400, Cr 2.1. Sudah dimulai bolus kristaloid 30 mL/kg dan pengambilan kultur darah.',
+        R: 'Mohon advis eskalasi antibiotik spektrum luas empiris dalam 1 jam ini, inisiasi Norepinefrin titrasi target MAP >= 65 bila cairan tidak respon, serta alih rawat ICU.'
+      }
+    },
+    {
+      id: 'sbar-appendisitis',
+      dept: 'Bedah',
+      title: 'Nyeri Perut Kanan Bawah + Defans Muskular',
+      vignette: 'Tn. B (23 th), Bed 4 IGD, nyeri awalnya ulu hati 24 jam lalu berpindah ke kanan bawah, kini nyeri menyeluruh disertai mual muntah dan demam.',
+      vitals: 'TD 112/72 mmHg, N 114x/m, RR 22x/m, S 38.6°C.',
+      labs: 'Defans muskular difus (+), Rovsing (+), Leukosit 18.900 (shift to the left). Alvarado 9/10.',
+      required: ['defans', 'ttv', 'puasa', 'antibiotik', 'operasi'],
+      modelAnswer: {
+        S: 'Izin melapor Dok, pasien Bed 4 IGD, Tn. B (23 th), suspek peritonitis difus ec perforasi apendisitis akut.',
+        B: 'Nyeri bermigrasi dari epigastrium ke RLQ 24 jam lalu, memberat menyeluruh 4 jam terakhir, demam dan muntah.',
+        A: 'TD 112/72, N 114, S 38.6°C. Abdomen distensi ringan, defans muskular difus, nyeri lepas (+), leukosit 18.900. Sudah dipuasakan, rehidrasi RL, pasang NGT dan kateter urin.',
+        R: 'Mohon advis pemberian antibiotik profilaksis spektrum gram-negatif dan anaerob (Ceftriaxone + Metronidazole) serta jadwal laparotomi/apendektomi cito.'
+      }
+    },
+    {
+      id: 'sbar-trauma-kepala',
+      dept: 'Bedah',
+      title: 'KLL + Lucid Interval & Pupil Anisokor (EDH)',
+      vignette: 'Tn. D (31 th), Bed 1 Resusitasi, korban KLL motor tanpa helm 1 jam lalu. Sempat sadar penuh di lokasi, 15 menit terakhir GCS turun cepat.',
+      vitals: 'GCS E2V2M4 (8), TD 168/98 mmHg, N 54x/m, RR 14x/m ireguler, SpO2 95% NRM 12 Lpm. Pupil kanan 6 mm tidak reaktif, kiri 3 mm reaktif.',
+      labs: 'CT Scan Kepala belum dikerjakan; hematom temporoparietal kanan (+).',
+      required: ['gcs', 'pupil', 'cushing', 'airway', 'ct_scan'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien Resusitasi Bed 1, Tn. D (31 th), cedera kepala berat dengan tanda herniasi unkal suspek EDH kanan.',
+        B: 'KLL motor tanpa helm 1 jam SMRS dengan riwayat lucid interval sebelum penurunan kesadaran progresif.',
+        A: 'GCS turun ke 8, trias Cushing (TD 168/98, N 54, RR 14), pupil anisokor kanan 6 mm non-reaktif, hematom temporal kanan. C-spine sudah imobilisasi, elevasi kepala 30 derajat.',
+        R: 'Mohon advis pengamanan airway (intubasi RSI), osmoterapi Manitol 20% 0.5-1 g/kg IV, CT scan kepala cito non-kontras, dan persiapan kraniotomi evakuasi cito.'
+      }
+    },
+    {
+      id: 'sbar-dss',
+      dept: 'Anak',
+      title: 'Demam Hari Ke-5 + Akral Dingin & Nadi Lemah (DSS)',
+      vignette: 'An. K (8 th, BB 25 kg), Bed 3 IGD Anak, demam tinggi 4 hari, hari ini suhu turun 36.4°C namun anak gelisah, muntah 3x, nyeri perut, kaki dingin.',
+      vitals: 'TD 85/70 mmHg (tekanan nadi 15 mmHg), N 142x/m lemah, CRT 4 detik, RR 30x/m, S 36.4°C.',
+      labs: 'Hb 15.8, Ht 48% (kemarin 38%), Trombosit 32.000, NS1 (+).',
+      required: ['bb', 'tekanan_nadi', 'ht_trombosit', 'bolus', 'evaluasi'],
+      modelAnswer: {
+        S: 'Izin melapor Dok, pasien Bed 3 IGD Anak, An. K (8 th, BB 25 kg), Dengue Shock Syndrome (DSS) terkompensasi/dekompensasi fase kritis hari ke-5.',
+        B: 'Demam hari ke-5 dengan NS1 positif, suhu turun hari ini disertai muntah dan nyeri abdomen.',
+        A: 'TD 85/70 (pulse pressure 15), N 142 lemah, CRT 4 detik, akral dingin. Ht naik dari 38% ke 48%, trombosit 32.000. Sudah dimulai O2 dan kristaloid RL 10-20 mL/kg dalam 30-60 menit.',
+        R: 'Mohon advis evaluasi hemodinamik & Ht serial pasca bolus pertama, eskalasi koloid bila syok menetap, serta rencana rawat PICU.'
+      }
+    },
+    {
+      id: 'sbar-kejang-demam',
+      dept: 'Anak',
+      title: 'Kejang Tonik-Klonik >15 Menit pada Balita',
+      vignette: 'An. M (2 th, BB 12 kg), Bed 2 IGD Anak, kejang kelojotan seluruh tubuh sejak 15 menit lalu belum berhenti, demam 39.5°C sejak semalam.',
+      vitals: 'Kejang aktif, N 160x/m, RR 36x/m, SpO2 91% RA, S 39.5°C, GDS stik 98 mg/dL.',
+      labs: 'Diazepam rektal 10 mg sudah diberikan 5 menit lalu di rumah oleh bidan, kejang masih berlangsung.',
+      required: ['bb', 'durasi', 'gds', 'benzodiazepin', 'lini_kedua'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien Bed 2 IGD Anak, An. M (2 th, BB 12 kg), status epileptikus febrilis dengan kejang aktif >15 menit.',
+        B: 'Demam tinggi sejak semalam, sudah mendapat Diazepam rektal 10 mg 5 menit lalu namun kejang belum berhenti.',
+        A: 'Masih kejang tonik-klonik umum, SpO2 91% (sudah pasang O2 NRM), S 39.5°C, GDS 98 mg/dL. Akses IV sudah berhasil dipasang.',
+        R: 'Mohon advis Diazepam IV 0.3-0.5 mg/kg (3.6-6 mg pelan) dan bila menetap 5 menit lanjut loading Fenitoin 20 mg/kg IV (240 mg dalam NaCl 0.9%) serta antipiretik Parasetamol IV.'
+      }
+    },
+    {
+      id: 'sbar-peb',
+      dept: 'Obgyn',
+      title: 'Hamil 36 Minggu + TD 170/110 & Nyeri Epigastrium (PEB)',
+      vignette: 'Ny. L (28 th, G1P0A0 36 minggu), VK Bed 1, datang sakit kepala hebat, pandangan kabur, nyeri ulu hati.',
+      vitals: 'TD 174/112 mmHg, N 96x/m, RR 20x/m, SpO2 98%, DJJ 144x/m reguler, refleks patella +2/+2, urin 50 mL/jam.',
+      labs: 'Proteinuria dipstik +3, Trombosit 92.000, SGOT 118, SGPT 134.',
+      required: ['usia_hamil', 'td', 'mgso4', 'antihipertensi', 'terminasi'],
+      modelAnswer: {
+        S: 'Izin melapor Dok, pasien VK Bed 1, Ny. L (28 th, G1P0A0 36 minggu), Preeklamsia Berat (PEB) dengan ancaman sindrom HELLP.',
+        B: 'Keluhan sakit kepala hebat, pandangan kabur, dan nyeri epigastrium sejak 3 jam lalu.',
+        A: 'TD 174/112, DJJ 144 reguler, refleks patella (+), urin output baik, proteinuria +3, trombosit 92.000, SGOT/SGPT meningkat. Syarat MgSO4 terpenuhi.',
+        R: 'Mohon advis loading MgSO4 40% 4 g IV pelan 15-20 menit dilanjut maintenance 1 g/jam, antihipertensi Nifedipin 10 mg PO atau Nicardipin drip target <160/110, dan rencana terminasi kehamilan.'
+      }
+    },
+    {
+      id: 'sbar-hpp',
+      dept: 'Obgyn',
+      title: 'Perdarahan Masif 1 Jam Pasca Persalinan (HPP)',
+      vignette: 'Ny. W (34 th, P4A0), VK Bed 3, melahirkan bayi 4.100 g 45 menit lalu, plasenta lahir lengkap, kini perdarahan aktif ~900 mL, uterus teraba lembek.',
+      vitals: 'TD 84/52 mmHg, N 132x/m, RR 26x/m, akral dingin pucat.',
+      labs: 'Hb pre-partus 10.4 g/dL. Sedang dilakukan masase fundus dan terpasang 2 jalur IV 16G.',
+      required: ['etiologi', 'perdarahan', 'ttv', 'uterotonika', 'transfusi'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien VK Bed 3, Ny. W (34 th, P4A0), Perdarahan Pascasalin (HPP) primer ec suspek atonia uteri dengan syok hipovolemik.',
+        B: 'Riwayat multipara dan makrosomia (4.100 g), plasenta lahir lengkap 45 menit lalu, estimasi perdarahan ~900 mL.',
+        A: 'TD 84/52, N 132, akral dingin, uterus teraba lembek. Sudah dilakukan masase fundus, 2 jalur IV loading kristaloid, dan Oksitosin 20 IU dalam 500 mL RL.',
+        R: 'Mohon advis tambahan uterotonika (Misoprostol 800 mcg rektal / Ergometrin bila tidak HT), Asam Traneksamat 1 g IV, kompresi bimanual/tampon balon, dan order PRC 2-4 kolf cito.'
+      }
+    },
+    {
+      id: 'sbar-stroke',
+      dept: 'Neurologi',
+      title: 'Hemiparesis Kanan Mendadak Onset 1.5 Jam',
+      vignette: 'Tn. H (62 th), Bed 6 IGD, mendadak pelo dan lemah lengan-tungkai kanan saat sarapan 90 menit lalu. Riwayat AF tidak minum antikoagulan.',
+      vitals: 'GCS E4V3M6 (afasia motorik), TD 172/96 mmHg, N 98x/m ireguler, SpO2 97% RA, GDS 124 mg/dL.',
+      labs: 'NIHSS estimasi 11. Sedang menuju CT Scan kepala non-kontras cito.',
+      required: ['onset', 'gds', 'td', 'ct_scan', 'trombolisis'],
+      modelAnswer: {
+        S: 'Izin melapor code stroke Dok, pasien Bed 6 IGD, Tn. H (62 th), suspek stroke akut dengan hemiparesis kanan dan afasia onset 90 menit (dalam golden window).',
+        B: 'Riwayat fibrilasi atrium tanpa antikoagulan, tidak ada riwayat perdarahan atau operasi besar baru-baru ini.',
+        A: 'TD 172/96, N 98 ireguler, GDS 124 (hipoglikemia tersingkir), NIHSS 11. Pasien sedang dikerjakan CT scan kepala non-kontras cito.',
+        R: 'Mohon advis kesiapan trombolisis IV (Alteplase 0.9 mg/kg) bila CT scan menyingkirkan perdarahan dan target TD <185/110 sebelum trombolisis.'
+      }
+    },
+    {
+      id: 'sbar-scba',
+      dept: 'IPD',
+      title: 'Hematemesis Masif + Melena pada Pasien Sirosis',
+      vignette: 'Tn. P (55 th), Bed 7 IGD, muntah darah segar 3x (~600 mL) dan BAB hitam pekat. Riwayat Hepatitis B kronik dengan asites.',
+      vitals: 'TD 88/56 mmHg, N 124x/m, RR 24x/m, konjungtiva anemis, spider naevi (+), asites (+).',
+      labs: 'Hb 6.8 g/dL, Trombosit 68.000, INR 1.8.',
+      required: ['ttv', 'hb', 'resusitasi', 'ppi_oktreotid', 'endoskopi'],
+      modelAnswer: {
+        S: 'Izin melapor Dok, pasien Bed 7 IGD, Tn. P (55 th), perdarahan saluran cerna atas (PSCA) masif suspek pecah varises esofagus dengan syok hipovolemik.',
+        B: 'Riwayat sirosis hepatis ec Hepatitis B kronik, hematemesis ~600 mL dan melena.',
+        A: 'TD 88/56, N 124, Hb 6.8, trombosit 68.000, INR 1.8. Sudah dipasang 2 jalur IV besar, loading kristaloid, puasa, dan siapkan crossmatch PRC.',
+        R: 'Mohon advis transfusi PRC restriktif (target Hb 7-8), bolus Octreotide 50 mcg IV dilanjut 50 mcg/jam, Omeprazole 80 mg IV bolus, Ceftriaxone 1 g IV profilaksis SBP, dan rencana endoskopi (LVE) dalam 12 jam.'
+      }
+    },
+    {
+      id: 'sbar-anafilaksis',
+      dept: 'IGD',
+      title: 'Sesak Stridor + Urtikaria Pasca Injeksi Antibiotik',
+      vignette: 'Ny. T (36 th), Bangsal Bedah Bed 4, 5 menit pasca injeksi Ceftriaxone IV mengeluh tenggorokan tercekik, gatal seluruh badan, suara serak, pusing.',
+      vitals: 'TD 76/44 mmHg, N 138x/m, RR 32x/m stridor (+), wheezing (+), SpO2 89% RA.',
+      labs: 'Infus antibiotik sudah segera dihentikan.',
+      required: ['trigger', 'airway_stridor', 'ttv', 'epinefrin_im', 'cairan'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien Bangsal Bedah Bed 4, Ny. T (36 th), syok anafilaksis akut pasca pemberian Ceftriaxone IV.',
+        B: 'Gejala muncul 5 menit pasca injeksi Ceftriaxone; infus langsung dihentikan.',
+        A: 'TD 76/44, N 138, RR 32 dengan stridor dan wheezing, SpO2 89%, urtikaria generalisata. Sudah posisi supinasi tungkai elevasi dan O2 NRM 15 Lpm.',
+        R: 'Mohon konfirmasi pemberian segera Epinefrin 1:1000 0.3-0.5 mg IM mid-anterolateral paha (ulang tiap 5-15 menit bila perlu), bolus NaCl 0.9% 1000 mL, Difenhidramin/Metilprednisolon ajuvan, dan kesiapan airway.'
+      }
+    }
+  ];
+
+  /* ── MOD-02: ResepLab (Fornas BPJS SKDI 4A Dataset v2024/2026) ───────── */
+  const FORNAS_META = {
+    version: 'Fornas BPJS Kemenkes RI (SKDI 4A Sync 2024/2026)',
+    updatedAt: '2026-01'
+  };
+
+  const FORNAS_DRUGS = [
+    { id: 'ht-amlodipine', diagnosis: 'Hipertensi Esensial (SKDI 4A)', dept: 'IPD', drug: 'Amlodipin', form: 'tab', strength: '5 mg / 10 mg', signa: 'S 1 dd tab I (pagi)', duration: 30, qty: 'XXX', maxDaily: '10 mg/hari', fornas: true, contra: 'Syok kardiogenik, stenosis aorta berat', interaction: 'Simvastatin >20 mg (risiko miopati)' },
+    { id: 'ht-captopril', diagnosis: 'Hipertensi Esensial / Gagal Jantung', dept: 'IPD', drug: 'Kaptopril', form: 'tab', strength: '25 mg', signa: 'S 2-3 dd tab I a.c.', duration: 30, qty: 'LX', maxDaily: '150 mg/hari', fornas: true, contra: 'Kehamilan (teratogenik), riwayat angioedema, hiperkalemia, stenosis arteri renalis bilateral', interaction: 'Spironolakton/KCl (hiperkalemia), NSAID (menurunkan efek & AKI)' },
+    { id: 'ht-candesartan', diagnosis: 'Hipertensi + DM / Intoleran ACEi', dept: 'IPD', drug: 'Kandesartan', form: 'tab', strength: '8 mg / 16 mg', signa: 'S 1 dd tab I', duration: 30, qty: 'XXX', maxDaily: '32 mg/hari', fornas: true, contra: 'Kehamilan, hiperkalemia berat', interaction: 'ACEi (hindari dual RAAS blockade), NSAID' },
+    { id: 'dm-metformin', diagnosis: 'Diabetes Melitus Tipe 2 (SKDI 4A)', dept: 'IPD', drug: 'Metformin', form: 'tab', strength: '500 mg', signa: 'S 2-3 dd tab I d.c./p.c.', duration: 30, qty: 'LX', maxDaily: '2000-2550 mg/hari', fornas: true, contra: 'eGFR <30 mL/menit, asidosis metabolik, hipoksia berat', interaction: 'Kontras iodinasi (tunda 48 jam bila eGFR rendah)' },
+    { id: 'dm-glimepiride', diagnosis: 'Diabetes Melitus Tipe 2 (Kombinasi)', dept: 'IPD', drug: 'Glimepirid', form: 'tab', strength: '2 mg', signa: 'S 1 dd tab I a.c. (sebelum sarapan)', duration: 30, qty: 'XXX', maxDaily: '6-8 mg/hari', fornas: true, contra: 'DM tipe 1, KAD, hipoglikemia berulang, lansia rentan', interaction: 'Fluoroquinolon & Kotrimoksazol (risiko hipoglikemia berat)' },
+    { id: 'gerd-omeprazole', diagnosis: 'GERD / Dispepsia / Ulkus Peptikum (SKDI 4A)', dept: 'IPD', drug: 'Omeprazol', form: 'kaps', strength: '20 mg', signa: 'S 1-2 dd kaps I a.c. (30 mnt sblm makan)', duration: 14, qty: 'XIV', maxDaily: '40 mg/hari', fornas: true, contra: 'Hipersensitivitas PPI', interaction: 'Clopidogrel (hambat CYP2C19; ganti Pantoprazol)' },
+    { id: 'dispepsia-antasida', diagnosis: 'Gastritis Akut / Dispepsia Ringan (SKDI 4A)', dept: 'IPD', drug: 'Antasida DOEN', form: 'tab kunyah', strength: 'Al(OH)3 200 mg + Mg(OH)2 200 mg', signa: 'S 3 dd tab I kunyah a.c.', duration: 7, qty: 'XXI', maxDaily: '8 tab/hari', fornas: true, contra: 'Gagal ginjal berat (risiko hipermagnesemia)', interaction: 'Menurunkan absorpsi Ciprofloxacin, Tetrasiklin, Zat Besi (beri jeda 2 jam)' },
+    { id: 'isk-cipro', diagnosis: 'ISK Bawah / Sistitis Komplikata Dewasa', dept: 'IPD', drug: 'Siprofloksasin', form: 'tab', strength: '500 mg', signa: 'S 2 dd tab I p.c.', duration: 5, qty: 'X', maxDaily: '1500 mg/hari', fornas: true, contra: 'Kehamilan, anak <18 th, riwayat tendinitis/ruptur tendon', interaction: 'Antasida/Fe/Ca (kelasi), Warfarin (INR naik), perpanjang QT' },
+    { id: 'isk-nitrofurantoin', diagnosis: 'Sistitis Akut Non-Komplikata Wanita (SKDI 4A)', dept: 'IPD', drug: 'Kotrimoksazol / Nitrofurantoin (Fornas: Kotrimoksazol 960 mg)', form: 'tab', strength: '960 mg (160/800)', signa: 'S 2 dd tab I p.c.', duration: 3, qty: 'VI', maxDaily: '1920 mg/hari', fornas: true, contra: 'TM 1 & TM 3 akhir kehamilan, defisiensi G6PD, alergi sulfa', interaction: 'Warfarin, Metotreksat, ACEi/ARB (hiperkalemia)' },
+    { id: 'tb-oat-kat1', diagnosis: 'TB Paru Kasus Baru Sensitif Obat (SKDI 4A)', dept: 'IPD', drug: 'OAT KDT Fase Intensif (4FDC: R150/H75/Z400/E275)', form: 'tab KDT', strength: 'BB 38-54 kg: 3 tab; 55-70 kg: 4 tab', signa: 'S 1 dd tab III/IV a.c. (pagi perut kosong)', duration: 56, qty: 'CLXVIII', maxDaily: 'Sesuai rentang BB Kemenkes', fornas: true, contra: 'Hepatitis akut berat / DILI aktif (perlu regimen ramah hepar)', interaction: 'Rifampisin menginduksi CYP450 (turunkan KB hormonal, Warfarin, ARV)' },
+    { id: 'asma-salbutamol', diagnosis: 'Asma Bronkial Eksaserbasi Ringan-Sedang (SKDI 4A)', dept: 'IPD', drug: 'Salbutamol Inhaler (MDI)', form: 'inhaler', strength: '100 mcg/puff', signa: 'S p.r.n. 2 puff bila sesak (maks 8 puff/hari)', duration: 30, qty: 'I fls', maxDaily: '800 mcg/hari', fornas: true, contra: 'Takiaritmia berat tak terkontrol', interaction: 'Beta-blocker non-selektif (Propranolol menghambat bronkodilatasi)' },
+    { id: 'asma-budesonide', diagnosis: 'Asma Persisten (Controller)', dept: 'IPD', drug: 'Budesonid Inhaler', form: 'inhaler', strength: '200 mcg/puff', signa: 'S 2 dd 1 puff (kumur setelah pakai)', duration: 30, qty: 'I fls', maxDaily: '800 mcg/hari', fornas: true, contra: 'TB paru aktif tanpa OAT', interaction: 'Inhibitor CYP3A4 kuat (Ketokonazol, Ritonavir)' },
+    { id: 'cap-amox', diagnosis: 'Pneumonia Komunitas (CAP) Rawat Jalan Tanpa Komorbid (SKDI 4A)', dept: 'IPD', drug: 'Amoksisilin', form: 'tab', strength: '500 mg', signa: 'S 3 dd tab I-II p.c.', duration: 5, qty: 'XV', maxDaily: '3000 mg/hari', fornas: true, contra: 'Alergi penisilin (anafilaksis)', interaction: 'Allopurinol (risiko ruam), Metotreksat' },
+    { id: 'gout-allopurinol', diagnosis: 'Gout Kronik / Hiperurisemia (Di Luar Serangan Akut)', dept: 'IPD', drug: 'Allopurinol', form: 'tab', strength: '100 mg', signa: 'S 1 dd tab I p.c. (titrasi bertahap)', duration: 30, qty: 'XXX', maxDaily: '300-800 mg/hari', fornas: true, contra: 'Jangan mulai baru saat serangan akut; waspada SJS/TEN (HLA-B*5801)', interaction: 'Azatioprin (toksisitas sumsum tulang fatal)' },
+    { id: 'gout-kolkisin', diagnosis: 'Artritis Gout Akut (SKDI 4A)', dept: 'IPD', drug: 'Kolkisin', form: 'tab', strength: '0.5 mg', signa: 'S 1 mg awal lalu 0.5 mg 1 jam kemudian, lanjut 1-2 dd 0.5 mg', duration: 3, qty: 'VI', maxDaily: '1.8-2 mg hari ke-1', fornas: true, contra: 'eGFR <30, gangguan hepar berat', interaction: 'Klaritromisin / inhibitor CYP3A4 kuat (toksisitas fatal)' },
+    { id: 'dislip-simvastatin', diagnosis: 'Dislipidemia (SKDI 4A)', dept: 'IPD', drug: 'Simvastatin', form: 'tab', strength: '20 mg', signa: 'S 1 dd tab I o.n. (malam)', duration: 30, qty: 'XXX', maxDaily: '40 mg/hari (maks 20 mg dgn Amlodipin)', fornas: true, contra: 'Kehamilan, penyakit hati aktif, peningkatan transaminase >3x', interaction: 'Amlodipin, Gemfibrozil, Klaritromisin (risiko rabdomiolisis)' },
+    { id: 'anemia-fe', diagnosis: 'Anemia Defisiensi Besi (SKDI 4A)', dept: 'IPD', drug: 'Ferrous Fumarat / Sulfat + Asam Folat (TTD)', form: 'tab', strength: '60 mg besi elemental + 0.4 mg folat', signa: 'S 1-2 dd tab I (bersama vit C, jauh dari teh/susu)', duration: 30, qty: 'XXX', maxDaily: '180 mg elemental/hari', fornas: true, contra: 'Hemokromatosis, talasemia mayor tanpa defisiensi besi', interaction: 'Antasida, Levotiroksin, Fluoroquinolon (turunkan absorpsi)' },
+    { id: 'tifoid-kloram', diagnosis: 'Demam Tifoid Rawat Jalan Dewasa (SKDI 4A)', dept: 'IPD', drug: 'Siprofloksasin / Kloramfenikol (Anak: Amoksisilin/Kloramfenikol)', form: 'kaps', strength: '500 mg', signa: 'S 4 dd kaps I (Kloramfenikol 50-100 mg/kg/hr bagi 4)', duration: 10, qty: 'XL', maxDaily: '2000 mg/hari', fornas: true, contra: 'Depresi sumsum tulang, leukopenia <2000, neonatus (gray baby)', interaction: 'Fenitoin, Warfarin, Sulfonilurea' },
+    { id: 'diare-oralit', diagnosis: 'Diare Akut Tanpa/Dehidrasi Ringan-Sedang (SKDI 4A)', dept: 'Anak', drug: 'Oralit 200 mL + Zinc 20 mg', form: 'sachet + tab dispersible', strength: 'Oralit low-osmolarity + Zinc 20 mg', signa: 'Oralit tiap BAB cair; Zinc S 1 dd tab I (10 hari penuh)', duration: 10, qty: 'X', maxDaily: 'Zinc 20 mg/hr (>6 bln), 10 mg/hr (<6 bln)', fornas: true, contra: 'Ileus paralitik, syok (butuh cairan IV)', interaction: 'Zinc menurunkan absorpsi besi & tetrasiklin bila bersamaan' },
+    { id: 'demam-pct', diagnosis: 'Demam / Nyeri Ringan-Sedang Anak & Dewasa (SKDI 4A)', dept: 'Anak', drug: 'Parasetamol', form: 'tab / syr', strength: '500 mg tab atau 120 mg/5 mL syr', signa: 'Dewasa S 3-4 dd tab I p.r.n.; Anak 10-15 mg/kg/kali q4-6h', duration: 3, qty: 'X', maxDaily: 'Dewasa 4000 mg/hr; Anak 60-75 mg/kg/hr', fornas: true, contra: 'Gagal hati akut berat', interaction: 'Warfarin (dosis tinggi kronik), Alkohol (hepatotoksik)' },
+    { id: 'oma-amox-anak', diagnosis: 'Otitis Media Akut (OMA) Anak (SKDI 4A)', dept: 'Anak', drug: 'Amoksisilin Sirup Kering', form: 'syr', strength: '125 mg/5 mL atau 250 mg/5 mL', signa: '40-50 mg/kg/hari bagi 3 dosis (high dose 80-90 mg/kg bila risiko resisten)', duration: 7, qty: 'II fls', maxDaily: '90 mg/kg/hari', fornas: true, contra: 'Alergi penisilin', interaction: 'Metotreksat' },
+    { id: 'faringitis-amox', diagnosis: 'Faringitis / Tonsilitis Bakterial GABHS (SKDI 4A)', dept: 'THT-KL', drug: 'Amoksisilin', form: 'tab', strength: '500 mg', signa: 'S 2-3 dd tab I p.c. (10 hari untuk eradikasi GABHS)', duration: 10, qty: 'XX', maxDaily: '1500 mg/hari', fornas: true, contra: 'Alergi penisilin (ganti Eritromisin/Azitromisin)', interaction: 'Allopurinol' },
+    { id: 'rinitis-cetirizine', diagnosis: 'Rinitis Alergi / Urtikaria Akut (SKDI 4A)', dept: 'THT-KL', drug: 'Setirizin', form: 'tab', strength: '10 mg', signa: 'S 1 dd tab I (malam)', duration: 7, qty: 'VII', maxDaily: '10 mg/hari', fornas: true, contra: 'Gagal ginjal berat tanpa penyesuaian dosis', interaction: 'Alkohol & sedatif SSP (kantuk)' },
+    { id: 'konjungtivitis-kloram', diagnosis: 'Konjungtivitis Bakterial Akut (SKDI 4A)', dept: 'Mata', drug: 'Kloramfenikol Tetes Mata 0.5%', form: 'gtt ophth', strength: '0.5% fls 5 mL', signa: 'S 4-6 dd gtt I ODS/OD/OS', duration: 5, qty: 'I fls', maxDaily: 'Tiap 4 jam', fornas: true, contra: 'Riwayat anemia aplastik akibat kloramfenikol', interaction: 'Minimal (topikal)' },
+    { id: 'skabies-permetrin', diagnosis: 'Skabies (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Permetrin Krim 5%', form: 'krim', strength: '5% tube 10-30 g', signa: 'S u.e. oles seluruh tubuh leher-kaki malam hari, bilas 8-12 jam, ulang hari ke-7', duration: 7, qty: 'I tube', maxDaily: '1x aplikasi/minggu', fornas: true, contra: 'Bayi <2 bulan (ganti Sulfur presipitatum 4-10%)', interaction: 'Minimal; obati seluruh kontak serumah serentak' },
+    { id: 'tinea-mikonazol', diagnosis: 'Dermatofitosis / Tinea Korporis-Kruris (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Mikonazol Krim 2% / Ketokonazol Krim 2%', form: 'krim', strength: '2% tube 10 g', signa: 'S 2 dd u.e. oles lesi + 2 cm tepi sehat selama 2-4 minggu', duration: 14, qty: 'I tube', maxDaily: '2x/hari', fornas: true, contra: 'Hipersensitivitas azol; JANGAN pakai steroid topikal tunggal', interaction: 'Minimal (topikal)' },
+    { id: 'dermatitis-hidrokortison', diagnosis: 'Dermatitis Kontak / Atopik Ringan (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Hidrokortison Krim 2.5% (Wajah/Lipatan) / Betametason 0.1% (Badan)', form: 'krim', strength: '2.5% tube 5 g', signa: 'S 2 dd u.e. tipis pada lesi', duration: 7, qty: 'I tube', maxDaily: '2x/hari maks 2 minggu', fornas: true, contra: 'Infeksi jamur/bakteri/virus kulit yang belum diobati', interaction: 'Minimal (topikal)' },
+    { id: 'impetigo-mupirosin', diagnosis: 'Impetigo / Pioderma Superfisial Terbatas (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Mupirosin Salep 2% / Asam Fusidat Krim 2%', form: 'salep', strength: '2% tube 5-10 g', signa: 'S 3 dd u.e. pada lesi', duration: 7, qty: 'I tube', maxDaily: '3x/hari', fornas: true, contra: 'Hipersensitivitas', interaction: 'Minimal' },
+    { id: 'tth-ibuprofen', diagnosis: 'Tension-Type Headache / Nyeri Muskuloskeletal (SKDI 4A)', dept: 'Neurologi', drug: 'Ibuprofen', form: 'tab', strength: '400 mg', signa: 'S 3 dd tab I p.c. p.r.n.', duration: 3, qty: 'X', maxDaily: '1200-2400 mg/hari', fornas: true, contra: 'Ulkus peptikum aktif, AKI/PGK eGFR <30, DBD (risiko perdarahan), hamil TM3', interaction: 'ACEi/ARB + Diuretik (triple whammy AKI), Warfarin, Aspilet' },
+    { id: 'vertigo-betahistin', diagnosis: 'Vertigo Perifer / BPPV Simptomatik (SKDI 4A)', dept: 'Neurologi', drug: 'Betahistin Mesilat', form: 'tab', strength: '6 mg', signa: 'S 3 dd tab I-II p.c.', duration: 7, qty: 'XXI', maxDaily: '48 mg/hari', fornas: true, contra: 'Feokromositoma, ulkus peptikum aktif (hati-hati)', interaction: 'Antihistamin H1 menurunkan efek Betahistin' },
+    { id: 'hiperemesis-b6', diagnosis: 'Mual Muntah Kehamilan (Emesis Gravidarum) (SKDI 4A)', dept: 'Obgyn', drug: 'Piridoksin (Vit B6) + Ondansetron/Metoklopramid (bila perlu)', form: 'tab', strength: '10-25 mg (Vit B6)', signa: 'S 3 dd tab I', duration: 7, qty: 'XXI', maxDaily: '100 mg/hari', fornas: true, contra: 'Hipersensitivitas', interaction: 'Levodopa tunggal' },
+    { id: 'anc-folat-fe', diagnosis: 'Suplementasi Kehamilan ANC Normal (SKDI 4A)', dept: 'Obgyn', drug: 'Asam Folat 0.4 mg + Tablet Tambah Darah (Fe 60 mg)', form: 'tab', strength: '0.4 mg folat / 60 mg Fe', signa: 'S 1 dd tab I (minimal 90 hari kehamilan)', duration: 30, qty: 'XXX', maxDaily: 'Fe 60-120 mg/hari', fornas: true, contra: 'Hemokromatosis', interaction: 'Kalsium dosis tinggi (beri jeda 2 jam dari Fe)' }
+  ];
+
+  /* ── MOD-03: PenunjangDrill (16 Cases: 9 Local EKG JPG + 7 SVG/AGD) ─── */
+  const PENUNJANG_DRILLS = [
+    {
+      id: 'drill-afib', type: 'EKG', title: 'Kasus EKG #1 — Palpitasi & Nadi Ireguler',
+      img: 'assets/flashcards/ekg_pro_afib.jpg',
+      vignette: 'Ny. S (64 th) datang berdebar-debar sejak 6 jam, TD 128/80, N 126x/m ireguler.',
+      question: 'Apa interpretasi utama EKG ini & langkah pertama yang paling tepat?',
+      options: [
+        'Atrial Fibrilasi RVR — Rate control (Bisoprolol/Diltiazem) + evaluasi CHA2DS2-VA',
+        'Atrial Flutter 2:1 — Adenosin 6 mg IV bolus cepat',
+        'Sinus Takikardia — Observasi tanpa obat',
+        'AV Blok Derajat 3 — Pacu jantung transkutan'
+      ],
+      answer: 0,
+      explanation: 'Irama irregularly irregular tanpa gelombang P jelas (garis isoelektrik fibrilasi) dengan QRS sempit dan laju >100x/m = Atrial Fibrilasi RVR. Stabil -> rate control & penilaian risiko tromboemboli (ESC 2024: CHA2DS2-VA).'
+    },
+    {
+      id: 'drill-avb3', type: 'EKG', title: 'Kasus EKG #2 — Sinkop & Bradikardia Berat',
+      img: 'assets/flashcards/ekg_pro_avb_3rd.jpg',
+      vignette: 'Tn. W (72 th) hampir pingsan di poli, TD 86/50 mmHg, N 36x/m, akral dingin.',
+      question: 'Apa diagnosis EKG & tatalaksana prioritas?',
+      options: [
+        'AV Blok Derajat 1 — Observasi',
+        'AV Blok Derajat 3 (Total AV Block) — Atropin IV sambil siapkan Transcutaneous Pacing segera',
+        'Sinus Bradikardia atlet — Pulangkan',
+        'RBBB inkomplit — Aspirin 320 mg'
+      ],
+      answer: 1,
+      explanation: 'Disosiasi AV total: gelombang P teratur dan kompleks QRS teratur berjalan independen satu sama lain (interval PR berubah-ubah tanpa pola). Karena tidak stabil, siapkan pacu jantung transkutan (TCP) segera.'
+    },
+    {
+      id: 'drill-hyperk', type: 'EKG', title: 'Kasus EKG #3 — PGK Stage 5 Telat Hemodialisis',
+      img: 'assets/flashcards/ekg_pro_hyperk.jpg',
+      vignette: 'Tn. B (54 th) PGK rutin HD, absen HD 1 minggu, lemas berat, K+ 7.2 mEq/L.',
+      question: 'Temuan khas & obat PERTAMA untuk stabilisasi membran miokard?',
+      options: [
+        'Peaked T waves / QRS melebar — Kalsium Glukonas 10% 10 mL IV pelan (2-3 mnt)',
+        'Gelombang U menonjol — KCl 40 mEq IV bolus',
+        'Gelombang Delta — Amiodaron 150 mg IV',
+        'ST depresi difus — Digoksin 0.5 mg IV'
+      ],
+      answer: 0,
+      explanation: 'Hiperkalemia berat ditandai gelombang T tinggi runcing (tall peaked T), PR memanjang, P mendatar, hingga QRS melebar. Kalsium Glukonas 10% 10 mL IV melindungi membran jantung dalam 1-3 menit sebelum shift K+ (Insulin+D40% / Salbutamol) & HD cito.'
+    },
+    {
+      id: 'drill-hypok', type: 'EKG', title: 'Kasus EKG #4 — Diare Kronik & Kelemahan Otot',
+      img: 'assets/flashcards/ekg_pro_hypok.jpg',
+      vignette: 'Ny. D (41 th) diare profus 5 hari + konsumsi furosemid, K+ 2.3 mEq/L.',
+      question: 'Gambaran EKG klasik yang tampak pada kasus ini adalah:',
+      options: [
+        'Gelombang T tinggi runcing dan QT memendek',
+        'Gelombang T datar/inversi, ST depresi, dan gelombang U menonjol (pseudo-QT memanjang)',
+        'ST elevasi konveks di II, III, aVF',
+        'Pola gigi gergaji (sawtooth) 300x/m'
+      ],
+      answer: 1,
+      explanation: 'Hipokalemia menyebabkan repolarisasi lambat: T mendatar/terbalik, ST depresi, dan munculnya gelombang U besar setelah T (memicu risiko Torsades de Pointes).'
+    },
+    {
+      id: 'drill-rbbb', type: 'EKG', title: 'Kasus EKG #5 — QRS Lebar di V1',
+      img: 'assets/flashcards/ekg_pro_rbbb.jpg',
+      vignette: 'Tn. J (60 th) PPOK kontrol rutin, tanpa nyeri dada, hemodinamik stabil.',
+      question: 'Pola klasik yang tampak di sadapan V1 dan V6 adalah:',
+      options: [
+        'RBBB: QRS >= 120 ms, pola rSR\' (telinga kelinci) di V1 & slurred S di V6',
+        'WPW: PR memendek & gelombang Delta',
+        'VT Monomorfik: takikardia QRS lebar',
+        'Ventrikel Fibrilasi: gelombang kacau'
+      ],
+      answer: 0,
+      explanation: 'Right Bundle Branch Block (RBBB): QRS >= 120 ms, morfologi rSR\' (M-shape / rabbit ears) di V1-V2, dan gelombang S lebar dalam (slurred S) di lead lateral I, aVL, V5-V6.'
+    },
+    {
+      id: 'drill-tdp', type: 'EKG', title: 'Kasus EKG #6 — QT Memanjang + Palpitasi Berat',
+      img: 'assets/flashcards/ekg_pro_tdp.jpg',
+      vignette: 'Ny. A (38 th) minum antibiotik makrolida + antipsikotik, mendadak presinkop.',
+      question: 'Apa ritme ini & terapi farmakologi lini pertama (bila ada nadi)?',
+      options: [
+        'Torsades de Pointes (VT Polimorfik) — Magnesium Sulfat (MgSO4) 2 g IV pelan',
+        'SVT — Manuver vagal + Adenosin 6 mg',
+        'AFib RVR — Digoksin IV',
+        'Sinus Aritmia — Observasi'
+      ],
+      answer: 0,
+      explanation: 'Torsades de Pointes ("twisting of the points") adalah VT polimorfik berputar di sumbu isoelektrik pada pasien QT panjang. Terapi utama: MgSO4 2 g IV (defibrilasi segera bila tanpa nadi/tidak stabil).'
+    },
+    {
+      id: 'drill-vf', type: 'EKG', title: 'Kasus EKG #7 — Pasien Tidak Sadar & Tidak Ada Nadi',
+      img: 'assets/flashcards/ekg_pro_vf.jpg',
+      vignette: 'Tn. K (59 th) kolaps di ruang tunggu IGD, tidak sadar, napas gasping, nadi karotis tidak teraba.',
+      question: 'Ritme & tindakan PERTAMA yang menyelamatkan nyawa?',
+      options: [
+        'Asistol — Epinefrin 1 mg IV tanpa defibrilasi',
+        'Ventrikel Fibrilasi (VF) — RJP kualitas tinggi + Defibrilasi Unsynchronized segera (120-200 J bifasik)',
+        'PEA — Kardioversi tersinkronisasi 50 J',
+        'AFib — Amiodaron PO'
+      ],
+      answer: 1,
+      explanation: 'VF adalah ritme shockable! Segera lakukan RJP + Defibrilasi asinkron secepatnya, lanjutkan RJP 2 menit, lalu evaluasi ritme, berikan Epinefrin tiap 3-5 menit & Amiodaron 300 mg pada VF refrakter.'
+    },
+    {
+      id: 'drill-vt', type: 'EKG', title: 'Kasus EKG #8 — Takikardia QRS Lebar Reguler',
+      img: 'assets/flashcards/ekg_pro_vt_mono.jpg',
+      vignette: 'Tn. M (66 th) riwayat infark miokard lama, datang lemas, TD 80/50 mmHg, N 182x/m reguler, masih sadar namun bingung.',
+      question: 'Diagnosis & intervensi segera pada pasien tidak stabil ini?',
+      options: [
+        'VT Monomorfik dengan nadi tidak stabil — Kardioversi Tersinkronisasi 100 J segera',
+        'VT Monomorfik stabil — Observasi 24 jam',
+        'SVT — Verapamil IV',
+        'AV Blok derajat 2 Mobitz I — Atropin 1 mg'
+      ],
+      answer: 0,
+      explanation: 'Takikardia QRS lebar reguler + riwayat CAD = VT monomorfik. Karena hemodinamik tidak stabil (hipotensi + penurunan kesadaran), terapi pilihan adalah Kardioversi Tersinkronisasi 100 J (sedasi bila memungkinkan tanpa menunda).'
+    },
+    {
+      id: 'drill-wpw', type: 'EKG', title: 'Kasus EKG #9 — Pemuda Sering Berdebar Mendadak',
+      img: 'assets/flashcards/ekg_pro_wpw.jpg',
+      vignette: 'Tn. R (21 th) mahasiswa sering berdebar mendadak lalu hilang sendiri. EKG istirahat sinus 78x/m.',
+      question: 'Trias EKG klasik & obat yang DIHINDARI bila muncul AFib pre-eksitasi?',
+      options: [
+        'Sindrom WPW (PR <120 ms, gelombang Delta, QRS lebar) — Hindari AV-nodal blocker (Verapamil, Diltiazem, Digoksin, Adenosin) pada AFib pre-eksitasi',
+        'Sindrom Brugada — Hindari Aspirin',
+        'LBBB — Hindari Statin',
+        'Hiperkalemia — Hindari Kalsium Glukonas'
+      ],
+      answer: 0,
+      explanation: 'WPW ditandai PR pendek (<0.12 s), slurred upstroke (gelombang Delta), dan QRS melebar. Jika terjadi AFib dengan WPW, AV-nodal blocker mempercepat konduksi via jalur aksesori Kent sehingga memicu VF! Gunakan Procainamide / kardioversi.'
+    },
+    {
+      id: 'drill-stemi-ant', type: 'EKG', title: 'Kasus EKG #10 — ST Elevasi Konveks V1-V4 (SVG)',
+      svgType: 'stemi_ant',
+      vignette: 'Tn. E (55 th) nyeri dada 1 jam SMRS, keringat dingin, TD 140/90, N 96x/m.',
+      question: 'Teritori arteri koroner yang paling mungkin mengalami oklusi akut?',
+      options: [
+        'LAD (Left Anterior Descending) — Infark Anterior',
+        'RCA (Right Coronary Artery) — Infark Inferior',
+        'LCx murni — Infark Posterior terisolasi',
+        'Perikarditis akut'
+      ],
+      answer: 0,
+      explanation: 'ST elevasi tombstone konveks lokal di V1-V4 menunjukkan oklusi akut arteri LAD (dinding anterior ventrikel kiri). Target door-to-balloon <= 90 menit.'
+    },
+    {
+      id: 'drill-stemi-inf', type: 'EKG', title: 'Kasus EKG #11 — ST Elevasi II, III, aVF + Hipotensi (SVG)',
+      svgType: 'stemi_inf',
+      vignette: 'Tn. G (61 th) nyeri dada menjalar ke ulu hati, TD 88/56, N 54x/m, JVP meningkat, paru bersih.',
+      question: 'Pemeriksaan sadapan tambahan & obat yang KONTRAINDIKASI?',
+      options: [
+        'Sadapan kanan V3R-V4R (curiga infark RV) — HINDARI Nitrat (ISDN/NTG) & morfin, beri loading cairan hati-hati',
+        'Sadapan V7-V9 saja — Beri Furosemid 80 mg IV',
+        'Tidak perlu sadapan tambahan — Beri ISDN 10 mg SL segera',
+        'Sadapan aVR — Beri Verapamil IV'
+      ],
+      answer: 0,
+      explanation: 'Infark inferior (II, III, aVF) + hipotensi + JVP meningkat + paru bersih = trias Infark Ventrikel Kanan (konfirmasi V4R). Preload-dependent! Nitrat akan menyebabkan kolaps hemodinamik hebat.'
+    },
+    {
+      id: 'drill-agd-dka', type: 'AGD', title: 'Kasus AGD #1 — Napas Cepat Dalam + GDS 510',
+      svgType: 'agd_panel',
+      labPanel: { pH: '7.14', pCO2: '22 mmHg', HCO3: '7.5 mEq/L', Na: '132', Cl: '98', Albumin: '4.0' },
+      vignette: 'Ny. P (26 th) DM tipe 1 muntah hebat & napas Kussmaul.',
+      question: 'Interpretasi AGD & Anion Gap yang paling tepat (Winter\'s formula)?',
+      options: [
+        'Asidosis metabolik HAGMA (AG 26.5) dengan kompensasi respiratorik adekuat (pCO2 ekspektasi 17.3–21.3)',
+        'Asidosis respiratorik murni tidak terkompensasi',
+        'Alkalosis metabolik dengan kompensasi parsial',
+        'Asidosis metabolik NAGMA (AG normal 10)'
+      ],
+      answer: 0,
+      explanation: 'pH <7.35 & HCO3 turun -> Asidosis metabolik. AG = Na - (Cl + HCO3) = 132 - (98 + 7.5) = 26.5 (>12, HAGMA). Rumus Winter = (1.5 × 7.5) + 8 ± 2 = 19.25 ± 2 (17.3–21.3); pCO2 aktual 22 mendekati rentang kompensasi adekuat.'
+    },
+    {
+      id: 'drill-agd-ppok', type: 'AGD', title: 'Kasus AGD #2 — Sesak PPOK Eksaserbasi Akut',
+      svgType: 'agd_panel',
+      labPanel: { pH: '7.28', pCO2: '66 mmHg', HCO3: '30 mEq/L', PaO2: '56 mmHg', SpO2: '88%' },
+      vignette: 'Tn. Z (69 th) perokok berat 40 tahun, sesak memberat + dahak purulen.',
+      question: 'Interpretasi AGD & target SpO2 oksigenasi yang aman?',
+      options: [
+        'Asidosis respiratorik akut-di-atas-kronik — Target SpO2 88-92% + bronkodilator + NIV bila perlu',
+        'Alkalosis respiratorik akut — Beri O2 NRM 15 Lpm target SpO2 100%',
+        'Asidosis metabolik murni — Koreksi Natrium Bikarbonat segera',
+        'Normal AGD — Pulangkan'
+      ],
+      answer: 0,
+      explanation: 'pCO2 sangat tinggi (66) dengan HCO3 naik kronik (30) namun pH turun (7.28) = acute-on-chronic respiratory acidosis. Pada PPOK retensi CO2, target SpO2 ketat 88-92% untuk menghindari hiperkapnia akibat hilangnya hypoxic drive & efek Haldane.'
+    },
+    {
+      id: 'drill-agd-muntah', type: 'AGD', title: 'Kasus AGD #3 — Muntah Profus Stenosis Pilorus',
+      svgType: 'agd_panel',
+      labPanel: { pH: '7.52', pCO2: '49 mmHg', HCO3: '38 mEq/L', K: '2.8 mEq/L', Cl: '86 mEq/L' },
+      vignette: 'Tn. U (48 th) muntah proyektil 4 hari berturut-turut, dehidrasi sedang.',
+      question: 'Gangguan asam-basa & terapi cairan utama?',
+      options: [
+        'Alkalosis metabolik hipokloremik-hipokalemik terkompensasi respiratorik — Rehidrasi NaCl 0.9% + suplementasi KCl',
+        'Asidosis metabolik NAGMA — NaHCO3 IV',
+        'Alkalosis respiratorik — Bernapas dalam kantong kertas',
+        'Asidosis respiratorik — Intubasi segera'
+      ],
+      answer: 0,
+      explanation: 'Muntah masif membuang HCl lambung -> Alkalosis metabolik hipokloremik + hipokalemia. Saline-responsive! Koreksi dengan NaCl 0.9% dan KCl sehingga ginjal dapat mengekskresi kelebihan HCO3.'
+    },
+    {
+      id: 'drill-lab-dbd', type: 'LAB', title: 'Kasus Lab #1 — Hemokonsentrasi + Trombositopenia',
+      svgType: 'agd_panel',
+      labPanel: { Hb: '16.4 g/dL', Ht: '50% (awal 39%)', Leukosit: '2.600 /uL', Trombosit: '44.000 /uL', SGOT: '142 U/L' },
+      vignette: 'Tn. F (22 th) demam hari ke-4, nyeri ulu hati, muntah 2x, gusi berdarah ringan.',
+      question: 'Klasifikasi WHO & indikasi utama saat ini?',
+      options: [
+        'Dengue with Warning Signs — Rawat inap segera, cairan isotonik RL/NaCl 0.9% terukur, pantau Ht & diuresis ketat',
+        'Demam tifoid — Ciprofloxacin rawat jalan',
+        'Dengue tanpa tanda bahaya — Pulangkan dengan Ibuprofen',
+        'Leukemia akut — Transfusi trombosit profilaksis segera'
+      ],
+      answer: 0,
+      explanation: 'Kenaikan Ht >= 20% (hemokonsentrasi akibat kebocoran plasma) + nyeri perut + muntah persisten + perdarahan mukosa = Dengue with Warning Signs. Wajib rawat inap, cairan kristaloid terukur; hindari NSAID/Ibuprofen & jangan transfusi trombosit profilaksis tanpa perdarahan masif.'
+    },
+    {
+      id: 'drill-lab-ca', type: 'LAB', title: 'Kasus Lab #2 — Analisis Cairan Pleura (Kriteria Light)',
+      svgType: 'agd_panel',
+      labPanel: { 'Protein Pleura': '4.6 g/dL', 'Protein Serum': '6.8 g/dL', 'LDH Pleura': '380 U/L', 'LDH Serum': '220 U/L', 'ULN LDH': '240 U/L' },
+      vignette: 'Tn. N (51 th) sesak kronik 3 minggu, berat badan turun, efusi pleura kanan masif.',
+      question: 'Berdasarkan Kriteria Light, cairan pleura ini adalah:',
+      options: [
+        'Eksudat (Rasio protein 0.68 >0.5; Rasio LDH 1.73 >0.6; LDH >2/3 ULN) — Curiga TB / keganasan / parapneumonia',
+        'Transudat — Curiga gagal jantung / sirosis / sindrom nefrotik',
+        'Chylothorax murni — Tidak perlu analisis lanjut',
+        'Normal — Observasi'
+      ],
+      answer: 0,
+      explanation: 'Memenuhi >=1 dari 3 Kriteria Light (Protein pleura/serum >0.5, LDH pleura/serum >0.6, atau LDH pleura >2/3 batas atas normal serum) = Eksudat. Lanjutkan sitologi, ADA/GeneXpert, kultur, dan BTA.'
+    }
+  ];
+
+  const AGD_STEP_GUIDE = [
+    { step: '1. Cek pH', rule: 'Normal 7.35–7.45. <7.35 Asidemia, >7.45 Alkalemia.' },
+    { step: '2. Tentukan Primer (ROME)', rule: 'pCO2 (35–45) berlawanan arah pH = Respiratorik; HCO3 (22–26) searah pH = Metabolik.' },
+    { step: '3. Hitung Kompensasi', rule: 'Asidosis Metabolik -> Rumus Winter: pCO2 = (1.5 × HCO3) + 8 ± 2. Jika pCO2 aktual > batas atas = ada asidosis respiratorik penyerta.' },
+    { step: '4. Hitung Anion Gap', rule: 'AG = Na - (Cl + HCO3) [Normal 8–12]. Koreksi Albumin: AG_kor = AG + 2.5 × (4 - Alb). HAGMA (MUDPILES / GOLDMARK) vs NAGMA (diare, RTA).' },
+    { step: '5. Cek Oksigenasi', rule: 'PaO2/FiO2 (P/F ratio): Normal >400; ARDS <=300 (ringan 200-300, sedang 100-200, berat <=100).' }
+  ];
+
+  /* ── MOD-04: DDx-Tree (10 Most Common IGD Chief Complaints) ──────────── */
+  const DDX_TREES = [
+    {
+      id: 'ddx-chest-pain',
+      title: 'Nyeri Dada Akut',
+      icon: '🫀',
+      redFlags: ['Nyeri menekan menjalar ke rahang/lengan + diaforesis (SKA)', 'Nyeri merobek ke punggung + beda TD lengan >20 mmHg (Diseksi Aorta)', 'Sesak mendadak + takikardia + imobilisasi/bengkak betis (Emboli Paru)', 'Sesak + suara napas hilang + deviasi trakea (Tension Pneumothorax)', 'Hipotensi + JVP naik + suara jantung menjauh (Tamponade)'],
+      branches: [
+        { q: 'Nyeri retrosternal seperti tertindih, memberat aktivitas, <30 mnt atau menetap >20 mnt?', yes: 'Suspek SKA (STEMI / NSTEMI / UAP)', workup: 'EKG 12 lead <10 menit, Troponin serial, Foto Thorax, MONACO selektif' },
+        { q: 'Nyeri tajam mendadak "seperti robek" menjalar interskapula + hipertensi berat?', yes: 'Suspek Diseksi Aorta Akut', workup: 'TD kedua lengan, CT Angiografi Aorta cito, kontrol HR <60 & SBP <120 (Labetalol/Esmolol)' },
+        { q: 'Nyeri pleuritik + sesak akut + hipoksemia + faktor risiko DVT (Wells >=4)?', yes: 'Suspek Emboli Paru (PE)', workup: 'Skor Wells, D-dimer (bila probabilitas rendah) atau CTPA, EKG (S1Q3T3/sinus takikardia)' },
+        { q: 'Nyeri membaik saat membungkuk ke depan, memberat berbaring, demam?', yes: 'Perikarditis Akut', workup: 'EKG (ST elevasi difus konkaf + PR depresi), CRP/LED, Ekokardiografi' },
+        { q: 'Nyeri terasa panas (heartburn) setelah makan / nyeri tekan dinding dada terlokalisasi?', yes: 'GERD / Kostokondritis (Eksklusi penyebab fatal dulu!)', workup: 'Pastikan EKG & Troponin normal pada usia >40 th atau faktor risiko kardiovaskular' }
+      ]
+    },
+    {
+      id: 'ddx-dyspnea',
+      title: 'Sesak Napas Akut',
+      icon: '🫁',
+      redFlags: ['SpO2 <90%, sianosis, bicara terbata-bata, silent chest', 'Stridor inspirasi (obstruksi jalan napas atas)', 'Hipotensi + ronki basah bilateral + sputum pink frothy (Edema Paru Akut)', 'Suara napas unilateral hilang + hipersonor (Tension Pneumothorax)'],
+      branches: [
+        { q: 'Wheezing ekspirasi + riwayat atopi/asma atau perokok berat?', yes: 'Eksaserbasi Asma / PPOK', workup: 'SpO2, PEFR, AGD (bila berat), Nebul SABA+SAMA, steroid sistemik' },
+        { q: 'Ortopnea + PND + ronki basah halus basal bilateral + JVP meningkat?', yes: 'Edema Paru Akut / Gagal Jantung Akut (ADHF)', workup: 'Foto Thorax (bat-wing), EKG, BNP/NT-proBNP, Furosemid IV, Nitrat bila SBP >110' },
+        { q: 'Demam + batuk produktif + ronki terlokalisasi + konsolidasi?', yes: 'Pneumonia Komunitas (CAP)', workup: 'Skor CURB-65, Foto Thorax, DPL, CRP, antibiotik empiris segera' },
+        { q: 'Napas cepat & dalam (Kussmaul) tanpa ronki/wheezing + paru bersih?', yes: 'Asidosis Metabolik (KAD / Uremia / Syok Sepsis)', workup: 'GDS stik, AGD, Keton, Laktat, Ureum/Kreatinin' },
+        { q: 'Sesak mendadak + nyeri pleuritik + takikardia dengan paru bersih?', yes: 'Emboli Paru atau Pneumotoraks', workup: 'Skor Wells, POCUS paru (lung sliding), Foto Thorax / CTPA' }
+      ]
+    },
+    {
+      id: 'ddx-abdomen',
+      title: 'Nyeri Abdomen Akut',
+      icon: '🩺',
+      redFlags: ['Defans muskular / papan (peritonitis difus)', 'Hipotensi / syok (KET pecah, Ruptur AAA, Perforasi organ berongga)', 'Wanita usia subur telat haid + nyeri bawah (KET sampai terbukti bukan)', 'Nyeri hebat tidak sebanding pemeriksaan fisik (Iskemia Mesenterika)'],
+      branches: [
+        { q: 'Nyeri bermigrasi dari epigastrium ke RLQ + demam + mual?', yes: 'Apendisitis Akut', workup: 'Skor Alvarado, DPL, USG abdomen / CT, konsul Bedah' },
+        { q: 'Nyeri RUQ pasca makan berlemak + Murphy sign (+) + demam?', yes: 'Kolesistitis Akut / Kolangitis (Trias Charcot)', workup: 'USG Hepatobilier, Bilirubin, ALP, GGT, SGOT/SGPT, DPL' },
+        { q: 'Nyeri epigastrium hebat menembus ke punggung + mual muntah berat?', yes: 'Pankreatitis Akut / Perforasi Ulkus', workup: 'Lipase/Amilase (>=3x ULN), Foto Abdomen 3 posisi / Thorax tegak (udara bebas)' },
+        { q: 'Perut kembung, muntah fekal/hijau, tidak bisa flatus/BAB, bising usus metallic?', yes: 'Ileus Obstruktif', workup: 'BNO 3 posisi (air-fluid level step-ladder), elektrolit, dekompresi NGT + rehidrasi' },
+        { q: 'Wanita usia reproduktif + nyeri perut bawah + perdarahan pervaginam / sinkop?', yes: 'Kehamilan Ektopik Terganggu (KET) / Torsi Kista', workup: 'Tes kehamilan urin (plano test) WAJIB segera, USG FAST/pelvis, Hb, konsul Obgyn' }
+      ]
+    },
+    {
+      id: 'ddx-ams',
+      title: 'Penurunan Kesadaran (GCS <15)',
+      icon: '🧠',
+      redFlags: ['GCS <=8 (indikasi proteksi airway/intubasi)', 'Pupil anisokor atau refleks cahaya hilang (herniasi)', 'GDS <70 mg/dL (hipoglikemia — koreksi segera!)', 'Demam + kaku kuduk + petekie (meningitis bakterial)'],
+      branches: [
+        { q: 'GDS stik <70 mg/dL (selalu cek pertama dalam 2 menit!)?', yes: 'Koma Hipoglikemia', workup: 'Bolus D40% 50 mL IV (2 flakon), evaluasi GDS 15 menit kemudian' },
+        { q: 'Defisit neurologis fokal mendadak + hipertensi berat / afasia?', yes: 'Stroke Hemoragik (ICH/SAH) vs Stroke Iskemik Luas', workup: 'CT Scan kepala non-kontras cito, monitor airway & TD' },
+        { q: 'Demam + kaku kuduk / kejang / ruam purpura?', yes: 'Meningitis / Ensefalitis / Malaria Serebral', workup: 'Kultur darah, antibiotik empiris + Deksametason jangan tunda, CT sebelum LP bila ada tanda TIK' },
+        { q: 'Riwayat DM, gagal ginjal, sirosis, atau konsumsi alkohol/obat?', yes: 'Ensefalopati Metabolik / Toksik (KAD, Uremia, Hepatik, Intoksikasi)', workup: 'AGD, Elektrolit (Na/K/Ca), Ureum/Cr, Amonia/LFT, skrining toksikologi, Nalokson bila miosis + depresi napas' }
+      ]
+    },
+    {
+      id: 'ddx-fever',
+      title: 'Demam Akut (<7 Hari)',
+      icon: '🌡️',
+      redFlags: ['Hipotensi / syok / akral dingin / CRT >2 dtk (Syok Sepsis / DSS)', 'Penurunan kesadaran / kaku kuduk / kejang', 'Perdarahan mukosa / petekie luas / Ht naik >=20%', 'Ikterus + oliguria + nyeri betis (Sindrom Weil / Leptospirosis)'],
+      branches: [
+        { q: 'Demam mendadak tinggi 2-7 hari + nyeri retroorbital/mialgia + trombosit turun?', yes: 'Infeksi Dengue (DF / DHF / DSS)', workup: 'NS1 (hari 1-3), IgM/IgG Dengue (>=hari 5), DPL serial (Hb, Ht, Trombosit)' },
+        { q: 'Demam naik bertahap sore-malam >5 hari + lidah kotor + gangguan GI?', yes: 'Demam Tifoid', workup: 'DPL, Tubex-TF / kultur darah (gold standard minggu 1)' },
+        { q: 'Demam menggigil periodik + riwayat daerah endemis (Papua/NTT/Maluku)?', yes: 'Malaria (Waspada Malaria Berat)', workup: 'Apusan darah tebal-tipis (gold standard) & RDT Malaria' },
+        { q: 'Riwayat banjir/kontak tikus + suffusion konjungtiva + nyeri gastroknemius?', yes: 'Leptospirosis', workup: 'DPL, Ureum/Cr, Bilirubin, SGOT/SGPT, MAT/IgM Leptospira' },
+        { q: 'Fokus lokal jelas (batuk purulen, disuria, selulitis, nyeri perut)?', yes: 'Infeksi Bakterial Terlokalisasi (CAP, ISK, Infeksi Intraabdomen)', workup: 'Hitung skor qSOFA/NEWS2, DPL, kultur sebelum antibiotik bila sepsis' }
+      ]
+    },
+    {
+      id: 'ddx-seizure',
+      title: 'Kejang Akut',
+      icon: '⚡',
+      redFlags: ['Kejang aktif >5 menit atau kejang berulang tanpa sadar penuh (Status Epileptikus)', 'Ibu hamil >20 minggu / pascapersalinan + HT (Eklamsia -> MgSO4!)', 'Demam + kaku kuduk (Meningoensefalitis)', 'Hipoglikemia atau hiponatremia berat (<120 mEq/L)'],
+      branches: [
+        { q: 'Pasien hamil >=20 minggu atau nifas dengan TD >=140/90?', yes: 'Eklamsia', workup: 'MgSO4 4 g IV loading segera (bukan diazepam lini 1!), cek proteinuria & HELLP' },
+        { q: 'Anak usia 6 bulan–5 tahun dengan demam tinggi >38°C tanpa infeksi SSP?', yes: 'Kejang Demam (Sederhana vs Kompleks)', workup: 'Cari fokus demam, GDS, Diazepam rektal/IV jika masih kejang' },
+        { q: 'GDS <70, Na+ <120, Ca++ rendah, atau putus alkohol/obat epilepsi?', yes: 'Kejang Simptomatik Akut (Metabolik / Withdrawal)', workup: 'GDS stik, Elektrolit lengkap (Na, K, Ca, Mg), kadar OAE bila tersedia' },
+        { q: 'Onset baru pada dewasa / defisit fokal / riwayat trauma atau keganasan?', yes: 'Lesi Struktural Intrakranial (Stroke, Tumor, Perdarahan, Abses)', workup: 'CT Scan Kepala non-kontras cito setelah stabilisasi ABC & hentikan kejang' }
+      ]
+    },
+    {
+      id: 'ddx-headache',
+      title: 'Sakit Kepala Akut',
+      icon: '🤕',
+      redFlags: ['Thunderclap headache (nyeri terberat seumur hidup puncak <1 menit -> SAH!)', 'Demam + kaku kuduk + fotofobia (Meningitis)', 'Defisit neurologis fokal / papiledema / kejang (SOL / Stroke)', 'Usia >50 th + nyeri pelipis + klaudikasio rahang (Arteritis Temporal)', 'Mata merah nyeri hebat + halo + pupil mid-dilatasi (Glaukoma Akut)'],
+      branches: [
+        { q: 'Onset mendadak sangat hebat (thunderclap) disertai muntah/kaku kuduk?', yes: 'Perdarahan Subaraknoid (SAH)', workup: 'CT Scan kepala non-kontras cito; jika CT negatif <6-12 jam & kecurigaan tinggi -> LP (xantokromia)' },
+        { q: 'Demam + nyeri kepala + kaku kuduk / penurunan kesadaran?', yes: 'Meningitis / Ensefalitis', workup: 'Kultur darah, antibiotik empiris segera, CT kepala -> LP' },
+        { q: 'Nyeri unilateral berdenyut 4-72 jam + mual/fotofobia/aura, pemeriksaan neuro normal?', yes: 'Migrain', workup: 'Klinis (tidak perlu neuroimaging rutin bila tidak ada red flag), NSAID/Triptan' },
+        { q: 'Nyeri seperti diikat bilateral ringan-sedang, tanpa mual berat?', yes: 'Tension-Type Headache (TTH)', workup: 'Klinis, analgetik sederhana, evaluasi stres & ergonomi' }
+      ]
+    },
+    {
+      id: 'ddx-gib',
+      title: 'Perdarahan Saluran Cerna (PSCA / PSCB)',
+      icon: '🩸',
+      redFlags: ['Takikardia >100, TD <90, sinkop, Hb turun cepat (Syok Hemoragik)', 'Stigmata sirosis / ikterus / asites (Varises Esofagus -> risiko fatal tinggi)', 'Riwayat AAA graft (Fistula Aortoenterik)', 'Usia lanjut + koagulopati / antikoagulan'],
+      branches: [
+        { q: 'Hematemesis (muntah darah/kopi) atau melena (BAB hitam aspal) + stigmata sirosis?', yes: 'PSCA Variseal (Pecah Varises Esofagus)', workup: '2 jalur IV, PRC restriktif (target Hb 7-8), Octreotide IV, PPI IV, Ceftriaxone IV, endoskopi <12 jam' },
+        { q: 'Hematemesis/melena + riwayat konsumsi NSAID/jamu/Aspilet lama?', yes: 'PSCA Non-Variseal (Ulkus Peptikum / Gastritis Erosif)', workup: 'Skor Glasgow-Blatchford, PPI IV dosis tinggi, resusitasi, endoskopi <24 jam' },
+        { q: 'Hematokezia (darah merah segar) stabil tanpa nyeri perut?', yes: 'PSCB (Hemoroid interna, Divertikulosis, Angiodisplasia, Keganasan)', workup: 'Colok dubur (RT), DPL/INR; bila tidak stabil pertimbangkan PSCA masif atau CTA cito' }
+      ]
+    },
+    {
+      id: 'ddx-weakness',
+      title: 'Kelemahan Ekstremitas Akut',
+      icon: '🦿',
+      redFlags: ['Hemiparesis mendadak + pelo/wajah mencong (Stroke akut -> cek golden window!)', 'Paraparesis + retensi urin + batas sensorik (Kompresi Medula Spinalis / Cauda Equina)', 'Kelemahan naik progresif simetris + arefleksia + mulai sesak (GBS -> pantau kapasitas vital!)'],
+      branches: [
+        { q: 'Kelemahan satu sisi tubuh (hemiparesis) onset mendadak?', yes: 'Stroke Iskemik vs Hemoragik', workup: 'Cek waktu terakhir normal, GDS, NIHSS, CT Scan kepala non-kontras cito' },
+        { q: 'Kelemahan simetris menjalar dari kaki ke atas pasca ISPA/diare + refleks hilang?', yes: 'Sindrom Guillain-Barre (GBS)', workup: 'Pantau fungsi napas (single breath count/FVC), LP (disosiasi sitoalbumin), IVIG/Plasmaferesis' },
+        { q: 'Kelemahan kedua tungkai + nyeri punggung + inkontinensia/retensi urin/saddle anesthesia?', yes: 'Sindrom Cauda Equina / Kompresi Medula Spinalis', workup: 'MRI Vertebra cito, Deksametason IV bila tumor, konsul Bedah Saraf/Ortopedi segera' },
+        { q: 'Kelemahan otot proksimal flaksid 4 ekstremitas tanpa gangguan sensorik + riwayat muntah/diare/hipertiroid?', yes: 'Paralisis Periodik Hipokalemia', workup: 'Elektrolit (K+ sering <2.5), EKG (gelombang U), TSH/FT4, koreksi KCl hati-hati' }
+      ]
+    },
+    {
+      id: 'ddx-shock',
+      title: 'Syok / Hipotensi (SBP <90 / MAP <65)',
+      icon: '🚨',
+      redFlags: ['MAP <65 mmHg, laktat >2 mmol/L, oliguria <0.5 mL/kg/jam, perubahan mental', 'Akral dingin + JVP tinggi + ronki (Syok Kardiogenik — jangan guyur cairan!)', 'Demam tinggi + infeksi (Syok Sepsis — antibiotik <1 jam)', 'Urtikaria + stridor/wheezing (Anafilaksis — Epinefrin IM segera)'],
+      branches: [
+        { q: 'Riwayat perdarahan, muntah/diare berat, luka bakar, JVP datar, akral dingin?', yes: 'Syok Hipovolemik', workup: '2 jalur IV besar, bolus kristaloid hangat, kontrol sumber perdarahan, crossmatch PRC' },
+        { q: 'Demam/hipotermia + fokus infeksi + akral hangat awal / dingin lanjut?', yes: 'Syok Sepsis (Distributif)', workup: 'Hour-1 Bundle: Laktat, kultur darah, antibiotik spektrum luas, kristaloid 30 mL/kg, Norepinefrin target MAP >=65' },
+        { q: 'Nyeri dada / aritmia + JVP meningkat + ronki basah paru + akral dingin?', yes: 'Syok Kardiogenik', workup: 'EKG, Troponin, Ekokardiografi bed-side, inotropik/vasopresor (Norepinefrin/Dobutamin), revaskularisasi' },
+        { q: 'JVP sangat tinggi + paru bersih + suara napas hilang / suara jantung menjauh / faktor DVT?', yes: 'Syok Obstruktif (Tension Pneumothorax / Tamponade / PE Masif)', workup: 'Needle decompression / perikardiosentesis / trombolisis PE sesuai etiologi (POCUS RUSH protocol)' }
+      ]
+    }
+  ];
+
+  /* ── MOD-05: KIE-Visual (8 Local 2D Flat-Vector SVG Patient Sheets) ──── */
+  const KIE_VISUALS = [
+    {
+      id: 'kie-ht',
+      title: 'Hipertensi (Tekanan Darah Tinggi)',
+      dept: 'IPD',
+      accent: '#ef4444',
+      summary: 'Target TD umumnya <130/80 mmHg. Obat diminum RUTIN setiap hari meski tidak pusing.',
+      points: [
+        'Kurangi garam (<1 sendok teh/hari), hindari makanan kaleng, mie instan, dan gorengan berlebih.',
+        'Olahraga aerobik ringan (jalan cepat) 30 menit, 5x seminggu.',
+        'Jangan hentikan obat tensi mendadak tanpa saran dokter — risiko stroke & serangan jantung.',
+        'Tanda bahaya ke IGD: nyeri dada, sesak napas, bicara pelo/lemah separuh badan, sakit kepala sangat hebat.'
+      ],
+      waText: 'Halo Bapak/Ibu, berikut ringkasan edukasi Hipertensi:\n1. Minum obat tensi RUTIN setiap hari walaupun tidak ada keluhan.\n2. Batasi garam (<1 sdt/hari) & hindari rokok.\n3. Jalan kaki/olahraga 30 menit, 5x seminggu.\n4. Segera ke IGD bila nyeri dada, sesak, bicara pelo, atau lemah separuh badan.\n*Catatan: Informasi edukasi ini bersifat umum; selalu ikuti resep DPJP Anda.*'
+    },
+    {
+      id: 'kie-dm',
+      title: 'Diabetes Melitus & Perawatan Kaki',
+      dept: 'IPD',
+      accent: '#f59e0b',
+      summary: 'Kendalikan gula darah dengan 3J (Jadwal, Jumlah, Jenis) + obat rutin + periksa kaki tiap hari.',
+      points: [
+        'Atur piring makan: 1/2 sayur, 1/4 lauk protein, 1/4 karbohidrat kompleks; hindari minuman manis.',
+        'Kenali tanda Gula Darah Turun (Hipoglikemia): gemetar, keringat dingin, lemas -> segera minum air gula manis 1 gelas.',
+        'Periksa telapak kaki tiap malam dengan cermin, pakai alas kaki tertutup, jangan jalan tanpa sandal.',
+        'Kontrol rutin HbA1c tiap 3-6 bulan serta cek ginjal & mata berkala.'
+      ],
+      waText: 'Ringkasan Edukasi Diabetes Melitus:\n1. Pola makan 3J & kurangi minuman/makanan manis.\n2. Minum obat/suntik insulin tepat jadwal.\n3. Jika gemetar + keringat dingin (hipoglikemia), segera minum teh manis/air gula.\n4. Selalu pakai alas kaki & cek telapak kaki setiap hari agar tidak terjadi luka.\n*Selalu ikuti jadwal kontrol dokter Anda.*'
+    },
+    {
+      id: 'kie-tb',
+      title: 'TB Paru — Minum Obat 6 Bulan Tuntas',
+      dept: 'IPD',
+      accent: '#10b981',
+      summary: 'TB BISA SEMBUH TOTAL bila obat diminum teratur setiap hari tanpa putus selama 6 bulan.',
+      points: [
+        'Minum OAT di waktu yang sama setiap pagi saat perut kosong (1 jam sebelum makan).',
+        'Urin berwarna kemerahan adalah efek normal Rifampisin — JANGAN hentikan obat.',
+        'Gunakan masker & etika batuk, buka jendela agar cahaya matahari masuk ke kamar.',
+        'Segera kembali ke dokter bila mata/kulit kuning, mual muntah berat, gatal hebat, atau pandangan buram.'
+      ],
+      waText: 'Ringkasan Edukasi Pengobatan TB Paru:\n1. Minum obat TB setiap hari tanpa putus selama 6 bulan agar sembuh tuntas & tidak kebal obat.\n2. Air seni kemerahan itu normal akibat Rifampisin.\n3. Pakai masker & jaga ventilasi rumah.\n4. Segera ke dokter bila mata kuning, muntah berat, ruam gatal hebat, atau penglihatan terganggu.'
+    },
+    {
+      id: 'kie-dbd',
+      title: 'Demam Berdarah (DBD) & Fase Kritis',
+      dept: 'Anak',
+      accent: '#ec4899',
+      summary: 'Waspada HARI KE-3 SAMPAI KE-5 saat demam mulai turun — justru ini fase paling kritis!',
+      points: [
+        'Perbanyak minum cairan (air putih, oralit, jus, kuah sup) & pantau warna/frekuensi buang air kecil tiap 4-6 jam.',
+        'Penurun demam hanya PARASETAMOL. HINDARI Ibuprofen, Aspirin, atau Asam Mefenamat.',
+        'TANDA BAHAYA SEGERA KE IGD: nyeri perut hebat, muntah terus-menerus, anak sangat lemas/gelisah, kaki/tangan dingin, mimisan/gusi berdarah, tidak BAK >6 jam.',
+        'Lakukan 3M Plus di rumah untuk cegah penularan keluarga.'
+      ],
+      waText: 'Ringkasan Edukasi DBD (Penting!):\n1. Saat demam turun di hari ke-3 s/d 5 justru FASE KRITIS — tetap pantau ketat!\n2. Perbanyak minum & gunakan hanya Parasetamol (JANGAN Ibuprofen/Aspirin).\n3. SEGERA KE IGD bila: nyeri perut hebat, muntah terus, sangat lemas/mengantuk, tangan/kaki dingin, gusi berdarah/mimisan, atau tidak pipis >6 jam.'
+    },
+    {
+      id: 'kie-diare',
+      title: 'Diare Anak — LINTAS DIARE & Oralit',
+      dept: 'Anak',
+      accent: '#0ea5e9',
+      summary: 'Prioritas utama diare adalah MENCEGAH DEHIDRASI dengan Oralit + Zinc 10 hari penuh.',
+      points: [
+        'Berikan Oralit setiap habis BAB cair (sedikit-sedikit tapi sering dengan sendok).',
+        'Berikan tablet Zinc 1x/hari selama 10 HARI PENUH walaupun diare sudah berhenti.',
+        'Teruskan ASI dan makanan lunak bergizi — jangan puasakan anak.',
+        'SEGERA KE IGD bila: anak sangat haus atau malas minum, mata cekung, menangis tanpa air mata, lemas, BAB berdarah, atau tidak pipis >6 jam.'
+      ],
+      waText: 'Ringkasan Edukasi Diare Anak:\n1. Beri Oralit tiap kali BAB cair.\n2. Beri Zinc 1x/hari selama 10 hari penuh meski diare sudah mampet.\n3. Teruskan ASI/makan seperti biasa.\n4. SEGERA ke IGD bila anak lemas, tidak mau minum, mata cekung, BAB darah, atau tidak pipis >6 jam.'
+    },
+    {
+      id: 'kie-asma',
+      title: 'Asma — Cara Pakai Inhaler & Kontrol',
+      dept: 'IPD',
+      accent: '#6366f1',
+      summary: 'Bedakan obat PELEGA (saat sesak) dan PENGONTROL (dipakai rutin harian agar tidak kambuh).',
+      points: [
+        'Langkah MDI: kocok inhaler -> buang napas penuh -> rapatkan bibir -> tekan sambil tarik napas dalam perlahan -> tahan napas 10 detik.',
+        'Selalu KUMUR dan buang air setelah memakai inhaler steroid (pengontrol) untuk cegah sariawan mulut.',
+        'Hindari pemicu: asap rokok, debu kasur/karpet, bulu hewan, udara terlalu dingin.',
+        'SEGERA KE IGD bila inhaler pelega tidak mempan setelah 2-3 kali semprot atau sulit bicara satu kalimat.'
+      ],
+      waText: 'Ringkasan Edukasi Asma & Inhaler:\n1. Kocok inhaler, buang napas, hirup dalam saat semprot, tahan napas 10 detik.\n2. Kumur mulut setelah pakai inhaler pengontrol.\n3. Hindari asap rokok & debu.\n4. Segera ke IGD jika sesak tidak membaik dengan inhaler pelega atau bicara terputus-putus.'
+    },
+    {
+      id: 'kie-luka',
+      title: 'Perawatan Luka Jahitan di Rumah',
+      dept: 'Bedah',
+      accent: '#14b8a6',
+      summary: 'Jaga luka tetap BERSIH & KERING, makan tinggi protein (telur/ikan/ayam) agar cepat menyatu.',
+      points: [
+        'Jangan basahi perban luka selama 48 jam pertama; ganti kasa sesuai jadwal kontrol dokter.',
+        'Mitos keliru: makan telur & ikan TIDAK membuat luka bernanah — justru protein mempercepat penyembuhan!',
+        'Minum obat nyeri dan antibiotik (jika diresepkan) sesuai aturan hingga habis.',
+        'SEGERA KONTROL bila luka makin merah, bengkak, nyeri hebat, keluar nanah/darah banyak, atau muncul demam.'
+      ],
+      waText: 'Ringkasan Perawatan Luka Jahit:\n1. Jaga perban tetap bersih & kering.\n2. Perbanyak makan protein (telur, ikan, tahu, tempe, daging) agar luka cepat sembuh.\n3. Kontrol lepas jahitan sesuai jadwal dokter.\n4. Segera kembali bila luka bengkak, sangat nyeri, keluar nanah, atau demam.'
+    },
+    {
+      id: 'kie-hamil',
+      title: 'Tanda Bahaya Kehamilan (ANC)',
+      dept: 'Obgyn',
+      accent: '#a855f7',
+      summary: 'Kontrol kehamilan rutin minimal 6x + minum Tablet Tambah Darah setiap hari.',
+      points: [
+        'Hitung gerak janin (TM 3): normal minimal 10 gerakan dalam 12 jam.',
+        'Minum Tablet Tambah Darah (Fe) dengan air putih/jeruk — hindari diminum bersama teh atau kopi.',
+        'TANDA BAHAYA SEGERA KE IGD/VK: perdarahan jalan lahir, air ketuban merembes/pecah, sakit kepala hebat + pandangan kabur + nyeri ulu hati, bengkak mendadak wajah/tangan, gerak janin berkurang drastis, atau demam tinggi.'
+      ],
+      waText: 'Ringkasan Tanda Bahaya Kehamilan:\nSegera ke IGD/VK bila mengalami:\n- Perdarahan dari jalan lahir\n- Keluar air ketuban\n- Sakit kepala hebat, pandangan kabur, atau nyeri ulu hati\n- Gerakan janin berkurang/tidak terasa\n- Demam tinggi atau kejang.\nTetap kontrol rutin & minum Tablet Tambah Darah setiap hari.'
+    }
+  ];
+
+  /* ── MOD-11: OSCE-Partner (8 Structured 15-Min Stations) ─────────────── */
+  const OSCE_STATIONS = [
+    {
+      id: 'osce-ipd-acs',
+      dept: 'IPD',
+      title: 'Stasiun IPD — Nyeri Dada Akut di IGD',
+      durationSec: 900,
+      candidateBrief: 'Tn. A (56 th) datang ke IGD mengeluh nyeri dada sejak 2 jam lalu. Lakukan anamnesis terarah, interpretasi EKG yang diminta, diagnosis kerja, dan tatalaksana awal.',
+      patientScript: 'Anda Tn. A, 56 th, karyawan, perokok 1 bungkus/hari 25 tahun, HT jarang kontrol. Nyeri dada kiri seperti ditindih batu sejak 2 jam saat naik tangga, menjalar ke bahu kiri & rahang, keringat dingin, mual 1x. Tidak ada riwayat maag atau perdarahan.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menanyakan lokasi, kualitas, penjalaran, onset & faktor pemberat/peringan (OLD CARTS)' },
+        { domain: 'Anamnesis', item: 'Menggali faktor risiko kardiovaskular (HT, DM, rokok, dislipidemia, riwayat keluarga)' },
+        { domain: 'Anamnesis', item: 'Menyingkirkan kontraindikasi antiplatelet/trombolitik (riwayat perdarahan/stroke)' },
+        { domain: 'PF & Penunjang', item: 'Meminta TTV lengkap (TD, N, RR, SpO2) dan EKG 12 lead <10 menit + Troponin' },
+        { domain: 'Diagnosis', item: 'Menegakkan diagnosis kerja SKA / STEMI anterior + DDx (diseksi aorta, PE, GERD)' },
+        { domain: 'Tatalaksana', item: 'Memberikan O2 hanya bila SpO2 <90%, Aspirin 160-320 mg kunyah, P2Y12 inhibitor, Nitrat SL (cek TD & RV)' },
+        { domain: 'Tatalaksana', item: 'Merencanakan reperfusi segera (Primary PCI <=90 mnt / fibrinolitik) & konsul Sp.JP' },
+        { domain: 'Komunikasi', item: 'Menjelaskan kondisi gawat darurat dengan tenang, empati, dan meminta persetujuan tindakan' }
+      ],
+      redFlags: [
+        'Tidak meminta EKG 12 sadapan segera (<10 menit)',
+        'Memberikan Nitrat tanpa memeriksa TD atau pada kecurigaan infark RV',
+        'Memulangkan pasien nyeri dada tipikal tanpa eksklusi SKA'
+      ]
+    },
+    {
+      id: 'osce-bedah-app',
+      dept: 'Bedah',
+      title: 'Stasiun Bedah — Nyeri Perut Kanan Bawah',
+      durationSec: 900,
+      candidateBrief: 'Nn. R (21 th) datang dengan nyeri perut kanan bawah sejak 1 hari. Lakukan anamnesis, pemeriksaan abdomen sistematis, diagnosis, dan rencana tatalaksana.',
+      patientScript: 'Anda Nn. R, 21 th, mahasiswi. Kemarin nyeri di ulu hati lalu pindah ke kanan bawah sejak tadi malam. Mual 2x, nafsu makan turun, agak demam. Menstruasi terakhir 2 minggu lalu normal, belum menikah.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menggali migrasi nyeri (periumbilikal/epigastrium -> RLQ), anoreksia, mual, demam' },
+        { domain: 'Anamnesis', item: 'Menanyakan riwayat menstruasi (HPHT) & keputihan untuk eksklusi KET/PID' },
+        { domain: 'PF & Penunjang', item: 'Melakukan pemeriksaan abdomen berurutan: Inspeksi -> Auskultasi -> Perkusi -> Palpasi (mulai area tidak nyeri)' },
+        { domain: 'PF & Penunjang', item: 'Memeriksa McBurney tenderness, Blumberg (rebound), Rovsing, Psoas, & Obturator sign' },
+        { domain: 'Diagnosis', item: 'Menghitung Skor Alvarado dan menyimpulkan Apendisitis Akut + DDx KET/ISK/Kista' },
+        { domain: 'Tatalaksana', item: 'Memuasakan pasien, cairan IV, antibiotik profilaksis, plano test/DPL/USG, konsul Sp.B' },
+        { domain: 'Komunikasi', item: 'Menjelaskan rencana operasi apendektomi & risiko perforasi bila ditunda' }
+      ],
+      redFlags: [
+        'Lupa menanyakan riwayat haid / plano test pada wanita usia subur',
+        'Langsung mempalpasi titik McBurney dengan keras di awal pemeriksaan'
+      ]
+    },
+    {
+      id: 'osce-anak-diare',
+      dept: 'Anak',
+      title: 'Stasiun Anak — Balita Diare Dehidrasi Sedang',
+      durationSec: 900,
+      candidateBrief: 'Ibu membawa An. B (18 bulan, BB 10 kg) dengan BAB cair 8x sejak kemarin. Nilai derajat dehidrasi, tulis terapi cairan/resep, dan edukasi ibu.',
+      patientScript: 'Anda ibu dari An. B (18 bln, 10 kg). BAB cair kuning tanpa darah/lendir 8x sejak kemarin, muntah 2x, anak tampak rewel dan sangat haus kalau diberi minum. Masih mau menyusu, pipis terakhir 4 jam lalu sedikit.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menanyakan frekuensi, konsistensi, darah/lendir, muntah, demam, asupan minum, & BAK terakhir' },
+        { domain: 'PF & Penunjang', item: 'Menilai 4 tanda kunci WHO: keadaan umum (rewel), mata cekung, rasa haus, turgor kulit perut' },
+        { domain: 'Diagnosis', item: 'Menetapkan Diare Akut dengan Dehidrasi Ringan-Sedang (Rencana Terapi B)' },
+        { domain: 'Tatalaksana', item: 'Menghitung Oralit Rencana B tepat: 75 mL × 10 kg = 750 mL dalam 3 jam pertama' },
+        { domain: 'Tatalaksana', item: 'Meresepkan Zinc 20 mg 1x/hari selama 10 hari penuh + meneruskan ASI/makan' },
+        { domain: 'Komunikasi', item: 'Mengedukasi tanda bahaya kembali segera & menghindari antibiotik/antidiare tanpa indikasi' }
+      ],
+      redFlags: [
+        'Memberikan Loperamid / antidiare pada balita',
+        'Salah menilai derajat dehidrasi atau tidak menghitung dosis Oralit sesuai BB'
+      ]
+    },
+    {
+      id: 'osce-obgyn-peb',
+      dept: 'Obgyn',
+      title: 'Stasiun Obgyn — Ibu Hamil 35 Minggu Sakit Kepala & TD Tinggi',
+      durationSec: 900,
+      candidateBrief: 'Ny. M (30 th, G1P0A0 35 minggu) datang ke IGD mengeluh sakit kepala hebat & pandangan kabur. TD 168/108 mmHg, Proteinuria +3. Tangani secara sistematis.',
+      patientScript: 'Anda Ny. M, 30 th, hamil pertama 35 minggu. Sakit kepala depan hebat sejak 3 jam, mata berkunang-kunang, ulu hati terasa perih. Gerak janin masih terasa. Tidak ada riwayat hipertensi sebelum hamil.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menggali usia kehamilan, tanda impending eklamsia (nyeri kepala, kabur, epigastrium), gerak janin' },
+        { domain: 'PF & Penunjang', item: 'Cek TTV, DJJ, refleks patella, frekuensi napas, produksi urin (syarat MgSO4), lab HELLP' },
+        { domain: 'Diagnosis', item: 'Menegakkan Preeklamsia Berat (PEB) dengan impending eklamsia' },
+        { domain: 'Tatalaksana', item: 'Memberikan MgSO4 40% 4 g IV loading pelan 15-20 mnt + maintenance 1 g/jam (siapkan antidotum Ca Glukonas 10%)' },
+        { domain: 'Tatalaksana', item: 'Memberikan antihipertensi (Nifedipin 10 mg PO / Nicardipin IV) target <160/110 + kortikosteroid bila indikasi' },
+        { domain: 'Komunikasi', item: 'Konsul Sp.OG untuk rencana terminasi & edukasi keluarga mengenai risiko kejang' }
+      ],
+      redFlags: [
+        'Tidak memeriksa syarat pemberian MgSO4 (RR >=16, refleks patella +, urin >=30 mL/jam, sedia Ca Glukonas)',
+        'Memberikan ACEi/ARB pada ibu hamil'
+      ]
+    },
+    {
+      id: 'osce-neuro-stroke',
+      dept: 'Neurologi',
+      title: 'Stasiun Neuro — Kelemahan Sisi Kanan Mendadak',
+      durationSec: 900,
+      candidateBrief: 'Tn. S (64 th) diantar keluarga karena mendadak bicara pelo dan lengan kanan tidak bisa diangkat 1 jam lalu. Lakukan evaluasi cepat code stroke.',
+      patientScript: 'Anda anak dari Tn. S (64 th). Ayah tiba-tiba jatuh sendok dan pelo saat makan 1 jam lalu tepat pukul 07.00. Riwayat darah tinggi dan kolesterol. Tidak ada kejang, tidak jatuh terbentur kepala.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Memastikan waktu terakhir pasien terlihat normal (Last Known Well) secara presisi' },
+        { domain: 'Anamnesis', item: 'Mengecek faktor risiko stroke dan kontraindikasi trombolisis (operasi, perdarahan, antikoagulan)' },
+        { domain: 'PF & Penunjang', item: 'Memeriksa ABC, GCS, GDS stik segera, saraf kranial (N.VII/XII), kekuatan motorik (skala 0-5)' },
+        { domain: 'PF & Penunjang', item: 'Meminta CT Scan kepala non-kontras CITO + EKG + DPL/koagulasi' },
+        { domain: 'Tatalaksana', item: 'Tidak menurunkan TD agresif sebelum CT scan (kecuali >220/120 atau >185/110 bila kandidat trombolisis)' },
+        { domain: 'Komunikasi', item: 'Menjelaskan urgensi golden window 4.5 jam kepada keluarga' }
+      ],
+      redFlags: [
+        'Lupa memeriksa GDS stik (stroke mimic hipoglikemia)',
+        'Memberikan Aspirin atau trombolisis SEBELUM CT scan menyingkirkan perdarahan'
+      ]
+    },
+    {
+      id: 'osce-igd-anafilaksis',
+      dept: 'IGD',
+      title: 'Stasiun IGD — Syok Anafilaksis Pasca Obat',
+      durationSec: 900,
+      candidateBrief: 'Nn. D (25 th) mendadak sesak napas, suara serak, biduran seluruh tubuh, TD 78/46 mmHg 10 menit setelah minum antibiotik. Tangani segera!',
+      patientScript: 'Anda Nn. D, 25 th, suara serak dan terengah-engah. Habis minum kapsul Amoksisilin 10 menit lalu, langsung gatal seluruh badan, tenggorokan seperti tercekik, pusing mau pingsan.',
+      checklist: [
+        { domain: 'Stabilisasi', item: 'Mengenali syok anafilaksis dan menghentikan/menjauhkan pencetus segera' },
+        { domain: 'Tatalaksana', item: 'Memberikan Epinefrin 1:1000 0.3–0.5 mg IM mid-anterolateral paha SEBAGAI OBAT PERTAMA' },
+        { domain: 'Stabilisasi', item: 'Posisikan supinasi tungkai elevasi, O2 aliran tinggi (NRM), pasang IV line + bolus NaCl 0.9%' },
+        { domain: 'Tatalaksana', item: 'Memberikan terapi ajuvan (Antihistamin + Kortikosteroid) HANYA SETELAH Epinefrin' },
+        { domain: 'Monitoring', item: 'Observasi minimal 4-6 jam untuk antisipasi reaksi bifasik + catat alergi penisilin permanen' }
+      ],
+      redFlags: [
+        'Menunda Epinefrin IM dengan mendahulukan Antihistamin/Deksametason saja',
+        'Memberikan Epinefrin 1:1000 bolus IV tidak terencerkan (risiko aritmia fatal)'
+      ]
+    },
+    {
+      id: 'osce-kulit-skabies',
+      dept: 'Kulit & Kelamin',
+      title: 'Stasiun Kulit — Gatal Malam Hari di Sela Jari',
+      durationSec: 900,
+      candidateBrief: 'Tn. F (19 th) tinggal di asrama mengeluh gatal hebat terutama malam hari di sela jari tangan & pergelangan sejak 2 minggu. Lakukan anamnesis, status dermatologikus, terapi & KIE.',
+      patientScript: 'Anda Tn. F, 19 th, tinggal sekamar bertiga di asrama. Dua teman sekamar juga gatal-gatal serupa. Gatal makin parah malam hari di sela jari, pergelangan tangan, dan perut bawah.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menggali 4 tanda kardinal skabies (pruritus nokturna, menyerang kelompok, lokasi predileksi, terowongan)' },
+        { domain: 'PF & Penunjang', item: 'Mendeskripsikan efloresensi (papul eritematosa, vesikel, ekskoriasi, kanalikuli) + usulan kerokan/burrow ink test' },
+        { domain: 'Tatalaksana', item: 'Meresepkan Permetrin Krim 5% dengan instruksi oles seluruh tubuh leher-kaki malam hari, bilas 8-12 jam, ulang hari ke-7' },
+        { domain: 'Tatalaksana', item: 'Memberikan antihistamin (Setirizin 10 mg) untuk gatal & obati infeksi sekunder bila ada' },
+        { domain: 'Komunikasi', item: 'Edukasi WAJIB: obati seluruh kontak sekamar serentak + cuci sprei/handuk dengan air panas/jemur' }
+      ],
+      redFlags: [
+        'Hanya mengoles Permetrin di bagian yang gatal saja (bukan seluruh tubuh)',
+        'Lupa mengedukasi pengobatan serentak seluruh penghuni kamar/rumah'
+      ]
+    },
+    {
+      id: 'osce-jiwa-depresi',
+      dept: 'Psikiatri',
+      title: 'Stasiun Psikiatri — Murung >2 Minggu & Ide Bunuh Diri',
+      durationSec: 900,
+      candidateBrief: 'Nn. L (24 th) datang mengeluh sulit tidur dan tidak bersemangat sejak 1 bulan lalu. Lakukan wawancara psikiatrik empatik, skrining risiko bunuh diri, diagnosis, & tatalaksana awal.',
+      patientScript: 'Anda Nn. L, 24 th, tampak lesu, kontak mata kurang. Sejak 1 bulan lalu sedih terus, tidak minat hobi, nafsu makan turun, bangun jam 3 pagi tidak bisa tidur lagi. Merasa tidak berguna; jika ditanya langsung dengan empati, Anda mengaku kadang terpikir "ingin mengakhiri hidup saja" namun belum punya rencana konkret.',
+      checklist: [
+        { domain: 'Komunikasi', item: 'Membangun rapport yang aman, empatik, tidak menghakimi, dan menjaga privasi' },
+        { domain: 'Anamnesis', item: 'Menggali 3 gejala utama depresi (afek depresif, anhedonia, anergia) + gejala tambahan >=2 minggu' },
+        { domain: 'Anamnesis', item: 'Menanyakan secara langsung & tenang tentang ide, rencana, dan niat bunuh diri (Suicide Risk Assessment)' },
+        { domain: 'Anamnesis', item: 'Menyingkirkan riwayat episode manik/hipomanik (bipolar), psikosis, zat/alkohol, dan kondisi medis (tiroid)' },
+        { domain: 'Diagnosis', item: 'Menegakkan Episode Depresi Sedang-Berat + penilaian risiko bunuh diri' },
+        { domain: 'Tatalaksana', item: 'Menyusun safety plan, melibatkan dukungan keluarga dengan izin, edukasi SSRI (onset 2-4 mgg) / rujuk Sp.KJ bila risiko tinggi' }
+      ],
+      redFlags: [
+        'Tidak menanyakan risiko bunuh diri sama sekali',
+        'Menghakimi pasien ("kurang bersyukur / lemah iman")'
+      ]
+    }
+  ];
+
+  window.CLINED_COASS_DATA = {
+    DEPARTMENTS,
+    UNITS,
+    PARTICIPATION_LEVELS,
+    SKDI_4A_SKILLS,
+    SBAR_SCENARIOS,
+    FORNAS_META,
+    FORNAS_DRUGS,
+    PENUNJANG_DRILLS,
+    AGD_STEP_GUIDE,
+    DDX_TREES,
+    KIE_VISUALS,
+    OSCE_STATIONS
+  };
+})();

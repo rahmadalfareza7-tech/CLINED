@@ -18,7 +18,7 @@ test('Online-only revision: zero offline availability claims & graceful online-o
   assert.doesNotMatch(appHtml, /OFFLINE SAFE/);
   assert.doesNotMatch(materiJs, /Mode offline/);
 
-  assert.match(appHtml, /js\/online-guard\.js\?v=1/);
+  assert.match(appHtml, /js\/online-guard\.js\?v=2/);
   assert.match(indexHtml, /js\/online-guard\.js\?v=1/);
   assert.match(guardJs, /CLINED membutuhkan koneksi online/);
   assert.match(swJs, /ONLINE_REQUIRED_HTML/);
