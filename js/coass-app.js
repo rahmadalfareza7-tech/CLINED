@@ -194,6 +194,9 @@
 
   const ICO_HOSP = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V13.5M9 10.5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.5 21V17.5H14.5V21" stroke="currentColor" stroke-width="2"/></svg>';
   const ICO_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const ICO_CREST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
+  const ICO_SEAL = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="35" stroke="currentColor" stroke-width="2"/><path d="M50 28V72M28 50H72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>';
+  const ICO_BARCODE = '<svg class="coass-id-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
 
   /* ── MOD-06: Shift Copilot (Clean 3-Tab Workspace) ──────────────────── */
   function renderMod06() {
@@ -942,34 +945,97 @@
     </div>`;
   }
 
-  /* ── Co-Ass Beranda Hub (Calm, Natural, Effortless) ─────────────────── */
+  /* ── Co-Ass Beranda Hub (Kartu Tanda Co-Ass + Calm Workspace) ───────── */
   function renderCoassHome(room, syncCls) {
     const catalog = getAllSkdiSkills();
     const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
     const uniqueSkills = new Set(activeLogs.filter(x => x.entry_type !== 'case').map(x => x.skdi_code || x.skill_code)).size;
+    const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
+    const skdiPct = catalog.length ? Math.min(100, Math.round((uniqueSkills / catalog.length) * 100)) : 0;
     const totalGuidelines = window.CLINED_COASS_GUIDELINES?.ITEMS?.length || 77;
     const curUser = window.authCurrentUser?.() || {};
     const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
+    const npmVal = String(state.me?.npm || '').trim();
+    const angkatanVal = String(state.me?.angkatan || '').trim();
+    const serialCode = npmVal
+      ? `CLN-${npmVal.slice(-8).toUpperCase()}`
+      : `CLN-${String(curUser.username || 'DM').replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase()}`;
+    const staseLine = room
+      ? `${room.department} · ${room.hospital_name || 'RS Jejaring'}`
+      : 'Belum masuk Room Stase';
     const charSrc = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src') || '';
     const showSyncPill = !state.syncStatus.online || state.syncStatus.pendingCount > 0;
 
     return `
-      <header class="coass-home-header">
-        <div class="coass-home-greet">
-          <div class="coass-eyebrow">Mode Co-Ass</div>
-          <h2 class="coass-home-title">Halo, ${esc(displayName)}</h2>
-          ${!state.me?.isCoassVerified ? `<button type="button" class="coass-home-verify-link" data-coass-act="open-verify">Verifikasi kode angkatan Co-Ass ›</button>` : ''}
+      <section class="coass-idcard" aria-label="Kartu Tanda Dokter Muda">
+        <div class="coass-id-band">
+          <div class="coass-id-brand">
+            <span class="coass-id-crest">${ICO_CREST}</span>
+            <div class="coass-id-brand-txt">
+              <b>Kartu Tanda Dokter Muda</b>
+              <small>Program Profesi Dokter · CLINED Co-Ass</small>
+            </div>
+          </div>
+          <div class="coass-id-band-right">
+            ${showSyncPill ? `<span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>` : ''}
+            ${state.me?.isCoassVerified
+              ? '<span class="coass-id-status">Co-Ass ✓</span>'
+              : '<button type="button" class="coass-id-status is-action" data-coass-act="open-verify">Verifikasi</button>'}
+          </div>
         </div>
-        <div class="coass-home-header-right">
-          ${showSyncPill ? `<span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>` : ''}
-          <button type="button" class="coass-skdi-chip" data-coass-act="go" data-view="mod08" title="Buka Logbook SKDI 2026">${uniqueSkills}/${catalog.length} SKDI</button>
-          <button type="button" class="coass-avatar-chip" data-coass-act="open-verify" title="Profil &amp; Verifikasi Co-Ass">
-            ${charSrc
-              ? `<img class="is-avatar" src="${esc(charSrc)}" alt="Profil">`
-              : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Profil">'}
-          </button>
+
+        <div class="coass-id-body">
+          <div class="coass-id-watermark" aria-hidden="true">${ICO_SEAL}</div>
+
+          <div class="coass-id-photo-col">
+            <button type="button" class="coass-id-photo" data-coass-act="open-verify" title="Ubah Profil &amp; NPM Co-Ass">
+              ${charSrc
+                ? `<img class="is-avatar" src="${esc(charSrc)}" alt="Foto Dokter Muda">`
+                : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Dokter Muda">'}
+            </button>
+            <span class="coass-id-role-tag">${state.me?.isCoassVerified ? 'Co-Ass Aktif' : 'Dokter Muda'}</span>
+          </div>
+
+          <div class="coass-id-fields">
+            <div class="coass-id-top-meta">
+              <span class="coass-id-npm">${npmVal ? `NPM ${esc(npmVal)}` : 'NPM belum diisi'}</span>
+              ${angkatanVal ? `<span class="coass-id-batch">ANGK. ${esc(angkatanVal)}</span>` : '<span class="coass-id-batch">PROFESI</span>'}
+            </div>
+
+            <div class="coass-id-row">
+              <span class="coass-id-lbl">Nama Lengkap</span>
+              <span class="coass-id-name">${esc(displayName)}</span>
+            </div>
+
+            <div class="coass-id-row">
+              <span class="coass-id-lbl">Stase / Rumah Sakit</span>
+              <span class="coass-id-val">${esc(staseLine)}</span>
+            </div>
+
+            <button type="button" class="coass-id-skdi-box" data-coass-act="go" data-view="mod08" title="Buka Logbook SKDI 2026">
+              <div class="coass-id-skdi-top">
+                <span>Capaian SKDI 2026</span>
+                <span>${uniqueSkills}/${catalog.length} · ${skdiPct}%</span>
+              </div>
+              <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${skdiPct}%"></div></div>
+              <div class="coass-id-skdi-sub">
+                <span>${handsOnTotal} Hands-On tercatat</span>
+                <span>Logbook ›</span>
+              </div>
+            </button>
+          </div>
         </div>
-      </header>
+
+        <div class="coass-id-foot">
+          <div class="coass-id-serial">
+            ${ICO_BARCODE}
+            <span>${esc(serialCode)}</span>
+          </div>
+          <div class="coass-id-foot-actions">
+            <button type="button" class="coass-id-link" data-coass-act="open-verify">Edit ID</button>
+          </div>
+        </div>
+      </section>
 
       <section class="coass-stase-bar" aria-label="Room Stase Aktif">
         <div class="coass-stase-lead">
