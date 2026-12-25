@@ -75,7 +75,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=6'],
+      styles: ['css/coass.css?v=7'],
       scripts: [
         'js/coass-data.js?v=2',
         'js/coass-skdi-2026.js?v=1',
@@ -83,7 +83,7 @@
         'js/coass-data-clinical.js?v=1',
         'js/coass-store.js?v=2',
         'js/coass-clinical.js?v=10',
-        'js/coass-app.js?v=14'
+        'js/coass-app.js?v=15'
       ]
     },
     admin: {
@@ -512,8 +512,50 @@
     'css/content-ergonomic.css?v=9'
   ];
 
+  function isCoassAdmin() {
+    try {
+      const u = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+      return Boolean(u && String(u.role || '').toLowerCase() === 'admin');
+    } catch { return false; }
+  }
+
+  function syncCoassModeLockUI() {
+    const btn = document.getElementById('coassModeSwitchBtn');
+    const allowed = isCoassAdmin();
+    if (btn) {
+      btn.classList.toggle('is-locked', !allowed);
+      btn.setAttribute('aria-disabled', allowed ? 'false' : 'true');
+      btn.title = allowed
+        ? 'Buka Mode Co-Ass (Preklinik ⇄ Co-Ass)'
+        : 'Mode Co-Ass sedang dikunci khusus Admin';
+      const arrows = btn.querySelector('.coass-mode-arrows');
+      if (arrows) arrows.textContent = allowed ? '⇄' : '🔒';
+      if (!allowed) {
+        btn.classList.remove('is-coass');
+        btn.setAttribute('aria-pressed', 'false');
+        const lbl = btn.querySelector('.coass-mode-pill-label');
+        if (lbl) lbl.textContent = 'Co-Ass';
+      }
+    }
+    if (!allowed) {
+      try {
+        if (localStorage.getItem('clined_mode_preference_v1') === 'coass') {
+          localStorage.setItem('clined_mode_preference_v1', 'preklinik');
+        }
+      } catch {}
+      if (document.getElementById('coassPage')?.classList.contains('active')) {
+        window.show?.('home', { force: true });
+      }
+    }
+  }
+
   async function openCoassMode(opts = {}) {
     if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) {
+      return;
+    }
+    if (!isCoassAdmin()) {
+      syncCoassModeLockUI();
+      window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
       return;
     }
     try {
@@ -540,7 +582,13 @@
     const btn = document.getElementById('coassModeSwitchBtn');
     if (!btn || btn.dataset.coassWired === '1') return;
     btn.dataset.coassWired = '1';
+    syncCoassModeLockUI();
     btn.addEventListener('click', () => {
+      if (!isCoassAdmin()) {
+        syncCoassModeLockUI();
+        window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+        return;
+      }
       const onCoass = document.getElementById('coassPage')?.classList.contains('active');
       if (onCoass) {
         if (window.CLINED_COASS?.setMode) window.CLINED_COASS.setMode('preklinik');
@@ -559,6 +607,8 @@
 
   function maybeAutoOpenCoass() {
     if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) return;
+    syncCoassModeLockUI();
+    if (!isCoassAdmin()) return;
     try {
       const params = new URLSearchParams(location.search);
       const roomCode = params.get('coass_room') || undefined;
@@ -585,13 +635,24 @@
   window.addEventListener('clined:auth-ready', () => {
     maybePreloadAdmin();
     syncMiniGamesHub();
+    syncCoassModeLockUI();
     maybeAutoOpenCoass();
   });
-  window.addEventListener('clined:sync-applied', syncMiniGamesHub);
+  window.addEventListener('clined:sync-applied', () => {
+    syncMiniGamesHub();
+    syncCoassModeLockUI();
+  });
   window.addEventListener('clined:view-change', e => {
     if (e.detail === 'miniGamesPage') syncMiniGamesHub();
-    if (e.detail === 'coassPage' && !loaded.has('coass') && !pending.has('coass')) {
-      openCoassMode();
+    if (e.detail === 'coassPage') {
+      if (!isCoassAdmin()) {
+        syncCoassModeLockUI();
+        window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+        return;
+      }
+      if (!loaded.has('coass') && !pending.has('coass')) {
+        openCoassMode();
+      }
     }
     if (e.detail !== 'coassPage') {
       const btn = document.getElementById('coassModeSwitchBtn');

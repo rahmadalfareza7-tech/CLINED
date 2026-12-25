@@ -2019,7 +2019,21 @@
     if (lbl) lbl.textContent = isCoass ? 'Preklinik' : 'Co-Ass';
   }
 
+  function isAdminUser() {
+    try {
+      const u = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+      return Boolean(u && String(u.role || '').toLowerCase() === 'admin');
+    } catch { return false; }
+  }
+
   async function open(opts = {}) {
+    if (!isAdminUser()) {
+      try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
+      syncModeButton('preklinik');
+      window.show?.('home', { force: true });
+      window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+      return;
+    }
     try { localStorage.setItem('clined_mode_preference_v1', 'coass'); } catch {}
     syncModeButton('coass');
     if (typeof window.show === 'function') {

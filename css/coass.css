@@ -44,6 +44,25 @@
   color: #ffffff;
 }
 
+.header .coass-mode-pill.is-locked {
+  opacity: 0.72;
+  background: var(--surface, #edf2ee);
+  border-style: dashed;
+  border-color: var(--line, #cbd5e1);
+  color: var(--muted, #64748b);
+  cursor: not-allowed;
+}
+
+.header .coass-mode-pill.is-locked:hover {
+  border-color: var(--line, #cbd5e1);
+  background: var(--surface, #edf2ee);
+}
+
+.header .coass-mode-pill.is-locked:active {
+  transform: none;
+  border-bottom-width: 3px;
+}
+
 .header .coass-mode-pill .coass-mode-ico {
   width: 18px;
   height: 18px;
@@ -66,6 +85,9 @@
   }
   .header .coass-mode-pill .coass-mode-arrows {
     display: none;
+  }
+  .header .coass-mode-pill.is-locked .coass-mode-arrows {
+    display: inline;
   }
 }
 

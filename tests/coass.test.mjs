@@ -185,7 +185,7 @@ test('Backend /api/coass enforces verification, Last-Chief-Standing, Zero-Patien
       }
     };
 
-    const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_REFERAT_DIR: tmpDir } });
+    const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_REFERAT_DIR: tmpDir, COASS_ADMIN_ONLY: 'false' } });
 
     // 1. Unverified user blocked from creating room (403)
     const rUnver = makeRes();
@@ -280,7 +280,7 @@ test('Backend /api/coass DELETE & leave routes enforce RBAC properly', async () 
     }
   };
 
-  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: {} });
+  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_ADMIN_ONLY: 'false' } });
 
   // Non-chief cannot delete room (403)
   const rDelDeny = makeRes();
@@ -338,7 +338,7 @@ test('Arsip Referat strictly scopes GET list and POST upload per Hospital (RS)',
         return { rows: [], rowCount: 0 };
       }
     };
-    const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_REFERAT_DIR: tmpDir } });
+    const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_REFERAT_DIR: tmpDir, COASS_ADMIN_ONLY: 'false' } });
 
     // GET /referat?hospitalId=3 filters strictly by hospital_id
     const rGet = makeRes();
@@ -391,7 +391,7 @@ test('Room RS Directory returns active rooms without leaking invite_code to non-
       };
     }
   };
-  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: {} });
+  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_ADMIN_ONLY: 'false' } });
   const res = makeRes();
   await coass.handle(makeReq('GET', '/api/coass/rooms/directory?hospitalId=2'), res, { id: uid, role: 'member', is_coass_verified: true }, '/rooms/directory');
   assert.equal(res.statusCode, 200);
@@ -447,4 +447,37 @@ test('Official Guidelines & Consensus dataset covers all 13 clinical stases with
   }
   assert.equal(gl.normalizeDept('IGD'), 'IGD & Anestesi');
   assert.equal(gl.normalizeDept('Jiwa'), 'Psikiatri');
+});
+
+test('Mode Co-Ass is strictly locked to Admin by default on both backend API and frontend UI', async () => {
+  const mockPool = {
+    async query(sql) {
+      if (/FROM users WHERE id=/i.test(sql)) return { rows: [{ id: '1', name: 'Admin', username: 'developer', role: 'admin', is_coass_verified: true }] };
+      return { rows: [] };
+    }
+  };
+  const coassLocked = createCoass({ ...helpers, getPool: () => mockPool, env: {} });
+
+  // Non-admin (member / helper / donator) gets 403 Forbidden across all /api/coass/* routes
+  const rMember = makeRes();
+  await coassLocked.handle(makeReq('GET', '/api/coass/profile'), rMember, { id: 'u2', role: 'member', is_coass_verified: true }, '/profile');
+  assert.equal(rMember.statusCode, 403);
+
+  const rDir = makeRes();
+  await coassLocked.handle(makeReq('GET', '/api/coass/rooms/directory'), rDir, { id: 'u2', role: 'member', is_coass_verified: true }, '/rooms/directory');
+  assert.equal(rDir.statusCode, 403);
+
+  // Admin gets 200 OK
+  const rAdmin = makeRes();
+  await coassLocked.handle(makeReq('GET', '/api/coass/profile'), rAdmin, { id: '1', role: 'admin', is_coass_verified: true }, '/profile');
+  assert.equal(rAdmin.statusCode, 200);
+
+  // Frontend lock wiring in app.html, lazy-loader.js, coass-app.js
+  const lazySrc = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  const htmlSrc = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
+  assert.match(lazySrc, /function isCoassAdmin\(/);
+  assert.match(lazySrc, /syncCoassModeLockUI/);
+  assert.match(appSrc, /function isAdminUser\(/);
+  assert.match(htmlSrc, /id="coassModeSwitchBtn"[^>]*is-locked/);
 });
