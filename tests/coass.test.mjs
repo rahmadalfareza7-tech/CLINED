@@ -437,6 +437,11 @@ test('Official Guidelines & Consensus dataset covers all 13 clinical stases with
     assert.ok(item.title && item.org && item.year, `Missing metadata in ${item.id}`);
     assert.ok(Array.isArray(item.keyUpdates) && item.keyUpdates.length >= 3, `Need >=3 keyUpdates in ${item.id}`);
     assert.match(item.sourceUrl, /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i, `Official HTTPS URL required in ${item.id}`);
+    assert.match(item.pdfUrl, /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/, `Valid Google Drive PDF URL required in ${item.id}`);
+  }
+  for (const dept of gl.DEPARTMENTS) {
+    assert.match(gl.DRIVE_STASE[dept]?.folderUrl || '', /^https:\/\/drive\.google\.com\/drive\/folders\//, `Drive folder URL required for ${dept}`);
+    assert.match(gl.DRIVE_STASE[dept]?.pocketPdfUrl || '', /^https:\/\/drive\.google\.com\/file\/d\//, `Pocket PDF URL required for ${dept}`);
   }
   assert.equal(gl.normalizeDept('IGD'), 'IGD & Anestesi');
   assert.equal(gl.normalizeDept('Jiwa'), 'Psikiatri');

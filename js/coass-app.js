@@ -383,6 +383,7 @@
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-sm" data-coass-act="skdi-toggle-form">${state.skdiShowForm ? '✕ Tutup Form' : '+ Catat'}</button>
+          <a class="coass-btn coass-btn-blue coass-btn-sm" href="https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view" target="_blank" rel="noopener noreferrer">📄 PDF SKDI</a>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-csv">📊 CSV</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-print">🖨️ PDF</button>
         </div>

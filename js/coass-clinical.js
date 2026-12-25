@@ -399,12 +399,26 @@
 
     const natCount = allItems.filter(i => (curDept === 'ALL' || i.dept === curDept) && i.scope === 'nasional').length;
     const intCount = allItems.filter(i => (curDept === 'ALL' || i.dept === curDept) && i.scope === 'internasional').length;
+    const curDrive = curDept !== 'ALL' ? gl?.DRIVE_STASE?.[curDept] : null;
+    const folderHref = curDrive?.folderUrl || gl?.META?.driveGuidelinesUrl || '';
+    const pocketHref = curDrive?.pocketPdfUrl || '';
 
     return `
       <div class="coass-subnav" style="margin-bottom:8px">
         <button type="button" class="coass-pill-btn ${curDept === 'ALL' ? 'active' : ''}" data-coass-act="gl-dept" data-dept="ALL">Semua (${counts.ALL || allItems.length})</button>
         ${orderedDepts.map(d => `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="gl-dept" data-dept="${esc(d)}">${d === activeStase ? '★ ' : ''}${esc(d)} (${counts[d] || 0})</button>`).join('')}
       </div>
+
+      ${folderHref ? `<div class="coass-list-item" style="margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px">
+        <div style="font-size:12.5px">
+          <b>📂 Perpustakaan PDF Google Drive${curDept !== 'ALL' ? ` — Stase ${esc(curDept)}` : ' — CLINED COASS'}</b>
+          <div style="font-size:11.5px;color:var(--muted)">Baca langsung PDF resmi &amp; Buku Saku Ringkasan per stase di Google Drive.</div>
+        </div>
+        <div class="coass-row-actions">
+          ${pocketHref ? `<a class="coass-btn coass-btn-sm" href="${esc(pocketHref)}" target="_blank" rel="noopener noreferrer">📘 Buku Saku PDF</a>` : ''}
+          <a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(folderHref)}" target="_blank" rel="noopener noreferrer">📁 Buka Folder Drive ↗</a>
+        </div>
+      </div>` : ''}
 
       <div class="coass-subnav" style="margin-bottom:8px">
         <button type="button" class="coass-pill-btn ${curScope === 'all' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="all">Semua Sumber (${natCount + intCount})</button>
@@ -424,6 +438,7 @@
               <span class="coass-badge ${item.scope === 'nasional' ? 'coass-badge-green' : 'coass-badge-slate'}">${item.scope === 'nasional' ? '🇮🇩 Nasional' : '🌍 Internasional'}</span>
               <span class="coass-badge coass-badge-amber">${esc(item.year)}</span>
               <span class="coass-badge coass-badge-slate">${esc(item.topic)}</span>
+              ${item.isOfficialPdf ? '<span class="coass-badge coass-badge-green">📄 PDF Resmi</span>' : ''}
             </div>
             <div style="font-weight:900;font-size:13.5px;line-height:1.35">${esc(item.title)}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(item.org)}</div>
@@ -435,8 +450,10 @@
             </ul>
             ${item.redFlags ? `<div style="margin:6px 0 10px;color:#b91c1c"><b>🚨 Red Flags / Eskalasi:</b> ${esc(item.redFlags)}</div>` : ''}
             <div class="coass-row-actions">
+              ${item.pdfUrl ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">📄 Baca ${esc(item.pdfLabel || 'PDF')} ↗</a>` : ''}
+              ${item.pdfUrl2 ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl2)}" target="_blank" rel="noopener noreferrer">📄 Baca ${esc(item.pdfLabel2 || 'PDF 2')} ↗</a>` : ''}
               ${item.sourceUrl ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(item.sourceLabel || 'Portal Resmi')} ↗</a>` : ''}
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">📋 Salin Ringkasan</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">📋 Salin</button>
             </div>
           </div>
         </details>`).join('') || '<div class="coass-list-item">Tidak ada guideline yang cocok dengan filter atau kata kunci.</div>'}

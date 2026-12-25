@@ -1,4 +1,4 @@
-const SW_VERSION = 'v362-coass-guidelines-13-stase';
+const SW_VERSION = 'v363-coass-gdrive-pdfs';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;

@@ -7,9 +7,53 @@
   'use strict';
 
   const META = {
-    version: '2026.1',
+    version: '2026.2',
     updatedAt: '2026',
+    driveRootUrl: 'https://drive.google.com/drive/folders/1pd6uG_2zFHUmXOCvw_4nKUsdn-Zw9PE2',
+    driveGuidelinesUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf',
+    skdiPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view',
     disclaimer: 'Ringkasan untuk pembelajaran Co-Ass di bawah supervisi DPJP. Selalu konfirmasi dosis akhir dengan PPK/Protap RS setempat dan dokumen asli organisasi profesi.'
+  };
+
+  const DRIVE_STASE = {
+    'IPD': { folderUrl: 'https://drive.google.com/drive/folders/1oOsNmZQC5lwPeaBaXXs0DtY874jq0qAK', pocketPdfUrl: 'https://drive.google.com/file/d/1NqdbQSEp7xUOHjM8eGRm9mSxTvBUfsA7/view' },
+    'Bedah': { folderUrl: 'https://drive.google.com/drive/folders/1HNQ0MMx71n6aVSzHPdVxLdKECjNgHwKq', pocketPdfUrl: 'https://drive.google.com/file/d/1fFBI9PYgmvxhhjDECvp0CXvlovnAr5IR/view' },
+    'Anak': { folderUrl: 'https://drive.google.com/drive/folders/1iHmMwuTreRQvKIqOyUhJ8b0OWpeRUMal', pocketPdfUrl: 'https://drive.google.com/file/d/1425sIg6dIl5WGOslTVzzB12pVg5vshHy/view' },
+    'Obgyn': { folderUrl: 'https://drive.google.com/drive/folders/1wzupZOOj2sogh2UIS3aySXdcYpwWjR10', pocketPdfUrl: 'https://drive.google.com/file/d/14PEopd1EpyemtLrVi45jdtkguDlsKSh8/view' },
+    'Neurologi': { folderUrl: 'https://drive.google.com/drive/folders/1fsunWHebPRcpiE74UqWzS7-TOab956D6', pocketPdfUrl: 'https://drive.google.com/file/d/1-iXxwBn73ZI40YeE0ZKHW1dQzBatw-nG/view' },
+    'Psikiatri': { folderUrl: 'https://drive.google.com/drive/folders/1wQM6I66oWzcM6lflwsDToqn__JngxxP5', pocketPdfUrl: 'https://drive.google.com/file/d/1ZW8ySNTS9F64zWgVGdImcS34bD8A3Scd/view' },
+    'Mata': { folderUrl: 'https://drive.google.com/drive/folders/1izw8QxaHH5eaGu3cPWt2fEgV7mmu84PC', pocketPdfUrl: 'https://drive.google.com/file/d/1iWAveeQSAhSp81FgtYWwPL-G8uDSjC4d/view' },
+    'THT-KL': { folderUrl: 'https://drive.google.com/drive/folders/1G9NzuwPiUDqOfZciZERgf1oHhE4oyEUI', pocketPdfUrl: 'https://drive.google.com/file/d/1rycwOCYX-93GEYT-EtgNWWSqVTD9jGFp/view' },
+    'Kulit & Kelamin': { folderUrl: 'https://drive.google.com/drive/folders/11V1nmwp7l8DAHINBXAQYJTWg9Ph6juCQ', pocketPdfUrl: 'https://drive.google.com/file/d/1PfdaXusD5NzxYFqhIyE6lGtM2S2HnBpz/view' },
+    'IGD & Anestesi': { folderUrl: 'https://drive.google.com/drive/folders/1wZAA4SEISZz9MhhE_WQMw7GgoB2pO94G', pocketPdfUrl: 'https://drive.google.com/file/d/1puMxIKBAjIE96xG7dHbfdctNhZ_8nKT1/view' },
+    'Forensik': { folderUrl: 'https://drive.google.com/drive/folders/1lyLi1Rl0E4p49BL9EGmPCuYoCRUj0rf6', pocketPdfUrl: 'https://drive.google.com/file/d/1zpipU2Us09phRPyR9RYZ0IZRHlGbdvjL/view' },
+    'IKM': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI', pocketPdfUrl: 'https://drive.google.com/file/d/1CoLz2Rr4Das4nz4Czyd4CGTpHz9UxRHK/view' },
+    'Radiologi': { folderUrl: 'https://drive.google.com/drive/folders/148n_9Jn87sKg8Svuzfg7SnJvam9rfx6M', pocketPdfUrl: 'https://drive.google.com/file/d/1IxW8FLkTC1zypfw1gT4R3eogvjqbD26u/view' }
+  };
+
+  const OFFICIAL_PDF_BY_ID = {
+    'gl-ipd-perkeni-2024': { url: 'https://drive.google.com/file/d/1RrCQXw2gr0YAU1mW9_VQvn2c1Kjd2Zgf/view', label: 'PDF PERKENI 2024' },
+    'gl-ipd-perki-ska-2026': { url: 'https://drive.google.com/file/d/1Ro1okiIN1jDwJxDMybDhpr_N9thNibsj/view', label: 'PDF PNPK SKA 2026' },
+    'gl-ipd-gina-2025': { url: 'https://drive.google.com/file/d/13Rs-8NqEe3TZZEJ6Z-nrsCHHRusaWtpr/view', label: 'PDF GINA 2025' },
+    'gl-ipd-gold-2026': { url: 'https://drive.google.com/file/d/18OmmROYj9fKHslfknTNcgLebreLZw5Xi/view', label: 'PDF GOLD COPD' },
+    'gl-ipd-kdigo-ckd-2024': { url: 'https://drive.google.com/file/d/1iQI1VxnsS7JikY1Ywy7MXEmx4I-aAv8e/view', label: 'PDF KDIGO 2024 CKD' },
+    'gl-ipd-tb-hiv-2024': { url: 'https://drive.google.com/file/d/1Wns6rOzbjCsLDqSxBP5l7q-Ca5W3flsY/view', label: 'PDF PNPK TB Kemenkes' },
+    'gl-bedah-atls-11': { url: 'https://drive.google.com/file/d/1lelF1WuMeraO2sOm2kQj36DSklK_3DW4/view', label: 'PDF PNPK Trauma' },
+    'gl-bedah-wses-app-2025': { url: 'https://drive.google.com/file/d/1Z9RHDodj8gAg_if4NT7YIygTVWSyCAaU/view', label: 'PDF PNPK Intraabdominal' },
+    'gl-bedah-luka-bakar': { url: 'https://drive.google.com/file/d/13cBLaAx8qx9Ga8C-doZbWwk4nlgzZBus/view', label: 'PDF PNPK Luka Bakar' },
+    'gl-bedah-nccn-breast': { url: 'https://drive.google.com/file/d/1TTeuvQrs-gTVY2uo9qS04iO0X8Z6RG9Y/view', label: 'PDF PNPK Kanker Payudara 2026' },
+    'gl-anak-gizi-buruk-who': { url: 'https://drive.google.com/file/d/1Cmoukkwl6mKnoBUjhD9vTaghQ1ZoH1Mf/view', label: 'PDF PNPK Malnutrisi' },
+    'gl-obgyn-pogi-preeklamsia': { url: 'https://drive.google.com/file/d/1cGDTw9gIvicxiQHVVVewTjH1gBqZzAih/view', label: 'PDF PNPK Preeklamsia' },
+    'gl-neuro-perdosni-stroke': { url: 'https://drive.google.com/file/d/1-kblWwqPGSHhZUPCjiIczkTzJEPQgkv9/view', label: 'PDF PNPK Stroke 2026' },
+    'gl-psik-pnpk-skizofrenia-2025': { url: 'https://drive.google.com/file/d/1XzmRhsL2xJlMt0gC40W3nYxw3Lj2QhFn/view', label: 'PDF PNPK Skizofrenia 2025' },
+    'gl-mata-perdami-glaukoma': { url: 'https://drive.google.com/file/d/1jPFsXUsFE62Ejw554sIRchRLEwTMbF2O/view', label: 'PDF PNPK Glaukoma 2023' },
+    'gl-mata-perdami-dr-katarak': { url: 'https://drive.google.com/file/d/1_dggN7mfG0sLTLV6RCyvxvCFEjW68vQG/view', label: 'PDF PNPK Retinopati 2023' },
+    'gl-tht-perhati-sinus-telinga': { url: 'https://drive.google.com/file/d/1Fsyu8zWCyCvn6RA8uxpFsfaF8vjnFiqn/view', label: 'PDF PNPK Tonsilitis' },
+    'gl-kulit-cdc-sti': { url: 'https://drive.google.com/file/d/1y-2LSkOgR8dBN0aYTTvnsRqscV3QLZRb/view', label: 'PDF CDC STI Full' },
+    'gl-kulit-kusta-pnpk': { url: 'https://drive.google.com/file/d/1PORzgdHp4PjzFRNtGxwaz7Ip45M5uaEW/view', label: 'PDF PNPK Kusta' },
+    'gl-igd-ssc-2021': { url: 'https://drive.google.com/file/d/1L2GV-ASkVEmI8BI2iT54ewoAZQ2x-pg8/view', label: 'PDF PNPK Sepsis' },
+    'gl-for-uu17-pp28-2024': { url: 'https://drive.google.com/file/d/126vj9NsDkxKPFu5mspg6JbJQaqVFsg-J/view', label: 'PDF PP 28/2024', url2: 'https://drive.google.com/file/d/1U_n6HwnKcU3c5EYznuY4iws3xH0_WpTo/view', label2: 'PDF UU 17/2023' },
+    'gl-ikm-kki-skd-2026': { url: 'https://drive.google.com/file/d/1loEnEV53zIneRKTvuXKcrIF-ap6m33oV/view', label: 'PDF SKD KKI 2026' }
   };
 
   const ITEMS = [
@@ -297,7 +341,7 @@
       scope: 'internasional',
       year: '2025',
       org: 'NCCN & AJCC 8th Edition',
-      title: 'NCCN Clinical Practice Guidelines in Oncology: Breast Cancer (2024–2025)',
+      title: 'PNPK Tata Laksana Kanker Payudara (KMK No. HK.01.07/MENKES/657/2026) & NCCN 2024–2025',
       keyUpdates: [
         'Triple assessment wajib untuk setiap benjolan payudara: pemeriksaan klinis + pencitraan (USG <40 thn / Mamografi ≥40 thn dengan kategori BI-RADS 0–6 & 4A–4C) + konfirmasi histopatologi (core needle biopsy + IHC ER/PR/HER2/Ki-67).',
         'Staging klinis & prognostik menggunakan AJCC 8th Edition yang menggabungkan TNM anatomis dengan profil biologis (ER/PR/HER2/Grade).',
@@ -507,7 +551,7 @@
       scope: 'nasional',
       year: '2024',
       org: 'Kemenkes RI (PNPK) & PERDOSNI',
-      title: 'PNPK Tata Laksana Stroke & Pedoman Nasional PERDOSNI',
+      title: 'PNPK Tata Laksana Stroke di Indonesia (KMK No. HK.01.07/MENKES/304/2026) & PERDOSNI',
       keyUpdates: [
         'Aktivasi jalur Code Stroke di IGD untuk pasien defisit neurologis fokal akut (SeGeRa Ke RS / FAST) dalam jendela emas ≤4,5 jam.',
         'Pencegahan sekunder stroke iskemik non-kardioemboli: Aspirin/Clopidogrel (DAPT jangka pendek 21 hari pada minor stroke NIHSS ≤3 atau TIA risiko tinggi ABCD2 ≥4) + Statin intensitas tinggi + kontrol HTN & DM.',
@@ -623,7 +667,7 @@
       scope: 'nasional',
       year: '2024',
       org: 'Kemenkes RI (PNPK) & PERDAMI',
-      title: 'PNPK Tata Laksana Glaukoma (Kemenkes RI & PERDAMI)',
+      title: 'PNPK Tata Laksana Glaukoma (KMK No. HK.01.07/MENKES/1488/2023) & PERDAMI',
       keyUpdates: [
         'Glaukoma Akut Sudut Tertutup (Gawat Darurat Mata): mata merah nyeri hebat mendadak, visus turun, halo pelangi, mual/muntah, kornea edem, bilik mata depan dangkal, pupil mid-dilatasi non-reaktif, palpasi bola mata keras seperti batu.',
         'Terapi stabilisasi awal segera sebelum rujuk Sp.M: Asetazolamid 500 mg PO/IV + tetes Timolol 0,5% (bila tidak asma/bradikardia) + Pilokarpin 2% (setelah TIO mulai turun) + agen hiperosmotik (Gliserol PO atau Manitol 20% IV 1–2 g/kg) + analgesik/antiemetik.',
@@ -641,7 +685,7 @@
       scope: 'nasional',
       year: '2024',
       org: 'Kemenkes RI (PNPK) & PERDAMI',
-      title: 'PNPK Tata Laksana Retinopati Diabetika & Katarak',
+      title: 'PNPK Tata Laksana Retinopati Diabetika (KMK No. HK.01.07/MENKES/1914/2023) & Katarak',
       keyUpdates: [
         'Skrining funduskopi wajib dilakukan segera saat diagnosis DM tipe 2 ditegakkan (dan 5 tahun setelah diagnosis DM tipe 1), diulang minimal tiap tahun bila normal.',
         'Kendali ketat HbA1c, tekanan darah, dan lipid memperlambat progresi Retinopati Diabetika; rujuk Sp.M segera bila NPDR berat, PDR (neovaskularisasi), atau Edema Makula Diabetik (indikasi anti-VEGF / laser PRP).',
@@ -1055,23 +1099,38 @@
     return DEPARTMENTS.find(d => d.toLowerCase() === low) || raw || 'IPD';
   }
 
+  const ENRICHED_ITEMS = ITEMS.map(item => {
+    const off = OFFICIAL_PDF_BY_ID[item.id] || null;
+    const stDrive = DRIVE_STASE[item.dept] || null;
+    return Object.assign({}, item, {
+      pdfUrl: off ? off.url : (stDrive ? stDrive.pocketPdfUrl : ''),
+      pdfLabel: off ? off.label : `Buku Saku PDF ${item.dept}`,
+      isOfficialPdf: Boolean(off),
+      pdfUrl2: off?.url2 || '',
+      pdfLabel2: off?.label2 || '',
+      driveFolderUrl: stDrive?.folderUrl || META.driveGuidelinesUrl
+    });
+  });
+
   function getByDept(dept) {
-    if (!dept || dept === 'ALL') return ITEMS;
+    if (!dept || dept === 'ALL') return ENRICHED_ITEMS;
     const norm = normalizeDept(dept);
-    return ITEMS.filter(g => g.dept === norm);
+    return ENRICHED_ITEMS.filter(g => g.dept === norm);
   }
 
   function countsByDept() {
-    const out = { ALL: ITEMS.length };
+    const out = { ALL: ENRICHED_ITEMS.length };
     for (const d of DEPARTMENTS) out[d] = 0;
-    for (const item of ITEMS) out[item.dept] = (out[item.dept] || 0) + 1;
+    for (const item of ENRICHED_ITEMS) out[item.dept] = (out[item.dept] || 0) + 1;
     return out;
   }
 
   window.CLINED_COASS_GUIDELINES = {
     META,
     DEPARTMENTS,
-    ITEMS,
+    DRIVE_STASE,
+    OFFICIAL_PDF_BY_ID,
+    ITEMS: ENRICHED_ITEMS,
     normalizeDept,
     getByDept,
     countsByDept
