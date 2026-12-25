@@ -417,3 +417,27 @@ test('Official SKD/SKDI 2026 (KKI HK.01.02/KKI/2183/2026) per-stase catalog cove
   assert.equal(s26.normalizeDept('Jiwa'), 'Psikiatri');
   assert.ok(s26.ALL_SKILLS.length >= 80);
 });
+
+test('Official Guidelines & Consensus dataset covers all 13 clinical stases with verified HTTPS sources', () => {
+  const wGl = loadBrowserScript('js/coass-guidelines-data.js');
+  const gl = wGl.CLINED_COASS_GUIDELINES;
+  assert.ok(gl);
+  assert.equal(gl.DEPARTMENTS.length, 13);
+  assert.ok(gl.ITEMS.length >= 50, `Expected >=50 curated guidelines, got ${gl.ITEMS.length}`);
+  const counts = gl.countsByDept();
+  for (const dept of gl.DEPARTMENTS) {
+    assert.ok((counts[dept] || 0) >= 2, `Expected >=2 official guidelines for stase ${dept}, got ${counts[dept]}`);
+  }
+  const ids = new Set();
+  for (const item of gl.ITEMS) {
+    assert.ok(item.id && !ids.has(item.id), `Duplicate or missing guideline id: ${item.id}`);
+    ids.add(item.id);
+    assert.ok(gl.DEPARTMENTS.includes(item.dept), `Unknown stase ${item.dept} in ${item.id}`);
+    assert.ok(['nasional', 'internasional'].includes(item.scope), `Invalid scope in ${item.id}`);
+    assert.ok(item.title && item.org && item.year, `Missing metadata in ${item.id}`);
+    assert.ok(Array.isArray(item.keyUpdates) && item.keyUpdates.length >= 3, `Need >=3 keyUpdates in ${item.id}`);
+    assert.match(item.sourceUrl, /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i, `Official HTTPS URL required in ${item.id}`);
+  }
+  assert.equal(gl.normalizeDept('IGD'), 'IGD & Anestesi');
+  assert.equal(gl.normalizeDept('Jiwa'), 'Psikiatri');
+});

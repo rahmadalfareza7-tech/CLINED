@@ -1,4 +1,4 @@
-const SW_VERSION = 'v361-coass-skdi-clean-tags';
+const SW_VERSION = 'v362-coass-guidelines-13-stase';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 200;
@@ -52,6 +52,7 @@ const CORE = [
   './js/uab-river.js',
   './js/coass-data.js',
   './js/coass-skdi-2026.js',
+  './js/coass-guidelines-data.js',
   './js/coass-data-clinical.js',
   './js/coass-store.js',
   './js/coass-clinical.js',

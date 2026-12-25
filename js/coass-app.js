@@ -1054,15 +1054,25 @@
           <button type="button" class="coass-hero-tile is-sky" data-coass-act="go" data-view="mod09">
             <span class="coass-hero-tile-ico"><img src="assets/icons/duo/materials-books.svg" alt="" width="28" height="28"></span>
             <b>Panduan Klinis</b>
-            <small>80 Kasus · Protap RS · KIE</small>
+            <small>80 Kasus · Guideline · Protap · KIE</small>
           </button>
         </div>
+        <button type="button" class="coass-spotlight-banner" data-coass-act="go" data-view="guidelines" style="margin-bottom:8px">
+          <span class="coass-spotlight-lead">
+            <span class="coass-spotlight-ico"><img src="assets/icons/duo/materials-books.svg" alt="" width="26" height="26"></span>
+            <span class="coass-spotlight-txt">
+              <b>Guideline &amp; Konsensus per Stase</b>
+              <small>13 Stase · PNPK/Perhimpunan &amp; Internasional 2023–2026</small>
+            </span>
+          </span>
+          <span class="coass-spotlight-pill">TERBARU</span>
+        </button>
         <button type="button" class="coass-spotlight-banner" data-coass-act="go" data-view="mod08">
           <span class="coass-spotlight-lead">
             <span class="coass-spotlight-ico"><img src="assets/icons/duo/analytics-chart.svg" alt="" width="26" height="26"></span>
             <span class="coass-spotlight-txt">
               <b>Logbook &amp; Target SKDI 2026</b>
-              <small>13 Stase Resmi KKI 2026 (Tuntas · Awal &amp; Rujuk · ICD-10) · Ekspor PDF/CSV</small>
+              <small>13 Stase SKDI · Ekspor PDF/CSV</small>
             </span>
           </span>
           <span class="coass-spotlight-pill">LOGBOOK</span>
@@ -1171,6 +1181,7 @@
         else if (state.view === 'mod05') { ui.setKhTab('kie'); modHtml = ui.renderMod09(ctx); }
         else if (state.view === 'mod07') modHtml = ui.renderMod07(ctx);
         else if (state.view === 'mod09') modHtml = ui.renderMod09(ctx);
+        else if (state.view === 'guidelines') modHtml = ui.renderGuidelinesPage(ctx);
         else if (state.view === 'mod10') modHtml = ui.renderMod10(ctx);
         else if (state.view === 'mod11') modHtml = ui.renderMod11();
       }

@@ -31,8 +31,11 @@
 
     khDept: 'ALL',
     khQuery: '',
-    khTab: 'cases', // 'cases' | 'protap' | 'kie'
+    khTab: 'cases', // 'cases' | 'guidelines' | 'protap' | 'kie'
     khShowArchivedProtap: false,
+    glDept: 'ALL',
+    glScope: 'all', // 'all' | 'nasional' | 'internasional'
+    glQuery: '',
     showProtapForm: false,
     appraiseTab: 'pico', // 'pico' | 'examiner'
     showAppraiseForm: false,
@@ -372,7 +375,91 @@
     </div>`;
   }
 
-  /* ── MOD-09: Panduan Klinis (3 Clean Tabs: 80 Kasus | Protap RS | KIE) ─ */
+  /* ── Guideline & Konsensus Resmi per Stase (13 Stase, 2023–2026) ─────── */
+  function renderGuidelinesBody(ctx) {
+    const gl = window.CLINED_COASS_GUIDELINES;
+    const allItems = gl?.ITEMS || [];
+    const depts = gl?.DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn'];
+    const counts = gl?.countsByDept ? gl.countsByDept() : { ALL: allItems.length };
+    const activeStase = ctx?.activeRoom?.department
+      ? (gl?.normalizeDept ? gl.normalizeDept(ctx.activeRoom.department) : ctx.activeRoom.department)
+      : '';
+    const orderedDepts = [...depts].sort((a, b) => (a === activeStase ? -1 : (b === activeStase ? 1 : 0)));
+    const curDept = uiState.glDept || 'ALL';
+    const curScope = uiState.glScope || 'all';
+    const q = String(uiState.glQuery || '').trim().toLowerCase();
+
+    const filtered = allItems.filter(item => {
+      if (curDept !== 'ALL' && item.dept !== curDept) return false;
+      if (curScope !== 'all' && item.scope !== curScope) return false;
+      if (!q) return true;
+      const hay = `${item.title} ${item.org} ${item.dept} ${item.topic} ${item.year} ${(item.keyUpdates || []).join(' ')} ${item.redFlags || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    const natCount = allItems.filter(i => (curDept === 'ALL' || i.dept === curDept) && i.scope === 'nasional').length;
+    const intCount = allItems.filter(i => (curDept === 'ALL' || i.dept === curDept) && i.scope === 'internasional').length;
+
+    return `
+      <div class="coass-subnav" style="margin-bottom:8px">
+        <button type="button" class="coass-pill-btn ${curDept === 'ALL' ? 'active' : ''}" data-coass-act="gl-dept" data-dept="ALL">Semua (${counts.ALL || allItems.length})</button>
+        ${orderedDepts.map(d => `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="gl-dept" data-dept="${esc(d)}">${d === activeStase ? '★ ' : ''}${esc(d)} (${counts[d] || 0})</button>`).join('')}
+      </div>
+
+      <div class="coass-subnav" style="margin-bottom:8px">
+        <button type="button" class="coass-pill-btn ${curScope === 'all' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="all">Semua Sumber (${natCount + intCount})</button>
+        <button type="button" class="coass-pill-btn ${curScope === 'nasional' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="nasional">🇮🇩 Nasional / PNPK (${natCount})</button>
+        <button type="button" class="coass-pill-btn ${curScope === 'internasional' ? 'active' : ''}" data-coass-act="gl-scope" data-scope="internasional">🌍 Internasional (${intCount})</button>
+      </div>
+
+      <div class="coass-field">
+        <input type="search" class="coass-input" data-coass-input="gl-search" value="${esc(uiState.glQuery)}" placeholder="Cari guideline, organisasi, obat, atau tahun (PERKENI, KDIGO, ATLS, xABCDE, Phoenix, E-MOTIVE, 2026)...">
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${filtered.map(item => `<details class="coass-list-item" style="margin:0" ${q.length >= 2 ? 'open' : ''}>
+          <summary style="cursor:pointer;list-style:none">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:4px">
+              <span class="coass-badge">${esc(item.dept)}</span>
+              <span class="coass-badge ${item.scope === 'nasional' ? 'coass-badge-green' : 'coass-badge-slate'}">${item.scope === 'nasional' ? '🇮🇩 Nasional' : '🌍 Internasional'}</span>
+              <span class="coass-badge coass-badge-amber">${esc(item.year)}</span>
+              <span class="coass-badge coass-badge-slate">${esc(item.topic)}</span>
+            </div>
+            <div style="font-weight:900;font-size:13.5px;line-height:1.35">${esc(item.title)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(item.org)}</div>
+          </summary>
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55">
+            <div style="font-weight:800;margin-bottom:4px">Poin Klinis &amp; Update Utama:</div>
+            <ul style="margin:0 0 8px 18px;padding:0">
+              ${(item.keyUpdates || []).map(u => `<li style="margin-bottom:4px">${esc(u)}</li>`).join('')}
+            </ul>
+            ${item.redFlags ? `<div style="margin:6px 0 10px;color:#b91c1c"><b>🚨 Red Flags / Eskalasi:</b> ${esc(item.redFlags)}</div>` : ''}
+            <div class="coass-row-actions">
+              ${item.sourceUrl ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(item.sourceLabel || 'Portal Resmi')} ↗</a>` : ''}
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">📋 Salin Ringkasan</button>
+            </div>
+          </div>
+        </details>`).join('') || '<div class="coass-list-item">Tidak ada guideline yang cocok dengan filter atau kata kunci.</div>'}
+      </div>
+
+      ${gl?.META?.disclaimer ? `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">⚕️ ${esc(gl.META.disclaimer)}</div>` : ''}
+    `;
+  }
+
+  function renderGuidelinesPage(ctx) {
+    const total = window.CLINED_COASS_GUIDELINES?.ITEMS?.length || 0;
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Guideline &amp; Konsensus per Stase</h3>
+          <small>${total} pedoman resmi terbaru (2023–2026) lintas 13 stase · Nasional (Kemenkes PNPK/Perhimpunan) &amp; Internasional.</small>
+        </div>
+      </div>
+      ${renderGuidelinesBody(ctx)}
+    </div>`;
+  }
+
+  /* ── MOD-09: Panduan Klinis (4 Clean Tabs: 80 Kasus | Guideline | Protap RS | KIE) ─ */
   function renderMod09(ctx) {
     const tab = uiState.khTab || 'cases';
     const topics = window.CLINED_COASS_CLINICAL?.TOPICS || [];
@@ -389,14 +476,17 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Panduan Klinis &amp; Edukasi</h3>
-          <small>Pilih 1 tab: 80 Kasus Klinis, Protap Lokal RS, atau Lembar Edukasi Pasien.</small>
+          <small>80 Kasus Klinis, Guideline &amp; Konsensus 13 Stase, Protap Lokal RS, dan Lembar Edukasi Pasien.</small>
         </div>
       </div>
       <div class="coass-seg-tabs" role="tablist">
         <button type="button" class="coass-seg-btn ${tab === 'cases' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="cases">📚 80 Kasus</button>
+        <button type="button" class="coass-seg-btn ${tab === 'guidelines' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="guidelines">📜 Guideline</button>
         <button type="button" class="coass-seg-btn ${tab === 'protap' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="protap">🏥 Protap RS</button>
-        <button type="button" class="coass-seg-btn ${tab === 'kie' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="kie">🗣️ Edukasi Pasien</button>
+        <button type="button" class="coass-seg-btn ${tab === 'kie' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="kie">🗣️ KIE</button>
       </div>
+
+      ${tab === 'guidelines' ? renderGuidelinesBody(ctx) : ''}
 
       ${tab === 'cases' ? `
         <div class="coass-subnav">
@@ -1142,6 +1232,28 @@
       rerender();
       return true;
     }
+    if (act === 'gl-dept') {
+      uiState.glDept = el.dataset.dept || 'ALL';
+      rerender();
+      return true;
+    }
+    if (act === 'gl-scope') {
+      uiState.glScope = el.dataset.scope || 'all';
+      rerender();
+      return true;
+    }
+    if (act === 'gl-copy') {
+      const found = (window.CLINED_COASS_GUIDELINES?.ITEMS || []).find(g => g.id === el.dataset.id);
+      if (found) {
+        const text = `${found.title} (${found.org}, ${found.year}) [${found.dept}]\n` +
+          (found.keyUpdates || []).map(u => `• ${u}`).join('\n') +
+          (found.redFlags ? `\nRed Flags: ${found.redFlags}` : '') +
+          (found.sourceUrl ? `\nSumber resmi: ${found.sourceUrl}` : '');
+        navigator.clipboard?.writeText(text).catch(() => {});
+        window.showToast?.('📋 Ringkasan guideline disalin!');
+      }
+      return true;
+    }
     if (act === 'kh-toggle-archived') {
       uiState.khShowArchivedProtap = !uiState.khShowArchivedProtap;
       rerender();
@@ -1196,6 +1308,11 @@
       rerender();
       return true;
     }
+    if (el.dataset.coassInput === 'gl-search') {
+      uiState.glQuery = el.value;
+      rerender();
+      return true;
+    }
     if (el.dataset.coassChange === 'sbar-select') {
       uiState.sbarIdx = Number(el.value) || 0;
       uiState.sbarDraft = { S: '', B: '', A: '', R: '' };
@@ -1231,6 +1348,7 @@
     renderMod05,
     renderMod07,
     renderMod09,
+    renderGuidelinesPage,
     renderMod10,
     renderMod11,
     renderReferatPanel,
@@ -1240,6 +1358,7 @@
     buildWaUrl,
     setKhQuery: q => { uiState.khQuery = String(q || ''); uiState.khDept = 'ALL'; uiState.khTab = 'cases'; },
     setKhTab: t => { uiState.khTab = t || 'cases'; },
+    setGlDept: d => { uiState.glDept = d || 'ALL'; },
     closeForm: name => {
       if (name === 'protap') uiState.showProtapForm = false;
       if (name === 'appraise') uiState.showAppraiseForm = false;
