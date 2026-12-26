@@ -857,7 +857,7 @@ window.CLINED_StudyTimer = (function () {
       : phase === 'rest'
         ? 'Istirahat & Pemulihan'
         : MODES[mode].label;
-    return clean ? `🩺 BLOK ${clean} • ${roleText}` : `🩺 ${roleText} • CLINED`;
+    return clean ? `BLOK ${clean} • ${roleText}` : `${roleText} • CLINED`;
   }
 
   function persistState() {
@@ -924,7 +924,7 @@ window.CLINED_StudyTimer = (function () {
       phase = 'rest';
       seconds = MODES[mode].rest;
       if (!silentRestore) {
-        if (typeof showToast === 'function') showToast('🎉 Infus fokus habis! 1 sesi selesai — waktunya istirahat.', false);
+        if (typeof showToast === 'function') showToast('Infus fokus habis! 1 sesi selesai — waktunya istirahat.', false);
         playChime();
       }
       if (running) deadlineMs = Date.now() + seconds * 1000;
@@ -932,7 +932,7 @@ window.CLINED_StudyTimer = (function () {
       phase = 'work';
       seconds = MODES[mode].work;
       if (!silentRestore) {
-        if (typeof showToast === 'function') showToast('💧 Istirahat selesai! Infus fokus baru siap mengalir.', false);
+        if (typeof showToast === 'function') showToast('Istirahat selesai! Infus fokus baru siap mengalir.', false);
         playChime();
       }
       if (running) deadlineMs = Date.now() + seconds * 1000;
@@ -982,7 +982,10 @@ window.CLINED_StudyTimer = (function () {
     }
 
     const ctx = ctxEl();
-    if (ctx) ctx.textContent = detectStudyContext();
+    if (ctx) {
+      const safeCtx = detectStudyContext().replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      ctx.innerHTML = `<img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="18" height="18">${safeCtx}`;
+    }
 
     const s = startBtn();
     if (s) {

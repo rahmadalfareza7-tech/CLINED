@@ -19,9 +19,17 @@
 .duo-ico-banner { width: 30px; height: 30px; }
 .duo-ico-tile { width: 28px; height: 28px; }
 .duo-ico-menu { width: 28px; height: 28px; }
-.duo-ico-inline { width: 22px; height: 22px; }
+.duo-ico-inline { width: 20px; height: 20px; display: inline-block; vertical-align: -0.22em; }
 .duo-ico-tool { width: 18px; height: 18px; }
 .duo-ico-block { width: 42px; height: 42px; }
+.duo-ico-xs { width: 15px; height: 15px; display: inline-block; vertical-align: -0.18em; }
+.duo-ico-sm { width: 18px; height: 18px; display: inline-block; vertical-align: -0.22em; }
+.duo-ico-md { width: 22px; height: 22px; display: inline-block; vertical-align: -0.24em; }
+.duo-ico-lg { width: 32px; height: 32px; display: inline-block; vertical-align: middle; }
+.duo-ico-xl { width: 46px; height: 46px; display: block; margin: 0 auto; }
+.duo-ico-study { width: 32px; height: 32px; display: block; margin: 0 auto; }
+.duo-ico-mascot { width: 44px; height: 44px; display: block; }
+.duo-ico-gap { margin-right: 5px; }
 
 .duo-icon-btn {
   display: inline-flex;

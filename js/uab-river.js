@@ -11,10 +11,10 @@
 
   const THEME_KEY = 'clined_uab_river_theme_v1';
   const THEMES = [
-    { id: 'day',    label: 'Siang', icon: '☀️' },
-    { id: 'night',  label: 'Malam', icon: '🌙' },
-    { id: 'snow',   label: 'Salju', icon: '❄️' },
-    { id: 'autumn', label: 'Gugur', icon: '🍂' },
+    { id: 'day',    label: 'Siang', icon: '<img class="duo-ico duo-ico-xs" src="assets/icons/duo/sun.svg" alt="" width="15" height="15">' },
+    { id: 'night',  label: 'Malam', icon: '<img class="duo-ico duo-ico-xs" src="assets/icons/duo/moon.svg" alt="" width="15" height="15">' },
+    { id: 'snow',   label: 'Salju', icon: '<img class="duo-ico duo-ico-xs" src="assets/icons/duo/snowflake.svg" alt="" width="15" height="15">' },
+    { id: 'autumn', label: 'Gugur', icon: '<img class="duo-ico duo-ico-xs" src="assets/icons/duo/autumn-leaf.svg" alt="" width="15" height="15">' },
   ];
   const VALID_THEMES = new Set(THEMES.map(t => t.id));
   const TARGET_BM1_THETA = 0.82 * Math.PI; // BM1 left-upper bend, BM2 right-mid, HNC center, Sem 2 left-lower
@@ -648,7 +648,7 @@
         btn.type = 'button';
         btn.className = `uab-walker is-idle${w.isSelf ? ' is-self' : ''}${w.isAdmin ? ' is-admin' : ''}${side === 'right' ? ' is-facing-left' : ''}`;
         const label = formatWalkerLabel(w);
-        const roleTag = w.isSelf ? ' · Kamu' : (w.isAdmin ? ' · 👑 Admin' : '');
+        const roleTag = w.isSelf ? ' · Kamu' : (w.isAdmin ? ' · Admin' : '');
         const tipText = `${w.name}${w.username ? ` (@${w.username})` : ''}${roleTag}`;
         btn.setAttribute('aria-label', tipText);
         btn.innerHTML =

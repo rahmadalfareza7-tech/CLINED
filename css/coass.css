@@ -102,6 +102,37 @@
   overflow-x: hidden;
 }
 
+/* ── Inline Duolingo 2D SVG Icon Helper ────────────────────────────────── */
+.coass-ico {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  flex: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.coass-ico-sm {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
+.coass-ico-lg {
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+}
+
+.header .coass-mode-pill .coass-lock-ico {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
 /* ── Top Bar on Beranda Co-Ass (Back Preklinik + Profil Co-Ass) ────────── */
 .coass-top-nav {
   display: flex;

@@ -3,7 +3,7 @@
   'use strict';
   if (!('serviceWorker' in navigator)) return;
 
-  const APP_SW_VERSION = 'v369-coass-topnav';
+  const APP_SW_VERSION = 'v370-duo-svg-icons';
   const BUSY_VIEWS = new Set(['quiz', 'duelPage', 'flashcards', 'clinicalQuestPage', 'mejaJagaIgdPage', 'rujukLangkaPage', 'blokLysisPage', 'cbtTryoutPage', 'studyTimerPage', 'userBankPage', 'coassPage']);
   let seenController = !!navigator.serviceWorker.controller;
   let pending = false, dismissed = false, reloading = false, banner = null, poll = null, reloadTimer = null, lastCheck = 0;
@@ -40,8 +40,8 @@
       });
     }
     banner.innerHTML = mode === 'busy'
-      ? '<span class="upd-ico" aria-hidden="true">🔄</span><span class="upd-tx">Versi baru siap</span><button type="button" class="upd-btn" data-upd-now>Muat ulang</button><button type="button" class="upd-x" data-upd-later aria-label="Nanti saja">✕</button>'
-      : '<span class="upd-ico" aria-hidden="true">⚡</span><span class="upd-tx">Memperbarui aplikasi…</span><button type="button" class="upd-btn" data-upd-now>Sekarang</button>';
+      ? '<span class="upd-ico" aria-hidden="true"><img class="duo-ico duo-ico-sm" src="assets/icons/duo/refresh-sync.svg" alt="" width="18" height="18"></span><span class="upd-tx">Versi baru siap</span><button type="button" class="upd-btn" data-upd-now>Muat ulang</button><button type="button" class="upd-x" data-upd-later aria-label="Nanti saja">✕</button>'
+      : '<span class="upd-ico" aria-hidden="true"><img class="duo-ico duo-ico-sm" src="assets/icons/duo/xp-bolt.svg" alt="" width="18" height="18"></span><span class="upd-tx">Memperbarui aplikasi…</span><button type="button" class="upd-btn" data-upd-now>Sekarang</button>';
     requestAnimationFrame(() => banner && banner.classList.add('show'));
   }
   function hide() {

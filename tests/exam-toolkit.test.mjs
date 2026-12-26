@@ -7,7 +7,8 @@ import vm from 'node:vm';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const readRel = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-test('Duolingo Figma SVG icon pack: all 28 icons exist and are valid 48x48 SVGs', () => {
+test('Duolingo Figma SVG icon pack: all 75 icons exist, are valid 48x48 SVGs, plus editable Figma sheet', () => {
+  const dir = path.join(ROOT, 'assets', 'icons', 'duo');
   const expected = [
     'streak-flame', 'xp-bolt', 'calendar-exam', 'energy-heart',
     'shop-bag', 'cbt-stethoscope', 'materials-books', 'minigames-pad',
@@ -16,8 +17,18 @@ test('Duolingo Figma SVG icon pack: all 28 icons exist and are valid 48x48 SVGs'
     'bookmark-ribbon', 'wrong-target', 'analytics-chart', 'medal-badge',
     'ambulance-igd', 'timer-clock', 'block-dna', 'block-eye',
     'block-endocrine', 'block-family',
+    'hospital', 'lock', 'alert-siren', 'warning-triangle', 'check-circle',
+    'x-circle', 'shield-safe', 'clipboard', 'trash', 'save-disk', 'pin',
+    'refresh-sync', 'document-pdf', 'phone-wa', 'heart-organ', 'lungs-organ',
+    'thermometer', 'head-ache', 'blood-drop', 'bone-joint', 'ear-ent',
+    'pill-capsule', 'search-lens', 'diamond-gem', 'crown-gold', 'calculator',
+    'compass-radar', 'doctor-mascot', 'lightbulb', 'iv-drop', 'tomato-pomo',
+    'swords-duel', 'kidney-organ', 'puzzle-piece', 'gear-settings',
+    'flag-report', 'stomach-gi', 'people-group', 'scale-balance', 'pen-write',
+    'flashcards-deck', 'snowflake', 'autumn-leaf', 'sparkles', 'star-gold',
+    'palette', 'landscape-frame',
   ];
-  const dir = path.join(ROOT, 'assets', 'icons', 'duo');
+  assert.equal(expected.length, 75);
   for (const slug of expected) {
     const fp = path.join(dir, `${slug}.svg`);
     assert.ok(fs.existsSync(fp), `Missing Duolingo SVG icon: ${slug}.svg`);
@@ -26,6 +37,8 @@ test('Duolingo Figma SVG icon pack: all 28 icons exist and are valid 48x48 SVGs'
     assert.match(content, /<\/svg>\s*$/, `${slug}.svg must close cleanly`);
     assert.ok(!/<script/i.test(content), `${slug}.svg must be pure vector without script tags`);
   }
+  const sheet = path.join(dir, '_figma-duolingo-icon-pack.svg');
+  assert.ok(fs.existsSync(sheet), 'Missing editable Figma vector icon sheet _figma-duolingo-icon-pack.svg');
 });
 
 test('Decluttered Home & Uniform Duolingo Icons wired cleanly in app.html & CSS', () => {

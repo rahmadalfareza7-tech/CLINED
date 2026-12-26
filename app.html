@@ -44,10 +44,10 @@
 <link rel="stylesheet" href="css/duel-native.css?v=9">
 <link rel="stylesheet" href="css/member-sidebar.css?v=9">
 <link rel="stylesheet" href="css/textbooks.css?v=30">
-<link rel="stylesheet" href="css/exam-toolkit.css?v=1">
+<link rel="stylesheet" href="css/exam-toolkit.css?v=2">
 <link rel="stylesheet" href="css/uab-river.css?v=1">
 <link rel="stylesheet" href="css/character-studio.css?v=1">
-<link rel="stylesheet" href="css/coass.css?v=11">
+<link rel="stylesheet" href="css/coass.css?v=12">
 <meta name="google-adsense-account" content="ca-pub-8813519618890548">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8813519618890548" crossorigin="anonymous"></script>
 </head>
@@ -79,7 +79,7 @@
   <button id="coassModeSwitchBtn" class="coass-mode-pill is-locked" type="button" aria-pressed="false" aria-disabled="true" title="Mode Co-Ass sedang dikunci khusus Admin">
     <img class="coass-mode-ico" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="18" height="18">
     <span class="coass-mode-pill-label">Co-Ass</span>
-    <span class="coass-mode-arrows" aria-hidden="true">🔒</span>
+    <span class="coass-mode-arrows" aria-hidden="true"><img class="coass-lock-ico" src="assets/icons/duo/lock.svg" alt="" width="14" height="14"></span>
   </button>
   <button id="pwaInstallHeaderBtn" class="pwa-dl-btn" type="button" data-pwa-install aria-label="Download CLINED ke Homescreen" title="Download CLINED ke Homescreen">⬇ <span>Download</span></button>
   <button id="soundBtn" class="icon-btn duo-icon-btn" aria-label="Suara" title="Suara"><img class="duo-ico duo-ico-hdr" src="assets/icons/duo/sound.svg" alt="" width="22" height="22"></button>
@@ -150,7 +150,7 @@
         <div class="player-badges" id="playerBadges"></div>
         <div class="daily-streak-card" id="dailyStreakCard" aria-live="polite">
           <div class="daily-streak-main">
-            <span class="streak-flame" id="streakFlame">🔥</span>
+            <span class="streak-flame" id="streakFlame"><img class="duo-ico duo-ico-md" src="assets/icons/duo/streak-flame.svg" alt="" width="24" height="24"></span>
             <div><b id="dailyStreakTitle">0 hari streak</b><small id="dailyStreakSub">Kerjakan 5 soal hari ini</small></div>
           </div>
           <div class="streak-progress-wrap">
@@ -202,7 +202,7 @@
     <div id="resumeText" class="muted"></div>
     <div class="resume-actions">
       <button class="primary" id="resumeBtn">Lanjutkan</button>
-      <button class="secondary small-btn resume-del" id="discardResumeBtn" type="button" aria-label="Hapus kuis tersimpan" title="Hapus">🗑</button>
+      <button class="secondary small-btn resume-del" id="discardResumeBtn" type="button" aria-label="Hapus kuis tersimpan" title="Hapus"><img class="duo-ico duo-ico-sm" src="assets/icons/duo/trash.svg" alt="" width="18" height="18"></button>
     </div>
   </div>
 <section class="exam-launcher card" id="examLauncher">
@@ -274,7 +274,7 @@
       <span><b>Affiliate</b></span>
     </div>
     <div class="home-aff-head-acts">
-      <button type="button" class="home-aff-link-btn" id="homeAffiliateAdminBtn" hidden>⚙️ Kelola</button>
+      <button type="button" class="home-aff-link-btn" id="homeAffiliateAdminBtn" hidden><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/gear-settings.svg" alt="" width="15" height="15">Kelola</button>
       <button type="button" class="home-aff-link-btn" id="homeAffiliateAllBtn">Lihat semua ›</button>
     </div>
   </div>
@@ -308,12 +308,12 @@
   </div>
 
   <a class="feedback-card offline-feedback-card" id="feedback" href="https://docs.google.com/forms/d/e/1FAIpQLSeZVPSiH1Wp4z9PCt86CmtQqWIalJE3mHaJ5Rpyo0OWWu1Q5A/viewform?usp=header" target="_blank" rel="noopener noreferrer" data-google-form-url="https://docs.google.com/forms/d/e/1FAIpQLSeZVPSiH1Wp4z9PCt86CmtQqWIalJE3mHaJ5Rpyo0OWWu1Q5A/viewform?usp=header" aria-label="Buka Google Form Pesan dan Kesan">
-    <span class="feedback-icon">📝</span>
+    <span class="feedback-icon"><img class="duo-ico duo-ico-tile" src="assets/icons/duo/document-pdf.svg" alt="" width="26" height="26"></span>
     <span class="feedback-content"><strong>Pesan &amp; Kesan</strong></span>
   </a>
 
   <aside class="app-legal-footer" aria-label="Disclaimer Medis dan Kebijakan Privasi">
-    <div>⚖️ <strong>Edukasi Medis:</strong> Konten latihan soal, resep, kalkulator klinis, nilai normal lab, dan simulasi IGD di CLINED hanya untuk pembelajaran mahasiswa kedokteran dan bukan pengganti keputusan klinis maupun diagnosis pasien.</div>
+    <div><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/scale-balance.svg" alt="" width="18" height="18"><strong>Edukasi Medis:</strong> Konten latihan soal, resep, kalkulator klinis, nilai normal lab, dan simulasi IGD di CLINED hanya untuk pembelajaran mahasiswa kedokteran dan bukan pengganti keputusan klinis maupun diagnosis pasien.</div>
     <div class="app-legal-links">
       <a href="legal.html#disclaimer" target="_blank" rel="noopener">Disclaimer Medis</a>
       <span aria-hidden="true">·</span>
@@ -354,7 +354,7 @@
         <button class="account-security-btn" id="createAccountBtn" type="button">Buat akun</button>
       </div>
       <div class="account-security-actions" id="accountSecurityActions" hidden>
-        <button class="account-security-btn" id="manualSyncNowBtn" type="button" data-sync-now="1">🔄 Sinkronkan</button>
+        <button class="account-security-btn" id="manualSyncNowBtn" type="button" data-sync-now="1"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/refresh-sync.svg" alt="" width="15" height="15">Sinkronkan</button>
         <button class="account-security-btn" id="changePasswordBtn" type="button">Password</button>
         <button class="account-security-btn" id="logoutAccountBtn" type="button">Keluar</button>
         <button class="account-security-btn danger" id="deleteAccountBtn" type="button">Hapus akun</button>
@@ -377,7 +377,7 @@
       <small class="account-data-note">Restore hanya memulihkan data aplikasi dan profil lokal yang aman.</small>
     </div>
     <div class="app-legal-footer">
-      <div>🔒 <strong>Privasi &amp; Hak Akun:</strong> Password di-hash menggunakan <code>scrypt</code>, sesi memakai cookie <code>HttpOnly</code>, dan tombol <strong>Hapus akun</strong> menghapus seluruh data akun secara permanen.</div>
+      <div><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/lock.svg" alt="" width="18" height="18"><strong>Privasi &amp; Hak Akun:</strong> Password di-hash menggunakan <code>scrypt</code>, sesi memakai cookie <code>HttpOnly</code>, dan tombol <strong>Hapus akun</strong> menghapus seluruh data akun secara permanen.</div>
       <div class="app-legal-links">
         <a href="legal.html#privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>
         <span aria-hidden="true">·</span>
@@ -407,7 +407,7 @@
     <div><div class="eyebrow">CLINED • MATERI</div><h2>Kumpulan Materi</h2><p>Materi belajar disusun mengikuti seluruh blok UAB.</p></div>
   </div>
   <section class="card materials-summary-card">
-    <div class="materials-summary-icon">📚</div>
+    <div class="materials-summary-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/materials-books.svg" alt="" width="34" height="34"></div>
     <div><b id="materialsBlockCount">20 Blok</b><small>Jumlah materi mengikuti jumlah blok yang tersedia di UAB.</small></div>
   </section>
   <div class="materials-block-grid" id="materialsBlockGrid" aria-label="Daftar materi per blok"></div>
@@ -417,13 +417,13 @@
   <div class="uab-duo-top">
     <button class="back-link" id="backFromUab" type="button">‹ Beranda</button>
     <div class="uab-duo-stats" aria-label="Progress UAB">
-      <span>⚡ <b id="uabXpStat">0</b></span>
-      <span>💎 <b id="uabGemStat">0</b></span>
+      <span><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/xp-bolt.svg" alt="" width="16" height="16"><b id="uabXpStat">0</b></span>
+      <span><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/diamond-gem.svg" alt="" width="16" height="16"><b id="uabGemStat">0</b></span>
     </div>
   </div>
 
   <div class="uab-duo-banner">
-    <div class="uab-duo-mascot">🧑‍⚕️</div>
+    <div class="uab-duo-mascot"><img class="duo-ico duo-ico-mascot" src="assets/icons/duo/doctor-mascot.svg" alt="" width="44" height="44"></div>
     <div>
       <b>Siap menaklukkan UAB?</b>
       <span>Ikuti blok satu per satu dan bangun streak belajarmu.</span>
@@ -432,13 +432,13 @@
   </div>
 <div class="uab-path-viewport" id="uabPathViewport" aria-label="Jalur blok UAB"><div class="uab-path" id="uabBlockList" aria-label="Pilihan blok UAB">
     <div class="semester-divider" role="separator" aria-label="Semester 1"><span>SEMESTER 1</span></div>
-    <button type="button" class="uab-node locked-node" id="openBlokBm1" aria-label="BM1 terkunci"><span class="uab-node-icon">🦴</span><b>BM1</b></button>
+    <button type="button" class="uab-node locked-node" id="openBlokBm1" aria-label="BM1 terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/bone-joint.svg" alt="BM1"></span><b>BM1</b></button>
     <button type="button" class="uab-node locked-node" id="openBlokBm2" aria-label="BM2 terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/block-dna.svg" alt="BM2"></span><b>BM2</b></button>
-    <button type="button" class="uab-node locked-node" id="openBlokHnc" aria-label="HNC terkunci"><span class="uab-node-icon">👂</span><b>HNC</b></button>
+    <button type="button" class="uab-node locked-node" id="openBlokHnc" aria-label="HNC terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/ear-ent.svg" alt="HNC"></span><b>HNC</b></button>
     <div class="semester-divider" role="separator" aria-label="Semester 2"><span>SEMESTER 2</span></div>
-    <button type="button" class="uab-node locked-node" id="openBlokMp1" aria-label="MP1 terkunci"><span class="uab-node-icon">🩺</span><b>MP1</b></button>
-    <button type="button" class="uab-node locked-node" id="openBlokMp2" aria-label="MP2 terkunci"><span class="uab-node-icon">💊</span><b>MP2</b></button>
-    <button type="button" class="uab-node locked-node" id="openBlokMpt" aria-label="MPT terkunci"><span class="uab-node-icon">🧪</span><b>MPT</b></button>
+    <button type="button" class="uab-node locked-node" id="openBlokMp1" aria-label="MP1 terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/cbt-stethoscope.svg" alt="MP1"></span><b>MP1</b></button>
+    <button type="button" class="uab-node locked-node" id="openBlokMp2" aria-label="MP2 terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/pill-capsule.svg" alt="MP2"></span><b>MP2</b></button>
+    <button type="button" class="uab-node locked-node" id="openBlokMpt" aria-label="MPT terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/lab-flask.svg" alt="MPT"></span><b>MPT</b></button>
     <div class="semester-divider" role="separator" aria-label="Semester 3"><span>SEMESTER 3</span></div>
     <button type="button" class="uab-node active-node" id="openBlokMuskuloskeletal"><span class="uab-node-icon"><img src="./assets/MUSKULOSKELETAL.png" alt="MUSKULOSKELETAL"></span><b>MUSKULOSKELETAL</b></button>
     <button type="button" class="uab-node active-node" id="openBlokRespiratory"><span class="uab-node-icon"><img src="./assets/RESPIRASI.png" alt="RESPIRATORY"></span><b>RESPIRATORY</b></button>
@@ -446,7 +446,7 @@
     <div class="semester-divider" role="separator" aria-label="Semester 4"><span>SEMESTER 4</span></div>
     <button type="button" class="uab-node active-node" id="openBlokHematologi"><span class="uab-node-icon"><img src="./assets/HEMATOLOGI.png" alt="HEMATOLOGI"></span><b>HEMATOLOGI</b></button>
     <button type="button" class="uab-node active-node" id="openBlokGit"><span class="uab-node-icon"><img src="./assets/GASTRO.png" alt="GIT"></span><b>GIT</b></button>
-    <button type="button" class="uab-node locked-node" id="openBlokForensik" aria-label="FORENSIK terkunci"><span class="uab-node-icon">🔎</span><b>FORENSIK</b></button>
+    <button type="button" class="uab-node locked-node" id="openBlokForensik" aria-label="FORENSIK terkunci"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/search-lens.svg" alt="FORENSIK"></span><b>FORENSIK</b></button>
     <div class="semester-divider" role="separator" aria-label="Semester 5"><span>SEMESTER 5</span></div>
     <button type="button" class="uab-node active-node" id="openBlokGinjal"><span class="uab-node-icon"><img src="./assets/GINJAL.png" alt="GINJAL"></span><b>GINJAL</b></button>
     <button type="button" class="uab-node active-node" id="openBlokEndokrine"><span class="uab-node-icon"><img class="duo-ico duo-ico-block" src="assets/icons/duo/block-endocrine.svg" alt="ENDOKRINE"></span><b>ENDOKRINE</b></button>
@@ -461,7 +461,7 @@
   </div></div>
 
   <div class="uab-duo-tip">
-    <span>💡</span><div><b>Tips belajar</b><small>Kerjakan blok untuk mendapatkan XP, streak, dan progress.</small></div>
+    <span><img class="duo-ico duo-ico-tile" src="assets/icons/duo/lightbulb.svg" alt="" width="26" height="26"></span><div><b>Tips belajar</b><small>Kerjakan blok untuk mendapatkan XP, streak, dan progress.</small></div>
   </div>
 </section>
 
@@ -475,32 +475,32 @@
 
 <section id="blokBm1Page" class="view exam-page-view empty-bank-block" data-block-key="BM1">
   <div class="exam-page-header"><button class="back-link" id="backFromBm1" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK BM1</div><h2>BLOK BM1</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
-  <div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🦴</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
+  <div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/bone-joint.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
 </section>
 
 <section id="blokBm2Page" class="view exam-page-view empty-bank-block" data-block-key="BM2">
   <div class="exam-page-header"><button class="back-link" id="backFromBm2" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK BM2</div><h2>BLOK BM2</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
-  <div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🧬</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
+  <div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/block-dna.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
 </section>
 
 <section id="blokHncPage" class="view exam-page-view empty-bank-block" data-block-key="HNC">
   <div class="exam-page-header"><button class="back-link" id="backFromHnc" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK HNC</div><h2>BLOK HNC</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
-  <div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">👂</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
+  <div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/ear-ent.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
 </section>
 
 <section id="blokMp1Page" class="view exam-page-view empty-bank-block" data-block-key="MP1">
   <div class="exam-page-header"><button class="back-link" id="backFromMp1" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK MP1</div><h2>BLOK MP1</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
-  <div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🩺</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
+  <div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
 </section>
 
 <section id="blokMp2Page" class="view exam-page-view empty-bank-block" data-block-key="MP2">
   <div class="exam-page-header"><button class="back-link" id="backFromMp2" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK MP2</div><h2>BLOK MP2</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
-  <div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">💊</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
+  <div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/pill-capsule.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
 </section>
 
 <section id="blokMptPage" class="view exam-page-view empty-bank-block" data-block-key="MPT">
   <div class="exam-page-header"><button class="back-link" id="backFromMpt" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK MPT</div><h2>BLOK MPT</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
-  <div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🧪</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
+  <div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/lab-flask.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div></div></div>
 </section>
 
 <section id="blokKedkomPage" class="view exam-page-view empty-bank-block" data-block-key="kedkom">
@@ -511,8 +511,8 @@
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/NEUROPSIKIATRI-3846dad3e94680bba27bdfa0450088d4?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
 <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">🩺</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK KEDKOM masih kosong. Struktur blok sudah siap.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK KEDKOM masih kosong. Struktur blok sudah siap.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -533,11 +533,11 @@
   </div>
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://drive.google.com/drive/folders/178ZCkcMlcOAf0IqChOeEdiE3ci41HsV9" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI PPT">MATERI PPT</a></div>
-  <div class="materi-section ringkasan-kedkel-section"><button class="materi-button ringkasan-kedkel-button" id="openRingkasanKedkel" type="button" aria-label="Buka Ringkasan Full Blok KEDKEL">📖 RINGKASAN FULL BLOK KEDKEL (34 MATERI • M1–M5)</button></div>
-  <div class="materi-section resep-kedkel-section"><button class="materi-button resep-kedkel-button" id="openResepKedkel" type="button" aria-label="Buka Latihan Resep Farmakologi">✍️ LATIHAN RESEP &amp; PRAKTIKUM FARMAKOLOGI</button></div>
+  <div class="materi-section ringkasan-kedkel-section"><button class="materi-button ringkasan-kedkel-button" id="openRingkasanKedkel" type="button" aria-label="Buka Ringkasan Full Blok KEDKEL"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">RINGKASAN FULL BLOK KEDKEL (34 MATERI • M1–M5)</button></div>
+  <div class="materi-section resep-kedkel-section"><button class="materi-button resep-kedkel-button" id="openResepKedkel" type="button" aria-label="Buka Latihan Resep Farmakologi"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/pen-write.svg" alt="" width="18" height="18">LATIHAN RESEP &amp; PRAKTIKUM FARMAKOLOGI</button></div>
 <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">👨‍👩‍👧‍👦</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK KEDKEL masih kosong. Struktur blok sudah siap.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/block-family.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK KEDKEL masih kosong. Struktur blok sudah siap.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -559,8 +559,8 @@
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/KARDIOVASKULAR-2706dad3e94680719f45cf8c6c32dec9?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
 <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">🧬</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK MULSIS masih kosong. Struktur blok sudah siap.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/block-dna.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK MULSIS masih kosong. Struktur blok sudah siap.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -589,39 +589,39 @@
   <div class="exam-page-header"><button class="back-link" id="backFromMuskuloskeletal" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK MUSKULOSKELETAL</div><h2>BLOK MUSKULOSKELETAL</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/MUSKULOSKELETAL-20e6dad3e9468010acd0e9083337e13e?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
-<div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🦿</span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
+<div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/bone-joint.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
 </section>
 <section id="blokRespiratoryPage" class="view exam-page-view empty-bank-block" data-block-key="RESPIRATORY">
   <div class="exam-page-header"><button class="back-link" id="backFromRespiratory" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK RESPIRATORY</div><h2>BLOK RESPIRATORY</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/RESPIRATORY-2a16dad3e94680e6824fd1aa0e6b4ee2?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
-<div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🫁</span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
+<div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/lungs-organ.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
 </section>
 <section id="blokKardiologiPage" class="view exam-page-view empty-bank-block" data-block-key="KARDIOLOGI">
   <div class="exam-page-header"><button class="back-link" id="backFromKardiologi" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK KARDIOLOGI</div><h2>BLOK KARDIOLOGI</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/KARDIOVASKULAR-2706dad3e94680719f45cf8c6c32dec9?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
-<div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">❤️</span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
+<div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/heart-organ.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
 </section>
 <section id="blokHematologiPage" class="view exam-page-view empty-bank-block" data-block-key="HEMATOLOGI">
   <div class="exam-page-header"><button class="back-link" id="backFromHematologi" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK HEMATOLOGI</div><h2>BLOK HEMATOLOGI</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/HEMATOLOGI-3046dad3e946807f9eabf61028a13e0c?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
-<div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🩸</span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
+<div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/blood-drop.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
 </section>
 <section id="blokGitPage" class="view exam-page-view empty-bank-block" data-block-key="GIT">
   <div class="exam-page-header"><button class="back-link" id="backFromGit" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK GIT</div><h2>BLOK GIT</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/GIT-1d96dad3e946806084f0d01b78e2d2ab?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
-<div class="card nested-card bank-card"><div class="section-title">📚 Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon">🫃</span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
+<div class="card nested-card bank-card"><div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div><div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/stomach-gi.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal untuk blok ini belum tersedia.</small></div></div></div>
 </section>
 <section id="blokGinjalPage" class="view exam-page-view empty-bank-block" data-block-key="ginjal">
   <div class="exam-page-header"><button class="back-link" id="backFromGinjal" type="button">‹ UAB</button><div><div class="eyebrow">UAB • BLOK GINJAL</div><h2>BLOK GINJAL</h2><p>Clinical Case Bank tersedia di perangkat ini.</p></div></div>
   
   <div class="materi-section" data-materi-section="GINJAL"></div>
 <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">🫘</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK GINJAL masih kosong.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/kidney-organ.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK GINJAL masih kosong.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -643,7 +643,7 @@
   
   <div class="materi-section"><a class="materi-button" data-external-material="1" href="https://app.notion.com/p/NEUROPSIKIATRI-3846dad3e94680bba27bdfa0450088d4?pvs=39" target="_blank" rel="noopener noreferrer" aria-label="Buka MATERI">MATERI</a></div>
 <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
     <div class="bank-grid" id="bankChoices"></div>
     <div class="bank-note" id="bankNote"></div>
   </div>
@@ -665,8 +665,8 @@
   </div>
   <div class="materi-section" data-materi-section="PANCA INDRA"></div>
   <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">👁️</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK PANCA INDRA masih kosong.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/block-eye.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK PANCA INDRA masih kosong.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -687,8 +687,8 @@
   </div>
   <div class="materi-section" data-materi-section="ENDOKRINE"></div>
   <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">🧪</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK ENDOKRINE masih kosong.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/lab-flask.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK ENDOKRINE masih kosong.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -709,8 +709,8 @@
   </div>
   <div class="materi-section" data-materi-section="REPRODUKSI"></div>
   <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">🧬</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK REPRODUKSI masih kosong.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/block-dna.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK REPRODUKSI masih kosong.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -731,8 +731,8 @@
   </div>
   <div class="materi-section" data-materi-section="FORENSIK"></div>
   <div class="card nested-card bank-card">
-    <div class="section-title">📚 Clinical Case Bank</div>
-    <div class="empty-bank-inline"><span class="empty-bank-icon">🔎</span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK FORENSIK masih kosong.</small></div></div>
+    <div class="section-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Clinical Case Bank</div>
+    <div class="empty-bank-inline"><span class="empty-bank-icon"><img class="duo-ico duo-ico-lg" src="assets/icons/duo/search-lens.svg" alt="" width="34" height="34"></span><div><b>Bank soal belum tersedia</b><small>Bank soal BLOK FORENSIK masih kosong.</small></div></div>
   </div>
   <div class="card nested-card">
     <div class="section-title">Jumlah soal</div>
@@ -768,10 +768,10 @@
     </div>
     <div class="topline compact">
       <span class="info" id="info">Soal 1</span>
-      <span class="live-stats"><span id="timerLive" class="timer-pill">⏱ 00:00</span><span id="streakLive"></span><span id="scoreLive" class="muted">0 benar</span><span id="xpLive" class="xp-live">⚡ 0 XP</span></span>
+      <span class="live-stats"><span id="timerLive" class="timer-pill"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/timer-clock.svg" alt="" width="15" height="15">00:00</span><span id="streakLive"></span><span id="scoreLive" class="muted">0 benar</span><span id="xpLive" class="xp-live"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/xp-bolt.svg" alt="" width="15" height="15">0 XP</span></span>
     </div>
     <div class="battle-hud" aria-label="Vitality pemain">
-      <div class="hp-head"><span>❤️ HP</span><b id="hpText">100 / 100</b></div>
+      <div class="hp-head"><span><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/energy-heart.svg" alt="" width="15" height="15">HP</span><b id="hpText">100 / 100</b></div>
       <div class="hp-track"><i id="hpBar"></i></div>
       <small id="damageHint">Damage dasar menyesuaikan jumlah soal</small>
     </div>
@@ -785,10 +785,10 @@
     <div class="explain" id="explain">
       <div id="explainText"></div>
       <div class="soal-note-wrap" id="soalNoteWrap">
-        <div class="soal-note-label">📝 Catatan saya</div>
+        <div class="soal-note-label"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/document-pdf.svg" alt="" width="15" height="15">Catatan saya</div>
         <textarea id="soalNoteInput" class="soal-note-input" placeholder="Tulis mnemonik atau catatan singkat..." rows="2" maxlength="300"></textarea>
         <div class="soal-note-actions">
-          <button class="soal-note-save" id="soalNoteSave">💾 Simpan</button>
+          <button class="soal-note-save" id="soalNoteSave"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/save-disk.svg" alt="" width="15" height="15">Simpan</button>
           <span class="soal-note-status" id="soalNoteStatus"></span>
         </div>
       </div>
@@ -799,7 +799,7 @@
     </div>
     <div class="quiz-foot-actions">
       <button class="text-btn" id="flagBtn">⚑ Tandai soal</button>
-      <button class="text-btn" id="reportQBtn" type="button">🚩 Laporkan soal</button>
+      <button class="text-btn" id="reportQBtn" type="button"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/flag-report.svg" alt="" width="15" height="15">Laporkan soal</button>
       <span id="flagState" class="muted"></span>
     </div>
   </div>
@@ -815,8 +815,8 @@
       <div class="bar"><i id="resultBar"></i></div>
     </div>
     <div class="result-xp-card">
-      <div><span>⚡ XP Didapat</span><b id="resultXP">+0 XP</b></div>
-      <div><span>🏆 Level</span><b id="resultLevel">Lv. 1</b></div>
+      <div><span><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/xp-bolt.svg" alt="" width="16" height="16">XP Didapat</span><b id="resultXP">+0 XP</b></div>
+      <div><span><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/leaderboard-trophy.svg" alt="" width="16" height="16">Level</span><b id="resultLevel">Lv. 1</b></div>
     </div>
     <div class="result-grid">
       <div><b id="resultCorrect">0</b><span>Benar</span></div>
@@ -825,8 +825,8 @@
     </div>
     <button class="primary" id="againBtn">Kuis Lagi</button>
     <div class="result-actions">
-      <button class="secondary" id="reviewWrongBtn">❌ Review Soal Salah</button>
-      <button class="secondary" id="reviewQuizBtn">🔍 Tinjau Jawaban</button>
+      <button class="secondary" id="reviewWrongBtn"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/x-circle.svg" alt="" width="18" height="18">Review Soal Salah</button>
+      <button class="secondary" id="reviewQuizBtn"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/search-lens.svg" alt="" width="18" height="18">Tinjau Jawaban</button>
       <button class="secondary" id="resultHome">Kembali ke Beranda</button>
     </div>
   </div>
@@ -834,14 +834,14 @@
 
 <section id="bookmarks" class="view">
   <div class="card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>🔖 Bookmark</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="18" height="18">Bookmark</b></div>
     <div id="bookmarkList"></div>
   </div>
 </section>
 
 <section id="wrong" class="view">
   <div class="card ins-card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>❌ Sering Salah</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/x-circle.svg" alt="" width="18" height="18">Sering Salah</b></div>
     <div id="wrongSummary" class="ins-kpis"></div>
     <div id="wrongFilters" class="ins-filters"></div>
     <div id="wrongList" class="ins-list"></div>
@@ -851,7 +851,7 @@
 
 <section id="review" class="view">
   <div class="card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>🔍 Tinjau Jawaban</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/search-lens.svg" alt="" width="18" height="18">Tinjau Jawaban</b></div>
     <div id="reviewSummary" class="muted"></div>
   </div>
   <div id="reviewList" class="ml-review-list"></div>
@@ -859,13 +859,13 @@
 
 <section id="analytics" class="view">
   <div class="card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>📈 Analitik Belajar</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/analytics-chart.svg" alt="" width="18" height="18">Analitik Belajar</b></div>
     <div id="analyticsSummary" class="history-summary"></div>
     <div id="analyticsCards" class="analytics-grid"></div>
-    <div class="section-title sub-title">🕸️ Weakness Radar</div>
+    <div class="section-title sub-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/compass-radar.svg" alt="" width="18" height="18">Weakness Radar</div>
     <p class="weakness-radar-hint">Blok yang akurasinya masih rendah, diurutkan dari yang paling perlu diperkuat.</p>
     <div id="weaknessRadar" class="weakness-radar-wrap" role="img" aria-label="Peta kelemahan per blok"></div>
-    <div class="section-title sub-title">🔁 Smart Review per Blok</div>
+    <div class="section-title sub-title"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/refresh-sync.svg" alt="" width="18" height="18">Smart Review per Blok</div>
     <div id="smartReviewByBlock"></div>
     <div class="section-title sub-title">Performa per bank</div>
     <div id="analyticsBanks"></div>
@@ -876,7 +876,7 @@
 
 <section id="history" class="view">
   <div class="card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>📊 Riwayat Skor</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/analytics-chart.svg" alt="" width="18" height="18">Riwayat Skor</b></div>
     <div id="historySummary" class="history-summary"></div>
     <div id="historyList"></div>
     <button class="secondary" id="clearHistory">Hapus riwayat</button>
@@ -886,7 +886,7 @@
 
 <section id="clinicalDashboard" class="view">
   <div class="card dashboard-card ins-card cd-card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>🩺 Clinical Dashboard</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="18" height="18">Clinical Dashboard</b></div>
     <div class="cd-scope">
       <select id="dashboardDetailStatScope" class="dashboard-stat-select" aria-label="Pilih statistik BLOK"><option value="SSP">SSP</option></select>
       <button class="secondary small-btn" id="resetDetailBlockStatsBtn" type="button" aria-label="Reset statistik blok ini" title="Reset statistik blok ini">↺ Reset</button>
@@ -894,11 +894,11 @@
     <div id="cdHeadline" class="cd-headline"></div>
     <div id="dashboardStats" class="cd-kpis"></div>
     <div class="cd-grid">
-      <section class="cd-panel cd-panel-reco"><h3>🎯 Rekomendasi</h3><div id="dashboardRecommendations" class="cd-reco"></div></section>
-      <section class="cd-panel cd-panel-radar"><h3>🧭 Kemampuan klinis</h3>
+      <section class="cd-panel cd-panel-reco"><h3><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/wrong-target.svg" alt="" width="18" height="18">Rekomendasi</h3><div id="dashboardRecommendations" class="cd-reco"></div></section>
+      <section class="cd-panel cd-panel-radar"><h3><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/compass-radar.svg" alt="" width="18" height="18">Kemampuan klinis</h3>
         <div class="radar-dashboard-block"><div id="dashboardRadarChart" class="radar-chart"></div><div id="dashboardRadarLegend" class="radar-legend"></div></div></section>
-      <section class="cd-panel cd-panel-blocks"><h3>🗺️ Peta blok</h3><div id="dashboardWeaknessRadar" class="weakness-radar-wrap" role="img" aria-label="Peta kelemahan per blok"></div></section>
-      <section class="cd-panel cd-panel-trend"><h3>📈 Tren 14 hari</h3><div id="cdTrend"></div></section>
+      <section class="cd-panel cd-panel-blocks"><h3><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/materials-books.svg" alt="" width="18" height="18">Peta blok</h3><div id="dashboardWeaknessRadar" class="weakness-radar-wrap" role="img" aria-label="Peta kelemahan per blok"></div></section>
+      <section class="cd-panel cd-panel-trend"><h3><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/analytics-chart.svg" alt="" width="18" height="18">Tren 14 hari</h3><div id="cdTrend"></div></section>
     </div>
     <div id="dashboardMission" hidden></div>
   </div>
@@ -907,7 +907,7 @@
 <!-- Enhanced study tools: additive layer, existing features remain intact -->
 <section id="studyTools" class="view">
   <div class="card study-tools-card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>🧠 Study Lab</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/study-lab-brain.svg" alt="" width="18" height="18">Study Lab</b></div>
     <div class="study-hero">
       <span class="study-kicker">SMART STUDY</span>
       <h2>Belajar lebih aktif, bukan cuma mengerjakan soal.</h2>
@@ -915,19 +915,19 @@
     </div>
     <div class="daily-mission" id="dailyMission"></div>
     <div class="study-tool-grid">
-      <button class="study-tool" id="flashcardsBtn"><span>🃏</span><b>Flashcards</b><small>Active recall cepat</small></button>
-      <button class="study-tool" id="bookmarkDrillBtn"><span>🔖</span><b>Bookmark Drill</b><small>Ulangi soal tersimpan</small></button>
-      <button class="study-tool" id="smart10Btn"><span>⚡</span><b>Smart 10</b><small>10 soal acak</small></button>
-      <button class="study-tool" id="smartReviewToolBtn"><span>🔁</span><b>Smart Review</b><small>Prioritas soal lemah</small></button>
-      <button class="study-tool" id="libraryBtn"><span>🔎</span><b>Cari Soal</b><small>Telusuri semua arsip</small></button>
-      <button class="study-tool" id="reviewLibraryBtn"><span>📖</span><b>Review Soal</b><small>Baca soal, kunci, dan pembahasan</small></button>
+      <button class="study-tool" id="flashcardsBtn"><span><img class="duo-ico duo-ico-study" src="assets/icons/duo/flashcards-deck.svg" alt="" width="32" height="32"></span><b>Flashcards</b><small>Active recall cepat</small></button>
+      <button class="study-tool" id="bookmarkDrillBtn"><span><img class="duo-ico duo-ico-study" src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="32" height="32"></span><b>Bookmark Drill</b><small>Ulangi soal tersimpan</small></button>
+      <button class="study-tool" id="smart10Btn"><span><img class="duo-ico duo-ico-study" src="assets/icons/duo/xp-bolt.svg" alt="" width="32" height="32"></span><b>Smart 10</b><small>10 soal acak</small></button>
+      <button class="study-tool" id="smartReviewToolBtn"><span><img class="duo-ico duo-ico-study" src="assets/icons/duo/refresh-sync.svg" alt="" width="32" height="32"></span><b>Smart Review</b><small>Prioritas soal lemah</small></button>
+      <button class="study-tool" id="libraryBtn"><span><img class="duo-ico duo-ico-study" src="assets/icons/duo/search-lens.svg" alt="" width="32" height="32"></span><b>Cari Soal</b><small>Telusuri semua arsip</small></button>
+      <button class="study-tool" id="reviewLibraryBtn"><span><img class="duo-ico duo-ico-study" src="assets/icons/duo/materials-books.svg" alt="" width="32" height="32"></span><b>Review Soal</b><small>Baca soal, kunci, dan pembahasan</small></button>
     </div>
   </div>
 </section>
 
 <section id="smartReview" class="view">
   <div class="card ins-card">
-    <div class="topline"><button class="back" id="backFromSmartReview" data-home>‹ Beranda</button><b>🧠 Smart Review</b></div>
+    <div class="topline"><button class="back" id="backFromSmartReview" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/study-lab-brain.svg" alt="" width="18" height="18">Smart Review</b></div>
     <div id="smartReviewSummary" class="ins-kpis"></div>
     <div id="smartReviewList" class="ins-list"></div>
   </div>
@@ -936,7 +936,7 @@
 
 <section id="flashcards" class="view">
   <div class="card">
-    <div class="topline"><button class="back" data-study-home>‹ Study Lab</button><b>🃏 Flashcards</b><span id="flashProgress" class="muted"></span></div>
+    <div class="topline"><button class="back" data-study-home>‹ Study Lab</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/flashcards-deck.svg" alt="" width="18" height="18">Flashcards</b><span id="flashProgress" class="muted"></span></div>
     <div class="flashcard" id="flashcard">
       <div class="flash-front">
         <span class="flash-label">PERTANYAAN</span>
@@ -957,7 +957,7 @@
 
 <section id="library" class="view">
   <div class="card">
-    <div class="topline"><button class="back" data-home>‹ Beranda</button><b>🔎 Bank Soal</b></div>
+    <div class="topline"><button class="back" data-home>‹ Beranda</button><b><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/search-lens.svg" alt="" width="18" height="18">Bank Soal</b></div>
     <div class="library-controls">
       <input id="librarySearch" class="library-search" type="search" placeholder="Cari diagnosis, obat, anatomi, gejala…" autocomplete="off">
       <select id="libraryBank" class="library-select" aria-label="Bank soal">
@@ -1113,7 +1113,7 @@
     <button class="back-link" type="button" data-home>‹ Beranda</button>
     <div>
       <div class="eyebrow">CLINED • ARCADE KLINIS</div>
-      <h2>🎮 Mini Games</h2>
+      <h2><img class="duo-ico duo-ico-md duo-ico-gap" src="assets/icons/duo/minigames-pad.svg" alt="" width="24" height="24">Mini Games</h2>
       <p>Asah ketelitian resep, intuisi klinis, dan keputusan medis lewat koleksi mini games edukatif CLINED.</p>
     </div>
   </div>
@@ -1123,7 +1123,7 @@
         <span class="mg-badge">TERSEDIA • SKDI</span>
         <span class="mg-status" id="mgIgdStatus">Siap dimainkan</span>
         <div class="mg-art" aria-hidden="true">
-          <span class="mg-art-ico">🚑</span>
+          <span class="mg-art-ico"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/ambulance-igd.svg" alt="" width="48" height="48"></span>
           <span class="mg-art-stamp">ACC / TOLAK</span>
         </div>
       </div>
@@ -1149,7 +1149,7 @@
         <span class="mg-badge mg-badge-rl">BARU • KOSAKATA MEDIS</span>
         <span class="mg-status" id="mgRlStatus">Siap dimainkan</span>
         <div class="mg-art" aria-hidden="true">
-          <span class="mg-art-ico">🏥</span>
+          <span class="mg-art-ico"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/hospital.svg" alt="" width="48" height="48"></span>
           <span class="mg-art-tier">RS TIPE A · +175</span>
         </div>
       </div>
@@ -1175,7 +1175,7 @@
         <span class="mg-badge mg-badge-bl">BARU • PUZZLE HISTOLOGI</span>
         <span class="mg-status" id="mgBlStatus">Siap dimainkan</span>
         <div class="mg-art" aria-hidden="true">
-          <span class="mg-art-ico">🧬</span>
+          <span class="mg-art-ico"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/block-dna.svg" alt="" width="48" height="48"></span>
           <span class="mg-art-bl">ECG COMBO · 8×8</span>
         </div>
       </div>
@@ -1198,7 +1198,7 @@
 
     <div class="card mg-card mg-card-soon" aria-label="Mini games berikutnya segera hadir">
       <div class="mg-soon-inner">
-        <span class="mg-soon-ico" aria-hidden="true">🧩</span>
+        <span class="mg-soon-ico" aria-hidden="true"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/puzzle-piece.svg" alt="" width="46" height="46"></span>
         <span class="mg-soon-badge">SEGERA HADIR</span>
         <h3>Mini Games Berikutnya</h3>
         <p>Koleksi mini games klinis lainnya sedang dikembangkan dan akan segera bergabung di etalase ini.</p>
@@ -1252,7 +1252,7 @@
     <button class="back-link" type="button" data-home>‹ Beranda</button>
     <div>
       <div class="eyebrow">CLINED • SIMULASI UJIAN KETAT</div>
-      <h2>🩺 Simulasi CBT / Tryout</h2>
+      <h2><img class="duo-ico duo-ico-md duo-ico-gap" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24">Simulasi CBT / Tryout</h2>
       <p>Mode ujian berwaktu ketat ala UAB &amp; UKMPPD — pembahasan baru terbuka setelah submit beserta rapor kelemahan per sistem organ.</p>
     </div>
   </div>
@@ -1263,12 +1263,12 @@
 <section id="leaderboardPage" class="view exam-page-view">
   <div class="exam-page-header">
     <button class="back-link" id="backFromLeaderboard" type="button">‹ Beranda</button>
-    <div><div class="eyebrow">CLINED • KOMPETISI</div><h2>🏆 Papan Peringkat</h2><p>XP mingguan dimulai setiap Senin. Kerjakan soal &amp; mini games sebanyak mungkin!</p></div>
+    <div><div class="eyebrow">CLINED • KOMPETISI</div><h2><img class="duo-ico duo-ico-md duo-ico-gap" src="assets/icons/duo/leaderboard-trophy.svg" alt="" width="24" height="24">Papan Peringkat</h2><p>XP mingguan dimulai setiap Senin. Kerjakan soal &amp; mini games sebanyak mungkin!</p></div>
   </div>
   <div class="card nested-card leaderboard-tabs-card">
     <div id="adminLeaderboardToggleBox" class="admin-lb-toggle-box" hidden>
       <div class="alb-info">
-        <b>👑 Tampil di Leaderboard (Admin)</b>
+        <b><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/crown-gold.svg" alt="" width="16" height="16">Tampil di Leaderboard (Admin)</b>
         <small id="adminLeaderboardToggleSub">Nonaktif • Akun Admin disembunyikan dari semua papan peringkat</small>
       </div>
       <button type="button" id="adminLeaderboardSwitch" class="admin-lb-switch" role="switch" aria-checked="false" aria-label="Tampilkan Admin di Leaderboard">
@@ -1280,10 +1280,10 @@
       <button class="lb-tab active" data-lb-tab="weekly" role="tab" aria-selected="true">Weekly</button>
       <button class="lb-tab" data-lb-tab="block" role="tab" aria-selected="false">Per BLOK</button>
       <button class="lb-tab" data-lb-tab="alltime" role="tab" aria-selected="false">All Time</button>
-      <button class="lb-tab" data-lb-tab="gladiator" role="tab" aria-selected="false">⚔️ Gladiator</button>
-      <button class="lb-tab" data-lb-tab="blok_lysis" role="tab" aria-selected="false">🧬 Blok Lysis</button>
-      <button class="lb-tab" data-lb-tab="igd" role="tab" aria-selected="false">🏥 Meja Jaga IGD</button>
-      <button class="lb-tab" data-lb-tab="rujuk_langka" role="tab" aria-selected="false">🚑 Rujuk Langka</button>
+      <button class="lb-tab" data-lb-tab="gladiator" role="tab" aria-selected="false"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/swords-duel.svg" alt="" width="15" height="15">Gladiator</button>
+      <button class="lb-tab" data-lb-tab="blok_lysis" role="tab" aria-selected="false"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/block-dna.svg" alt="" width="15" height="15">Blok Lysis</button>
+      <button class="lb-tab" data-lb-tab="igd" role="tab" aria-selected="false"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/hospital.svg" alt="" width="15" height="15">Meja Jaga IGD</button>
+      <button class="lb-tab" data-lb-tab="rujuk_langka" role="tab" aria-selected="false"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/ambulance-igd.svg" alt="" width="15" height="15">Rujuk Langka</button>
     </div>
     <div id="leaderboardBlockBar" class="lb-block-bar" hidden>
       <label for="leaderboardBlockSelect">Pilih Blok:</label>
@@ -1320,13 +1320,13 @@
 <section id="studyTimerPage" class="view exam-page-view">
   <div class="exam-page-header">
     <button class="back-link" id="backFromStudyTimer" type="button">‹ Beranda</button>
-    <div><div class="eyebrow">CLINED • INFUS BELAJAR</div><h2>💧 Study Timer</h2><p>Infus terus menetes saat kamu belajar — tetap berjalan di header walau pindah halaman.</p></div>
+    <div><div class="eyebrow">CLINED • INFUS BELAJAR</div><h2><img class="duo-ico duo-ico-md duo-ico-gap" src="assets/icons/duo/iv-drop.svg" alt="" width="24" height="24">Study Timer</h2><p>Infus terus menetes saat kamu belajar — tetap berjalan di header walau pindah halaman.</p></div>
   </div>
   <div class="card nested-card study-timer-card iv-timer-card" id="ivTimerCard" data-fluid="nacl" data-state="idle">
     <div class="iv-timer-top">
       <div class="iv-seg" role="tablist" aria-label="Jenis timer">
-        <button type="button" class="iv-seg-btn active" data-timer-kind="pomodoro" role="tab" aria-selected="true">🍅 Pomodoro</button>
-        <button type="button" class="iv-seg-btn" data-timer-kind="stopwatch" role="tab" aria-selected="false">⏱ Stopwatch</button>
+        <button type="button" class="iv-seg-btn active" data-timer-kind="pomodoro" role="tab" aria-selected="true"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/tomato-pomo.svg" alt="" width="16" height="16">Pomodoro</button>
+        <button type="button" class="iv-seg-btn" data-timer-kind="stopwatch" role="tab" aria-selected="false"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/timer-clock.svg" alt="" width="16" height="16">Stopwatch</button>
       </div>
       <div class="iv-fluid-picker" aria-label="Pilih cairan infus">
         <button type="button" class="iv-fluid-chip active" data-iv-fluid="nacl" title="NaCl / RL (Teal-Sky)"><span class="iv-fdot nacl"></span>NaCl</button>
@@ -1411,7 +1411,7 @@
       </div>
 
       <div class="timer-clock" id="timerClock" aria-live="polite" aria-atomic="true">25:00</div>
-      <div class="iv-context-line" id="ivContextLine">🩺 Fokus Belajar • CLINED</div>
+      <div class="iv-context-line" id="ivContextLine"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="18" height="18">Fokus Belajar • CLINED</div>
       <div class="timer-session-count"><span id="timerSessionCount">0</span> sesi infus selesai hari ini</div>
     </div>
 
@@ -1420,9 +1420,9 @@
       <button class="timer-btn timer-reset" id="timerResetBtn" type="button">⏹ Selesai</button>
     </div>
     <div class="timer-mode-grid" id="timerModeGrid">
-      <button class="timer-mode-choice active" data-timer-mode="pomodoro" type="button">🍅 Pomodoro<small>25 / 5 mnt</small></button>
-      <button class="timer-mode-choice" data-timer-mode="short" type="button">⚡ Fokus Singkat<small>15 / 3 mnt</small></button>
-      <button class="timer-mode-choice" data-timer-mode="long" type="button">🧠 Deep Work<small>50 / 10 mnt</small></button>
+      <button class="timer-mode-choice active" data-timer-mode="pomodoro" type="button"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/tomato-pomo.svg" alt="" width="18" height="18">Pomodoro<small>25 / 5 mnt</small></button>
+      <button class="timer-mode-choice" data-timer-mode="short" type="button"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/xp-bolt.svg" alt="" width="18" height="18">Fokus Singkat<small>15 / 3 mnt</small></button>
+      <button class="timer-mode-choice" data-timer-mode="long" type="button"><img class="duo-ico duo-ico-sm duo-ico-gap" src="assets/icons/duo/study-lab-brain.svg" alt="" width="18" height="18">Deep Work<small>50 / 10 mnt</small></button>
     </div>
   </div>
   <div class="card nested-card">
@@ -1479,7 +1479,7 @@
 <script src="js/error-monitor.js?v=1"></script>
 <script src="js/online-guard.js?v=2"></script>
 <script src="js/ui-dialogs.js?v=1"></script>
-<script src="js/update-notice.js?v=66"></script>
+<script src="js/update-notice.js?v=67"></script>
 <script src="js/report-question.js?v=1"></script>
 <script src="js/photo-store.js?v=1"></script>
 <script src="js/photo-compress.js?v=2"></script>
@@ -1487,22 +1487,22 @@
 <script src="js/ability-classifier.js?v=1"></script>
 <script src="js/champion-tags.js?v=1"></script>
 <script src="js/kedkel-2026-materi.js?v=3"></script>
-<script src="js/app.js?v=static-banks-v82"></script>
+<script src="js/app.js?v=static-banks-v83"></script>
 <script src="js/auth-gate.js?v=2"></script>
 <script src="js/content-manager.js?v=28"></script>
 <script src="js/question-bank-engine.js?v=static-banks-v4"></script>
 <script src="js/inline-boot.js?v=5"></script>
-<script src="js/new-features.js?v=25"></script>
+<script src="js/new-features.js?v=26"></script>
 <script src="js/clinical-quest.js?v=18"></script>
 <script src="js/floating-nav.js?v=3"></script>
 
 <script src="js/card-collection.js?v=48"></script>
 <script src="js/latihan-materi.js?v=29"></script>
 <script src="js/qcomments.js?v=5"></script>
-<script src="js/learning-features.js?v=7"></script>
+<script src="js/learning-features.js?v=8"></script>
 <script src="js/study-plus.js?v=12"></script>
 <script src="js/item-stats.js?v=4"></script>
-<script src="js/onboarding.js?v=7"></script>
+<script src="js/onboarding.js?v=8"></script>
 <script src="js/userbank-parser.js?v=3"></script>
 <script src="js/userbank.js?v=7"></script>
 <script src="js/social.js?v=46"></script>
@@ -1510,18 +1510,18 @@
 <script src="js/member-sidebar.js?v=12"></script>
 <script src="js/xp-sync.js?v=8"></script>
 <script src="js/announcement.js?v=2"></script>
-<script src="js/insights.js?v=3"></script>
+<script src="js/insights.js?v=4"></script>
 <script src="js/glossary-match.js?v=1"></script>
 <script src="js/glossary.js?v=5"></script>
 <script src="js/usage.js?v=7"></script>
-<script src="js/lazy-loader.js?v=70"></script>
+<script src="js/lazy-loader.js?v=71"></script>
 <script src="js/pwa-install.js?v=2"></script>
 <script src="js/adsense.js?v=1"></script>
 <script src="js/affiliate.js?v=7"></script>
 <script src="js/textbooks.js?v=31"></script>
 <script src="js/exam-toolkit.js?v=1"></script>
-<script src="js/uab-river.js?v=1"></script>
-<script src="js/character-studio.js?v=2"></script>
+<script src="js/uab-river.js?v=2"></script>
+<script src="js/character-studio.js?v=3"></script>
 </body>
 </html>
 

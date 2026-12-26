@@ -387,12 +387,12 @@
       <div class="char-card-info">
         <h3 class="char-card-title">${escHtml(chObj.name)} · ${escHtml(skinObj.name)}</h3>
         <div class="char-card-pills">
-          <span class="char-mini-pill">🎨 ${sum.unlocked}/${sum.total} Kostum</span>
-          <span class="char-mini-pill is-dia">💎 ${state.diamonds.toLocaleString('id-ID')}</span>
+          <span class="char-mini-pill"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/palette.svg" alt="" width="15" height="15">${sum.unlocked}/${sum.total} Kostum</span>
+          <span class="char-mini-pill is-dia"><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/diamond-gem.svg" alt="" width="15" height="15">${state.diamonds.toLocaleString('id-ID')}</span>
         </div>
         <div class="char-card-actions">
           <button type="button" class="char-edit-btn" data-open-char-studio>Pilih Karakter</button>
-          ${state.isAdmin ? '<button type="button" class="char-admin-btn" data-open-char-admin>👑 Grant Admin</button>' : ''}
+          ${state.isAdmin ? '<button type="button" class="char-admin-btn" data-open-char-admin><img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/crown-gold.svg" alt="" width="15" height="15">Grant Admin</button>' : ''}
         </div>
       </div>`;
   }
@@ -420,30 +420,34 @@
     }
   }
 
+  function csIco(slug, sz = 14) {
+    return `<img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/${slug}.svg" alt="" width="${sz}" height="${sz}">`;
+  }
+
   function renderSkinCard(skin, selectedId) {
     const unlocked = isItemUnlocked('skin', skin);
     const sel = selectedId === skin.id;
     const itemKey = `skin:${skin.id}`;
     const badge = skin.adminOnly
       ? (unlocked
-          ? '<span class="char-item-badge is-exclusive">👑 Khusus Admin ✓</span>'
-          : '<span class="char-item-badge is-exclusive">🔒 Khusus Admin</span>')
+          ? `<span class="char-item-badge is-exclusive">${csIco('crown-gold')}Khusus Admin ✓</span>`
+          : `<span class="char-item-badge is-exclusive">${csIco('lock')}Khusus Admin</span>`)
       : (skin.donorOnly
           ? (unlocked
-              ? '<span class="char-item-badge is-donator">💖 Donator ✓</span>'
-              : '<span class="char-item-badge is-donator">💖 Khusus Donator</span>')
+              ? `<span class="char-item-badge is-donator">${csIco('energy-heart')}Donator ✓</span>`
+              : `<span class="char-item-badge is-donator">${csIco('energy-heart')}Khusus Donator</span>`)
           : (skin.exclusive && skin.price > 0
               ? (unlocked
-                  ? '<span class="char-item-badge is-premium">⭐ Eksklusif ✓</span>'
-                  : `<span class="char-item-badge is-premium">⭐ 💎 ${skin.price}</span>`)
+                  ? `<span class="char-item-badge is-premium">${csIco('star-gold')}Eksklusif ✓</span>`
+                  : `<span class="char-item-badge is-premium">${csIco('star-gold')}${csIco('diamond-gem')}${skin.price}</span>`)
               : (skin.free
                   ? '<span class="char-item-badge is-free">Gratis</span>'
                   : (unlocked
                       ? '<span class="char-item-badge is-owned">Terbuka ✓</span>'
-                      : `<span class="char-item-badge is-price">💎 ${skin.price}</span>`))));
+                      : `<span class="char-item-badge is-price">${csIco('diamond-gem')}${skin.price}</span>`))));
     const reqText = !unlocked ? getItemUnlockHint(skin) : '';
     const buyBtn = (!unlocked && skin.price > 0)
-      ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${skin.price} 💎</span>`
+      ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${skin.price} ${csIco('diamond-gem', 13)}</span>`
       : '';
     return `<button type="button" class="char-item-card${sel ? ' is-selected' : ''}${unlocked ? '' : ' is-locked'}" data-char-skin="${skin.id}">
       <span class="char-item-thumb char-item-thumb-skin">
@@ -480,16 +484,16 @@
       {
         id: 'skins',
         label: activeChar.adminOnly
-          ? `👑 Eksklusif Admin (${activeChar.skins.length})`
+          ? `${csIco('crown-gold')}Eksklusif Admin (${activeChar.skins.length})`
           : (activeChar.donorOnly
-              ? `💖 Donator (${activeChar.skins.length})`
+              ? `${csIco('energy-heart')}Donator (${activeChar.skins.length})`
               : (activeChar.isPremiumGroup
-                  ? `⭐ Eksklusif (${activeChar.skins.length})`
-                  : `👕 Kostum ${activeChar.name} (${activeChar.skins.length})`)),
+                  ? `${csIco('star-gold')}Eksklusif (${activeChar.skins.length})`
+                  : `${csIco('doctor-mascot')}Kostum ${escHtml(activeChar.name)} (${activeChar.skins.length})`)),
       },
-      { id: 'aura',     label: '✨ Aura' },
-      { id: 'backdrop', label: '🏞️ Latar' },
-      ...(state.isAdmin ? [{ id: 'admin', label: '👑 Grant Admin' }] : []),
+      { id: 'aura',     label: `${csIco('sparkles')}Aura` },
+      { id: 'backdrop', label: `${csIco('landscape-frame')}Latar` },
+      ...(state.isAdmin ? [{ id: 'admin', label: `${csIco('crown-gold')}Grant Admin` }] : []),
     ];
 
     const rosterStripHtml = `
@@ -498,7 +502,7 @@
           const active = c.id === activeChar.id;
           const unlockedForChar = c.skins.filter(s => isItemUnlocked('skin', s)).length;
           const pillCls = c.adminOnly ? ' is-admin-pill' : (c.donorOnly ? ' is-donator-pill' : (c.isPremiumGroup ? ' is-exclusive-pill' : ''));
-          const pillName = c.adminOnly ? (state.isAdmin ? '👑 Admin' : '🔒 Admin') : (c.donorOnly ? '💖 Donator' : (c.isPremiumGroup ? '⭐ Eksklusif' : escHtml(c.name)));
+          const pillName = c.adminOnly ? `${csIco(state.isAdmin ? 'crown-gold' : 'lock')}Admin` : (c.donorOnly ? `${csIco('energy-heart')}Donator` : (c.isPremiumGroup ? `${csIco('star-gold')}Eksklusif` : escHtml(c.name)));
           const pillSub = c.adminOnly ? `${c.skins.length} VIP` : (c.donorOnly ? `${unlockedForChar}/${c.skins.length}` : `${unlockedForChar}/${c.skins.length}`);
           return `<button type="button" class="char-roster-pill${pillCls}${active ? ' is-active' : ''}" data-char-select="${c.id}" aria-pressed="${active}">
             <span class="char-roster-avi"><img src="${c.defaultImage}" alt="${escHtml(c.name)}" draggable="false"></span>
@@ -514,19 +518,19 @@
     if (state.activeTab === 'skins') {
       if (activeChar.adminOnly) {
         tabBody = `
-          <div class="char-section-lbl">${state.isAdmin ? '👑' : '🔒'} Karakter Eksklusif Admin (${activeChar.skins.length}) — Hanya Bisa Diakses Admin</div>
+          <div class="char-section-lbl">${csIco(state.isAdmin ? 'crown-gold' : 'lock')}Karakter Eksklusif Admin (${activeChar.skins.length}) — Hanya Bisa Diakses Admin</div>
           <div class="char-option-grid">
             ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
           </div>`;
       } else if (activeChar.donorOnly) {
         tabBody = `
-          <div class="char-section-lbl">💖 Karakter Khusus Donator (${activeChar.skins.length}) — Diberikan oleh Admin</div>
+          <div class="char-section-lbl">${csIco('energy-heart')}Karakter Khusus Donator (${activeChar.skins.length}) — Diberikan oleh Admin</div>
           <div class="char-option-grid">
             ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
           </div>`;
       } else if (activeChar.isPremiumGroup) {
         tabBody = `
-          <div class="char-section-lbl">⭐ Koleksi Karakter Eksklusif (${activeChar.skins.length}) — Edisi Premium Diamond</div>
+          <div class="char-section-lbl">${csIco('star-gold')}Koleksi Karakter Eksklusif (${activeChar.skins.length}) — Edisi Premium Diamond</div>
           <div class="char-option-grid">
             ${activeChar.skins.map(s => renderSkinCard(s, d.skin)).join('')}
           </div>`;
@@ -559,11 +563,11 @@
               : (unlocked
                   ? '<span class="char-item-badge is-owned">Terbuka ✓</span>'
                   : (item.exclusive
-                      ? '<span class="char-item-badge is-exclusive">🔒 Eksklusif</span>'
-                      : `<span class="char-item-badge is-price">💎 ${item.price}</span>`));
+                      ? `<span class="char-item-badge is-exclusive">${csIco('lock')}Eksklusif</span>`
+                      : `<span class="char-item-badge is-price">${csIco('diamond-gem')}${item.price}</span>`));
             const reqText = !unlocked ? getItemUnlockHint(item) : '';
             const buyBtn = (!unlocked && !item.exclusive && item.price > 0)
-              ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${item.price} 💎</span>`
+              ? `<span class="char-item-buy-btn" role="button" tabindex="0" data-char-buy="${itemKey}">Beli ${item.price} ${csIco('diamond-gem', 13)}</span>`
               : '';
             return `<button type="button" class="char-item-card${sel ? ' is-selected' : ''}${unlocked ? '' : ' is-locked'}" data-char-pick="${cat}:${item.id}">
               <span class="char-item-thumb">${renderCharacterHtml({ ...d, [cat]: item.id }, { animate: false, lazy: true })}</span>
@@ -576,8 +580,8 @@
         </div>`;
     } else if (state.activeTab === 'admin' && state.isAdmin) {
       const grantableOpts = [
-        ...DONATOR_SKINS.map(s => ({ key: `skin:${s.id}`, label: `💖 Donator: ${s.name}` })),
-        ...EXCLUSIVE_SKINS.map(s => ({ key: `skin:${s.id}`, label: `⭐ Eksklusif: ${s.name}` })),
+        ...DONATOR_SKINS.map(s => ({ key: `skin:${s.id}`, label: `Donator: ${s.name}` })),
+        ...EXCLUSIVE_SKINS.map(s => ({ key: `skin:${s.id}`, label: `Eksklusif: ${s.name}` })),
         ...AURAS.filter(x => !x.free).map(x => ({ key: `aura:${x.id}`, label: `Aura: ${x.name}${x.exclusive ? ' (Eksklusif)' : ''}` })),
         ...BACKDROPS.filter(x => !x.free).map(x => ({ key: `backdrop:${x.id}`, label: `Latar: ${x.name}` })),
         ...ALL_PUBLIC_SKINS.filter(s => !s.free).map(s => {
@@ -587,7 +591,7 @@
       ];
       tabBody = `
         <div class="char-admin-box">
-          <b>👑 Berikan Kostum / Aura / Latar ke Username</b>
+          <b>${csIco('crown-gold')}Berikan Kostum / Aura / Latar ke Username</b>
           <div class="char-admin-row">
             <input type="text" id="charAdminUsername" placeholder="username (contoh: lintengbantaibantai)" autocomplete="off">
             <select id="charAdminItemKey">
@@ -611,22 +615,22 @@
     const footNote = allDraftUnlocked
       ? 'Siap dipasang & otomatis tersinkron ke semua perangkat.'
       : (skinObj.adminOnly
-          ? '🔒 Karakter ini eksklusif khusus Admin — terkunci dan tidak dapat dibeli atau dipasang.'
+          ? 'Karakter ini eksklusif khusus Admin — terkunci dan tidak dapat dibeli atau dipasang.'
           : (skinObj.donorOnly
-              ? '💖 Karakter ini khusus Donator — diberikan langsung oleh Admin.'
+              ? 'Karakter ini khusus Donator — diberikan langsung oleh Admin.'
               : (skinObj.exclusive && skinObj.price > 0
-                  ? `⭐ Karakter eksklusif — beli seharga ${skinObj.price} 💎 untuk memasang.`
+                  ? `Karakter eksklusif — beli seharga ${skinObj.price} Diamond untuk memasang.`
                   : 'Pratinjau memakai item terkunci — klik Beli dengan Diamond atau capai target XP/Streak untuk memasang.')));
 
     modalLayer.innerHTML = `
       <div class="char-studio-modal" role="dialog" aria-modal="true" aria-labelledby="charStudioTitle">
         <div class="char-studio-head">
           <div class="char-studio-head-title">
-            <h3 id="charStudioTitle">🎨 Studio Karakter CLINED</h3>
+            <h3 id="charStudioTitle">${csIco('palette', 20)}Studio Karakter CLINED</h3>
             <small>6 karakter (126 kostum) · 12 Eksklusif · Donator · 5 VIP Admin</small>
           </div>
           <div class="char-studio-head-right">
-            <span class="char-wallet-pill">💎 ${state.diamonds.toLocaleString('id-ID')}</span>
+            <span class="char-wallet-pill">${csIco('diamond-gem', 16)}${state.diamonds.toLocaleString('id-ID')}</span>
             <button type="button" class="char-close-btn" data-char-close aria-label="Tutup">×</button>
           </div>
         </div>
@@ -641,8 +645,8 @@
                 <small>${escHtml(chObj.subtitle)} · ${escHtml(bdObj.name)}</small>
               </div>
               <div class="char-preview-stats">
-                <span class="char-stat-chip">⚡ ${curXp.toLocaleString('id-ID')} XP</span>
-                <span class="char-stat-chip">🔥 Streak ${curStreak}h</span>
+                <span class="char-stat-chip">${csIco('xp-bolt')}${curXp.toLocaleString('id-ID')} XP</span>
+                <span class="char-stat-chip">${csIco('streak-flame')}Streak ${curStreak}h</span>
               </div>
             </div>
           </div>
@@ -717,7 +721,7 @@
       writeLocalCache();
       renderCards();
       renderStudioContent();
-      window.showToast?.('🎉 Kostum berhasil dibuka & siap dipasang!');
+      window.showToast?.('Kostum berhasil dibuka & siap dipasang!');
     } catch {
       window.showToast?.('Gagal menghubungi server. Coba lagi ya.', true);
     } finally {
@@ -747,13 +751,13 @@
       writeLocalCache();
       renderCards();
       try { window.dispatchEvent(new CustomEvent('clined:character-updated', { detail: { config: state.config } })); } catch {}
-      window.showToast?.('✨ Karakter berhasil disimpan!');
+      window.showToast?.('Karakter berhasil disimpan!');
       closeStudio();
     } catch {
       state.config = sanitizeConfig(state.draft);
       writeLocalCache();
       renderCards();
-      window.showToast?.('✨ Karakter tersimpan di perangkat ini!');
+      window.showToast?.('Karakter tersimpan di perangkat ini!');
       closeStudio();
     } finally {
       state.saving = false;
@@ -779,7 +783,7 @@
       }
       window.showToast?.(action === 'revoke'
         ? `Item dicabut dari @${data.username}.`
-        : `👑 ${data.itemName} diberikan ke @${data.username}!`);
+        : `${data.itemName} diberikan ke @${data.username}!`);
       await loadAdminGrants();
     } catch {
       window.showToast?.('Gagal menghubungi server.', true);

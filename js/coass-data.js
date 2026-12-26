@@ -525,7 +525,7 @@
     {
       id: 'ddx-chest-pain',
       title: 'Nyeri Dada Akut',
-      icon: '🫀',
+      icon: 'assets/icons/duo/heart-organ.svg',
       redFlags: ['Nyeri menekan menjalar ke rahang/lengan + diaforesis (SKA)', 'Nyeri merobek ke punggung + beda TD lengan >20 mmHg (Diseksi Aorta)', 'Sesak mendadak + takikardia + imobilisasi/bengkak betis (Emboli Paru)', 'Sesak + suara napas hilang + deviasi trakea (Tension Pneumothorax)', 'Hipotensi + JVP naik + suara jantung menjauh (Tamponade)'],
       branches: [
         { q: 'Nyeri retrosternal seperti tertindih, memberat aktivitas, <30 mnt atau menetap >20 mnt?', yes: 'Suspek SKA (STEMI / NSTEMI / UAP)', workup: 'EKG 12 lead <10 menit, Troponin serial, Foto Thorax, MONACO selektif' },
@@ -538,7 +538,7 @@
     {
       id: 'ddx-dyspnea',
       title: 'Sesak Napas Akut',
-      icon: '🫁',
+      icon: 'assets/icons/duo/lungs-organ.svg',
       redFlags: ['SpO2 <90%, sianosis, bicara terbata-bata, silent chest', 'Stridor inspirasi (obstruksi jalan napas atas)', 'Hipotensi + ronki basah bilateral + sputum pink frothy (Edema Paru Akut)', 'Suara napas unilateral hilang + hipersonor (Tension Pneumothorax)'],
       branches: [
         { q: 'Wheezing ekspirasi + riwayat atopi/asma atau perokok berat?', yes: 'Eksaserbasi Asma / PPOK', workup: 'SpO2, PEFR, AGD (bila berat), Nebul SABA+SAMA, steroid sistemik' },
@@ -551,7 +551,7 @@
     {
       id: 'ddx-abdomen',
       title: 'Nyeri Abdomen Akut',
-      icon: '🩺',
+      icon: 'assets/icons/duo/stomach-gi.svg',
       redFlags: ['Defans muskular / papan (peritonitis difus)', 'Hipotensi / syok (KET pecah, Ruptur AAA, Perforasi organ berongga)', 'Wanita usia subur telat haid + nyeri bawah (KET sampai terbukti bukan)', 'Nyeri hebat tidak sebanding pemeriksaan fisik (Iskemia Mesenterika)'],
       branches: [
         { q: 'Nyeri bermigrasi dari epigastrium ke RLQ + demam + mual?', yes: 'Apendisitis Akut', workup: 'Skor Alvarado, DPL, USG abdomen / CT, konsul Bedah' },
@@ -564,7 +564,7 @@
     {
       id: 'ddx-ams',
       title: 'Penurunan Kesadaran (GCS <15)',
-      icon: '🧠',
+      icon: 'assets/icons/duo/study-lab-brain.svg',
       redFlags: ['GCS <=8 (indikasi proteksi airway/intubasi)', 'Pupil anisokor atau refleks cahaya hilang (herniasi)', 'GDS <70 mg/dL (hipoglikemia — koreksi segera!)', 'Demam + kaku kuduk + petekie (meningitis bakterial)'],
       branches: [
         { q: 'GDS stik <70 mg/dL (selalu cek pertama dalam 2 menit!)?', yes: 'Koma Hipoglikemia', workup: 'Bolus D40% 50 mL IV (2 flakon), evaluasi GDS 15 menit kemudian' },
@@ -576,7 +576,7 @@
     {
       id: 'ddx-fever',
       title: 'Demam Akut (<7 Hari)',
-      icon: '🌡️',
+      icon: 'assets/icons/duo/thermometer.svg',
       redFlags: ['Hipotensi / syok / akral dingin / CRT >2 dtk (Syok Sepsis / DSS)', 'Penurunan kesadaran / kaku kuduk / kejang', 'Perdarahan mukosa / petekie luas / Ht naik >=20%', 'Ikterus + oliguria + nyeri betis (Sindrom Weil / Leptospirosis)'],
       branches: [
         { q: 'Demam mendadak tinggi 2-7 hari + nyeri retroorbital/mialgia + trombosit turun?', yes: 'Infeksi Dengue (DF / DHF / DSS)', workup: 'NS1 (hari 1-3), IgM/IgG Dengue (>=hari 5), DPL serial (Hb, Ht, Trombosit)' },
@@ -589,7 +589,7 @@
     {
       id: 'ddx-seizure',
       title: 'Kejang Akut',
-      icon: '⚡',
+      icon: 'assets/icons/duo/xp-bolt.svg',
       redFlags: ['Kejang aktif >5 menit atau kejang berulang tanpa sadar penuh (Status Epileptikus)', 'Ibu hamil >20 minggu / pascapersalinan + HT (Eklamsia -> MgSO4!)', 'Demam + kaku kuduk (Meningoensefalitis)', 'Hipoglikemia atau hiponatremia berat (<120 mEq/L)'],
       branches: [
         { q: 'Pasien hamil >=20 minggu atau nifas dengan TD >=140/90?', yes: 'Eklamsia', workup: 'MgSO4 4 g IV loading segera (bukan diazepam lini 1!), cek proteinuria & HELLP' },
@@ -601,7 +601,7 @@
     {
       id: 'ddx-headache',
       title: 'Sakit Kepala Akut',
-      icon: '🤕',
+      icon: 'assets/icons/duo/head-ache.svg',
       redFlags: ['Thunderclap headache (nyeri terberat seumur hidup puncak <1 menit -> SAH!)', 'Demam + kaku kuduk + fotofobia (Meningitis)', 'Defisit neurologis fokal / papiledema / kejang (SOL / Stroke)', 'Usia >50 th + nyeri pelipis + klaudikasio rahang (Arteritis Temporal)', 'Mata merah nyeri hebat + halo + pupil mid-dilatasi (Glaukoma Akut)'],
       branches: [
         { q: 'Onset mendadak sangat hebat (thunderclap) disertai muntah/kaku kuduk?', yes: 'Perdarahan Subaraknoid (SAH)', workup: 'CT Scan kepala non-kontras cito; jika CT negatif <6-12 jam & kecurigaan tinggi -> LP (xantokromia)' },
@@ -613,7 +613,7 @@
     {
       id: 'ddx-gib',
       title: 'Perdarahan Saluran Cerna (PSCA / PSCB)',
-      icon: '🩸',
+      icon: 'assets/icons/duo/blood-drop.svg',
       redFlags: ['Takikardia >100, TD <90, sinkop, Hb turun cepat (Syok Hemoragik)', 'Stigmata sirosis / ikterus / asites (Varises Esofagus -> risiko fatal tinggi)', 'Riwayat AAA graft (Fistula Aortoenterik)', 'Usia lanjut + koagulopati / antikoagulan'],
       branches: [
         { q: 'Hematemesis (muntah darah/kopi) atau melena (BAB hitam aspal) + stigmata sirosis?', yes: 'PSCA Variseal (Pecah Varises Esofagus)', workup: '2 jalur IV, PRC restriktif (target Hb 7-8), Octreotide IV, PPI IV, Ceftriaxone IV, endoskopi <12 jam' },
@@ -624,7 +624,7 @@
     {
       id: 'ddx-weakness',
       title: 'Kelemahan Ekstremitas Akut',
-      icon: '🦿',
+      icon: 'assets/icons/duo/bone-joint.svg',
       redFlags: ['Hemiparesis mendadak + pelo/wajah mencong (Stroke akut -> cek golden window!)', 'Paraparesis + retensi urin + batas sensorik (Kompresi Medula Spinalis / Cauda Equina)', 'Kelemahan naik progresif simetris + arefleksia + mulai sesak (GBS -> pantau kapasitas vital!)'],
       branches: [
         { q: 'Kelemahan satu sisi tubuh (hemiparesis) onset mendadak?', yes: 'Stroke Iskemik vs Hemoragik', workup: 'Cek waktu terakhir normal, GDS, NIHSS, CT Scan kepala non-kontras cito' },
@@ -636,7 +636,7 @@
     {
       id: 'ddx-shock',
       title: 'Syok / Hipotensi (SBP <90 / MAP <65)',
-      icon: '🚨',
+      icon: 'assets/icons/duo/alert-siren.svg',
       redFlags: ['MAP <65 mmHg, laktat >2 mmol/L, oliguria <0.5 mL/kg/jam, perubahan mental', 'Akral dingin + JVP tinggi + ronki (Syok Kardiogenik — jangan guyur cairan!)', 'Demam tinggi + infeksi (Syok Sepsis — antibiotik <1 jam)', 'Urtikaria + stridor/wheezing (Anafilaksis — Epinefrin IM segera)'],
       branches: [
         { q: 'Riwayat perdarahan, muntah/diare berat, luka bakar, JVP datar, akral dingin?', yes: 'Syok Hipovolemik', workup: '2 jalur IV besar, bolus kristaloid hangat, kontrol sumber perdarahan, crossmatch PRC' },

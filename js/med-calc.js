@@ -811,11 +811,11 @@
     if (nvBtn && !document.getElementById('medCalcHeaderBtn')) {
       const btn = document.createElement('button');
       btn.id = 'medCalcHeaderBtn';
-      btn.className = 'icon-btn';
+      btn.className = 'icon-btn duo-icon-btn';
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Kalkulator Medis & Dosis Anak');
       btn.setAttribute('title', 'Kalkulator Medis & Dosis Anak');
-      btn.textContent = '🧮';
+      btn.innerHTML = '<img class="duo-ico duo-ico-hdr" src="assets/icons/duo/calculator.svg" alt="" width="22" height="22">';
       btn.addEventListener('click', () => openMedCalc('peds'));
       nvBtn.parentNode.insertBefore(btn, nvBtn);
     }
@@ -827,7 +827,7 @@
       tile.type = 'button';
       tile.className = 'study-tool';
       tile.id = 'medCalcStudyToolBtn';
-      tile.innerHTML = '<span>🧮</span><b>Kalkulator Medis</b><small>Dosis Anak, Infus, eGFR &amp; GCS</small>';
+      tile.innerHTML = '<span><img class="duo-ico duo-ico-study" src="assets/icons/duo/calculator.svg" alt="" width="32" height="32"></span><b>Kalkulator Medis</b><small>Dosis Anak, Infus, eGFR &amp; GCS</small>';
       tile.addEventListener('click', () => openMedCalc('peds'));
       grid.appendChild(tile);
     }

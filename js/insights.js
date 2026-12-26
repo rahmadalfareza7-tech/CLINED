@@ -112,6 +112,7 @@
   }
 
   /* ───────── SOAL SERING SALAH ───────── */
+  const dIco = (slug, cls = 'duo-ico duo-ico-sm duo-ico-gap', sz = 18) => `<img class="${cls}" src="assets/icons/duo/${slug}.svg" alt="" width="${sz}" height="${sz}">`;
   const W = { block: 'all', sort: 'freq', mastered: false, open: new Set(), limit: 30 };
   const blockOfRec = q => { const b = blockOf(q.bank); return b && b !== 'OTHER' ? b : 'OTHER'; };
 
@@ -121,7 +122,7 @@
     if (!kp || !box) return;
     if (!all.length) {
       kp.innerHTML = ''; fl.innerHTML = ''; dock.hidden = true;
-      box.innerHTML = emptyHTML('🎉', 'Belum ada soal yang salah', 'Soal yang kamu jawab salah otomatis tersimpan di sini, dikelompokkan per blok.', 'Mulai kuis', 'uabPage');
+      box.innerHTML = emptyHTML(dIco('check-circle', 'duo-ico duo-ico-xl', 44), 'Belum ada soal yang salah', 'Soal yang kamu jawab salah otomatis tersimpan di sini, dikelompokkan per blok.', 'Mulai kuis', 'uabPage');
       return;
     }
     const base = W.mastered ? all.filter(q => q.mastered) : act;
@@ -143,9 +144,9 @@
     const orderedGroups = [...groups.entries()].sort((a, b) => Math.max(...b[1].map(x => +x.wrong || 0)) - Math.max(...a[1].map(x => +x.wrong || 0)));
     box.innerHTML = orderedGroups.map(([b, items]) => `${b !== '_' ? `<div class="ins-group"><b>${E(b === 'OTHER' ? 'Lainnya' : blockName(b))}</b><span>${counts[b] || items.length} soal</span></div>` : ''}${items.map(wrongItem).join('')}`).join('')
       + (list.length > shown.length ? `<button type="button" class="secondary ins-more" data-ins-more>Tampilkan ${Math.min(30, list.length - shown.length)} lagi (${list.length - shown.length} tersisa)</button>` : '')
-      || emptyHTML('🔎', 'Tidak ada soal di filter ini', '', '', '');
+      || emptyHTML(dIco('search-lens', 'duo-ico duo-ico-xl', 44), 'Tidak ada soal di filter ini', '', '', '');
     dock.hidden = !list.length || W.mastered;
-    dock.innerHTML = `<button type="button" class="primary" data-ins-practice>🎯 Latih ${Math.min(list.length, 20)} soal${W.block !== 'all' ? ' ' + E(blockName(W.block)) : ''}</button>`;
+    dock.innerHTML = `<button type="button" class="primary" data-ins-practice>${dIco('wrong-target')}Latih ${Math.min(list.length, 20)} soal${W.block !== 'all' ? ' ' + E(blockName(W.block)) : ''}</button>`;
     dock._ids = list.map(q => q.id);
   }
   function wrongItem(q) {
@@ -157,7 +158,7 @@
         <span class="ins-chev" aria-hidden="true">›</span></button>
       ${open ? `<div class="ins-detail"><ul class="ins-opts">${(q.opsi || []).map((o, i) => `<li class="${i === q.jawabanBenar ? 'ok' : ''}"><b>${L5[i]}</b><span>${E(o)}</span>${i === q.jawabanBenar ? '<em>Kunci</em>' : ''}</li>`).join('')}</ul>
         ${q.pembahasan ? `<p class="ins-pemb">${E(q.pembahasan)}</p>` : ''}
-        <div class="ins-actions"><button type="button" class="secondary" data-ins-one>🎯 Latih soal ini</button>${q.mastered ? '<button type="button" class="secondary" data-ins-unmaster>↩︎ Kembalikan</button>' : '<button type="button" class="secondary" data-ins-master>✓ Sudah paham</button>'}</div></div>` : ''}
+        <div class="ins-actions"><button type="button" class="secondary" data-ins-one>${dIco('wrong-target')}Latih soal ini</button>${q.mastered ? '<button type="button" class="secondary" data-ins-unmaster>↩︎ Kembalikan</button>' : '<button type="button" class="secondary" data-ins-master>✓ Sudah paham</button>'}</div></div>` : ''}
     </article>`;
   }
 
@@ -167,7 +168,7 @@
     const rows = smartRows(), due = rows.filter(r => r.due).length, hot = rows.filter(r => r.wrong >= 3).length, mast = wrongAll().filter(q => q.mastered).length;
     if (!rows.length) {
       kp.innerHTML = ''; dock.hidden = true;
-      box.innerHTML = emptyHTML('🧠', 'Belum ada yang perlu direview', 'Soal yang salah masuk ke sini otomatis, lalu muncul lagi sesuai jadwal ulang sampai kamu menguasainya.', 'Kerjakan kuis', 'uabPage');
+      box.innerHTML = emptyHTML(dIco('study-lab-brain', 'duo-ico duo-ico-xl', 44), 'Belum ada yang perlu direview', 'Soal yang salah masuk ke sini otomatis, lalu muncul lagi sesuai jadwal ulang sampai kamu menguasainya.', 'Kerjakan kuis', 'uabPage');
       return;
     }
     kp.innerHTML = kpi('Perlu direview', rows.length, 'weak') + kpi('Jatuh tempo', due, 'mid') + kpi('Dikuasai', mast, 'ok');
@@ -242,13 +243,13 @@
     // Rekomendasi yang bisa ditindaklanjuti
     const rows = smartRows(), due = rows.filter(r => r.due).length, stubborn = qs.filter(x => x.att >= 3 && x.acc < 0.5).length;
     const recs = [];
-    if (rows.length) recs.push(`<button type="button" class="cd-rec hot" data-cd-go="smart"><span class="ico">🧠</span><span class="tx"><b>${rows.length} soal perlu direview</b><small>${due ? due + ' jatuh tempo' : 'paling rawan terlupa'}</small></span><span class="go">Mulai ›</span></button>`);
+    if (rows.length) recs.push(`<button type="button" class="cd-rec hot" data-cd-go="smart"><span class="ico">${dIco('study-lab-brain', 'duo-ico duo-ico-md', 22)}</span><span class="tx"><b>${rows.length} soal perlu direview</b><small>${due ? due + ' jatuh tempo' : 'paling rawan terlupa'}</small></span><span class="go">Mulai ›</span></button>`);
     if (scope && (!weak || weak.key !== scope)) {
-      recs.push(`<button type="button" class="cd-rec" data-cd-go="block" data-key="${E(scope)}"><span class="ico">🩺</span><span class="tx"><b>Buka Blok ${E(blockName(scope))}</b><small>${curBlock ? `akurasi ${curBlock.acc}% • ${curBlock.total} soal` : 'mulai latihan soal blok ini'}</small></span><span class="go">Buka ›</span></button>`);
+      recs.push(`<button type="button" class="cd-rec" data-cd-go="block" data-key="${E(scope)}"><span class="ico">${dIco('cbt-stethoscope', 'duo-ico duo-ico-md', 22)}</span><span class="tx"><b>Buka Blok ${E(blockName(scope))}</b><small>${curBlock ? `akurasi ${curBlock.acc}% • ${curBlock.total} soal` : 'mulai latihan soal blok ini'}</small></span><span class="go">Buka ›</span></button>`);
     }
-    if (weak) recs.push(`<button type="button" class="cd-rec" data-cd-go="block" data-key="${E(weak.key)}"><span class="ico">🎯</span><span class="tx"><b>Perkuat ${E(weak.name)}</b><small>akurasi ${weak.acc}% • ${weak.total} soal</small></span><span class="go">Latihan ›</span></button>`);
-    if (stubborn) recs.push(`<button type="button" class="cd-rec" data-cd-go="wrong"><span class="ico">❌</span><span class="tx"><b>${stubborn} soal “bandel”</b><small>dicoba ≥ 3× tapi akurasi < 50%</small></span><span class="go">Lihat ›</span></button>`);
-    recs.push(`<button type="button" class="cd-rec" data-cd-go="smart10"><span class="ico">⚡</span><span class="tx"><b>Smart 10</b><small>10 soal campuran untuk pemanasan</small></span><span class="go">Mulai ›</span></button>`);
+    if (weak) recs.push(`<button type="button" class="cd-rec" data-cd-go="block" data-key="${E(weak.key)}"><span class="ico">${dIco('wrong-target', 'duo-ico duo-ico-md', 22)}</span><span class="tx"><b>Perkuat ${E(weak.name)}</b><small>akurasi ${weak.acc}% • ${weak.total} soal</small></span><span class="go">Latihan ›</span></button>`);
+    if (stubborn) recs.push(`<button type="button" class="cd-rec" data-cd-go="wrong"><span class="ico">${dIco('x-circle', 'duo-ico duo-ico-md', 22)}</span><span class="tx"><b>${stubborn} soal “bandel”</b><small>dicoba ≥ 3× tapi akurasi < 50%</small></span><span class="go">Lihat ›</span></button>`);
+    recs.push(`<button type="button" class="cd-rec" data-cd-go="smart10"><span class="ico">${dIco('xp-bolt', 'duo-ico duo-ico-md', 22)}</span><span class="tx"><b>Smart 10</b><small>10 soal campuran untuk pemanasan</small></span><span class="go">Mulai ›</span></button>`);
     const rEl = $('dashboardRecommendations'); if (rEl) rEl.innerHTML = recs.join('');
   }
 

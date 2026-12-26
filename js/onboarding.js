@@ -4,24 +4,25 @@
   const KEY = 'clined_onboarding_v2';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const obIco = slug => `<img class="duo-ico duo-ico-lg" src="assets/icons/duo/${slug}.svg" alt="" width="32" height="32">`;
   const STEPS = [
-    { sel: '.duo-reward-strip', icon: '🔥', title: 'Ringkasan belajarmu',
-      text: 'Streak = hari berturut-turut kamu belajar (kerjakan 5 soal sehari). Semua soal yang kamu kerjakan memberi XP. Diamond untuk beli kartu. Ketuk 📅 untuk kalender ujian dan Rencana Belajar.' },
-    { sel: '.player-card', icon: '📈', title: 'Clinical Progress',
+    { sel: '.duo-reward-strip', icon: obIco('streak-flame'), title: 'Ringkasan belajarmu',
+      text: 'Streak = hari berturut-turut kamu belajar (kerjakan 5 soal sehari). Semua soal yang kamu kerjakan memberi XP. Diamond untuk beli kartu. Ketuk tombol Ujian untuk kalender ujian dan Rencana Belajar.' },
+    { sel: '.player-card', icon: obIco('analytics-chart'), title: 'Clinical Progress',
       text: 'Setiap soal yang kamu kerjakan memberi XP (benar lebih banyak) dan menaikkan level. Makin sering berlatih, makin cepat naik level.' },
-    { sel: '#dailyHomeCard', icon: '🎯', title: 'Misi hari ini',
+    { sel: '#dailyHomeCard', icon: obIco('wrong-target'), title: 'Misi hari ini',
       text: 'Target harian 20 soal. Bar terisi setiap kamu menjawab. Konsisten tiap hari lebih baik daripada maraton.' },
-    { sel: '#examLauncher', icon: '📚', title: 'Pilih ujian lalu blok',
+    { sel: '#examLauncher', icon: obIco('materials-books'), title: 'Pilih ujian lalu blok',
       text: 'Ketuk UAB atau UPI, lalu pilih blok. Di dalam blok ada kuis dan tombol LATIHAN MATERI untuk berlatih per materi dengan pembahasan tiap pilihan.' },
-    { sel: '#homeQuickRow', icon: '🎮', title: 'Materi, Buat Soal, Duel, dan Mini Games',
+    { sel: '#homeQuickRow', icon: obIco('minigames-pad'), title: 'Materi, Buat Soal, Duel, dan Mini Games',
       text: 'Materi berisi bahan belajar per blok. Buat Soal untuk soalmu sendiri. Duel untuk adu soal dengan teman (ada batas waktu per soal). Mini Games berisi permainan edukasi medis seperti Meja Jaga IGD.' },
-    { sel: '.card-shop-fab', icon: '🧺', title: 'Toko kartu',
-      text: 'Tukar diamond dengan kartu koleksi lewat keranjang ungu. Tombolnya bisa digeser ke mana saja kalau menutupi tampilan.' },
-    { sel: '#menuSectionContent', icon: '🗂️', title: 'Menu belajar',
+    { sel: '.card-shop-fab', icon: obIco('shop-bag'), title: 'Toko kartu',
+      text: 'Tukar diamond dengan kartu koleksi lewat tombol keranjang. Tombolnya bisa digeser ke mana saja kalau menutupi tampilan.' },
+    { sel: '#menuSectionContent', icon: obIco('clipboard'), title: 'Menu belajar',
       text: 'Soal Bookmark, Riwayat Skor, Soal yang Sering Salah, Latihan Soal Salah, Smart Review, Analitik, Papan Peringkat, Study Timer, dan Rencana Belajar ada di sini.' },
-    { sel: '#floatingDashboardNav', icon: '🧭', title: 'Navigasi bawah',
-      text: 'Beranda, Dashboard klinis, UAB untuk memilih blok, Status untuk berbagi kesan, dan Profil untuk akun serta backup data. Clinical Quest ada di Menu.' },
-    { sel: null, icon: '💡', title: 'Saat mengerjakan soal',
+    { sel: '#floatingDashboardNav', icon: obIco('compass-radar'), title: 'Navigasi bawah',
+      text: 'Beranda, Dashboard klinis, UAB untuk memilih blok, Social untuk diskusi dan status, dan Profil untuk akun serta backup data. Clinical Quest ada di Menu.' },
+    { sel: null, icon: obIco('lightbulb'), title: 'Saat mengerjakan soal',
       text: 'Pilih jawaban lalu baca pembahasannya. Ketuk ☆ Simpan untuk bookmark dan ⚑ Tandai soal untuk soal yang perlu ditinjau. Tutorial ini bisa diulang dari Rencana Belajar.' }
   ];
   let layer = null, idx = 0, steps = [];

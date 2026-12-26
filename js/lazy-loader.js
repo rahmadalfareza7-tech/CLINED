@@ -43,7 +43,7 @@
   const BUNDLES = {
     medcalc: {
       styles: ['css/med-calc.css?v=4'],
-      scripts: ['js/med-calc.js?v=2']
+      scripts: ['js/med-calc.js?v=3']
     },
     resep: {
       styles: [],
@@ -75,15 +75,15 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=11'],
+      styles: ['css/coass.css?v=12'],
       scripts: [
-        'js/coass-data.js?v=2',
+        'js/coass-data.js?v=3',
         'js/coass-skdi-2026.js?v=1',
         'js/coass-guidelines-data.js?v=3',
         'js/coass-data-clinical.js?v=1',
         'js/coass-store.js?v=2',
-        'js/coass-clinical.js?v=11',
-        'js/coass-app.js?v=19'
+        'js/coass-clinical.js?v=12',
+        'js/coass-app.js?v=20'
       ]
     },
     admin: {
@@ -120,7 +120,7 @@
       const host = document.getElementById('mejaJagaIgdHost');
       if (host && !host.querySelector('#igd')) {
         host.innerHTML = `<div style="min-height:360px;border-radius:22px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 50% 25%,#0f1d36 0%,#060a12 100%);color:#f1f5f9;border:2px solid #1e3352;box-shadow:0 16px 40px rgba(0,0,0,.55)">
-          <div style="font-size:2.4rem;line-height:1">🚑</div>
+          <img class="duo-ico duo-ico-xl" src="assets/icons/duo/ambulance-igd.svg" alt="" width="48" height="48">
           <div style="font-weight:900;font-size:1.15rem;letter-spacing:.04em">MEMBUKA MEJA JAGA IGD…</div>
           <div style="font-size:.86rem;color:#94a3b8;max-width:340px">Menyiapkan berkas pasien, loket triase, dan panduan klinis.</div>
         </div>`;
@@ -134,7 +134,7 @@
       if (host && !host.querySelector('#igd')) {
         const msg = (err && err.message) ? String(err.message) : 'Koneksi terputus saat memuat Meja Jaga IGD.';
         host.innerHTML = `<div style="min-height:360px;border-radius:22px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 50% 25%,#1a1024 0%,#060a12 100%);color:#f1f5f9;border:2px solid #7f1d1d">
-          <div style="font-size:2.2rem;line-height:1">⚠️</div>
+          <img class="duo-ico duo-ico-xl" src="assets/icons/duo/warning-triangle.svg" alt="" width="44" height="44">
           <div style="font-weight:900;font-size:1.1rem">Gagal memuat Meja Jaga IGD</div>
           <div style="font-size:.84rem;color:#cbd5e1;max-width:360px">${msg.replace(/[<>&]/g, '')}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
@@ -159,7 +159,7 @@
       const host = document.getElementById('rujukLangkaHost');
       if (host && !host.querySelector('#rl-root')) {
         host.innerHTML = `<div style="min-height:360px;border-radius:22px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#e9f7f1 0%,#f7faf9 100%);color:#1e293b;border:2px solid #cbe5d8;box-shadow:0 16px 36px rgba(15,23,42,.08)">
-          <div style="font-size:2.4rem;line-height:1">🏥</div>
+          <img class="duo-ico duo-ico-xl" src="assets/icons/duo/hospital.svg" alt="" width="48" height="48">
           <div style="font-weight:900;font-size:1.15rem;letter-spacing:.03em;color:#0f5132">MEMBUKA RUJUK LANGKA…</div>
           <div style="font-size:.86rem;color:#475569;max-width:340px">Menyiapkan 42 topik klinis &amp; 4.850+ kosakata medis berbasis popularitas Google Search.</div>
         </div>`;
@@ -173,7 +173,7 @@
       if (host && !host.querySelector('#rl-root')) {
         const msg = (err && err.message) ? String(err.message) : 'Koneksi terputus saat memuat Rujuk Langka.';
         host.innerHTML = `<div style="min-height:360px;border-radius:22px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:#fff5f5;color:#1e293b;border:2px solid #fecaca">
-          <div style="font-size:2.2rem;line-height:1">⚠️</div>
+          <img class="duo-ico duo-ico-xl" src="assets/icons/duo/warning-triangle.svg" alt="" width="44" height="44">
           <div style="font-weight:900;font-size:1.1rem;color:#991b1b">Gagal memuat Rujuk Langka</div>
           <div style="font-size:.84rem;color:#475569;max-width:360px">${msg.replace(/[<>&]/g, '')}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
@@ -198,7 +198,7 @@
       const host = document.getElementById('blokLysisHost');
       if (host && !host.querySelector('#bl-root')) {
         host.innerHTML = `<div style="min-height:360px;border-radius:22px;padding:36px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#263f8c 0%,#1b285c 100%);color:#f8fafc;border:2px solid rgba(140,180,255,.3);box-shadow:0 16px 40px rgba(10,18,46,.5)">
-          <div style="font-size:2.4rem;line-height:1">🧬</div>
+          <img class="duo-ico duo-ico-xl" src="assets/icons/duo/block-dna.svg" alt="" width="48" height="48">
           <div style="font-weight:900;font-size:1.15rem;letter-spacing:.04em;color:#fde047">MEMBUKA BLOK LYSIS…</div>
           <div style="font-size:.86rem;color:#cbd5e1;max-width:340px">Menyiapkan preparat Wright-Giemsa 8×8, monitor ECG, dan papan peringkat tersinkron.</div>
         </div>`;
@@ -212,7 +212,7 @@
       if (host && !host.querySelector('#bl-root')) {
         const msg = (err && err.message) ? String(err.message) : 'Koneksi terputus saat memuat Blok Lysis.';
         host.innerHTML = `<div style="min-height:360px;border-radius:22px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at 50% 25%,#2b1736 0%,#151a36 100%);color:#f8fafc;border:2px solid #991b1b">
-          <div style="font-size:2.2rem;line-height:1">⚠️</div>
+          <img class="duo-ico duo-ico-xl" src="assets/icons/duo/warning-triangle.svg" alt="" width="44" height="44">
           <div style="font-weight:900;font-size:1.1rem">Gagal memuat Blok Lysis</div>
           <div style="font-size:.84rem;color:#cbd5e1;max-width:360px">${msg.replace(/[<>&]/g, '')}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
@@ -231,11 +231,11 @@
     if (nvBtn && nvBtn.parentNode && !document.getElementById('medCalcHeaderBtn')) {
       const btn = document.createElement('button');
       btn.id = 'medCalcHeaderBtn';
-      btn.className = 'icon-btn';
+      btn.className = 'icon-btn duo-icon-btn';
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Kalkulator Medis & Dosis Anak');
       btn.setAttribute('title', 'Kalkulator Medis & Dosis Anak');
-      btn.textContent = '🧮';
+      btn.innerHTML = '<img class="duo-ico duo-ico-hdr" src="assets/icons/duo/calculator.svg" alt="" width="22" height="22">';
       nvBtn.parentNode.insertBefore(btn, nvBtn);
     }
     const grid = document.querySelector('#studyTools .study-tool-grid');
@@ -244,7 +244,7 @@
       tile.type = 'button';
       tile.className = 'study-tool';
       tile.id = 'medCalcStudyToolBtn';
-      tile.innerHTML = '<span>🧮</span><b>Kalkulator Medis</b><small>Dosis Anak, Infus, eGFR &amp; GCS</small>';
+      tile.innerHTML = '<span><img class="duo-ico duo-ico-study" src="assets/icons/duo/calculator.svg" alt="" width="32" height="32"></span><b>Kalkulator Medis</b><small>Dosis Anak, Infus, eGFR &amp; GCS</small>';
       grid.appendChild(tile);
     }
   }
@@ -256,7 +256,7 @@
       tile.type = 'button';
       tile.className = 'study-tool';
       tile.id = 'igdStudyToolBtn';
-      tile.innerHTML = '<span>🚑</span><b>Meja Jaga IGD</b><small>Game: temukan kesalahan fatal di resep</small>';
+      tile.innerHTML = '<span><img class="duo-ico duo-ico-study" src="assets/icons/duo/ambulance-igd.svg" alt="" width="32" height="32"></span><b>Meja Jaga IGD</b><small>Game: temukan kesalahan fatal di resep</small>';
       grid.insertBefore(tile, grid.firstChild);
     }
   }
@@ -312,7 +312,7 @@
           }
           const host = document.getElementById('cbtTryoutHost');
           if (host && !host.querySelector('.cbt-root')) {
-            host.innerHTML = '<div class="card" style="text-align:center;padding:34px 20px"><div style="font-size:2rem;margin-bottom:6px">🩺</div><b>Membuka Simulasi CBT Berwaktu Ketat…</b></div>';
+            host.innerHTML = '<div class="card" style="text-align:center;padding:34px 20px"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="42" height="42" style="margin:0 auto 8px"><b>Membuka Simulasi CBT Berwaktu Ketat…</b></div>';
           }
         } catch {}
         return load('cbtTryout')
@@ -529,7 +529,7 @@
         ? 'Buka Mode Co-Ass (Preklinik ⇄ Co-Ass)'
         : 'Mode Co-Ass sedang dikunci khusus Admin';
       const arrows = btn.querySelector('.coass-mode-arrows');
-      if (arrows) arrows.textContent = allowed ? '⇄' : '🔒';
+      if (arrows) arrows.innerHTML = allowed ? '⇄' : '<img class="coass-lock-ico" src="assets/icons/duo/lock.svg" alt="" width="14" height="14">';
       if (!allowed) {
         btn.classList.remove('is-coass');
         btn.setAttribute('aria-pressed', 'false');
@@ -555,7 +555,7 @@
     }
     if (!isCoassAdmin()) {
       syncCoassModeLockUI();
-      window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+      window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
       return;
     }
     try {
@@ -586,7 +586,7 @@
     btn.addEventListener('click', () => {
       if (!isCoassAdmin()) {
         syncCoassModeLockUI();
-        window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+        window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
         return;
       }
       const onCoass = document.getElementById('coassPage')?.classList.contains('active');
@@ -647,7 +647,7 @@
     if (e.detail === 'coassPage') {
       if (!isCoassAdmin()) {
         syncCoassModeLockUI();
-        window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+        window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
         return;
       }
       if (!loaded.has('coass') && !pending.has('coass')) {

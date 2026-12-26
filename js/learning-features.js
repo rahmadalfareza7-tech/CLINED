@@ -143,7 +143,7 @@ function renderWeaknessRadar(targetId = 'weaknessRadar') {
   const scores = computeBlockScores();
   const all = Object.entries(scores).map(([key, v]) => ({ key, ...v, pct: Math.round(v.correct / v.total * 100) }));
   if (!all.length) {
-    target.innerHTML = `<div class="weakness-radar-empty"><span class="wr-empty-ico">🕸️</span><b>Belum ada data</b><small>Kerjakan beberapa kuis dulu, nanti peta kelemahanmu muncul di sini.</small></div>`;
+    target.innerHTML = `<div class="weakness-radar-empty"><span class="wr-empty-ico"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/compass-radar.svg" alt="" width="44" height="44"></span><b>Belum ada data</b><small>Kerjakan beberapa kuis dulu, nanti peta kelemahanmu muncul di sini.</small></div>`;
     return;
   }
   all.sort((a, b) => a.pct - b.pct || b.total - a.total);
@@ -186,7 +186,7 @@ function renderWeaknessRadar(targetId = 'weaknessRadar') {
       </div>
     </div>
     <div class="wr-focus wr-${fl.tier}">
-      <span class="wr-focus-ico">${focus.pct < 60 ? '🎯' : focus.pct < 80 ? '📈' : '🏆'}</span>
+      <span class="wr-focus-ico"><img class="duo-ico duo-ico-sm" src="assets/icons/duo/${focus.pct < 60 ? 'wrong-target' : focus.pct < 80 ? 'analytics-chart' : 'leaderboard-trophy'}.svg" alt="" width="18" height="18"></span>
       <span>${focus.pct < 80 ? 'Fokus berikutnya: ' : 'Semua blok sudah kuat. Terendah: '}<b>${esc(blockDisplay(focus.key))}</b> (${focus.pct}%)</span>
     </div>
     <div class="weakness-radar-list">${rows}</div>

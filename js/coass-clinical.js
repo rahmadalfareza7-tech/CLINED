@@ -4,6 +4,7 @@
   'use strict';
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const duoIco = (name, size = 15, cls = 'coass-ico') => `<img class="${cls}" src="assets/icons/duo/${name}.svg" alt="" width="${size}" height="${size}">`;
 
   const uiState = {
     sbarIdx: 0,
@@ -287,7 +288,7 @@
         }).join('')}
       </div>
       ${uiState.drillPicked !== null ? `<div class="coass-result-box">
-        <div><b>${uiState.drillPicked === cur.answer ? '✅ Tepat!' : '❌ Kurang Tepat'}</b></div>
+        <div><b>${uiState.drillPicked === cur.answer ? `${duoIco('check-circle')} Tepat!` : `${duoIco('x-circle')} Kurang Tepat`}</b></div>
         <div style="margin-top:4px">${esc(cur.explanation)}</div>
         <div class="coass-row-actions" style="margin-top:8px">
           <button type="button" class="coass-btn coass-btn-sm" data-coass-act="drill-next">Kasus Berikutnya →</button>
@@ -318,14 +319,14 @@
         <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="ddx-reset">↺ Reset</button>
       </div>
       <div class="coass-subnav">
-        ${trees.map(t => `<button type="button" class="coass-pill-btn ${t.id === cur.id ? 'active' : ''}" data-coass-act="ddx-pick" data-id="${esc(t.id)}">${esc(t.icon)} ${esc(t.title)}</button>`).join('')}
+        ${trees.map(t => `<button type="button" class="coass-pill-btn ${t.id === cur.id ? 'active' : ''}" data-coass-act="ddx-pick" data-id="${esc(t.id)}">${t.icon && t.icon.endsWith('.svg') ? `<img class="coass-ico" src="${esc(t.icon)}" alt="" width="16" height="16">` : ''} ${esc(t.title)}</button>`).join('')}
       </div>
       ${matchedTop.length ? `<div class="coass-ddx-top">
-        <div style="font-size:11.5px;font-weight:900;color:var(--ok-text);margin-bottom:4px">🎯 KEMUNGKINAN DIAGNOSIS TERKUAT (${matchedTop.length}):</div>
+        <div style="font-size:11.5px;font-weight:900;color:var(--ok-text);margin-bottom:4px">${duoIco('wrong-target')} KEMUNGKINAN DIAGNOSIS TERKUAT (${matchedTop.length})</div>
         ${matchedTop.map(m => `<div style="font-size:13px;margin-top:4px">• <b>${esc(m.b.yes)}</b> — <span style="color:var(--muted)">${esc(m.b.workup)}</span></div>`).join('')}
       </div>` : ''}
       <div class="coass-alert-red">
-        <div>🚨 RED FLAGS WAJIB EKSKLUSI — ${esc(cur.title.toUpperCase())}:</div>
+        <div>${duoIco('alert-siren')} RED FLAGS WAJIB EKSKLUSI — ${esc(cur.title.toUpperCase())}</div>
         <ul style="margin:6px 0 0 18px;font-weight:600">${cur.redFlags.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
       </div>
       <div>
@@ -366,8 +367,8 @@
         <ol style="margin:0 0 0 18px;line-height:1.55;font-size:13px">${cur.points.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
       </div>
       <div class="coass-row-actions">
-        <a class="coass-btn coass-btn-wa" href="${esc(buildWaUrl(cur.waText))}" target="_blank" rel="noopener noreferrer">📲 Bagikan ke WhatsApp (wa.me)</a>
-        <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="kie-copy" data-id="${esc(cur.id)}">📋 Salin Teks Edukasi</button>
+        <a class="coass-btn coass-btn-wa" href="${esc(buildWaUrl(cur.waText))}" target="_blank" rel="noopener noreferrer">${duoIco('phone-wa')} Bagikan ke WhatsApp</a>
+        <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="kie-copy" data-id="${esc(cur.id)}">${duoIco('clipboard')} Salin Teks Edukasi</button>
       </div>
     </div>`;
   }
@@ -553,14 +554,14 @@
             </div>
             <div class="coass-field"><label>Isi Ringkas Protap (Tanpa Identitas Pasien)</label><textarea name="body" class="coass-textarea" rows="2" required placeholder="Tulis poin praktis yang sering dipakai di RS ini..."></textarea></div>
             <div class="coass-row-actions">
-              <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan Protap</button>
+              <button type="submit" class="coass-btn coass-btn-sm">${duoIco('save-disk')} Simpan Protap</button>
               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-protap-form">Batal</button>
             </div>
           </form>` : ''}
           ${protaps.map(p => `<div class="coass-list-item">
             <div class="coass-card-head" style="margin-bottom:4px">
               <div>
-                ${p.status === 'pinned' ? '<span class="coass-badge coass-badge-amber">📌 PIN</span> ' : ''}
+                ${p.status === 'pinned' ? `<span class="coass-badge coass-badge-amber">${duoIco('pin', 13, 'coass-ico coass-ico-sm')} PIN</span> ` : ''}
                 <span class="coass-badge">${esc(p.department)}</span>
                 <b>${esc(p.topic_slug)}</b>
               </div>
@@ -571,17 +572,18 @@
               Ditulis oleh <b>${esc(p.created_by_name || 'Co-Ass')}</b>${p.updated_by_name ? ` · Diperbarui ${esc(p.updated_by_name)}` : ''}
             </div>
             <div class="coass-row-actions">
-              <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'valid' ? '' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="valid">✅ Valid (${Number(p.valid_votes || 0)})</button>
-              <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'outdated' ? 'coass-btn-danger' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="outdated">⚠️ Usang (${Number(p.outdated_flags || 0)})</button>
-              ${canManageProtap ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'pinned' ? 'active' : 'pinned'}">${p.status === 'pinned' ? 'Lepas Pin' : '📌 Pin'}</button>
+              <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'valid' ? '' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="valid">${duoIco('check-circle', 14, 'coass-ico coass-ico-sm')} Valid (${Number(p.valid_votes || 0)})</button>
+              <button type="button" class="coass-btn coass-btn-sm ${p.my_vote === 'outdated' ? 'coass-btn-danger' : 'coass-btn-ghost'}" data-coass-act="protap-vote" data-id="${esc(p.id)}" data-vote="outdated">${duoIco('warning-triangle', 14, 'coass-ico coass-ico-sm')} Usang (${Number(p.outdated_flags || 0)})</button>
+              ${canManageProtap ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'pinned' ? 'active' : 'pinned'}">${p.status === 'pinned' ? 'Lepas Pin' : `${duoIco('pin', 14, 'coass-ico coass-ico-sm')} Pin`}</button>
               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-status" data-id="${esc(p.id)}" data-status="${p.status === 'archived' ? 'active' : 'archived'}">${p.status === 'archived' ? 'Aktifkan' : 'Arsipkan'}</button>` : ''}
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-delete" data-id="${esc(p.id)}">🗑️ Hapus</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="protap-delete" data-id="${esc(p.id)}">${duoIco('trash', 14, 'coass-ico coass-ico-sm')} Hapus</button>
             </div>
           </div>`).join('') || '<div class="coass-list-item">Belum ada protap lokal di RS ini. Klik <b>+ Tulis Protap</b> di atas.</div>'}
         ` : `<div class="coass-empty-cta">
+          <img src="assets/icons/duo/hospital.svg" alt="" width="40" height="40">
           <b>Pilih Room RS Dulu</b>
           <p>Gabung atau buat Room Stase RS agar Protap otomatis menyesuaikan rumah sakitmu.</p>
-          <button type="button" class="coass-btn" data-coass-act="go" data-view="rooms">🏥 Buka Room RS</button>
+          <button type="button" class="coass-btn" data-coass-act="go" data-view="rooms">Buka Room RS</button>
         </div>`}
       ` : ''}
 
@@ -699,7 +701,7 @@
           </div>
           <div class="coass-field"><label>Ringkasan VIA (Validity · Importance · Applicability)</label><textarea name="viaSummary" class="coass-textarea" rows="2" placeholder="Randomisasi baik, NNT=19, tersedia di RS Indonesia..."></textarea></div>
           <div class="coass-row-actions">
-            <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan Catatan</button>
+            <button type="submit" class="coass-btn coass-btn-sm">${duoIco('save-disk')} Simpan Catatan</button>
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-appraise-form">Batal</button>
           </div>
         </form>` : ''}
@@ -709,7 +711,7 @@
           return `<div class="coass-list-item">
             <div class="coass-card-head" style="margin-bottom:4px">
               <div><b>${esc(n.title)}</b> <span class="coass-badge">${esc(n.study_design)}</span></div>
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="appraise-delete" data-id="${esc(n.id)}">🗑️ Hapus</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="appraise-delete" data-id="${esc(n.id)}">${duoIco('trash', 14, 'coass-ico coass-ico-sm')} Hapus</button>
             </div>
             <div style="font-size:12px;margin-top:4px"><b>P:</b> ${esc(pico.P || '-')} | <b>I:</b> ${esc(pico.I || '-')} | <b>C:</b> ${esc(pico.C || '-')} | <b>O:</b> ${esc(pico.O || '-')}</div>
             ${via.summary || n.notes ? `<div style="font-size:12px;margin-top:4px">${esc(via.summary || n.notes)}</div>` : ''}
@@ -720,7 +722,7 @@
       ${tab === 'examiner' ? `
         <div class="coass-card-head" style="margin-bottom:8px">
           <b>Pertanyaan Penguji ${ctx.activeHospital ? `— ${esc(ctx.activeHospital.name)}` : ''} (${(ctx.examinerQuestions || []).length})</b>
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-examiner-form">${uiState.showExaminerForm ? '✕ Tutup' : '+ Tambah Pertanyaan'}</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-examiner-form">${uiState.showExaminerForm ? 'Tutup' : '+ Tambah Pertanyaan'}</button>
         </div>
         ${uiState.showExaminerForm ? `<form class="coass-list-item" data-coass-submit="examiner-add">
           <div class="coass-grid-2">
@@ -732,14 +734,14 @@
           <div class="coass-field"><label>Pertanyaan Penguji</label><input name="question" class="coass-input" required placeholder="Contoh: Kenapa memilih NNT dibanding OR pada jurnal ini?"></div>
           <div class="coass-field"><label>Poin Jawaban Kunci</label><textarea name="answerPoints" class="coass-textarea" rows="2" placeholder="Ringkas jawaban yang diharapkan penguji..."></textarea></div>
           <div class="coass-row-actions">
-            <button type="submit" class="coass-btn coass-btn-sm">💾 Simpan Pertanyaan</button>
+            <button type="submit" class="coass-btn coass-btn-sm">${duoIco('save-disk')} Simpan Pertanyaan</button>
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-examiner-form">Batal</button>
           </div>
         </form>` : ''}
         ${(ctx.examinerQuestions || []).map(q => `<div class="coass-list-item">
           <div class="coass-card-head" style="margin-bottom:4px">
             <div><span class="coass-badge">${esc(q.department)}</span> <span class="coass-badge coass-badge-slate">${esc(q.study_design)}</span> <b>${esc(q.question_text)}</b></div>
-            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="examiner-delete" data-id="${esc(q.id)}">🗑️ Hapus</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="examiner-delete" data-id="${esc(q.id)}">${duoIco('trash', 14, 'coass-ico coass-ico-sm')} Hapus</button>
           </div>
           ${q.suggested_answer ? `<div style="font-size:12.5px;margin-top:4px;color:var(--muted)">${esc(q.suggested_answer)}</div>` : ''}
         </div>`).join('') || '<div class="coass-list-item">Belum ada pertanyaan penguji di RS ini. Klik <b>+ Tambah Pertanyaan</b> di atas.</div>'}
@@ -796,8 +798,8 @@
           </div>
           <div class="coass-field" style="margin-top:6px"><label>Pos Jaga (pisah koma)</label><input name="posts" class="coass-input" value="Jaga Malam" placeholder="IGD, Bangsal, VK"></div>
           <div class="coass-row-actions">
-            <button type="submit" class="coass-btn coass-btn-sm">⚡ Buat Jadwal Adil</button>
-            ${schedules.length ? '<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-clear">🗑️ Reset</button>' : ''}
+            <button type="submit" class="coass-btn coass-btn-sm">${duoIco('xp-bolt', 14, 'coass-ico coass-ico-sm')} Buat Jadwal Adil</button>
+            ${schedules.length ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-clear">${duoIco('trash', 14, 'coass-ico coass-ico-sm')} Reset</button>` : ''}
           </div>
         </form>
       </div>` : ''}
@@ -808,11 +810,11 @@
           <tbody>
             ${schedules.map(s => `<tr>
               <td><b>${esc(String(s.shift_date).slice(0, 10))}</b></td>
-              <td>${esc(s.post_name || 'Jaga Malam')} ${s.is_locked ? '<span class="coass-badge coass-badge-amber">🔒</span>' : ''}</td>
+              <td>${esc(s.post_name || 'Jaga Malam')} ${s.is_locked ? `<span class="coass-badge coass-badge-amber">${duoIco('lock', 12, 'coass-ico coass-ico-sm')} Terkunci</span>` : ''}</td>
               <td>${esc(s.assigned_name || s.assigned_username || 'Co-Ass')}</td>
               <td>
                 ${String(s.assigned_user_id) === String(ctx.me?.id || '') && !s.is_locked
-                  ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-swap-open" data-id="${esc(s.id)}" data-date="${esc(String(s.shift_date).slice(0, 10))}">🔄 Tukar</button>`
+                  ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-swap-open" data-id="${esc(s.id)}" data-date="${esc(String(s.shift_date).slice(0, 10))}">${duoIco('refresh-sync', 14, 'coass-ico coass-ico-sm')} Tukar</button>`
                   : ''}
               </td>
             </tr>`).join('') || '<tr><td colspan="4">Belum ada jadwal jaga. Chief dapat membuatnya di form di atas.</td></tr>'}
@@ -873,7 +875,7 @@
       <div class="coass-list-item">
         <div><b>Instruksi Kandidat (Co-Ass):</b> ${esc(cur.candidateBrief)}</div>
         <div style="margin-top:8px">
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-toggle-patient">${uiState.osceShowPatient ? '🙈 Sembunyikan Skrip Pasien Standar' : '🎭 Tampilkan Skrip Pasien Standar (Khusus Partner)'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-toggle-patient">${duoIco('doctor-mascot', 15)} ${uiState.osceShowPatient ? 'Sembunyikan Skrip Pasien Standar' : 'Tampilkan Skrip Pasien Standar (Khusus Partner)'}</button>
         </div>
         ${uiState.osceShowPatient ? `<div class="coass-result-box" style="margin-top:8px"><b>Skrip Pasien Standar:</b> ${esc(cur.patientScript)}</div>` : ''}
       </div>
@@ -889,7 +891,7 @@
           }).join('')}
         </div>
         <div class="coass-list-item">
-          <b style="color:#dc2626">🚨 Deteksi Kesalahan Fatal / Red Flags (${redCount})</b>
+          <b style="color:#dc2626">${duoIco('alert-siren')} Deteksi Kesalahan Fatal / Red Flags (${redCount})</b>
           ${cur.redFlags.map((rf, i) => {
             const k = `${cur.id}_${i}`;
             return `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:12.5px;cursor:pointer">
@@ -901,9 +903,9 @@
             <b>Ringkasan Rapor Otomatis:</b><br>
             Skor Checklist: <b>${pct}%</b> (${done}/${total})<br>
             <div style="font-size:12px;margin:6px 0">${domainLines.map(l => `• ${esc(l)}`).join('<br>')}</div>
-            Status Global: <b>${redCount > 0 ? '⚠️ TIDAK LULUS (Ada Red Flag Kritis!)' : (pct >= 75 ? '✅ KOMPETEN / LULUS' : '📝 BORDERLINE — Perlu Latihan Ulang')}</b>
+            Status Global: <b>${redCount > 0 ? `${duoIco('warning-triangle')} TIDAK LULUS (Ada Red Flag Kritis)` : (pct >= 75 ? `${duoIco('check-circle')} KOMPETEN / LULUS` : `${duoIco('document-pdf')} BORDERLINE — Perlu Latihan Ulang`)}</b>
             <div class="coass-row-actions" style="margin-top:8px">
-              <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(osceWa))}" target="_blank" rel="noopener noreferrer">📲 Bagikan Rapor ke WA</a>
+              <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(osceWa))}" target="_blank" rel="noopener noreferrer">${duoIco('phone-wa')} Bagikan Rapor ke WA</a>
             </div>
           </div>
         </div>
@@ -922,7 +924,7 @@
     modal.innerHTML = `<div class="coass-modal-card">
       <div class="coass-card-head">
         <div>
-          <h3>📄 ${esc(title || 'Referat PDF')}</h3>
+          <h3>${duoIco('document-pdf', 20, 'coass-ico coass-ico-lg')} ${esc(title || 'Referat PDF')}</h3>
           <small>Mode Baca Terproteksi · Watermark Dinamis: <b>${esc(wmText)}</b></small>
         </div>
         <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-close-pdf-modal>✕ Tutup</button>
@@ -1041,7 +1043,7 @@
     if (act === 'sbar-copy') {
       const txt = `S: ${uiState.sbarDraft.S}\nB: ${uiState.sbarDraft.B}\nA: ${uiState.sbarDraft.A}\nR: ${uiState.sbarDraft.R}`;
       navigator.clipboard?.writeText(txt).catch(() => {});
-      window.showToast?.('📋 Teks konsul SBAR disalin!');
+      window.showToast?.('Teks konsul SBAR disalin.');
       return true;
     }
     if (act === 'fornas-pick') {
@@ -1057,7 +1059,7 @@
         uiState.resepCondition = 'hamil TM1';
         uiState.resepValidation = {
           ok: false,
-          notes: ['🚨 CONTOH DETEKSI OTOMATIS: Kaptopril (ACEi) KONTRAINDIKASI pada ibu hamil (teratogenik)! Coba ganti dengan Metildopa / Nifedipin.']
+          notes: ['CONTOH DETEKSI OTOMATIS: Kaptopril (ACEi) KONTRAINDIKASI pada ibu hamil (teratogenik). Ganti dengan Metildopa atau Nifedipin.']
         };
       }
       rerender();
@@ -1091,28 +1093,28 @@
       } else {
         for (const it of uiState.resepItems) {
           if (cond.includes('hamil') && /kaptopril|kandesartan|siprofloksasin|simvastatin|ibuprofen|kotrimoksazol/i.test(it.drug)) {
-            notes.push(`🚨 KONTRAINDIKASI KEHAMILAN pada ${it.drug}: ${it.contra}`);
+            notes.push(`KONTRAINDIKASI KEHAMILAN pada ${it.drug}: ${it.contra}`);
           }
           if ((cond.includes('egfr') || cond.includes('ginjal') || cond.includes('pgk')) && /metformin|ibuprofen|kolkisin|antasida/i.test(it.drug)) {
-            notes.push(`⚠️ PERHATIAN FUNGSI GINJAL pada ${it.drug}: ${it.contra}`);
+            notes.push(`PERHATIAN FUNGSI GINJAL pada ${it.drug}: ${it.contra}`);
           }
           if (cond.includes('dbd') && /ibuprofen/i.test(it.drug)) {
-            notes.push(`🚨 BAHAYA PERDARAHAN DBD: Jangan resepkan NSAID (${it.drug})! Ganti Parasetamol.`);
+            notes.push(`BAHAYA PERDARAHAN DBD: Jangan resepkan NSAID (${it.drug}). Ganti Parasetamol.`);
           }
           if (cond.includes('penisilin') && /amoksisilin/i.test(it.drug)) {
-            notes.push(`🚨 ALERGI PENISILIN pada ${it.drug}! Pilih alternatif non-beta-laktam.`);
+            notes.push(`ALERGI PENISILIN pada ${it.drug}. Pilih alternatif non-beta-laktam.`);
           }
         }
         const names = uiState.resepItems.map(x => x.drug.toLowerCase());
         if (names.some(n => n.includes('kaptopril')) && names.some(n => n.includes('kandesartan'))) {
-          notes.push('🚨 INTERAKSI: Hindari kombinasi ACEi (Kaptopril) + ARB (Kandesartan) secara bersamaan!');
+          notes.push('INTERAKSI: Hindari kombinasi ACEi (Kaptopril) + ARB (Kandesartan) secara bersamaan.');
         }
         if (names.some(n => n.includes('antasida')) && names.some(n => n.includes('siprofloksasin') || n.includes('ferrous'))) {
-          notes.push('⚠️ INTERAKSI ABSORPSI: Beri jeda minimal 2 jam antara Antasida dan Siprofloksasin/Zat Besi.');
+          notes.push('INTERAKSI ABSORPSI: Beri jeda minimal 2 jam antara Antasida dan Siprofloksasin/Zat Besi.');
         }
       }
       const ok = notes.length === 0;
-      if (ok) notes.push('✅ Semua obat terverifikasi masuk Fornas BPJS SKDI 4A dan tidak ditemukan benturan kontraindikasi/interaksi dari kondisi yang diisi.');
+      if (ok) notes.push('Semua obat terverifikasi masuk Fornas BPJS SKDI 4A tanpa benturan kontraindikasi/interaksi dari kondisi yang diisi.');
       uiState.resepValidation = { ok, notes };
       rerender();
       return true;
@@ -1120,7 +1122,7 @@
     if (act === 'resep-copy') {
       const txt = uiState.resepItems.map(it => `R/ ${it.drug} ${it.strength} ${it.form} No. ${it.qty}\n   ${it.signa}`).join('\n\n');
       navigator.clipboard?.writeText(txt).catch(() => {});
-      window.showToast?.('📋 Draft E-Resep disalin!');
+      window.showToast?.('Draft E-Resep disalin.');
       return true;
     }
     if (act === 'drill-go') {
@@ -1203,7 +1205,7 @@
     if (act === 'kie-copy') {
       const found = (data.KIE_VISUALS || []).find(k => k.id === el.dataset.id);
       if (found) navigator.clipboard?.writeText(found.waText).catch(() => {});
-      window.showToast?.('📋 Teks edukasi pasien disalin!');
+      window.showToast?.('Teks edukasi pasien disalin.');
       return true;
     }
     if (act === 'appraise-tab') {
@@ -1264,7 +1266,7 @@
           (found.redFlags ? `\nRed Flags: ${found.redFlags}` : '') +
           (found.sourceUrl ? `\nSumber resmi: ${found.sourceUrl}` : '');
         navigator.clipboard?.writeText(text).catch(() => {});
-        window.showToast?.('📋 Ringkasan guideline disalin!');
+        window.showToast?.('Ringkasan guideline disalin.');
       }
       return true;
     }

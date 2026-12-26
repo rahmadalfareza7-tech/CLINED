@@ -118,10 +118,10 @@ function renderXP(){
   setProgress($("xpBar"),pct);
   if($("xpProgressText"))$("xpProgressText").textContent=`${info.current.toLocaleString('id-ID')} / ${info.need.toLocaleString('id-ID')} XP`;
   if($("xpNextText"))$("xpNextText").textContent=info.level>=XP_MAX_LEVEL?"MAX LEVEL":`${(info.need-info.current).toLocaleString('id-ID')} XP ke Level ${info.level+1}`;
-  if($("xpLive"))$("xpLive").textContent=`⚡ ${fmtTotal} XP`;
+  if($("xpLive"))$("xpLive").innerHTML=`<img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/xp-bolt.svg" alt="" width="15" height="15">${fmtTotal} XP`;
   if($("duoHudXp"))$("duoHudXp").textContent=fmtTotal;
   if($("uabXpStat"))$("uabXpStat").textContent=fmtTotal;
-  document.querySelectorAll("[data-ml-xp-live]").forEach(el=>{el.textContent=`⚡ ${fmtTotal} XP`;});
+  document.querySelectorAll("[data-ml-xp-live]").forEach(el=>{el.innerHTML=`<img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/xp-bolt.svg" alt="" width="15" height="15">${fmtTotal} XP`;});
   if($("playerBadges")){
     $("playerBadges").querySelectorAll(":scope > span").forEach(el=>el.remove());
   }
@@ -129,7 +129,7 @@ function renderXP(){
 function showXPPopup(gained,reason,levelUp=false){
   if(!gained)return;
   const layer=document.createElement("div");layer.className="xp-popup-layer";
-  layer.innerHTML=`<div class="xp-popup ${levelUp?"level-up":""}"><b>+${gained} XP</b><span>${levelUp?"🎉LEVEL UP!":esc(reason||"Progress bertambah")}</span></div>`;
+  layer.innerHTML=`<div class="xp-popup ${levelUp?"level-up":""}"><b>+${gained} XP</b><span>${levelUp?"LEVEL UP!":esc(reason||"Progress bertambah")}</span></div>`;
   document.body.appendChild(layer);
   requestAnimationFrame(()=>layer.classList.add("show"));
   setTimeout(()=>layer.remove(),1200);
@@ -2078,9 +2078,10 @@ function formatTime(s){
 }
 function updateTimerUI(){
   const el=$("timerLive"); if(!el)return;
-  if(!timerDuration){el.textContent="⏱∞";el.classList.remove("urgent");return}
+  const clk='<img class="duo-ico duo-ico-xs duo-ico-gap" src="assets/icons/duo/timer-clock.svg" alt="" width="15" height="15">';
+  if(!timerDuration){el.innerHTML=`${clk}∞`;el.classList.remove("urgent");return}
   if(timerDeadline) timerSeconds=Math.max(0,Math.ceil((timerDeadline-Date.now())/1000));
-  el.textContent=`⏱ ${formatTime(timerSeconds)}`;
+  el.innerHTML=`${clk}${formatTime(timerSeconds)}`;
   el.classList.toggle("urgent",timerSeconds<=60);
 }
 function startTimer(){
@@ -2378,13 +2379,13 @@ function renderDailyStreak(opts){
   countEl.textContent=`${count}/5`;
   title.textContent=`${streakDays} ${streakDays===1?"hari":"hari"} streak`;
   if(count>=5){
-    sub.textContent="🔥Target hari ini tercapai!Besok lanjutkan lagi.";
-    flame.textContent="🔥";
+    sub.textContent="Target hari ini tercapai! Besok lanjutkan lagi.";
+    if(flame)flame.innerHTML='<img class="duo-ico duo-ico-md" src="assets/icons/duo/streak-flame.svg" alt="" width="24" height="24">';
     $("dailyStreakCard")?.classList.add("complete");
   }else{
     const left=5-count;
     sub.textContent=`Tinggal ${left} soal lagi untuk mengaktifkan streak hari ini`;
-    flame.textContent=streakDays>0?"🔥":"🕯️";
+    if(flame)flame.innerHTML=`<img class="duo-ico duo-ico-md" src="assets/icons/duo/streak-flame.svg" alt="" width="24" height="24"${streakDays>0?"":' style="opacity:0.5;filter:grayscale(0.35)"'}>`;
     $("dailyStreakCard")?.classList.remove("complete");
   }
 }

@@ -1,7 +1,7 @@
-const SW_VERSION = 'v369-coass-topnav';
+const SW_VERSION = 'v370-duo-svg-icons';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
-const MAX_ASSET_ENTRIES = 200;
+const MAX_ASSET_ENTRIES = 260;
 
 const CORE = [
   './app.html',
@@ -91,7 +91,7 @@ const ONLINE_REQUIRED_HTML = `<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CLINED — Koneksi Internet Diperlukan</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f172a;color:#f8fafc;font:600 15px/1.55 system-ui,-apple-system,sans-serif;text-align:center}.card{max-width:420px;background:#1e293b;border:1px solid rgba(148,163,184,.28);border-radius:20px;padding:26px 22px;box-shadow:0 18px 40px rgba(0,0,0,.35)}h1{margin:0 0 8px;font-size:21px;color:#38bdf8}p{margin:0 0 18px;color:#cbd5e1;font-size:14px}a{display:inline-block;padding:11px 20px;border-radius:12px;background:#22c55e;color:#052e16;font-weight:800;text-decoration:none}</style>
-</head><body><main class="card"><h1>📡 Koneksi Internet Diperlukan</h1><p>CLINED adalah aplikasi belajar online dan tidak tersedia dalam mode offline. Sambungkan internet untuk membuka soal, progres akun, dan leaderboard.</p><a href="./app.html">Coba Muat Ulang</a></main></body></html>`;
+</head><body><main class="card"><h1>Koneksi Internet Diperlukan</h1><p>CLINED adalah aplikasi belajar online dan tidak tersedia dalam mode offline. Sambungkan internet untuk membuka soal, progres akun, dan leaderboard.</p><a href="./app.html">Coba Muat Ulang</a></main></body></html>`;
 
 function fetchWithTimeout(req, opts, timeoutMs = 10000) {
   const isNav = typeof req === 'object' && req !== null && req.mode === 'navigate';

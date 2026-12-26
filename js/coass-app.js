@@ -192,12 +192,13 @@
     }
   }
 
-  const ICO_HOSP = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V13.5M9 10.5H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.5 21V17.5H14.5V21" stroke="currentColor" stroke-width="2"/></svg>';
-  const ICO_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const duoIco = (name, size = 16, cls = 'coass-ico') => `<img class="${cls}" src="assets/icons/duo/${name}.svg" alt="" width="${size}" height="${size}">`;
+  const ICO_HOSP = duoIco('hospital', 22, 'coass-ico coass-ico-lg');
+  const ICO_SEARCH = duoIco('search-lens', 18, 'coass-ico');
   const ICO_CREST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
   const ICO_SEAL = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="35" stroke="currentColor" stroke-width="2"/><path d="M50 28V72M28 50H72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>';
   const ICO_BARCODE = '<svg class="coass-id-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
-  const ICO_USER = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8" stroke="currentColor" stroke-width="2"/><path d="M5 19.5C5.9 16.4 8.6 14.5 12 14.5C15.4 14.5 18.1 16.4 19 19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const ICO_USER = duoIco('doctor-mascot', 18, 'coass-ico');
 
   /* ── MOD-06: Shift Copilot (Clean 3-Tab Workspace) ──────────────────── */
   function renderMod06() {
@@ -1430,7 +1431,7 @@
         const d = state.soapDraft;
         const txt = `[${d.bed || 'Bed ?'}]\nS: ${d.s}\nO: ${d.o}\nA: ${d.a}\nP: ${d.p}`;
         navigator.clipboard?.writeText(txt).catch(() => {});
-        window.showToast?.('📋 SOAP Zero-Patient-ID disalin!');
+        window.showToast?.('SOAP Zero-Patient-ID disalin!');
         return;
       }
       if (act === 'soap-clear') {
@@ -1448,7 +1449,7 @@
       if (act === 'handover-filter') { state.handoverFilter = btn.dataset.val; render(); return; }
       if (act === 'room-copy-code') {
         navigator.clipboard?.writeText(btn.dataset.code || '').catch(() => {});
-        window.showToast?.('📋 Kode Room disalin!');
+        window.showToast?.('Kode Room disalin!');
         return;
       }
       if (act === 'referat-open') {
@@ -1471,7 +1472,7 @@
         if (act === 'sync-now') {
           await store()?.syncAll();
           await loadCore();
-          window.showToast?.('✅ Sinkronisasi Co-Ass selesai!');
+          window.showToast?.('Sinkronisasi Co-Ass selesai!');
           render();
         } else if (act === 'export-csv') {
           await store()?.exportLocalData('csv');
@@ -1482,17 +1483,17 @@
         } else if (act === 'skdi-delete') {
           await store()?.softDeleteSkdiLocal(btn.dataset.id, false);
           state.skdiLogs = await store().getAll('skdi_logs');
-          window.showToast?.('🗑️ Dipindahkan ke Sampah (dapat dipulihkan 30 hari).');
+          window.showToast?.('Dipindahkan ke Sampah (dapat dipulihkan 30 hari).');
           render();
         } else if (act === 'skdi-restore') {
           await store()?.softDeleteSkdiLocal(btn.dataset.id, true);
           state.skdiLogs = await store().getAll('skdi_logs');
-          window.showToast?.('♻️ Catatan logbook dipulihkan.');
+          window.showToast?.('Catatan logbook dipulihkan.');
           render();
         } else if (act === 'skdi-hard-delete') {
           await store()?.hardDeleteSkdiLocal(btn.dataset.id);
           state.skdiLogs = await store().getAll('skdi_logs');
-          window.showToast?.('✕ Catatan dihapus permanen.');
+          window.showToast?.('Catatan dihapus permanen.');
           render();
         } else if (act === 'room-enter' || act === 'room-select') {
           state.activeRoomId = btn.dataset.id;
@@ -1505,21 +1506,21 @@
           await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
           state.activeRoomId = null;
           state.view = 'rooms-list';
-          window.showToast?.('🗑️ Room Stase berhasil dihapus.');
+          window.showToast?.('Room Stase berhasil dihapus.');
           await loadCore();
           render();
         } else if (act === 'room-leave') {
           await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(btn.dataset.id)}/leave`, { method: 'POST' });
           state.activeRoomId = null;
           state.view = 'rooms-list';
-          window.showToast?.('🚪 Kamu keluar dari Room Stase.');
+          window.showToast?.('Kamu keluar dari Room Stase.');
           await loadCore();
           render();
         } else if (act === 'member-remove') {
           const r = activeRoom();
           if (r) {
             await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/members/${encodeURIComponent(btn.dataset.uid)}`, { method: 'DELETE' });
-            window.showToast?.('✕ Anggota dikeluarkan dari Room.');
+            window.showToast?.('Anggota dikeluarkan dari Room.');
             await loadRoomScoped();
             render();
           }
@@ -1527,7 +1528,7 @@
           const r = activeRoom();
           if (r) {
             await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/vouch`, { method: 'POST', body: { userId: btn.dataset.uid } });
-            window.showToast?.('✅ Anggota berhasil di-vouch sebagai Co-Ass!');
+            window.showToast?.('Anggota berhasil di-vouch sebagai Co-Ass!');
             await loadRoomScoped();
             render();
           }
@@ -1535,7 +1536,7 @@
           const r = activeRoom();
           if (r) {
             await store().apiFetch(`/api/coass/rooms/${encodeURIComponent(r.id)}/role`, { method: 'PATCH', body: { userId: btn.dataset.uid, role: btn.dataset.role } });
-            window.showToast?.('✅ Peran anggota diperbarui!');
+            window.showToast?.('Peran anggota diperbarui!');
             await loadCore();
             render();
           }
@@ -1551,7 +1552,7 @@
           if (r) {
             await store().softDeleteHandoverLocal(r.id, btn.dataset.id, false);
             state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
-            window.showToast?.('🗑️ Catatan operan dipindah ke Sampah.');
+            window.showToast?.('Catatan operan dipindah ke Sampah.');
             render();
           }
         } else if (act === 'handover-restore') {
@@ -1559,7 +1560,7 @@
           if (r) {
             await store().softDeleteHandoverLocal(r.id, btn.dataset.id, true);
             state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
-            window.showToast?.('♻️ Catatan operan dipulihkan.');
+            window.showToast?.('Catatan operan dipulihkan.');
             render();
           }
         } else if (act === 'handover-hard-delete') {
@@ -1567,7 +1568,7 @@
           if (r) {
             await store().hardDeleteHandoverLocal(r.id, btn.dataset.id);
             state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
-            window.showToast?.('✕ Catatan operan dihapus permanen.');
+            window.showToast?.('Catatan operan dihapus permanen.');
             render();
           }
         } else if (act === 'handover-to-skdi') {
@@ -1585,7 +1586,7 @@
               technical_notes: `${note.bed_label} · ${note.summary_text || ''}`.trim()
             });
             state.skdiLogs = await store().getAll('skdi_logs');
-            window.showToast?.('✅ Disalin 1-klik ke Logbook SKDI!');
+            window.showToast?.('Disalin 1-klik ke Logbook SKDI!');
           }
         } else if (act === 'protap-vote') {
           await store().apiFetch(`/api/coass/protap/${encodeURIComponent(btn.dataset.id)}/vote`, { method: 'POST', body: { vote: btn.dataset.vote } });
@@ -1597,53 +1598,53 @@
           render();
         } else if (act === 'protap-delete') {
           await store().apiFetch(`/api/coass/protap/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-          window.showToast?.('🗑️ Catatan protap dihapus.');
+          window.showToast?.('Catatan protap dihapus.');
           await loadRoomScoped();
           render();
         } else if (act === 'appraise-delete') {
           await store().apiFetch(`/api/coass/appraise/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-          window.showToast?.('🗑️ Catatan bedah jurnal dihapus.');
+          window.showToast?.('Catatan bedah jurnal dihapus.');
           await loadRoomScoped();
           render();
         } else if (act === 'examiner-delete') {
           await store().apiFetch(`/api/coass/examiner-qa/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-          window.showToast?.('🗑️ Pertanyaan penguji dihapus.');
+          window.showToast?.('Pertanyaan penguji dihapus.');
           await loadRoomScoped();
           render();
         } else if (act === 'referat-delete') {
           await store().apiFetch(`/api/coass/referat/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-          window.showToast?.('🗑️ File Referat dihapus.');
+          window.showToast?.('File Referat dihapus.');
           await loadRoomScoped();
           render();
         } else if (act === 'referat-request') {
           const r = activeRoom();
-          if (!r) { window.showToast?.('⚠️ Pilih Room Stase terlebih dahulu.'); }
+          if (!r) { window.showToast?.('Pilih Room Stase terlebih dahulu.'); }
           else {
             await store().apiFetch('/api/coass/referat/request', { method: 'POST', body: { referatId: btn.dataset.id, requesterRoomId: r.id } });
-            window.showToast?.('🔑 Permintaan akses dikirim ke Chief/Co-Chief!');
+            window.showToast?.('Permintaan akses dikirim ke Chief/Co-Chief!');
             await loadRoomScoped();
             render();
           }
         } else if (act === 'referat-decide') {
           await store().apiFetch(`/api/coass/referat/request/${encodeURIComponent(btn.dataset.id)}`, { method: 'PATCH', body: { status: btn.dataset.decision } });
-          window.showToast?.('✅ Status akses Referat diperbarui!');
+          window.showToast?.('Status akses Referat diperbarui!');
           await loadRoomScoped();
           render();
         } else if (act === 'radar-claim') {
           await store().apiFetch('/api/coass/radar', { method: 'PATCH', body: { id: btn.dataset.id, status: btn.dataset.status } });
-          window.showToast?.(btn.dataset.status === 'claimed' ? '🙋 Kasus berhasil diklaim!' : '✓ Radar kasus ditutup.');
+          window.showToast?.(btn.dataset.status === 'claimed' ? 'Kasus berhasil diklaim!' : 'Radar kasus ditutup.');
           await loadRoomScoped();
           render();
         } else if (act === 'radar-delete') {
           await store().apiFetch(`/api/coass/radar/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
-          window.showToast?.('🗑️ Radar kasus dihapus.');
+          window.showToast?.('Radar kasus dihapus.');
           await loadRoomScoped();
           render();
         } else if (act === 'jaga-holiday-del') {
           const r = activeRoom();
           if (r) {
             await store().apiFetch('/api/coass/jaga/holidays', { method: 'POST', body: { roomId: r.id, holidayDate: btn.dataset.date, remove: true } });
-            window.showToast?.('🗑️ Tanggal merah dihapus.');
+            window.showToast?.('Tanggal merah dihapus.');
             await loadRoomScoped();
             render();
           }
@@ -1651,18 +1652,18 @@
           const r = activeRoom();
           if (r) {
             await store().apiFetch(`/api/coass/jaga?roomId=${encodeURIComponent(r.id)}`, { method: 'DELETE' });
-            window.showToast?.('🗑️ Jadwal yang belum terkunci berhasil direset.');
+            window.showToast?.('Jadwal yang belum terkunci berhasil direset.');
             await loadRoomScoped();
             render();
           }
         } else if (act === 'jaga-swap-decide') {
           await store().apiFetch(`/api/coass/jaga/swap/${encodeURIComponent(btn.dataset.id)}`, { method: 'PATCH', body: { status: btn.dataset.decision } });
-          window.showToast?.('✅ Status tukar jaga diperbarui!');
+          window.showToast?.('Status tukar jaga diperbarui!');
           await loadRoomScoped();
           render();
         }
       } catch (err) {
-        window.showToast?.(`⚠️ ${err?.message || 'Gagal memproses permintaan.'}`);
+        window.showToast?.(`${err?.message || 'Gagal memproses permintaan.'}`);
       } finally {
         actionBusy = false;
         if (btn && btn.isConnected) btn.disabled = false;
@@ -1765,7 +1766,7 @@
           const lo = Math.min(1000, +(kg * 10).toFixed(1));
           const hi = Math.min(1000, +(kg * 15).toFixed(1));
           const maxHr = Math.min(4000, +(kg * 60).toFixed(0));
-          out = `<b>Parasetamol (BB ${kg} kg):</b> ${lo}–${hi} mg/kali (q4-6h) · Sirup ${conc} mg/5mL = <b>${(lo * 5 / conc).toFixed(1)}–${(hi * 5 / conc).toFixed(1)} mL/kali</b>.<br>🛡️ <b>Batas Aman Maks Harian:</b> ${maxHr} mg/24 jam.`;
+          out = `<b>Parasetamol (BB ${kg} kg):</b> ${lo}–${hi} mg/kali (q4-6h) · Sirup ${conc} mg/5mL = <b>${(lo * 5 / conc).toFixed(1)}–${(hi * 5 / conc).toFixed(1)} mL/kali</b>.<br>${duoIco('shield-safe')} <b>Batas Aman Maks Harian:</b> ${maxHr} mg/24 jam.`;
         } else if (drug === 'amox') {
           const dayLo = Math.min(3000, +(kg * 40).toFixed(0));
           const dayHi = Math.min(3000, +(kg * 50).toFixed(0));
@@ -1773,14 +1774,14 @@
         } else if (drug === 'ceftri') {
           const lo = Math.min(4000, +(kg * 50).toFixed(0));
           const hi = Math.min(4000, +(kg * 100).toFixed(0));
-          out = `<b>Ceftriaxone IV (BB ${kg} kg):</b> ${lo}–${hi} mg/hari (1-2 dosis; meningitis 100 mg/kg/hr). 🛡️ Maks: 4000 mg/hari.`;
+          out = `<b>Ceftriaxone IV (BB ${kg} kg):</b> ${lo}–${hi} mg/hari (1-2 dosis; meningitis 100 mg/kg/hr). ${duoIco('shield-safe')} Maks: 4000 mg/hari.`;
         } else if (drug === 'diaz') {
           const lo = Math.min(10, +(kg * 0.3).toFixed(1));
           const hi = Math.min(10, +(kg * 0.5).toFixed(1));
-          out = `<b>Diazepam IV Kejang (BB ${kg} kg):</b> ${lo}–${hi} mg IV pelan (maks 2 mg/mnt). 🛡️ Batas Maks 10 mg/kali.`;
+          out = `<b>Diazepam IV Kejang (BB ${kg} kg):</b> ${lo}–${hi} mg IV pelan (maks 2 mg/mnt). ${duoIco('shield-safe')} Batas Maks 10 mg/kali.`;
         } else {
           const dose = Math.min(1000, +(kg * 20).toFixed(0));
-          out = `<b>Fenitoin Loading IV (BB ${kg} kg):</b> ${dose} mg dalam NaCl 0.9% (kecepatan maks 1 mg/kg/mnt, pantau EKG/TD). 🛡️ Maks: 1000 mg.`;
+          out = `<b>Fenitoin Loading IV (BB ${kg} kg):</b> ${dose} mg dalam NaCl 0.9% (kecepatan maks 1 mg/kg/mnt, pantau EKG/TD). ${duoIco('shield-safe')} Maks: 1000 mg.`;
         }
         state.calcOut = out;
         render();
@@ -1841,16 +1842,16 @@
             body: { scheduleId: state.swapDraft.scheduleId, targetUserId, targetScheduleId }
           });
           state.swapDraft = null;
-          window.showToast?.(targetScheduleId ? '🔄 Permintaan tukar jaga 2-arah dikirim!' : '🔄 Permintaan oper jaga 1-arah dikirim!');
+          window.showToast?.(targetScheduleId ? 'Permintaan tukar jaga 2-arah dikirim!' : 'Permintaan oper jaga 1-arah dikirim!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'alarm-add') {
         const label = String(fd.get('label') || '').trim();
         const bad = store()?.detectPatientIdentifier(label);
-        if (bad) { window.showToast?.(`🚨 ${bad}`); return; }
+        if (bad) { window.showToast?.(`${bad}`); return; }
         const minutes = Math.max(1, Number(fd.get('minutes')) || 15);
         state.alarms.push({ id: store().uuid(), label, endsAt: Date.now() + minutes * 60000, alerted: false });
         if (!state.alarmTimerId) {
@@ -1860,7 +1861,7 @@
               if (!al.alerted && Date.now() >= al.endsAt) {
                 al.alerted = true;
                 playChime();
-                window.showToast?.(`⏰ Waktunya re-evaluasi: ${al.label}`);
+                window.showToast?.(`Waktunya re-evaluasi: ${al.label}`);
                 needRender = true;
               }
             }
@@ -1896,9 +1897,9 @@
           state.skdiLogs = await store().getAll('skdi_logs');
           state.skdiShowForm = false;
           state.skdiFormPreset = null;
-          window.showToast?.(`✅ Tercatat di Logbook SKDI 2026 (${dept})!`);
+          window.showToast?.(`Tercatat di Logbook SKDI 2026 (${dept})!`);
           render();
-        } catch (err) { window.showToast?.(`🚨 ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'profile-save') {
@@ -1915,9 +1916,9 @@
           });
           if (res.profile) state.me = Object.assign({}, state.me || {}, res.profile);
           state.showVerifyModal = false;
-          window.showToast?.('✓ Identitas Kartu Co-Ass diperbarui!');
+          window.showToast?.('Identitas Kartu Co-Ass diperbarui!');
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'cohort-redeem') {
@@ -1928,10 +1929,10 @@
           });
           if (res.profile) state.me = Object.assign({}, state.me || {}, res.profile);
           state.showVerifyModal = false;
-          window.showToast?.(res.message || '🎉 Akun Co-Ass berhasil terverifikasi!');
+          window.showToast?.(res.message || 'Akun Co-Ass berhasil terverifikasi!');
           await loadCore();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'room-create') {
@@ -1951,10 +1952,10 @@
           state.roomModalHint = '';
           state.referatHospitalId = null;
           state.view = 'referat';
-          window.showToast?.('✅ Room RS berhasil dibuat!');
+          window.showToast?.('Room RS berhasil dibuat!');
           await loadCore();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'room-join') {
@@ -1968,10 +1969,10 @@
           state.roomModalHint = '';
           state.referatHospitalId = null;
           state.view = 'referat';
-          window.showToast?.(res.message || '✅ Berhasil bergabung ke Room RS!');
+          window.showToast?.(res.message || 'Berhasil bergabung ke Room RS!');
           await loadCore();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'handover-add') {
@@ -1986,9 +1987,9 @@
           });
           state.handoverShowForm = false;
           state.handovers = (await store().getAll('handover_notes')).filter(x => String(x.room_id) === String(r.id));
-          window.showToast?.('✅ Catatan operan tersimpan!');
+          window.showToast?.('Catatan operan tersimpan!');
           render();
-        } catch (err) { window.showToast?.(`🚨 ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'radar-add') {
@@ -2005,10 +2006,10 @@
             }
           });
           state.radarShowForm = false;
-          window.showToast?.('📡 Radar kasus terkirim ke RS jejaring!');
+          window.showToast?.('Radar kasus terkirim ke RS jejaring!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'protap-create') {
@@ -2025,10 +2026,10 @@
             }
           });
           clinicalUI()?.closeForm?.('protap');
-          window.showToast?.('✅ Protap Lokal tersimpan!');
+          window.showToast?.('Protap Lokal tersimpan!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'appraise-save') {
@@ -2052,10 +2053,10 @@
             }
           });
           clinicalUI()?.closeForm?.('appraise');
-          window.showToast?.('✅ Catatan PICO/VIA tersimpan!');
+          window.showToast?.('Catatan PICO/VIA tersimpan!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'examiner-add') {
@@ -2073,17 +2074,17 @@
             }
           });
           clinicalUI()?.closeForm?.('examiner');
-          window.showToast?.('✅ Pertanyaan penguji ditambahkan!');
+          window.showToast?.('Pertanyaan penguji ditambahkan!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'referat-upload') {
         const r = activeRoom();
         const file = fd.get('pdfFile');
         if (!r || !file) return;
-        if (file.size > 15 * 1024 * 1024) { window.showToast?.('⚠️ Ukuran file maksimal 15 MB.'); return; }
+        if (file.size > 15 * 1024 * 1024) { window.showToast?.('Ukuran file maksimal 15 MB.'); return; }
         const chosenHospId = Number(r.hospital_id);
         const chosenDept = String(r.department || '').trim();
         const chosenHospName = r.hospital_name || activeHospital()?.name || 'RS Aktif';
@@ -2102,10 +2103,10 @@
             body: file
           });
           clinicalUI()?.closeForm?.('referat');
-          window.showToast?.(`✅ Referat PDF masuk ke ${chosenHospName} · ${chosenDept}!`);
+          window.showToast?.(`Referat PDF masuk ke ${chosenHospName} · ${chosenDept}!`);
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'jaga-holiday') {
@@ -2116,10 +2117,10 @@
             method: 'POST',
             body: { roomId: r.id, holidayDate: String(fd.get('holidayDate') || ''), label: String(fd.get('label') || 'Hari Libur') }
           });
-          window.showToast?.('✅ Tanggal merah ditambahkan!');
+          window.showToast?.('Tanggal merah ditambahkan!');
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
         return;
       }
       if (kind === 'jaga-generate') {
@@ -2137,10 +2138,10 @@
             }
           });
           clinicalUI()?.closeForm?.('jaga');
-          window.showToast?.(`⚡ Jadwal jaga dibuat (${res.count || 0} slot, jadwal terkunci dipertahankan)!`);
+          window.showToast?.(`Jadwal jaga dibuat (${res.count || 0} slot, jadwal terkunci dipertahankan)!`);
           await loadRoomScoped();
           render();
-        } catch (err) { window.showToast?.(`⚠️ ${err.message}`); }
+        } catch (err) { window.showToast?.(`${err.message}`); }
       }
   }
 
@@ -2167,7 +2168,7 @@
       try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
       syncModeButton('preklinik');
       window.show?.('home', { force: true });
-      window.showToast?.('🔒 Mode Co-Ass saat ini dikunci khusus Admin.');
+      window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
       return;
     }
     try { localStorage.setItem('clined_mode_preference_v1', 'coass'); } catch {}
