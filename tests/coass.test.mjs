@@ -739,4 +739,12 @@ test('PF-Guide & Offline Heart/Lung Audio Auscultation v373: 18 sounds, 5-valve 
 
   const auscSrc = fs.readFileSync(path.join(ROOT, 'js/coass-auscultation.js'), 'utf8');
   assert.equal((auscSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
+
+  // Horizontal scroll ergonomics: visible slim scrollbar, scrollLeft persistence across render(), & universal wheel/drag assist
+  const coassCss = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.doesNotMatch(coassCss, /scrollbar-width:\s*none/, 'Co-Ass horizontal strips must keep slim visible scrollbar for desktop');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  assert.match(appSrc, /prevHScrolls/);
+  const navSrc = fs.readFileSync(path.join(ROOT, 'js/floating-nav.js'), 'utf8');
+  assert.match(navSrc, /initHorizontalScrollAssist/);
 });

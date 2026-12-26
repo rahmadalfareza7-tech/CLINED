@@ -134,10 +134,90 @@
     setActive('home');
   }
 
+  /* ── Universal Horizontal Scroll Support (Mouse Wheel + Click-Drag Panning) ─ */
+  function initHorizontalScrollAssist() {
+    if (window.__clinedHScrollBound) return;
+    window.__clinedHScrollBound = true;
+
+    const SKIP_TARGET = 'INPUT, TEXTAREA, SELECT, OPTION, .hbs-track, .hbs-track *';
+    function findHScroller(node) {
+      let cur = node instanceof Element ? node : node?.parentElement;
+      if (!cur || cur.closest(SKIP_TARGET)) return null;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        if (cur.scrollWidth > cur.clientWidth + 2) {
+          const cs = window.getComputedStyle(cur);
+          if (cs && (cs.overflowX === 'auto' || cs.overflowX === 'scroll')) {
+            return cur;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+
+    // 1. Vertical mouse wheel smoothly scrolls horizontal strips left/right when hovering
+    document.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const el = findHScroller(e.target);
+      if (!el) return;
+      // Don't hijack containers that are also vertically scrollable
+      if (el.scrollHeight > el.clientHeight + 4) return;
+      const maxLeft = el.scrollWidth - el.clientWidth;
+      const canForward = e.deltaY > 0 && el.scrollLeft < maxLeft - 1;
+      const canBack = e.deltaY < 0 && el.scrollLeft > 1;
+      if (!canForward && !canBack) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }, { passive: false });
+
+    // 2. Left-button mouse drag smoothly pans horizontal strips without breaking normal clicks
+    let drag = null;
+    let suppressClickUntil = 0;
+
+    document.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      const el = findHScroller(e.target);
+      if (!el) return;
+      drag = { el, startX: e.clientX, startLeft: el.scrollLeft, moved: false };
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.startX;
+      if (!drag.moved && Math.abs(dx) > 5) {
+        drag.moved = true;
+        drag.el.classList.add('clined-hscroll-dragging');
+      }
+      if (drag.moved) {
+        drag.el.scrollLeft = drag.startLeft - dx;
+      }
+    });
+
+    const endDrag = () => {
+      if (!drag) return;
+      if (drag.moved) {
+        drag.el.classList.remove('clined-hscroll-dragging');
+        suppressClickUntil = Date.now() + 90;
+      }
+      drag = null;
+    };
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('blur', endDrag);
+
+    document.addEventListener('click', e => {
+      if (suppressClickUntil && Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClickUntil = 0;
+      }
+    }, true);
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
+    document.addEventListener('DOMContentLoaded', () => { boot(); initHorizontalScrollAssist(); }, { once: true });
   } else {
     boot();
+    initHorizontalScrollAssist();
   }
-  window.addEventListener('load', boot, { once: true });
+  window.addEventListener('load', () => { boot(); initHorizontalScrollAssist(); }, { once: true });
 })();

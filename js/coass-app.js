@@ -1365,10 +1365,18 @@
     `;
   }
 
+  const HSCROLL_SEL = '.coass-subnav, .coass-seg-tabs, .coass-room-tabs, .coass-table-wrap';
+  let lastRenderedView = '';
+
   /* ── Main Render ────────────────────────────────────────────────────── */
   function render() {
     const host = document.getElementById('coassHost');
     if (!host) return;
+    const sameView = lastRenderedView === state.view;
+    const prevHScrolls = sameView
+      ? Array.from(host.querySelectorAll(HSCROLL_SEL)).map(el => el.scrollLeft)
+      : [];
+    lastRenderedView = state.view;
     const ui = clinicalUI();
     const room = activeRoom();
     const ctx = {
@@ -1469,6 +1477,25 @@
       ${renderVerifyModal()}
       ${renderSwapModal()}
     </div>`;
+
+    // Restore horizontal scroll positions & keep active pill/tab cleanly visible (never clipped)
+    const nextHScrolls = host.querySelectorAll(HSCROLL_SEL);
+    nextHScrolls.forEach((el, idx) => {
+      if (sameView && idx < prevHScrolls.length) {
+        el.scrollLeft = prevHScrolls[idx];
+      }
+      const actEl = el.querySelector('.active');
+      if (actEl && el.scrollWidth > el.clientWidth + 2) {
+        const left = actEl.offsetLeft;
+        const right = left + actEl.offsetWidth;
+        const pad = 12;
+        if (left < el.scrollLeft + pad) {
+          el.scrollLeft = Math.max(0, left - pad);
+        } else if (right > el.scrollLeft + el.clientWidth - pad) {
+          el.scrollLeft = Math.max(0, right - el.clientWidth + pad);
+        }
+      }
+    });
   }
 
   /* ── Delegated Event Handlers (Zero Inline Handlers + Anti-Double-Submit) ─ */

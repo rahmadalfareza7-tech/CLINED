@@ -978,15 +978,50 @@
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
+  overflow-y: hidden;
   gap: 6px;
-  padding: 2px 1px 6px;
+  padding: 2px 2px 8px;
   margin-bottom: 12px;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  cursor: grab;
 }
 
-.coass-subnav::-webkit-scrollbar {
-  display: none;
+.coass-subnav::-webkit-scrollbar,
+.coass-seg-tabs::-webkit-scrollbar,
+.coass-room-tabs::-webkit-scrollbar,
+.coass-table-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+
+.coass-subnav::-webkit-scrollbar-track,
+.coass-seg-tabs::-webkit-scrollbar-track,
+.coass-room-tabs::-webkit-scrollbar-track,
+.coass-table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.coass-subnav::-webkit-scrollbar-thumb,
+.coass-seg-tabs::-webkit-scrollbar-thumb,
+.coass-room-tabs::-webkit-scrollbar-thumb,
+.coass-table-wrap::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 999px;
+}
+
+.coass-subnav::-webkit-scrollbar-thumb:hover,
+.coass-seg-tabs::-webkit-scrollbar-thumb:hover,
+.coass-room-tabs::-webkit-scrollbar-thumb:hover,
+.coass-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.52);
+}
+
+.clined-hscroll-dragging {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .coass-pill-btn {
@@ -1025,6 +1060,8 @@
 /* ── Module Cards (Calm, Crisp Elevation) ───────────────────────────────── */
 .coass-card,
 .coass-card-night {
+  min-width: 0;
+  max-width: 100%;
   background: var(--card, #ffffff);
   color: var(--text, #182429);
   border: 1.5px solid var(--line, #dfe6e2);
@@ -1094,17 +1131,18 @@
   display: flex;
   align-items: stretch;
   gap: 4px;
-  padding: 4px;
+  padding: 4px 4px 6px;
   margin-bottom: 14px;
   border-radius: 13px;
   background: var(--surface, #edf2ee);
   border: 1px solid var(--line, #dfe6e2);
   overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.coass-seg-tabs::-webkit-scrollbar {
-  display: none;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.32) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
 }
 
 .coass-seg-btn {
@@ -1619,17 +1657,18 @@ details.coass-list-item[open] > summary::after {
   display: flex;
   align-items: stretch;
   gap: 4px;
-  padding: 4px;
+  padding: 4px 4px 6px;
   border-radius: 13px;
   background: var(--surface, #edf2ee);
   border: 1px solid var(--line, #dfe6e2);
   margin-bottom: 12px;
   overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.coass-room-tabs::-webkit-scrollbar {
-  display: none;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.32) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
 }
 
 .coass-room-tab {

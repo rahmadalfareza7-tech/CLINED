@@ -1,4 +1,4 @@
-const SW_VERSION = 'v373-coass-auscultation';
+const SW_VERSION = 'v374-coass-hscroll-fix';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
