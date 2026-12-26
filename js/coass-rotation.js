@@ -566,6 +566,7 @@
             <div style="font-size:12px;margin-top:3px"><b>P:</b> ${esc(p.pharm || '-')}${p.nonpharm ? ` · ${esc(p.nonpharm)}` : ''}</div>
             <div class="coass-row-actions" style="margin-top:8px">
               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-lapjag-copy" data-id="${esc(e.id)}">${duo('clipboard', 14, 'coass-ico coass-ico-sm')} Salin Rapi</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-lapjag-doc" data-id="${esc(e.id)}">${duo('document-pdf', 14, 'coass-ico coass-ico-sm')} Export .doc</button>
               <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rot-lapjag-to-skdi" data-id="${esc(e.id)}">+ Logbook SKDI</button>
               ${e.ppt_url ? `<a class="coass-btn coass-btn-sm" href="${esc(e.ppt_url)}" target="_blank" rel="noopener noreferrer">PPT Lapjag ↗</a>` : ''}
               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-lapjag-del" data-id="${esc(e.id)}">${duo('trash', 14, 'coass-ico coass-ico-sm')}</button>

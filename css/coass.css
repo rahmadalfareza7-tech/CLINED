@@ -2037,6 +2037,43 @@ details.coass-list-item[open] > summary::after {
   color: var(--text, #182429);
 }
 
+.coass-uk-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.45;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.coass-uk-opt:hover {
+  border-color: var(--sky, #1cb0f6);
+  background: var(--surface-2, #f5f8f6);
+}
+
+.coass-uk-opt.is-correct {
+  border-color: var(--brand-dark, #46a302);
+  background: rgba(88, 204, 2, 0.13);
+  color: var(--ok-text, #15803d);
+  font-weight: 800;
+}
+
+.coass-uk-opt.is-wrong {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+  color: #b91c1c;
+}
+
 /* ── Responsive Breakpoints (Mobile & Tablet) ───────────────────────────── */
 @media (max-width: 720px) {
   .coass-tools-grid {

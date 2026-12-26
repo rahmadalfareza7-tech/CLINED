@@ -11,6 +11,11 @@ import {
   autoAnonymizePatientText,
   checkAplusanEthics,
   checkPoliQuotaConflicts,
+  calcSyringePump,
+  calcEgfrCkdEpi2021,
+  interpretAbg,
+  checkDrugInteractions,
+  computeNextPearlReview,
   detectPatientIdentifier,
   generateJagaSchedule,
   buildJagaIcs,
@@ -584,4 +589,126 @@ test('Rotation Suite v371: backend endpoints (/aplus, /referat/link, /lapjag, /t
   const rotSrc = fs.readFileSync(path.join(ROOT, 'js/coass-rotation.js'), 'utf8');
   assert.equal((rotSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
   assert.ok(fs.existsSync(path.join(ROOT, 'db/migrations/066_coass_rotation_suite.sql')));
+});
+
+test('Clinical Suite v372: Syringe Pump, CKD-EPI 2021 eGFR, AGD/Winter/AG/Delta-Delta, Drug Interaction Checker, & Spaced Recall', () => {
+  // 1. Norepinephrine 0.1 mcg/kg/min, 60 kg, 4 mg in 50 mL (80 mcg/mL) => (0.1*60*60)/80 = 4.5 mL/hr
+  const ne = calcSyringePump({ weightKg: 60, doseVal: 0.1, doseUnit: 'mcg_kg_min', amountInSyringe: 4, amountUnit: 'mg', totalMl: 50 });
+  assert.equal(ne.mlPerHour, 4.5);
+  assert.equal(ne.concPerMl, 80);
+
+  // Insulin KAD 6 U/hr, 50 U in 50 mL => 6 mL/hr
+  const ins = calcSyringePump({ weightKg: 60, doseVal: 6, doseUnit: 'u_hr', amountInSyringe: 50, amountUnit: 'U', totalMl: 50 });
+  assert.equal(ins.mlPerHour, 6);
+
+  // 2. eGFR CKD-EPI 2021 race-free
+  const g1 = calcEgfrCkdEpi2021({ scr: 0.8, age: 30, sex: 'M' });
+  assert.ok(g1.egfr >= 100 && g1.stage.startsWith('G1'));
+  const g4 = calcEgfrCkdEpi2021({ scr: 2.5, age: 65, sex: 'F' });
+  assert.ok(g4.egfr >= 15 && g4.egfr < 30 && g4.stage.startsWith('G4'));
+  const g5 = calcEgfrCkdEpi2021({ scr: 4.5, age: 65, sex: 'F' });
+  assert.ok(g5.egfr < 15 && g5.stage.startsWith('G5'));
+
+  // 3. AGD Interpreter: KAD HAGMA + Winter's + Delta-Delta
+  const kad = interpretAbg({ ph: 7.18, paco2: 24, hco3: 10, na: 138, cl: 102, albumin: 4.0 });
+  assert.equal(kad.primary, 'Asidosis Metabolik');
+  assert.equal(kad.agRaw, 26);
+  assert.equal(kad.agCorr, 26);
+  assert.equal(kad.isHagma, true);
+  assert.ok(kad.winter && kad.winter.low === 21 && kad.winter.high === 25);
+  assert.equal(kad.deltaRatio.ratio, 1);
+
+  // 4. Drug Interaction Checker
+  const inter1 = checkDrugInteractions(['warfarin', 'nsaid', 'haloperidol', 'ondansetron']);
+  assert.ok(inter1.some(i => /perdarahan/i.test(i.detail)));
+  assert.ok(inter1.some(i => /QTc/i.test(i.detail)));
+  const inter2 = checkDrugInteractions(['sildenafil', 'nitrat']);
+  assert.ok(inter2.some(i => /KONTRAINDIKASI/i.test(i.sev)));
+
+  // 5. Clinical Pearls spaced recall schedule (H+3 / H+7 / H+21 / H+45)
+  assert.equal(computeNextPearlReview(0).intervalDays, 3);
+  assert.equal(computeNextPearlReview(1).intervalDays, 7);
+  assert.equal(computeNextPearlReview(2).intervalDays, 21);
+  assert.equal(computeNextPearlReview(3).intervalDays, 45);
+});
+
+test('Clinical Suite v372: /pearls & /rotations API routes, frontend bedside/learning modules, .doc export, & strict CSP hygiene', async () => {
+  const uid = '11111111-1111-4111-8111-111111111111';
+  const pearlId = '44444444-4444-4444-8444-444444444444';
+  const mockPool = {
+    async query(sql, params) {
+      if (/INSERT INTO coass_clinical_pearls/i.test(sql)) {
+        return { rows: [{ id: params[0], department: params[2], case_topic: params[4], pearl_text: params[5], review_stage: 0 }], rowCount: 1 };
+      }
+      if (/SELECT review_stage FROM coass_clinical_pearls/i.test(sql)) {
+        return { rows: [{ review_stage: 0 }], rowCount: 1 };
+      }
+      if (/UPDATE coass_clinical_pearls/i.test(sql)) {
+        return { rows: [{ id: params[0], review_stage: params[2], next_review_at: params[3] }], rowCount: 1 };
+      }
+      if (/INSERT INTO coass_rotations/i.test(sql)) {
+        return { rows: [{ id: params[0], department: params[2], status: params[3], hospital_name: params[4] }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 1 };
+    }
+  };
+  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_ADMIN_ONLY: 'false' } });
+
+  // POST /pearls auto-anonymizes patient names
+  const rPearl = makeRes();
+  await coass.handle(makeReq('POST', '/api/coass/pearls', {
+    department: 'Psikiatri',
+    dpjpName: 'dr. Metta, Sp.KJ',
+    caseTopic: 'Distonia Akut Haloperidol',
+    pearlText: 'Pasien Tn. Budi Santoso mengalami oculogyric crisis -> beri Triheksifenidil 2 mg.'
+  }), rPearl, { id: uid, role: 'admin', is_coass_verified: true }, '/pearls');
+  assert.equal(rPearl.statusCode, 201);
+  assert.match(JSON.parse(rPearl.body).pearl.pearl_text, /Tn\. B\.S\./);
+
+  // POST /pearls/:id/review advances spaced recall stage 0 -> 1 (H+7)
+  const rRev = makeRes();
+  await coass.handle(makeReq('POST', `/api/coass/pearls/${pearlId}/review`, { remembered: true }), rRev, { id: uid, role: 'admin', is_coass_verified: true }, `/pearls/${pearlId}/review`);
+  assert.equal(rRev.statusCode, 200);
+  assert.equal(JSON.parse(rRev.body).pearl.review_stage, 1);
+  assert.equal(JSON.parse(rRev.body).intervalDays, 7);
+
+  // PUT /rotations saves stase roadmap progress
+  const rRot = makeRes();
+  await coass.handle(makeReq('PUT', '/api/coass/rotations', {
+    department: 'Psikiatri',
+    status: 'active',
+    hospitalName: 'RSJI Klender',
+    examDate: '2026-12-18'
+  }), rRot, { id: uid, role: 'admin', is_coass_verified: true }, '/rotations');
+  assert.equal(rRot.statusCode, 200);
+  assert.equal(JSON.parse(rRot.body).rotation.hospital_name, 'RSJI Klender');
+
+  // Frontend modules load cleanly in VM, generate .doc status HTML, & keep 0 inline event handlers
+  const wBed = loadBrowserScript('js/coass-bedside.js');
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.PUMP_PRESETS.length, 7);
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.CODE_CARDS.length, 15);
+  assert.ok(wBed.CLINED_COASS_BEDSIDE.PF_MANEUVERS.length >= 18);
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.PROCEDURES.length, 6);
+
+  const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
+  assert.equal(wLrn.CLINED_COASS_LEARNING.STASE_13.length, 13);
+  assert.ok(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.length >= 15);
+  const docHtml = wLrn.CLINED_COASS_LEARNING.buildStatusDocHtml({
+    department: 'Psikiatri',
+    template_type: 'psikiatri',
+    patient_code: 'Tn. M / 34 th',
+    entry_date: '2026-12-20',
+    subjective_json: { rps: 'Bicara sendiri 1 minggu' },
+    objective_json: { ms1: 'Halusinasi auditorik (+)' },
+    assessment_json: { aksis1: 'F20.0 Skizofrenia Paranoid' },
+    planning_json: { pharm: 'Risperidon 2x2 mg' }
+  }, { me: { name: 'Rahmad Alfareza', npm: '1102023232' }, activeHospital: { name: 'RSJI Klender' } });
+  assert.match(docHtml, /STATUS KLINIS \/ LAPORAN KASUS/);
+  assert.match(docHtml, /F20\.0 Skizofrenia Paranoid/);
+
+  for (const rel of ['js/coass-bedside.js', 'js/coass-learning.js']) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.equal((src.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0, `${rel} must have 0 inline event handlers`);
+  }
+  assert.ok(fs.existsSync(path.join(ROOT, 'db/migrations/067_coass_clinical_suite.sql')));
 });

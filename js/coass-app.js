@@ -47,6 +47,10 @@
     poliRoster: [],
     poliConflicts: [],
 
+    // Clinical & Learning Suite v372 (Clinical Pearls & 13-Stase Roadmap)
+    clinicalPearls: [],
+    coassRotations: [],
+
     // MOD-06 Copilot local state
     copilotTab: 'calc', // 'calc' | 'soap' | 'alarm'
     calcTab: 'pedi',
@@ -84,6 +88,8 @@
   function store() { return window.CLINED_COASS_STORE; }
   function clinicalUI() { return window.CLINED_COASS_CLINICAL_UI; }
   function rotUI() { return window.CLINED_COASS_ROTATION; }
+  function bedUI() { return window.CLINED_COASS_BEDSIDE; }
+  function lrnUI() { return window.CLINED_COASS_LEARNING; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -187,15 +193,19 @@
       refQs.set('department', String(room.department));
     }
     const refUrl = refQs.toString() ? `/api/coass/referat?${refQs.toString()}` : '/api/coass/referat';
-    const [appRes, refRes, taskRes] = await Promise.all([
+    const [appRes, refRes, taskRes, pearlRes, rotRes] = await Promise.all([
       st.apiFetch(room ? `/api/coass/appraise?roomId=${encodeURIComponent(room.id)}` : '/api/coass/appraise').catch(() => null),
       st.apiFetch(refUrl).catch(() => null),
-      st.apiFetch(`/api/coass/tasks${taskQs}`).catch(() => null)
+      st.apiFetch(`/api/coass/tasks${taskQs}`).catch(() => null),
+      st.apiFetch('/api/coass/pearls').catch(() => null),
+      st.apiFetch('/api/coass/rotations').catch(() => null)
     ]);
     if (Array.isArray(appRes?.notes)) state.appraiseNotes = appRes.notes;
     if (Array.isArray(refRes?.referats)) state.referatFiles = refRes.referats;
     if (Array.isArray(refRes?.requests)) state.referatRequests = refRes.requests;
     if (Array.isArray(taskRes?.tasks)) state.staseTasks = taskRes.tasks;
+    if (Array.isArray(pearlRes?.pearls)) state.clinicalPearls = pearlRes.pearls;
+    if (Array.isArray(rotRes?.rotations)) state.coassRotations = rotRes.rotations;
 
     if (room) {
       state.handovers = await st.pullHandoverFromServer(room.id);
@@ -250,7 +260,10 @@
             ['pedi', 'Dosis Anak'],
             ['fluid', 'Cairan Infus'],
             ['elec', 'Natrium / Kalium'],
-            ['scores', 'GCS · CURB · Wells']
+            ['scores', 'GCS · CURB · Wells'],
+            ['pump', 'Syringe Pump'],
+            ['adv', 'Skor Lintas Stase'],
+            ['interact', 'Cek Interaksi Obat']
           ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.calcTab === id ? 'active' : ''}" data-coass-act="calc-tab" data-tab="${id}">${lbl}</button>`).join('')}
         </div>
 
@@ -315,6 +328,10 @@
           </div>
           <button type="submit" class="coass-btn">Hitung Skor Klinis</button>
         </form>` : ''}
+
+        ${state.calcTab === 'pump' ? (bedUI()?.renderSyringePumpTab?.() || '') : ''}
+        ${state.calcTab === 'adv' ? (bedUI()?.renderAdvancedScoresTab?.() || '') : ''}
+        ${state.calcTab === 'interact' ? (bedUI()?.renderDrugInteractTab?.() || '') : ''}
 
         ${state.calcOut ? `<div class="coass-result-box">${state.calcOut}</div>` : ''}
       ` : ''}
@@ -1182,7 +1199,21 @@
             <span class="coass-tool-well tint-green"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="24" height="24"></span>
             <div>
               <b>Kalkulator Jaga</b>
-              <small>Dosis, cairan &amp; SOAP</small>
+              <small>Dosis, Syringe Pump &amp; Obat</small>
+            </div>
+          </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="code-cards">
+            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/warning-triangle.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Code Cards IGD</b>
+              <small>15 algoritma &amp; timer 2 mnt</small>
+            </div>
+          </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="lab-interp">
+            <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/lab-flask.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Lab &amp; AGD</b>
+              <small>Winter, AG, Mentzer &amp; eGFR</small>
             </div>
           </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="guidelines">
@@ -1213,6 +1244,20 @@
               <small>Day-1, profil DPJP &amp; PJJ</small>
             </div>
           </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="pearls">
+            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/lightbulb.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Clinical Pearls</b>
+              <small>1 Kasus 1 Hari + recall H+3</small>
+            </div>
+          </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="roadmap">
+            <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Peta 13 Stase</b>
+              <small>Roadmap &amp; persiapan H-7</small>
+            </div>
+          </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod09">
             <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24"></span>
             <div>
@@ -1228,6 +1273,22 @@
           <span>Latihan Klinik</span>
         </div>
         <div class="coass-grouped-list">
+          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="ukmppd">
+            <span class="coass-grouped-ico"><img src="assets/icons/duo/medal-badge.svg" alt="" width="20" height="20"></span>
+            <span class="coass-grouped-txt">
+              <b>UKMPPD Harian per Stase</b>
+              <small>Target 10 soal/hari, pembahasan &amp; bridge CBT</small>
+            </span>
+            <span class="coass-grouped-chev" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="exam-atlas">
+            <span class="coass-grouped-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="20" height="20"></span>
+            <span class="coass-grouped-txt">
+              <b>Atlas PF &amp; Prosedur Bedside</b>
+              <small>18 manuver pemeriksaan fisik &amp; 6 checklist prosedur</small>
+            </span>
+            <span class="coass-grouped-chev" aria-hidden="true">›</span>
+          </button>
           <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod04">
             <span class="coass-grouped-ico"><img src="assets/icons/duo/study-lab-brain.svg" alt="" width="20" height="20"></span>
             <span class="coass-grouped-txt">
@@ -1318,7 +1379,9 @@
       lapjagEntries: state.lapjagEntries,
       staseTasks: state.staseTasks,
       poliRoster: state.poliRoster,
-      poliConflicts: state.poliConflicts
+      poliConflicts: state.poliConflicts,
+      clinicalPearls: state.clinicalPearls,
+      coassRotations: state.coassRotations
     };
 
     const syncCls = !state.syncStatus.online
@@ -1346,6 +1409,12 @@
       } else if (state.view === 'aplus') modHtml = rotUI()?.renderAplusanView(ctx) || '';
       else if (state.view === 'tasks') modHtml = rotUI()?.renderTasksView(ctx) || '';
       else if (state.view === 'drill') modHtml = rotUI()?.renderFlashDrillView() || '';
+      else if (state.view === 'code-cards') modHtml = bedUI()?.renderCodeCardsView?.() || '';
+      else if (state.view === 'lab-interp') modHtml = bedUI()?.renderLabInterpreterView?.() || '';
+      else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
+      else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
+      else if (state.view === 'ukmppd') modHtml = lrnUI()?.renderUkmppdBridgeView?.(ctx) || '';
+      else if (state.view === 'roadmap') modHtml = lrnUI()?.renderRoadmapView?.(ctx) || '';
       else if (state.view === 'mod06') modHtml = renderMod06();
       else if (state.view === 'mod08') modHtml = renderMod08();
       else if (state.view === 'rooms') modHtml = renderGroupRooms();
@@ -1409,6 +1478,14 @@
 
       if (clinicalUI()?.handleClinicalAction(act, btn, render)) return;
       if (rotUI()?.handleAction(act, btn, render)) return;
+      if (bedUI()?.handleAction(act, btn, render)) return;
+      if (lrnUI()?.handleAction(act, btn, render)) return;
+
+      if (act === 'lrn-lapjag-doc') {
+        const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
+        if (entry) lrnUI()?.downloadStatusDoc?.(entry, { me: state.me, activeHospital: activeHospital() });
+        return;
+      }
 
       if (act === 'rot-lapjag-copy') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
@@ -1806,6 +1883,17 @@
           window.showToast?.('Tugas dihapus.');
           await loadRoomScoped();
           render();
+        } else if (act === 'lrn-pearl-review') {
+          const ok = btn.dataset.ok !== '0';
+          const res = await store().apiFetch(`/api/coass/pearls/${encodeURIComponent(btn.dataset.id)}/review`, { method: 'POST', body: { remembered: ok } });
+          window.showToast?.(ok ? `Mantap! Dijadwalkan review ulang H+${res?.intervalDays || 7}.` : 'Siap! Dijadwalkan ulang besok.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'lrn-pearl-del') {
+          await store().apiFetch(`/api/coass/pearls/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('Clinical pearl dihapus.');
+          await loadRoomScoped();
+          render();
         }
       } catch (err) {
         window.showToast?.(`${err?.message || 'Gagal memproses permintaan.'}`);
@@ -1834,6 +1922,7 @@
       }
       clinicalUI()?.handleClinicalInput(el, render);
       rotUI()?.handleInput(el, render);
+      bedUI()?.handleInput(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -1869,6 +1958,7 @@
       }
       clinicalUI()?.handleClinicalInput(el, render);
       rotUI()?.handleInput(el, render);
+      bedUI()?.handleInput(el, render);
     });
 
     let formBusy = false;
@@ -1894,6 +1984,48 @@
   async function handleFormSubmit(form) {
       const kind = form.dataset.coassSubmit;
       const fd = new FormData(form);
+
+      if (bedUI()?.handleSubmit(kind, fd, render)) return;
+
+      if (kind === 'pearl-add') {
+        try {
+          await store().apiFetch('/api/coass/pearls', {
+            method: 'POST',
+            body: {
+              department: String(fd.get('department') || activeRoom()?.department || 'IPD'),
+              dpjpName: String(fd.get('dpjpName') || '').trim(),
+              caseTopic: String(fd.get('caseTopic') || '').trim(),
+              pearlText: String(fd.get('pearlText') || '').trim()
+            }
+          });
+          lrnUI()?.closeForm?.('pearl');
+          window.showToast?.('Clinical Pearl tersimpan & dijadwalkan review H+3!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'rotation-save') {
+        try {
+          await store().apiFetch('/api/coass/rotations', {
+            method: 'PUT',
+            body: {
+              department: String(fd.get('department') || '').trim(),
+              status: String(fd.get('status') || 'upcoming'),
+              hospitalName: String(fd.get('hospitalName') || '').trim(),
+              grade: String(fd.get('grade') || '').trim(),
+              startDate: String(fd.get('startDate') || '').trim() || undefined,
+              examDate: String(fd.get('examDate') || '').trim() || undefined,
+              reflection: String(fd.get('reflection') || '').trim()
+            }
+          });
+          lrnUI()?.closeForm?.('rot');
+          window.showToast?.('Progres rotasi stase berhasil disimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
 
       if (kind === 'home-search') {
         const q = String(fd.get('q') || '').trim();
