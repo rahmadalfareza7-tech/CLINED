@@ -221,6 +221,8 @@
   let loopTimer = null;
   let rafId = null;
   let activeBufferSrc = null;
+  let activeAnalyser = null;
+  let analyserData = null;
   let playSeq = 0;
   let cycleStartCtx = 0;
   let cycleDurSec = 0.85;
@@ -559,9 +561,45 @@
       try { activeBufferSrc.disconnect(); } catch {}
       activeBufferSrc = null;
     }
+    if (activeAnalyser) {
+      try { activeAnalyser.disconnect(); } catch {}
+      activeAnalyser = null;
+      analyserData = null;
+    }
+    const cvs = document.getElementById('coassAuscLiveScope');
+    if (cvs) {
+      const g = cvs.getContext?.('2d');
+      if (g) g.clearRect(0, 0, cvs.width, cvs.height);
+    }
     ui.playingId = null;
     ui.loadingId = null;
     updatePhaseDom(0, '', false);
+  }
+
+  function drawLiveScope() {
+    const cvs = document.getElementById('coassAuscLiveScope');
+    if (!cvs || !activeAnalyser || !analyserData) return;
+    const g = cvs.getContext?.('2d');
+    if (!g) return;
+    activeAnalyser.getByteTimeDomainData(analyserData);
+    const w = cvs.width, h = cvs.height;
+    g.clearRect(0, 0, w, h);
+    g.save();
+    g.strokeStyle = 'rgba(56, 189, 248, 0.92)';
+    g.lineWidth = 2;
+    g.shadowColor = 'rgba(56, 189, 248, 0.55)';
+    g.shadowBlur = 6;
+    g.beginPath();
+    const step = w / analyserData.length;
+    for (let i = 0; i < analyserData.length; i++) {
+      const v = (analyserData[i] - 128) / 128;
+      const x = i * step;
+      const y = h * 0.5 + v * (h * 0.42);
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.restore();
   }
 
   function updatePhaseDom(frac, cat, isRealClip = false) {
@@ -643,22 +681,29 @@
     loadRealBuffer(meta, ctx).then(buf => {
       if (mySeq !== playSeq) return;
       const bus = makeMasterBus(ctx);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.72;
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
       const spd = Math.max(0.65, Math.min(1.4, Number(ui.playbackSpeed) || 1.0));
       src.playbackRate.value = spd;
-      src.connect(bus);
+      src.connect(analyser);
+      analyser.connect(bus);
       src.start(0);
       activeBufferSrc = src;
+      activeAnalyser = analyser;
+      analyserData = new Uint8Array(analyser.frequencyBinCount);
       ui.loadingId = null;
       ui.playingId = soundId;
       cycleStartCtx = ctx.currentTime;
-      const visualCycle = (meta.cat === 'heart' ? (60 / meta.rateDef) : (60 / meta.rateDef)) / spd;
+      const visualCycle = (meta.cat === 'heart' ? (120 / meta.rateDef) : (120 / meta.rateDef)) / spd;
       const tick = () => {
         if (mySeq !== playSeq || ui.playingId !== soundId) return;
         const elapsed = Math.max(0, ctx.currentTime - cycleStartCtx);
         updatePhaseDom((elapsed % visualCycle) / visualCycle, meta.cat, true);
+        drawLiveScope();
         rafId = requestAnimationFrame(tick);
       };
       rafId = requestAnimationFrame(tick);
@@ -672,78 +717,264 @@
     });
   }
 
-  /* ── SCHEMATIC PHONOCARDIOGRAM / RESPIROGRAM SVG (PURE 2D FLAT VECTOR) ─ */
+  /* ── HOSPITAL-GRADE PHONOCARDIOGRAM (PCG+ECG) & RESPIROGRAM MONITOR SVG ─ */
+  function detWave(seed, idx) {
+    const x = Math.sin(seed * 12.9898 + idx * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function buildOscBurst(x0, x1, yMid, maxAmp, count, shape, color, strokeW = 1.6, seed = 1) {
+    let d = '';
+    const span = Math.max(4, x1 - x0);
+    for (let i = 0; i <= count; i++) {
+      const t = i / count;
+      const x = x0 + t * span;
+      let env = 1;
+      if (shape === 'valve') env = Math.sin(t * Math.PI) * (0.68 + 0.32 * detWave(seed, i));
+      else if (shape === 'diamond') env = Math.sin(t * Math.PI) * (0.62 + 0.38 * detWave(seed, i));
+      else if (shape === 'plateau') env = (t < 0.08 ? t / 0.08 : (t > 0.92 ? (1 - t) / 0.08 : 1)) * (0.68 + 0.32 * detWave(seed, i));
+      else if (shape === 'decrescendo') env = Math.pow(1 - t, 1.35) * (0.65 + 0.35 * detWave(seed, i));
+      else if (shape === 'crescendo') env = (0.38 + 0.62 * Math.pow(t, 1.25)) * (0.65 + 0.35 * detWave(seed, i));
+      else if (shape === 'machinery') env = (0.35 + 0.65 * Math.sin(t * Math.PI)) * (0.7 + 0.3 * detWave(seed, i));
+      else if (shape === 'breath') env = Math.pow(Math.sin(t * Math.PI), 0.72) * (0.55 + 0.45 * detWave(seed, i));
+      const h = Math.max(1.5, maxAmp * env);
+      d += `M${x.toFixed(1)},${(yMid - h).toFixed(1)} L${x.toFixed(1)},${(yMid + h).toFixed(1)} `;
+    }
+    return `<path d="${d}" stroke="${color}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+  }
+
+  function buildEcgCyclePath(xStart, cycleW, isAfib) {
+    const y = 40;
+    const rX = xStart + cycleW * 0.14;
+    if (isAfib) {
+      // Irregular fibrillatory f-waves, NO P-wave, narrow QRS, smooth T
+      let p = `M${xStart.toFixed(1)},${y}`;
+      const steps = 10;
+      for (let i = 1; i <= steps; i++) {
+        const fx = xStart + (rX - 8 - xStart) * (i / steps);
+        const fy = y + (i % 2 === 0 ? -2.2 : 2.2);
+        p += ` L${fx.toFixed(1)},${fy.toFixed(1)}`;
+      }
+      p += ` L${(rX - 4).toFixed(1)},${y + 3} L${rX.toFixed(1)},${y - 20} L${(rX + 4).toFixed(1)},${y + 5} L${(rX + 8).toFixed(1)},${y}`;
+      const tX = xStart + cycleW * 0.44;
+      p += ` Q${(tX - 10).toFixed(1)},${y} ${tX.toFixed(1)},${y - 7} Q${(tX + 10).toFixed(1)},${y} ${(tX + 18).toFixed(1)},${y}`;
+      const endX = xStart + cycleW;
+      const tailSteps = 12;
+      for (let i = 1; i <= tailSteps; i++) {
+        const fx = (tX + 18) + (endX - (tX + 18)) * (i / tailSteps);
+        const fy = y + (i % 2 === 0 ? -2.4 : 2.0);
+        p += ` L${fx.toFixed(1)},${fy.toFixed(1)}`;
+      }
+      return p;
+    }
+    const pX = xStart + cycleW * 0.04;
+    const tX = xStart + cycleW * 0.44;
+    const endX = xStart + cycleW;
+    return `M${xStart.toFixed(1)},${y} ` +
+      `Q${(pX + 5).toFixed(1)},${y - 6.5} ${(pX + 12).toFixed(1)},${y} ` +
+      `L${(rX - 6).toFixed(1)},${y} L${(rX - 3).toFixed(1)},${y + 3.5} L${rX.toFixed(1)},${y - 21} L${(rX + 3.5).toFixed(1)},${y + 5.5} L${(rX + 7).toFixed(1)},${y} ` +
+      `L${(tX - 14).toFixed(1)},${y} Q${tX.toFixed(1)},${y - 10} ${(tX + 16).toFixed(1)},${y} ` +
+      `L${endX.toFixed(1)},${y}`;
+  }
+
   function buildWaveformSvg(sound) {
     const isHeart = sound.cat === 'heart';
-    let shapes = '';
+    const W = 680, H = 160;
+    const gridId = `coassGrid_${sound.id}`;
+    let body = '';
+
     if (isHeart) {
-      // Base S1 & S2 spikes
-      const s1H = sound.id === 'h_ms' ? 42 : 34;
-      const s2H = sound.id === 'h_as' ? 20 : 30;
-      shapes += `<rect x="18" y="${50 - s1H}" width="8" height="${s1H * 2}" rx="3" fill="#0f766e"/>`;
-      shapes += `<rect x="116" y="${50 - s2H}" width="8" height="${s2H * 2}" rx="3" fill="#0284c7"/>`;
-      if (sound.id === 'h_s3') shapes += `<rect x="150" y="34" width="6" height="32" rx="3" fill="#d97706"/>`;
-      if (sound.id === 'h_s4') shapes += `<rect x="296" y="35" width="6" height="30" rx="3" fill="#d97706"/>`;
-      if (sound.id === 'h_as') shapes += `<polygon points="32,50 72,22 112,50 72,78" fill="#ef4444" fill-opacity="0.35" stroke="#ef4444" stroke-width="2"/>`;
-      if (sound.id === 'h_mr') shapes += `<rect x="28" y="30" width="86" height="40" rx="4" fill="#ef4444" fill-opacity="0.32" stroke="#ef4444" stroke-width="2"/>`;
-      if (sound.id === 'h_ar') shapes += `<polygon points="126,24 272,50 126,76" fill="#f59e0b" fill-opacity="0.34" stroke="#d97706" stroke-width="2"/>`;
-      if (sound.id === 'h_ms') {
-        shapes += `<rect x="142" y="28" width="4" height="44" rx="2" fill="#dc2626"/>`;
-        shapes += `<polygon points="150,42 296,26 296,74 150,58" fill="#8b5cf6" fill-opacity="0.32" stroke="#7c3aed" stroke-width="2"/>`;
-      }
-      if (sound.id === 'h_pda') shapes += `<polygon points="28,44 120,18 270,46 270,54 120,82 28,56" fill="#2563eb" fill-opacity="0.28" stroke="#2563eb" stroke-width="2"/>`;
-      if (sound.id === 'h_rub') {
-        shapes += `<path d="M52,32 L58,68 L64,30 L70,70 L76,34" fill="none" stroke="#dc2626" stroke-width="2.5"/>`;
-        shapes += `<path d="M144,34 L150,66 L156,34 L162,66" fill="none" stroke="#dc2626" stroke-width="2.5"/>`;
-        shapes += `<path d="M276,36 L282,64 L288,36" fill="none" stroke="#dc2626" stroke-width="2.5"/>`;
-      }
-      shapes += `<text x="16" y="96" font-size="9" font-weight="700" fill="#64748b">S1</text>
-        <text x="58" y="96" font-size="9" font-weight="700" fill="#64748b">SISTOLE</text>
-        <text x="114" y="96" font-size="9" font-weight="700" fill="#64748b">S2</text>
-        <text x="200" y="96" font-size="9" font-weight="700" fill="#64748b">DIASTOLE</text>`;
+      const yMid = 94;
+      const isAfib = sound.id === 'h_af';
+      // 2 full cardiac cycles (or 3 irregular cycles for AFib)
+      const beats = isAfib
+        ? [{ x: 18, w: 184 }, { x: 202, w: 266 }, { x: 468, w: 196 }]
+        : [{ x: 24, w: 316 }, { x: 340, w: 316 }];
+
+      // ECG Lead II Top Reference Track
+      let ecgPath = '';
+      beats.forEach(b => { ecgPath += buildEcgCyclePath(b.x, b.w, isAfib) + ' '; });
+      body += `<text x="${W - 14}" y="14" text-anchor="end" font-size="8.5" font-weight="800" fill="#4ade80" letter-spacing="0.06em">ECG LEAD II</text>`;
+      body += `<path d="${ecgPath}" fill="none" stroke="#22c55e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+      // PCG Baseline
+      body += `<text x="${W - 14}" y="61" text-anchor="end" font-size="8.5" font-weight="800" fill="#38bdf8" letter-spacing="0.06em">PHONOCARDIOGRAM (PCG)</text>`;
+      body += `<line x1="12" y1="${yMid}" x2="${W - 12}" y2="${yMid}" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.2"/>`;
+
+      beats.forEach((b, bIdx) => {
+        const s1X = b.x + b.w * 0.14;
+        const s2X = b.x + b.w * 0.49;
+        const nextS1X = b.x + b.w;
+        const s1Amp = sound.id === 'h_ms' ? 31 : (sound.id === 'h_af' ? (bIdx === 1 ? 26 : 19) : 25);
+        const s2Amp = sound.id === 'h_as' ? 12 : 21;
+
+        // Systole & Diastole Phase Tint Strips along bottom timeline
+        const sysTint = ['h_as', 'h_mr', 'h_pda', 'h_rub'].includes(sound.id) ? '#ef4444' : '#38bdf8';
+        const diaTint = ['h_ar', 'h_ms', 'h_s3', 'h_s4', 'h_pda'].includes(sound.id) ? '#f59e0b' : '#64748b';
+        body += `<rect x="${(s1X + 4).toFixed(1)}" y="138" width="${Math.max(12, s2X - s1X - 8).toFixed(1)}" height="12" rx="6" fill="${sysTint}" fill-opacity="0.22"/>`;
+        body += `<text x="${((s1X + s2X) / 2).toFixed(1)}" y="147" text-anchor="middle" font-size="8.2" font-weight="800" fill="${sysTint === '#ef4444' ? '#fca5a5' : '#7dd3fc'}">SISTOLE</text>`;
+        body += `<rect x="${(s2X + 4).toFixed(1)}" y="138" width="${Math.max(12, nextS1X - s2X - 10).toFixed(1)}" height="12" rx="6" fill="${diaTint}" fill-opacity="0.20"/>`;
+        body += `<text x="${((s2X + nextS1X) / 2).toFixed(1)}" y="147" text-anchor="middle" font-size="8.2" font-weight="800" fill="${diaTint === '#f59e0b' ? '#fcd34d' : '#94a3b8'}">DIASTOLE</text>`;
+
+        // Pathologic Murmur / Extra Sound Envelopes + Oscillations
+        if (sound.id === 'h_as') {
+          const m0 = s1X + 12, m1 = s2X - 10, xm = (m0 + m1) / 2;
+          body += `<polygon points="${m0},${yMid} ${xm},${yMid - 23} ${m1},${yMid} ${xm},${yMid + 23}" fill="#ef4444" fill-opacity="0.16" stroke="#f87171" stroke-opacity="0.65" stroke-width="1.3"/>`;
+          body += buildOscBurst(m0 + 2, m1 - 2, yMid, 21, 24, 'diamond', '#fb7185', 1.5, 3 + bIdx);
+        } else if (sound.id === 'h_mr') {
+          const m0 = s1X + 6, m1 = s2X - 6;
+          body += `<rect x="${m0}" y="${yMid - 18}" width="${m1 - m0}" height="36" rx="4" fill="#ef4444" fill-opacity="0.14" stroke="#f87171" stroke-opacity="0.65" stroke-width="1.3"/>`;
+          body += buildOscBurst(m0 + 2, m1 - 2, yMid, 17, 28, 'plateau', '#fb7185', 1.45, 5 + bIdx);
+        } else if (sound.id === 'h_ar') {
+          const m0 = s2X + 7, m1 = nextS1X - 24;
+          body += `<polygon points="${m0},${yMid - 21} ${m1},${yMid} ${m0},${yMid + 21}" fill="#f59e0b" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.7" stroke-width="1.3"/>`;
+          body += buildOscBurst(m0 + 2, m1 - 4, yMid, 19, 30, 'decrescendo', '#fbbf24', 1.45, 7 + bIdx);
+        } else if (sound.id === 'h_ms') {
+          const osX = s2X + 20;
+          body += buildOscBurst(osX - 2, osX + 2, yMid, 17, 4, 'valve', '#f43f5e', 1.8, 9);
+          body += `<text x="${osX}" y="${yMid - 21}" text-anchor="middle" font-size="8" font-weight="900" fill="#fda4af">OS</text>`;
+          const m0 = osX + 7, m1 = nextS1X - 8;
+          body += `<polygon points="${m0},${yMid - 8} ${m1},${yMid - 19} ${m1},${yMid + 19} ${m0},${yMid + 8}" fill="#a855f7" fill-opacity="0.18" stroke="#c084fc" stroke-opacity="0.7" stroke-width="1.3"/>`;
+          body += buildOscBurst(m0 + 2, m1 - 2, yMid, 16, 26, 'crescendo', '#c084fc', 1.5, 11 + bIdx);
+        } else if (sound.id === 'h_pda') {
+          const m0 = s1X + 8, m1 = nextS1X - 18;
+          body += `<polygon points="${m0},${yMid - 7} ${s2X},${yMid - 24} ${m1},${yMid - 5} ${m1},${yMid + 5} ${s2X},${yMid + 24} ${m0},${yMid + 7}" fill="#3b82f6" fill-opacity="0.18" stroke="#60a5fa" stroke-opacity="0.75" stroke-width="1.3"/>`;
+          body += buildOscBurst(m0 + 2, m1 - 2, yMid, 22, 42, 'machinery', '#60a5fa', 1.45, 13 + bIdx);
+        } else if (sound.id === 'h_s3') {
+          const s3X = s2X + 28;
+          body += buildOscBurst(s3X - 5, s3X + 5, yMid, 15, 7, 'valve', '#fbbf24', 1.8, 15);
+          body += `<text x="${s3X}" y="${yMid - 20}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fcd34d">S3</text>`;
+        } else if (sound.id === 'h_s4') {
+          const s4X = s1X - 22;
+          if (s4X > 16) {
+            body += buildOscBurst(s4X - 5, s4X + 5, yMid, 14, 7, 'valve', '#fbbf24', 1.8, 17);
+            body += `<text x="${s4X}" y="${yMid - 20}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fcd34d">S4</text>`;
+          }
+        } else if (sound.id === 'h_rub') {
+          const c1 = (s1X + s2X) / 2, c2 = s2X + 26, c3 = nextS1X - 24;
+          [c1, c2, c3].forEach((cx, k) => {
+            body += buildOscBurst(cx - 12, cx + 12, yMid, 20, 10, 'diamond', '#fb7185', 1.7, 20 + k);
+          });
+        }
+
+        // Crisp S1 & S2 Valve Oscillation Bursts
+        body += buildOscBurst(s1X - 7, s1X + 7, yMid, s1Amp, 9, 'valve', '#2dd4bf', 1.9, 1 + bIdx);
+        body += buildOscBurst(s2X - 5.5, s2X + 5.5, yMid, s2Amp, 7, 'valve', '#38bdf8', 1.9, 2 + bIdx);
+        body += `<text x="${s1X.toFixed(1)}" y="131" text-anchor="middle" font-size="9" font-weight="900" fill="#5eead4">S1</text>`;
+        body += `<text x="${s2X.toFixed(1)}" y="131" text-anchor="middle" font-size="9" font-weight="900" fill="#7dd3fc">S2</text>`;
+      });
     } else {
-      // Lung envelope
-      if (sound.id === 'l_vesicular') {
-        shapes += `<path d="M12,50 Q72,18 140,50" fill="#16a34a" fill-opacity="0.25" stroke="#16a34a" stroke-width="2.2"/>`;
-        shapes += `<path d="M150,50 Q178,34 210,50" fill="#0284c7" fill-opacity="0.2" stroke="#0284c7" stroke-width="2"/>`;
-      } else if (sound.id === 'l_bronchial') {
-        shapes += `<path d="M12,50 Q62,22 115,50" fill="#0284c7" fill-opacity="0.24" stroke="#0284c7" stroke-width="2.2"/>`;
-        shapes += `<path d="M152,50 Q222,12 296,50" fill="#ef4444" fill-opacity="0.28" stroke="#dc2626" stroke-width="2.4"/>`;
-      } else if (sound.id === 'l_wheeze') {
-        shapes += `<path d="M12,50 Q56,28 104,50" fill="#16a34a" fill-opacity="0.18" stroke="#16a34a" stroke-width="1.8"/>`;
-        shapes += `<path d="M118,50 Q128,22 138,50 T158,50 T178,50 T198,50 T218,50 T238,50 T258,50 T278,50 T298,50" fill="none" stroke="#d97706" stroke-width="2.5"/>`;
-      } else if (sound.id === 'l_fine_crackle') {
-        shapes += `<path d="M12,50 Q72,22 140,50" fill="#0284c7" fill-opacity="0.18" stroke="#0284c7" stroke-width="1.8"/>`;
-        [86, 94, 102, 109, 116, 122, 128, 134].forEach(x => {
-          shapes += `<line x1="${x}" y1="22" x2="${x}" y2="78" stroke="#ef4444" stroke-width="2"/>`;
-        });
-      } else if (sound.id === 'l_coarse_crackle') {
-        shapes += `<path d="M12,50 Q72,26 140,50" fill="#0284c7" fill-opacity="0.16" stroke="#0284c7" stroke-width="1.8"/>`;
-        [28, 46, 66, 88, 112, 168, 198, 228].forEach(x => {
-          shapes += `<circle cx="${x}" cy="50" r="6" fill="#d97706" fill-opacity="0.45" stroke="#b45309" stroke-width="1.8"/>`;
-        });
-      } else if (sound.id === 'l_rhonchi') {
-        shapes += `<path d="M12,50 Q56,28 104,50" fill="#16a34a" fill-opacity="0.16" stroke="#16a34a" stroke-width="1.8"/>`;
-        shapes += `<path d="M118,50 Q132,16 146,50 T174,50 T202,50 T230,50 T258,50 T286,50" fill="none" stroke="#7c3aed" stroke-width="3"/>`;
-      } else if (sound.id === 'l_stridor') {
-        shapes += `<path d="M12,50 Q22,10 32,50 T52,50 T72,50 T92,50 T112,50 T132,50" fill="none" stroke="#dc2626" stroke-width="2.8"/>`;
-        shapes += `<path d="M150,50 Q200,36 250,50" fill="#64748b" fill-opacity="0.18" stroke="#64748b" stroke-width="1.6"/>`;
-      } else if (sound.id === 'l_pleural_rub') {
-        shapes += `<path d="M84,26 L92,74 L100,26 L108,74 L116,26" fill="none" stroke="#dc2626" stroke-width="2.5"/>`;
-        shapes += `<path d="M164,28 L172,72 L180,28 L188,72 L196,28" fill="none" stroke="#dc2626" stroke-width="2.5"/>`;
-      } else {
-        shapes += `<line x1="12" y1="50" x2="308" y2="50" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>`;
-      }
-      shapes += `<text x="52" y="96" font-size="9" font-weight="700" fill="#64748b">INSPIRASI</text>
-        <text x="198" y="96" font-size="9" font-weight="700" fill="#64748b">EKSPIRASI</text>`;
+      // PULMONARY MONITOR: Top Airflow Curve + Main Acoustic Respirogram (2 full breath cycles)
+      const yMid = 96;
+      const isLongExp = sound.id === 'l_wheeze' || sound.id === 'l_rhonchi';
+      const isBronch = sound.id === 'l_bronchial';
+      const cycles = [{ x: 20, w: 318 }, { x: 342, w: 318 }];
+
+      body += `<text x="${W - 14}" y="14" text-anchor="end" font-size="8.5" font-weight="800" fill="#38bdf8" letter-spacing="0.06em">SIKLUS NAPAS (FLOW)</text>`;
+      body += `<text x="${W - 14}" y="61" text-anchor="end" font-size="8.5" font-weight="800" fill="#2dd4bf" letter-spacing="0.06em">AKUSTIK PARU (RESPIROGRAM)</text>`;
+      body += `<line x1="12" y1="${yMid}" x2="${W - 12}" y2="${yMid}" stroke="#2dd4bf" stroke-opacity="0.28" stroke-width="1.2"/>`;
+
+      let flowPath = '';
+      cycles.forEach((c, cIdx) => {
+        const inspW = isLongExp ? c.w * 0.30 : (isBronch ? c.w * 0.36 : c.w * 0.44);
+        const gapW = isBronch ? c.w * 0.08 : 6;
+        const expX = c.x + inspW + gapW;
+        const expW = c.w - inspW - gapW - 8;
+
+        // Top Airflow Wave (Up = Inspiration, Down = Expiration)
+        flowPath += `M${c.x},36 Q${(c.x + inspW * 0.5).toFixed(1)},12 ${(c.x + inspW).toFixed(1)},36 `;
+        flowPath += `L${expX.toFixed(1)},36 Q${(expX + expW * 0.45).toFixed(1)},52 ${(expX + expW).toFixed(1)},36 `;
+
+        // Bottom Timeline Phase Badges
+        body += `<rect x="${c.x}" y="138" width="${inspW.toFixed(1)}" height="12" rx="6" fill="#22c55e" fill-opacity="0.22"/>`;
+        body += `<text x="${(c.x + inspW / 2).toFixed(1)}" y="147" text-anchor="middle" font-size="8.2" font-weight="800" fill="#86efac">INSPIRASI</text>`;
+        body += `<rect x="${expX.toFixed(1)}" y="138" width="${expW.toFixed(1)}" height="12" rx="6" fill="#38bdf8" fill-opacity="0.20"/>`;
+        body += `<text x="${(expX + expW / 2).toFixed(1)}" y="147" text-anchor="middle" font-size="8.2" font-weight="800" fill="#7dd3fc">${isLongExp ? 'EKSPIRASI MEMANJANG' : 'EKSPIRASI'}</text>`;
+
+        if (sound.id === 'l_vesicular') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 22, 34, 'breath', '#34d399', 1.6, 1 + cIdx);
+          body += buildOscBurst(expX + 2, expX + expW * 0.46, yMid, 12, 16, 'decrescendo', '#38bdf8', 1.5, 2 + cIdx);
+        } else if (sound.id === 'l_bronchial') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 21, 26, 'breath', '#38bdf8', 1.7, 3 + cIdx);
+          body += buildOscBurst(expX + 4, expX + expW - 4, yMid, 27, 36, 'breath', '#fb7185', 1.8, 4 + cIdx);
+        } else if (sound.id === 'l_wheeze') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 14, 22, 'breath', '#34d399', 1.4, 5 + cIdx);
+          // Glowing musical sinusoidal wheeze across prolonged expiration
+          let wp = `M${(expX + 4).toFixed(1)},${yMid}`;
+          const segs = 22;
+          for (let i = 1; i <= segs; i++) {
+            const wx = expX + 4 + ((expW - 10) * i) / segs;
+            const env = Math.sin((i / segs) * Math.PI);
+            const wy = yMid + (i % 2 === 0 ? -1 : 1) * (24 * env);
+            wp += ` L${wx.toFixed(1)},${wy.toFixed(1)}`;
+          }
+          body += `<path d="${wp}" fill="none" stroke="#fbbf24" stroke-width="2.3" stroke-linejoin="round"/>`;
+        } else if (sound.id === 'l_fine_crackle') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 14, 28, 'breath', '#38bdf8', 1.4, 6 + cIdx);
+          body += buildOscBurst(expX + 2, expX + expW * 0.4, yMid, 8, 12, 'decrescendo', '#38bdf8', 1.3, 7 + cIdx);
+          // Crisp dense Velcro micro-spikes in LATE INSPIRATION
+          for (let i = 0; i < 11; i++) {
+            const sx = c.x + inspW * (0.52 + (i / 11) * 0.44);
+            const sh = 18 + (i % 3) * 5;
+            body += `<line x1="${sx.toFixed(1)}" y1="${yMid - sh}" x2="${sx.toFixed(1)}" y2="${yMid + sh}" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/>`;
+          }
+        } else if (sound.id === 'l_coarse_crackle') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 14, 24, 'breath', '#38bdf8', 1.4, 8 + cIdx);
+          body += buildOscBurst(expX + 2, expX + expW * 0.65, yMid, 12, 20, 'breath', '#38bdf8', 1.4, 9 + cIdx);
+          [0.14, 0.32, 0.52, 0.72, 0.88].forEach((f, k) => {
+            const sx = c.x + inspW * f;
+            body += `<circle cx="${sx.toFixed(1)}" cy="${yMid}" r="${6 + (k % 2) * 2}" fill="#f59e0b" fill-opacity="0.45" stroke="#fbbf24" stroke-width="1.8"/>`;
+          });
+          [0.18, 0.42, 0.64].forEach(f => {
+            const sx = expX + expW * f;
+            body += `<circle cx="${sx.toFixed(1)}" cy="${yMid}" r="6" fill="#f59e0b" fill-opacity="0.40" stroke="#fbbf24" stroke-width="1.8"/>`;
+          });
+        } else if (sound.id === 'l_rhonchi') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 13, 20, 'breath', '#34d399', 1.4, 10 + cIdx);
+          body += buildOscBurst(expX + 6, expX + expW - 6, yMid, 24, 34, 'plateau', '#c084fc', 2.4, 11 + cIdx);
+        } else if (sound.id === 'l_stridor') {
+          // Intense crimson monophonic inspiratory wave (RED FLAG!)
+          let sp = `M${(c.x + 4).toFixed(1)},${yMid}`;
+          const segs = 28;
+          for (let i = 1; i <= segs; i++) {
+            const sx = c.x + 4 + ((inspW - 8) * i) / segs;
+            const env = Math.sin((i / segs) * Math.PI);
+            const sy = yMid + (i % 2 === 0 ? -1 : 1) * (27 * env);
+            sp += ` L${sx.toFixed(1)},${sy.toFixed(1)}`;
+          }
+          body += `<path d="${sp}" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-linejoin="round"/>`;
+          body += buildOscBurst(expX + 4, expX + expW * 0.48, yMid, 9, 14, 'decrescendo', '#64748b', 1.4, 12 + cIdx);
+        } else if (sound.id === 'l_pleural_rub') {
+          body += buildOscBurst(c.x + 4, c.x + inspW - 4, yMid, 12, 22, 'breath', '#38bdf8', 1.3, 13 + cIdx);
+          body += buildOscBurst(c.x + inspW * 0.56, c.x + inspW - 4, yMid, 25, 14, 'diamond', '#fb7185', 2.1, 14 + cIdx);
+          body += buildOscBurst(expX + 6, expX + expW * 0.42, yMid, 24, 14, 'diamond', '#fb7185', 2.1, 15 + cIdx);
+        } else {
+          // Diminished / Silent Chest
+          body += `<line x1="${c.x + 4}" y1="${yMid}" x2="${expX + expW - 4}" y2="${yMid}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>`;
+          body += buildOscBurst(c.x + 12, c.x + inspW - 12, yMid, 4.5, 16, 'breath', '#64748b', 1.2, 16 + cIdx);
+        }
+      });
+      body += `<path d="${flowPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`;
     }
 
-    return `<div class="coass-ausc-wave-wrap">
-      <svg viewBox="0 0 320 100" class="coass-ausc-svg" role="img" aria-label="Diagram gelombang ${esc(sound.name)}">
-        <line x1="0" y1="50" x2="320" y2="50" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
-        ${shapes}
-      </svg>
-      <div class="coass-ausc-cursor" id="coassAuscCursor"></div>
+    return `<div class="coass-ausc-monitor ${ui.playingId === sound.id ? 'is-playing' : ''}">
+      <div class="coass-ausc-mon-bar">
+        <span class="coass-ausc-mon-title"><i class="coass-ausc-led ${ui.playingId === sound.id ? 'is-live' : ''}"></i> ${isHeart ? 'MONITOR PCG + ECG LEAD II' : 'MONITOR AKUSTIK PARU'}</span>
+        <span class="coass-ausc-mon-meta">${esc(sound.mnem)}</span>
+      </div>
+      <div class="coass-ausc-wave-wrap">
+        <svg viewBox="0 0 ${W} ${H}" class="coass-ausc-svg" role="img" aria-label="Diagram gelombang klinis ${esc(sound.name)}">
+          <defs>
+            <pattern id="${gridId}" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e3a5f" stroke-opacity="0.45" stroke-width="0.8"/>
+            </pattern>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#${gridId})"/>
+          ${body}
+        </svg>
+        <canvas id="coassAuscLiveScope" class="coass-ausc-live-canvas" width="680" height="160" aria-hidden="true"></canvas>
+        <div class="coass-ausc-cursor" id="coassAuscCursor"></div>
+      </div>
     </div>`;
   }
 

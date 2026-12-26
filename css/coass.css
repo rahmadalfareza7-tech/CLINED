@@ -2114,21 +2114,76 @@ details.coass-list-item[open] > summary::after {
 }
 
 /* ── Audio Auskultasi & PF-Guide 3-Poin ─────────────────────────────────── */
+.coass-ausc-monitor {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #1e293b;
+  background: #0b1622;
+  box-shadow: 0 4px 14px rgba(11, 22, 34, 0.16);
+}
+
+.coass-ausc-mon-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #0f1e2e;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+}
+
+.coass-ausc-mon-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #e2e8f0;
+}
+
+.coass-ausc-mon-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.coass-ausc-led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.coass-ausc-led.is-live {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+}
+
 .coass-ausc-wave-wrap {
   position: relative;
   width: 100%;
-  border-radius: 12px;
-  border: 1.5px solid var(--line, #dfe6e2);
-  background: var(--surface-2, #f5f8f6);
+  background: #0b1622;
   overflow: hidden;
-  padding: 6px 8px 4px;
   box-sizing: border-box;
 }
 
 .coass-ausc-svg {
   display: block;
   width: 100%;
-  height: 92px;
+  height: auto;
+  min-height: 120px;
+}
+
+.coass-ausc-live-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.52;
 }
 
 .coass-ausc-cursor {
@@ -2137,9 +2192,15 @@ details.coass-list-item[open] > summary::after {
   bottom: 0;
   left: 0%;
   width: 2.5px;
-  background: var(--sky, #1cb0f6);
+  background: #38bdf8;
   pointer-events: none;
-  box-shadow: 0 0 6px rgba(28, 176, 246, 0.65);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.coass-ausc-monitor.is-playing .coass-ausc-cursor {
+  opacity: 1;
 }
 
 .coass-ausc-controls {
