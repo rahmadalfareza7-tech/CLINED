@@ -12,11 +12,12 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const duo = (name, size = 16, cls = 'coass-ico') => `<img class="${cls}" src="assets/icons/duo/${name}.svg" alt="" width="${size}" height="${size}">`;
 
-  /* ── CATALOG: 18 CLINICAL AUSCULTATION SOUNDS (9 HEART + 9 LUNG) ────── */
+  /* ── CATALOG: 19 CLINICAL AUSCULTATION SOUNDS (10 HEART + 9 LUNG) ────── */
   const SOUNDS = [
-    // === HEART (9) ===
+    // === HEART (10: 9 Real Clinical Stethoscope MP3s + 1 Acoustic Simulation) ===
     {
       id: 'h_normal', cat: 'heart', name: 'Bunyi Jantung Normal (S1–S2)', short: 'Normal S1-S2',
+      audioSrc: 'assets/audio/auscultation/h_normal.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'Lub — Dub', rateDef: 72, bellPref: false,
       site: 'Seluruh 4 area katup (A-P-T-M)', phase: 'S1 (awal sistole) & S2 (awal diastole)',
       how: 'Dengarkan dengan diafragma di ICS 2 kanan (Aorta), ICS 2 kiri (Pulmonal), ICS 4–5 kiri (Trikuspid), dan ICS 5 LMC (Mitral). S1 lebih keras di apeks, S2 lebih keras di basal.',
@@ -25,6 +26,7 @@
     },
     {
       id: 'h_s3', cat: 'heart', name: 'S3 Gallop (Ventricular Gallop)', short: 'S3 Gallop',
+      audioSrc: 'assets/audio/auscultation/h_s3.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'Ken-tuc-KY (Lub-Dub-ta)', rateDef: 84, bellPref: true,
       site: 'Apeks ICS 5 LMC (Bell, posisi dekubitus lateral kiri)', phase: 'Awal diastole (tepat setelah S2)',
       how: 'Gunakan sisi BELL (tempel ringan!) di apeks jantung saat pasien miring ke kiri (left lateral decubitus) pada akhir ekspirasi.',
@@ -33,6 +35,7 @@
     },
     {
       id: 'h_s4', cat: 'heart', name: 'S4 Gallop (Atrial Gallop)', short: 'S4 Gallop',
+      audioSrc: 'assets/audio/auscultation/h_s4.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'TEN-nes-see (ta-Lub-Dub)', rateDef: 76, bellPref: true,
       site: 'Apeks ICS 5 LMC (Bell, posisi dekubitus lateral kiri)', phase: 'Akhir diastole / presistolik (tepat sebelum S1)',
       how: 'Tempelkan sisi BELL ringan di apeks jantung pasien miring kiri; pastikan irama sinus (S4 hilang total pada Fibrilasi Atrium!).',
@@ -41,6 +44,7 @@
     },
     {
       id: 'h_as', cat: 'heart', name: 'Murmur Sistolik Ejeksi (Stenosis Aorta)', short: 'Stenosis Aorta',
+      audioSrc: 'assets/audio/auscultation/h_as.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'Lub — SHHH-shh — Dub', rateDef: 74, bellPref: false,
       site: 'Area Aorta (ICS 2 parasternal kanan) → menjalar ke karotis', phase: 'Mid-sistolik (crescendo–decrescendo / diamond)',
       how: 'Dengarkan dengan diafragma di ICS 2 kanan saat pasien duduk condong ke depan, lalu telusuri penjalaran ke leher (arteri karotis).',
@@ -49,6 +53,7 @@
     },
     {
       id: 'h_mr', cat: 'heart', name: 'Murmur Holosistolik (Regurgitasi Mitral)', short: 'Regurgitasi Mitral',
+      audioSrc: 'assets/audio/auscultation/h_mr.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'Lub-SHHHHHHH-Dub', rateDef: 82, bellPref: false,
       site: 'Area Mitral / Apeks (ICS 5 LMC) → menjalar ke aksila kiri', phase: 'Holosistolik / pansistolik (datar dari S1 sampai S2)',
       how: 'Auskultasi apeks dengan diafragma lalu geser stetoskop ke garis aksila anterior/media kiri untuk mengecek penjalaran.',
@@ -57,6 +62,7 @@
     },
     {
       id: 'h_ar', cat: 'heart', name: 'Murmur Diastolik Dekresendo (Regurgitasi Aorta)', short: 'Regurgitasi Aorta',
+      audioSrc: 'assets/audio/auscultation/h_ar.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'Lub — Dub-SHHHhh...', rateDef: 76, bellPref: false,
       site: 'Erb\'s Point (ICS 3–4 parasternal kiri)', phase: 'Awal diastolik (dekresendo nada tinggi)',
       how: 'Minta pasien duduk tegak, condong ke depan, embuskan napas penuh lalu tahan sebentar; tekan diafragma mantap di ICS 3–4 kiri.',
@@ -65,6 +71,7 @@
     },
     {
       id: 'h_ms', cat: 'heart', name: 'Opening Snap + Diastolik Rumbling (Stenosis Mitral)', short: 'Stenosis Mitral',
+      audioSrc: 'assets/audio/auscultation/h_ms.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'LUB — Dub-tik — brrrrrr', rateDef: 72, bellPref: true,
       site: 'Apeks ICS 5 LMC (Bell, posisi dekubitus lateral kiri)', phase: 'Mid-diastolik rumbling + klik Opening Snap',
       how: 'Miringkan pasien ke kiri dan tempelkan BELL lembut tepat di titik impuls apeks (PMI).',
@@ -72,15 +79,26 @@
       meaning: 'Hambatan aliran dari atrium kiri ke ventrikel kiri (sering sekuele Penyakit Jantung Rematik) → risiko tinggi Fibrilasi Atrium & trombus atrium kiri.'
     },
     {
-      id: 'h_pda', cat: 'heart', name: 'Murmur Kontinu / Machinery (PDA)', short: 'PDA (Kontinu)',
+      id: 'h_pda', cat: 'heart', name: 'Murmur Sistolik–Diastolik / Kontinu (PDA & Aorta)', short: 'Kontinu / PDA',
+      audioSrc: 'assets/audio/auscultation/h_pda.mp3', sourceLabel: 'Stetoskop Asli · UMich (CC BY-SA)',
       mnem: 'shh-SHHHH-shhh terus-menerus', rateDef: 92, bellPref: false,
-      site: 'Area Pulmonal / Infraklavikula kiri (ICS 2 kiri)', phase: 'Kontinu (sistole + diastole, puncak tepat di S2)',
+      site: 'Area Pulmonal / Infraklavikula kiri (ICS 2 kiri)', phase: 'Sistolik + Diastolik (melintasi S2)',
       how: 'Dengarkan di bawah klavikula kiri (ICS 1–2 LMC kiri) menggunakan diafragma.',
-      finding: 'Bising mesin terus-menerus yang melintasi S2 tanpa jeda dengan puncak intensitas tepat pada S2.',
-      meaning: 'Pirau kiri-ke-kanan menetap antara aorta dan arteri pulmonalis sepanjang siklus jantung → Patent Ductus Arteriosus (PDA).'
+      finding: 'Bising terdengar baik pada sistole maupun diastole (pada PDA berbentuk bising mesin kontinu yang memuncak di sekitar S2).',
+      meaning: 'Pirau kiri-ke-kanan menetap (PDA) atau lesi katup aorta campuran (AS + AR) — konfirmasi dengan ekokardiografi.'
+    },
+    {
+      id: 'h_af', cat: 'heart', name: 'Fibrilasi Atrium (Irregularly Irregular)', short: 'Fibrilasi Atrium',
+      audioSrc: 'assets/audio/auscultation/h_af.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
+      mnem: 'Lub-Dub.. Lub-Dub-Lub-Dub... (tidak teratur)', rateDef: 98, bellPref: false,
+      site: 'Apeks ICS 5 LMC (bandingkan dengan nadi radialis!)', phase: 'Interval R-R tidak teratur sama sekali (irregularly irregular)',
+      how: 'Auskultasi apeks selama 60 detik penuh sambil meraba arteri radialis secara bersamaan untuk menilai defisit nadi (pulse deficit).',
+      finding: 'Irama jantung sama sekali tidak berpola dengan intensitas S1 bervariasi; S4 TIDAK mungkin ditemukan pada AF.',
+      meaning: 'Fibrilasi Atrium → cek hemodinamik, hitung skor CHA2DS2-VA (ESC 2024) untuk indikasi antikoagulan, & kontrol laju/irama.'
     },
     {
       id: 'h_rub', cat: 'heart', name: 'Pericardial Friction Rub', short: 'Pericardial Rub',
+      audioSrc: null, sourceLabel: 'Simulasi Akustik Klinis',
       mnem: 'Krek-Krek-Krek (gesekan kulit)', rateDef: 96, bellPref: false,
       site: 'Tepi sternal kiri bawah (ICS 3–4 kiri)', phase: 'Trifasik (sistole, awal diastole, akhir diastole)',
       how: 'Tekan diafragma di tepi sternal kiri saat pasien duduk condong ke depan, lalu minta pasien MENAHAN NAPAS sebentar.',
@@ -88,9 +106,10 @@
       meaning: 'Gesekan lapisan perikardium yang meradang → Perikarditis Akut (bedakan dengan Pleural Rub yang hilang saat tahan napas!).'
     },
 
-    // === LUNG (9) ===
+    // === LUNG (9: 100% Real Digital Stethoscope & Clinical Recordings) ===
     {
       id: 'l_vesicular', cat: 'lung', name: 'Suara Napas Vesikuler (Normal)', short: 'Vesikuler Normal',
+      audioSrc: 'assets/audio/auscultation/l_vesicular.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'Ssshhh (insp panjang) — sh (eksp pendek)', rateDef: 16, bellPref: false,
       site: 'Seluruh lapang paru perifer kiri & kanan (bandingkan simetris!)', phase: 'Inspirasi dominan (I:E ≈ 3:1), tanpa jeda',
       how: 'Minta pasien bernapas sedikit lebih dalam lewat mulut; bandingkan kanan-kiri dari apeks hingga basal (pola tangga).',
@@ -99,6 +118,7 @@
     },
     {
       id: 'l_bronchial', cat: 'lung', name: 'Suara Napas Bronkial / Tubuler', short: 'Bronkial (Konsolidasi)',
+      audioSrc: 'assets/audio/auscultation/l_bronchial.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'HAAAH (jeda) HAAAAAAH', rateDef: 18, bellPref: false,
       site: 'Normal hanya di trakea/manubrium · ABNORMAL di perifer paru', phase: 'Ekspirasi lebih keras & panjang, ada jeda di antara I & E',
       how: 'Auskultasi area paru yang pekak pada perkusi; bandingkan dengan sisi kontralateral yang vesikuler.',
@@ -107,6 +127,7 @@
     },
     {
       id: 'l_wheeze', cat: 'lung', name: 'Wheezing / Mengi (Polifonik)', short: 'Wheezing (Mengi)',
+      audioSrc: 'assets/audio/auscultation/l_wheeze.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'Ngiik-ngiiiikkk (ekspirasi panjang)', rateDef: 22, bellPref: false,
       site: 'Difus bilateral seluruh lapang paru', phase: 'Kontinu musikal terutama EKSPIRASI memanjang',
       how: 'Auskultasi menyeluruh saat pasien ekspirasi tenang maupun ekspirasi paksa; catat apakah difus atau fokal (wheezing monofonik fokal → curiga massa/benda asing!).',
@@ -115,6 +136,7 @@
     },
     {
       id: 'l_fine_crackle', cat: 'lung', name: 'Ronki Basah Halus (Fine Crackles / Velcro)', short: 'Ronki Basah Halus',
+      audioSrc: 'assets/audio/auscultation/l_fine_crackle.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'Krik-krik-krik halus di akhir inspirasi', rateDef: 22, bellPref: false,
       site: 'Basal paru bilateral (edema paru/ILD) atau fokal (pneumonia)', phase: 'Diskontinu pada AKHIR INSPIRASI',
       how: 'Dengarkan di basal paru posterior saat pasien menarik napas dalam dari volume residu; minta pasien batuk lalu dengarkan ulang.',
@@ -123,6 +145,7 @@
     },
     {
       id: 'l_coarse_crackle', cat: 'lung', name: 'Ronki Basah Kasar (Coarse Crackles)', short: 'Ronki Basah Kasar',
+      audioSrc: 'assets/audio/auscultation/l_coarse_crackle.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'Krok-blub-krok (gelembung sekret)', rateDef: 20, bellPref: false,
       site: 'Lapang paru basal/tengah', phase: 'Diskontinu AWAL INSPIRASI & EKSPIRASI',
       how: 'Dengarkan saat inspirasi awal hingga ekspirasi, lalu minta pasien batuk kuat dan auskultasi lagi.',
@@ -131,6 +154,7 @@
     },
     {
       id: 'l_rhonchi', cat: 'lung', name: 'Ronki Kering / Rhonchi (Snoring)', short: 'Rhonchi (Snoring)',
+      audioSrc: 'assets/audio/auscultation/l_rhonchi.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'Groookkk... (mendengkur nada rendah)', rateDef: 18, bellPref: false,
       site: 'Paru sentral / bronkus besar', phase: 'Kontinu nada rendah terutama EKSPIRASI',
       how: 'Auskultasi area parasternal/interscapular, lalu evaluasi ulang setelah pasien batuk efektif.',
@@ -139,6 +163,7 @@
     },
     {
       id: 'l_stridor', cat: 'lung', name: 'Stridor Inspiratoir (Gawat Airway!)', short: 'Stridor (RED FLAG)',
+      audioSrc: 'assets/audio/auscultation/l_stridor.mp3', sourceLabel: 'Stetoskop Asli · Wikimedia (CC BY-SA)',
       mnem: 'NGIIIK melengking saat INSPIRASI!', rateDef: 26, bellPref: false,
       site: 'Terkeras di atas leher anterior / trakea (sering terdengar tanpa stetoskop!)', phase: 'Kontinu monofonik nada tinggi saat INSPIRASI',
       how: 'Tempelkan diafragma di anterior leher/suprasternal notch — JANGAN tunda pengamanan jalan napas bila pasien tampak sesak berat!',
@@ -147,6 +172,7 @@
     },
     {
       id: 'l_pleural_rub', cat: 'lung', name: 'Pleural Friction Rub', short: 'Pleural Rub',
+      audioSrc: 'assets/audio/auscultation/l_pleural_rub.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: 'Kreeek (insp) — Kreeek (eksp)', rateDef: 18, bellPref: false,
       site: 'Lateral / anterolateral hemitoraks bawah (titik nyeri dada pleuritik)', phase: 'Inspirasi & awal ekspirasi · HILANG saat tahan napas',
       how: 'Auskultasi tepat di lokasi nyeri dada tajam saat menarik napas, lalu minta pasien menahan napas untuk membedakan dari Pericardial Rub.',
@@ -155,6 +181,7 @@
     },
     {
       id: 'l_diminished', cat: 'lung', name: 'Suara Napas Menurun / Silent Chest', short: 'Menurun / Silent',
+      audioSrc: 'assets/audio/auscultation/l_diminished.mp3', sourceLabel: 'Stetoskop Asli · HLS-CMDS (MIT)',
       mnem: '...hampir sunyi...', rateDef: 24, bellPref: false,
       site: 'Fokal (basal/hemitoraks) atau difus (Silent Chest asma berat)', phase: 'Amplitudo inspirasi & ekspirasi sangat melemah',
       how: 'Wajib kombinasikan dengan PERKUSI & fremitus taktil! Redup = cairan/efusi; Hipersonor = udara/pneumotoraks; Difus pada pasien asma gelisah = Silent Chest!',
@@ -188,20 +215,25 @@
     { id: 'l_pleural_rub', code: '6', name: 'Lateral Dada Bawah', loc: 'Garis Aksila Anterior', sound: 'Pleural Friction Rub', x: 74, y: 176, color: '#e11d48', dark: '#9f1239' }
   ];
 
-  /* ── WEB AUDIO PHYSIOLOGICAL SYNTHESIS ENGINE (100% OFFLINE) ────────── */
+  /* ── REAL CLINICAL MP3 + WEB AUDIO STETHOSCOPE ENGINE ─────────────────── */
   let audioCtx = null;
   let noiseBuf = null;
   let loopTimer = null;
   let rafId = null;
+  let activeBufferSrc = null;
+  let playSeq = 0;
   let cycleStartCtx = 0;
   let cycleDurSec = 0.85;
+  const decodedCache = new Map();
 
   const ui = {
     cat: 'heart',          // 'heart' | 'lung' | 'quiz'
     selectedId: 'h_normal',
     playingId: null,
+    loadingId: null,
     bellMode: false,       // false = Diafragma, true = Bell (low-pass warmth)
-    rateOverride: null,    // BPM (heart) or RR (lung)
+    playbackSpeed: 1.0,    // 0.75 (Pelan/Belajar) | 1.0 (Asli) | 1.25 (Cepat)
+    rateOverride: null,    // BPM / RR for acoustic fallback
     compareIdx: null,
     // Blind quiz state
     quizPool: 'all',       // 'all' | 'heart' | 'lung'
@@ -519,18 +551,30 @@
   }
 
   function stop() {
+    playSeq += 1;
     if (loopTimer) { clearInterval(loopTimer); loopTimer = null; }
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (activeBufferSrc) {
+      try { activeBufferSrc.stop(); } catch {}
+      try { activeBufferSrc.disconnect(); } catch {}
+      activeBufferSrc = null;
+    }
     ui.playingId = null;
-    updatePhaseDom(0, '');
+    ui.loadingId = null;
+    updatePhaseDom(0, '', false);
   }
 
-  function updatePhaseDom(frac, cat) {
+  function updatePhaseDom(frac, cat, isRealClip = false) {
     const cursor = document.getElementById('coassAuscCursor');
     const lbl = document.getElementById('coassAuscPhaseLbl');
     if (cursor) cursor.style.left = `${Math.max(0, Math.min(100, frac * 100)).toFixed(1)}%`;
     if (lbl) {
-      if (!cat) { lbl.textContent = 'Siap diputar (100% Offline)'; return; }
+      if (!cat) { lbl.textContent = 'Siap diputar · Rekaman Stetoskop Asli'; return; }
+      if (isRealClip) {
+        const spTxt = ui.playbackSpeed !== 1 ? ` · ${ui.playbackSpeed}×` : '';
+        lbl.textContent = `Rekaman Stetoskop Asli · ${ui.bellMode ? 'Filter Bell' : 'Diafragma'}${spTxt}`;
+        return;
+      }
       if (cat === 'heart') {
         lbl.textContent = frac < 0.11 ? 'S1 ("Lub")' : (frac < 0.34 ? 'Fase Sistole' : (frac < 0.44 ? 'S2 ("Dub")' : 'Fase Diastole'));
       } else {
@@ -539,10 +583,41 @@
     }
   }
 
+  function startSynthFallback(meta, ctx) {
+    const rate = Number(ui.rateOverride) || meta.rateDef;
+    cycleDurSec = meta.cat === 'heart' ? (60 / Math.max(45, Math.min(150, rate))) : (60 / Math.max(10, Math.min(36, rate)));
+    const soundId = meta.id;
+    const fire = () => {
+      if (ui.playingId !== soundId) return;
+      cycleStartCtx = ctx.currentTime + 0.03;
+      if (meta.cat === 'heart') scheduleHeartCycle(soundId, cycleStartCtx, cycleDurSec);
+      else scheduleLungCycle(soundId, cycleStartCtx, cycleDurSec);
+    };
+    fire();
+    loopTimer = setInterval(fire, Math.round(cycleDurSec * 1000));
+    const tick = () => {
+      if (ui.playingId !== soundId) return;
+      const elapsed = Math.max(0, ctx.currentTime - cycleStartCtx);
+      updatePhaseDom((elapsed % cycleDurSec) / cycleDurSec, meta.cat, false);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  async function loadRealBuffer(meta, ctx) {
+    if (decodedCache.has(meta.audioSrc)) return decodedCache.get(meta.audioSrc);
+    const res = await fetch(meta.audioSrc, { cache: 'force-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const arr = await res.arrayBuffer();
+    const buf = await ctx.decodeAudioData(arr);
+    decodedCache.set(meta.audioSrc, buf);
+    return buf;
+  }
+
   function play(soundId, rerender) {
     const meta = SOUNDS.find(s => s.id === soundId);
     if (!meta) return;
-    if (ui.playingId === soundId) {
+    if (ui.playingId === soundId || ui.loadingId === soundId) {
       stop();
       rerender?.();
       return;
@@ -553,28 +628,48 @@
       window.showToast?.('Browser ini tidak mendukung Web Audio API.');
       return;
     }
-    ui.playingId = soundId;
-    const rate = Number(ui.rateOverride) || meta.rateDef;
-    cycleDurSec = meta.cat === 'heart' ? (60 / Math.max(45, Math.min(150, rate))) : (60 / Math.max(10, Math.min(36, rate)));
 
-    const fire = () => {
-      if (ui.playingId !== soundId) return;
-      cycleStartCtx = ctx.currentTime + 0.03;
-      if (meta.cat === 'heart') scheduleHeartCycle(soundId, cycleStartCtx, cycleDurSec);
-      else scheduleLungCycle(soundId, cycleStartCtx, cycleDurSec);
-    };
-    fire();
-    loopTimer = setInterval(fire, Math.round(cycleDurSec * 1000));
+    if (!meta.audioSrc) {
+      ui.playingId = soundId;
+      startSynthFallback(meta, ctx);
+      rerender?.();
+      return;
+    }
 
-    const tick = () => {
-      if (ui.playingId !== soundId) return;
-      const elapsed = Math.max(0, ctx.currentTime - cycleStartCtx);
-      const frac = (elapsed % cycleDurSec) / cycleDurSec;
-      updatePhaseDom(frac, meta.cat);
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
+    const mySeq = ++playSeq;
+    ui.loadingId = soundId;
     rerender?.();
+
+    loadRealBuffer(meta, ctx).then(buf => {
+      if (mySeq !== playSeq) return;
+      const bus = makeMasterBus(ctx);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const spd = Math.max(0.65, Math.min(1.4, Number(ui.playbackSpeed) || 1.0));
+      src.playbackRate.value = spd;
+      src.connect(bus);
+      src.start(0);
+      activeBufferSrc = src;
+      ui.loadingId = null;
+      ui.playingId = soundId;
+      cycleStartCtx = ctx.currentTime;
+      const visualCycle = (meta.cat === 'heart' ? (60 / meta.rateDef) : (60 / meta.rateDef)) / spd;
+      const tick = () => {
+        if (mySeq !== playSeq || ui.playingId !== soundId) return;
+        const elapsed = Math.max(0, ctx.currentTime - cycleStartCtx);
+        updatePhaseDom((elapsed % visualCycle) / visualCycle, meta.cat, true);
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+      rerender?.();
+    }).catch(() => {
+      if (mySeq !== playSeq) return;
+      ui.loadingId = null;
+      ui.playingId = soundId;
+      startSynthFallback(meta, ctx);
+      rerender?.();
+    });
   }
 
   /* ── SCHEMATIC PHONOCARDIOGRAM / RESPIROGRAM SVG (PURE 2D FLAT VECTOR) ─ */
@@ -875,10 +970,12 @@
   /* ── MAIN RENDERER (EMBEDDABLE IN ATLAS, MOD-06, & MOD-09) ──────────── */
   function renderPanel(opts = {}) {
     const compact = Boolean(opts.compact);
+    const heartCount = SOUNDS.filter(s => s.cat === 'heart').length;
+    const lungCount = SOUNDS.filter(s => s.cat === 'lung').length;
     const list = SOUNDS.filter(s => s.cat === (ui.cat === 'lung' ? 'lung' : 'heart'));
     const cur = SOUNDS.find(s => s.id === ui.selectedId) || list[0];
     const isPlayingCur = ui.playingId === cur.id;
-    const rateVal = Number(ui.rateOverride) || cur.rateDef;
+    const isLoadingCur = ui.loadingId === cur.id;
     const compPair = ui.compareIdx !== null ? COMPARE_PAIRS[ui.compareIdx] : null;
 
     if (ui.cat === 'quiz' && !ui.quizTargetId) startNewQuizQuestion();
@@ -888,7 +985,7 @@
       ${compact ? '' : `<div class="coass-card-head">
         <div>
           <h3>${duo('cbt-stethoscope', 22, 'coass-ico coass-ico-lg')} Audio Auskultasi Jantung &amp; Paru</h3>
-          <small>18 suara klinis 100% offline (9 Jantung + 9 Paru), filter Bell/Diafragma, peta katup A-P-E-T-M, &amp; Kuis Tebak Suara.</small>
+          <small>${SOUNDS.length} kasus klinis dengan rekaman stetoskop asli (UMich, HLS-CMDS, Wikimedia), filter Bell/Diafragma, peta anatomi, &amp; Kuis Tebak Suara.</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="exam-atlas">Buka Atlas PF ›</button>
@@ -896,8 +993,8 @@
       </div>`}
 
       <div class="coass-seg-tabs" role="tablist">
-        <button type="button" class="coass-seg-btn ${ui.cat === 'heart' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="heart">${duo('heart-organ', 14, 'coass-ico coass-ico-sm')} Jantung (9)</button>
-        <button type="button" class="coass-seg-btn ${ui.cat === 'lung' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="lung">${duo('lungs-organ', 14, 'coass-ico coass-ico-sm')} Paru (9)</button>
+        <button type="button" class="coass-seg-btn ${ui.cat === 'heart' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="heart">${duo('heart-organ', 14, 'coass-ico coass-ico-sm')} Jantung (${heartCount})</button>
+        <button type="button" class="coass-seg-btn ${ui.cat === 'lung' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="lung">${duo('lungs-organ', 14, 'coass-ico coass-ico-sm')} Paru (${lungCount})</button>
         <button type="button" class="coass-seg-btn ${ui.cat === 'quiz' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="quiz">Kuis Tebak Suara</button>
       </div>
 
@@ -905,7 +1002,7 @@
         <div class="coass-drill-card">
           <div class="coass-card-head" style="margin-bottom:8px">
             <div class="coass-row-actions">
-              ${[['all', 'Semua (18)'], ['heart', 'Jantung'], ['lung', 'Paru']].map(([v, l]) =>
+              ${[['all', `Semua (${SOUNDS.length})`], ['heart', `Jantung (${heartCount})`], ['lung', `Paru (${lungCount})`]].map(([v, l]) =>
                 `<button type="button" class="coass-pill-btn ${ui.quizPool === v ? 'active' : ''}" data-coass-act="ausc-qpool" data-pool="${v}">${l}</button>`
               ).join('')}
             </div>
@@ -914,9 +1011,9 @@
           <div class="coass-list-item" style="text-align:center;margin-bottom:10px">
             <div style="font-size:13px;font-weight:800;margin-bottom:8px">Dengarkan baik-baik lalu tebak temuan auskultasi (${quizTarget.cat === 'heart' ? 'Jantung' : 'Paru'}):</div>
             <button type="button" class="coass-btn ${ui.playingId === quizTarget.id ? 'coass-btn-danger' : ''}" data-coass-act="ausc-play" data-id="${esc(quizTarget.id)}">
-              ${duo('sound', 16, 'coass-ico')} ${ui.playingId === quizTarget.id ? 'Hentikan Audio' : 'Putar Audio Misteri'}
+              ${duo('sound', 16, 'coass-ico')} ${ui.loadingId === quizTarget.id ? 'Memuat Audio...' : (ui.playingId === quizTarget.id ? 'Hentikan Audio' : 'Putar Audio Misteri')}
             </button>
-            <div style="font-size:11.5px;color:var(--muted);margin-top:6px" id="coassAuscPhaseLbl">${ui.playingId === quizTarget.id ? 'Sedang diputar...' : 'Tip: Pakai earphone / naikkan volume HP agar bunyi S3/S4 & ronki halus jelas.'}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:6px" id="coassAuscPhaseLbl">${ui.playingId === quizTarget.id ? 'Sedang diputar (Stetoskop Asli)...' : 'Tip: Pakai earphone / naikkan volume HP agar bunyi S3/S4 & ronki halus jelas.'}</div>
           </div>
           <div style="display:grid;gap:7px">
             ${ui.quizChoices.map((cid, i) => {
@@ -950,24 +1047,26 @@
           <div class="coass-card-head" style="margin-bottom:6px">
             <div>
               <span class="coass-badge ${cur.cat === 'heart' ? 'coass-badge-red' : 'coass-badge-blue'}">${cur.cat === 'heart' ? 'Jantung' : 'Paru'}</span>
+              <span class="coass-badge ${cur.audioSrc ? 'coass-badge-green' : 'coass-badge-amber'}">${esc(cur.sourceLabel || 'Audio Klinis')}</span>
               <span class="coass-badge coass-badge-slate">${esc(cur.mnem)}</span>
               <div style="font-weight:900;font-size:15px;margin-top:4px">${esc(cur.name)}</div>
             </div>
             <button type="button" class="coass-btn ${isPlayingCur ? 'coass-btn-danger' : ''}" data-coass-act="ausc-play" data-id="${esc(cur.id)}">
-              ${duo('sound', 16, 'coass-ico')} ${isPlayingCur ? 'Stop' : 'Putar Audio'}
+              ${duo('sound', 16, 'coass-ico')} ${isLoadingCur ? 'Memuat...' : (isPlayingCur ? 'Stop' : 'Putar Audio')}
             </button>
           </div>
 
           ${buildWaveformSvg(cur)}
 
           <div class="coass-ausc-controls">
-            <span class="coass-badge coass-badge-amber" id="coassAuscPhaseLbl">${isPlayingCur ? 'Sedang diputar...' : 'Siap diputar (100% Offline)'}</span>
+            <span class="coass-badge coass-badge-amber" id="coassAuscPhaseLbl">${isLoadingCur ? 'Memuat rekaman stetoskop...' : (isPlayingCur ? 'Sedang diputar...' : (cur.audioSrc ? 'Siap diputar · Rekaman Stetoskop Asli' : 'Siap diputar · Simulasi Akustik'))}</span>
             <div class="coass-row-actions">
               ${cur.cat === 'heart' ? `<button type="button" class="coass-pill-btn ${ui.bellMode ? 'active' : ''}" data-coass-act="ausc-bell" title="Ganti filter Diafragma vs Bell stetoskop">Sisi: ${ui.bellMode ? 'Bell (Nada Rendah)' : 'Diafragma'}</button>` : ''}
-              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700">
-                <span>${cur.cat === 'heart' ? `${rateVal} BPM` : `${rateVal} x/mnt`}</span>
-                <input type="range" min="${cur.cat === 'heart' ? 50 : 12}" max="${cur.cat === 'heart' ? 130 : 32}" value="${rateVal}" data-coass-ausc-rate="1" style="width:88px">
-              </label>
+              ${cur.audioSrc ? `<div class="coass-row-actions" aria-label="Kecepatan putar">
+                ${[[0.75, '0.75× Pelan'], [1.0, '1× Asli'], [1.25, '1.25×']].map(([sp, lbl]) =>
+                  `<button type="button" class="coass-pill-btn ${ui.playbackSpeed === sp ? 'active' : ''}" data-coass-act="ausc-speed" data-speed="${sp}" style="min-height:28px;padding:3px 9px;font-size:11.5px">${lbl}</button>`
+                ).join('')}
+              </div>` : ''}
             </div>
           </div>
 
@@ -992,6 +1091,10 @@
             </div>
             <div><b>Kunci Beda:</b> ${esc(compPair.tip)}</div>
           </div>` : '<div style="font-size:12px;color:var(--muted)">Pilih pasangan di atas untuk membandingkan dua suara klinis secara bergantian.</div>'}
+        </div>
+
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45">
+          <b>Atribusi Audio Berlisensi Terbuka:</b> Heart Sound &amp; Murmur Library (University of Michigan Medical School · CC BY-SA 3.0), HLS-CMDS Digital Stethoscope Dataset (Torabi et al., IEEE 2025 · MIT), &amp; Wikimedia Commons Clinical Audio (CC BY-SA 3.0).
         </div>
       `}
     </div>`;
@@ -1044,6 +1147,14 @@
       const playing = ui.playingId;
       if (playing) { stop(); play(playing, rerender); }
       else rerender();
+      return true;
+    }
+    if (act === 'ausc-speed') {
+      ui.playbackSpeed = Number(btn.dataset.speed) || 1.0;
+      if (activeBufferSrc) {
+        try { activeBufferSrc.playbackRate.value = ui.playbackSpeed; } catch {}
+      }
+      rerender();
       return true;
     }
     if (act === 'ausc-comp') {

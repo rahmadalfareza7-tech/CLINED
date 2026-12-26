@@ -713,19 +713,29 @@ test('Clinical Suite v372: /pearls & /rotations API routes, frontend bedside/lea
   assert.ok(fs.existsSync(path.join(ROOT, 'db/migrations/067_coass_clinical_suite.sql')));
 });
 
-test('PF-Guide & Offline Heart/Lung Audio Auscultation v373: 18 sounds, 5-valve map, 24 3-point PF tests, 12 cranial nerves, & CSP hygiene', () => {
+test('PF-Guide & Real Stethoscope Heart/Lung Audio Auscultation v376: 19 sounds, 18 real MP3s, 5-valve map, 6 lung zones, 24 3-point PF tests, 12 CN, & CSP hygiene', () => {
   const wAusc = loadBrowserScript('js/coass-auscultation.js');
   const ausc = wAusc.CLINED_COASS_AUSCULTATION;
   assert.ok(ausc);
-  assert.equal(ausc.SOUNDS.length, 18);
-  assert.equal(ausc.SOUNDS.filter(s => s.cat === 'heart').length, 9);
+  assert.equal(ausc.SOUNDS.length, 19);
+  assert.equal(ausc.SOUNDS.filter(s => s.cat === 'heart').length, 10);
   assert.equal(ausc.SOUNDS.filter(s => s.cat === 'lung').length, 9);
   assert.equal(ausc.CHEST_VALVES.length, 5);
   assert.equal(ausc.LUNG_ZONES.length, 6);
   assert.equal(ausc.COMPARE_PAIRS.length, 5);
+  let realAudioCount = 0;
   for (const s of ausc.SOUNDS) {
     assert.ok(s.how && s.finding && s.meaning && s.site && s.phase, `Sound ${s.id} must have complete 3-point guidance`);
+    if (s.audioSrc) {
+      const full = path.join(ROOT, s.audioSrc);
+      assert.ok(fs.existsSync(full), `Missing real stethoscope audio file: ${s.audioSrc}`);
+      assert.ok(fs.statSync(full).size > 50_000, `Real stethoscope MP3 too small: ${s.audioSrc}`);
+      realAudioCount += 1;
+    }
   }
+  assert.equal(realAudioCount, 18);
+  const srvSrc = fs.readFileSync(path.join(ROOT, 'local-server.mjs'), 'utf8');
+  assert.match(srvSrc, /'\.mp3':'audio\/mpeg'/);
   const html = ausc.renderPanel();
   assert.match(html, /Audio Auskultasi Jantung/);
   assert.match(html, /coass-ausc-chest-svg/);
