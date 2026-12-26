@@ -496,11 +496,13 @@
       </div>
       <div class="coass-seg-tabs" role="tablist">
         <button type="button" class="coass-seg-btn ${tab === 'cases' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="cases">80 Kasus</button>
+        <button type="button" class="coass-seg-btn ${tab === 'ausc' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="ausc">Auskultasi &amp; PF</button>
         <button type="button" class="coass-seg-btn ${tab === 'guidelines' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="guidelines">Guideline</button>
         <button type="button" class="coass-seg-btn ${tab === 'protap' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="protap">Protap RS</button>
         <button type="button" class="coass-seg-btn ${tab === 'kie' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="kie">KIE</button>
       </div>
 
+      ${tab === 'ausc' ? (window.CLINED_COASS_AUSCULTATION?.renderPanel?.({ compact: true }) || '') : ''}
       ${tab === 'guidelines' ? renderGuidelinesBody(ctx) : ''}
 
       ${tab === 'cases' ? `
@@ -1240,6 +1242,7 @@
     }
     if (act === 'kh-tab') {
       uiState.khTab = el.dataset.tab || 'cases';
+      if (uiState.khTab !== 'ausc') window.CLINED_COASS_AUSCULTATION?.stop?.();
       rerender();
       return true;
     }

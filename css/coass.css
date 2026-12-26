@@ -2074,6 +2074,78 @@ details.coass-list-item[open] > summary::after {
   color: #b91c1c;
 }
 
+/* ── Audio Auskultasi & PF-Guide 3-Poin ─────────────────────────────────── */
+.coass-ausc-wave-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f8f6);
+  overflow: hidden;
+  padding: 6px 8px 4px;
+  box-sizing: border-box;
+}
+
+.coass-ausc-svg {
+  display: block;
+  width: 100%;
+  height: 92px;
+}
+
+.coass-ausc-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0%;
+  width: 2.5px;
+  background: var(--sky, #1cb0f6);
+  pointer-events: none;
+  box-shadow: 0 0 6px rgba(28, 176, 246, 0.65);
+}
+
+.coass-ausc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.coass-ausc-chest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f8f6);
+}
+
+.coass-ausc-chest-svg {
+  flex: 0 0 185px;
+  width: 185px;
+  height: 152px;
+  display: block;
+  margin: 0 auto;
+}
+
+.coass-ausc-valve-legend {
+  flex: 1 1 200px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coass-pf-3pt {
+  font-size: 12.5px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 /* ── Responsive Breakpoints (Mobile & Tablet) ───────────────────────────── */
 @media (max-width: 720px) {
   .coass-tools-grid {

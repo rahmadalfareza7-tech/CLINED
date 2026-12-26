@@ -90,6 +90,7 @@
   function rotUI() { return window.CLINED_COASS_ROTATION; }
   function bedUI() { return window.CLINED_COASS_BEDSIDE; }
   function lrnUI() { return window.CLINED_COASS_LEARNING; }
+  function auscUI() { return window.CLINED_COASS_AUSCULTATION; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -250,9 +251,12 @@
 
       <div class="coass-seg-tabs" role="tablist">
         <button type="button" class="coass-seg-btn ${state.copilotTab === 'calc' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="calc">Kalkulator</button>
+        <button type="button" class="coass-seg-btn ${state.copilotTab === 'ausc' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="ausc">Auskultasi</button>
         <button type="button" class="coass-seg-btn ${state.copilotTab === 'soap' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="soap">Catatan SOAP</button>
         <button type="button" class="coass-seg-btn ${state.copilotTab === 'alarm' ? 'active' : ''}" data-coass-act="copilot-tab" data-tab="alarm">Alarm${state.alarms.length ? ` (${state.alarms.length})` : ''}</button>
       </div>
+
+      ${state.copilotTab === 'ausc' ? (auscUI()?.renderPanel?.({ compact: true }) || '') : ''}
 
       ${state.copilotTab === 'calc' ? `
         <div class="coass-subnav">
@@ -1216,6 +1220,13 @@
               <small>Winter, AG, Mentzer &amp; eGFR</small>
             </div>
           </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="auscultation">
+            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/heart-organ.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Auskultasi Audio</b>
+              <small>18 suara jantung/paru &amp; kuis</small>
+            </div>
+          </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="guidelines">
             <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/materials-books.svg" alt="" width="24" height="24"></span>
             <div>
@@ -1284,8 +1295,8 @@
           <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="exam-atlas">
             <span class="coass-grouped-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="20" height="20"></span>
             <span class="coass-grouped-txt">
-              <b>Atlas PF &amp; Prosedur Bedside</b>
-              <small>18 manuver pemeriksaan fisik &amp; 6 checklist prosedur</small>
+              <b>PF-Guide &amp; Auskultasi (12 CN + Prosedur)</b>
+              <small>24 special tests 3-poin, 12 saraf kranial &amp; audio jantung/paru</small>
             </span>
             <span class="coass-grouped-chev" aria-hidden="true">›</span>
           </button>
@@ -1411,6 +1422,7 @@
       else if (state.view === 'drill') modHtml = rotUI()?.renderFlashDrillView() || '';
       else if (state.view === 'code-cards') modHtml = bedUI()?.renderCodeCardsView?.() || '';
       else if (state.view === 'lab-interp') modHtml = bedUI()?.renderLabInterpreterView?.() || '';
+      else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
       else if (state.view === 'ukmppd') modHtml = lrnUI()?.renderUkmppdBridgeView?.(ctx) || '';
@@ -1480,6 +1492,7 @@
       if (rotUI()?.handleAction(act, btn, render)) return;
       if (bedUI()?.handleAction(act, btn, render)) return;
       if (lrnUI()?.handleAction(act, btn, render)) return;
+      if (auscUI()?.handleAction(act, btn, render)) return;
 
       if (act === 'lrn-lapjag-doc') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
@@ -1499,12 +1512,18 @@
       }
 
       if (act === 'go') {
+        auscUI()?.stop?.();
         state.view = btn.dataset.view || 'home';
         window.scrollTo(0, 0);
         render();
         return;
       }
-      if (act === 'copilot-tab') { state.copilotTab = btn.dataset.tab; render(); return; }
+      if (act === 'copilot-tab') {
+        if (btn.dataset.tab !== 'ausc') auscUI()?.stop?.();
+        state.copilotTab = btn.dataset.tab;
+        render();
+        return;
+      }
       if (act === 'calc-tab') { state.calcTab = btn.dataset.tab; state.calcOut = ''; render(); return; }
       if (act === 'skdi-toggle-form') {
         state.skdiShowForm = !state.skdiShowForm;
@@ -1923,6 +1942,7 @@
       clinicalUI()?.handleClinicalInput(el, render);
       rotUI()?.handleInput(el, render);
       bedUI()?.handleInput(el, render);
+      auscUI()?.handleInput(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -1959,6 +1979,7 @@
       clinicalUI()?.handleClinicalInput(el, render);
       rotUI()?.handleInput(el, render);
       bedUI()?.handleInput(el, render);
+      auscUI()?.handleInput(el, render);
     });
 
     let formBusy = false;
@@ -2708,6 +2729,7 @@
     if (mode === 'coass') {
       open();
     } else {
+      auscUI()?.stop?.();
       try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
       syncModeButton('preklinik');
       if (typeof window.show === 'function') window.show('home', { force: true });

@@ -712,3 +712,31 @@ test('Clinical Suite v372: /pearls & /rotations API routes, frontend bedside/lea
   }
   assert.ok(fs.existsSync(path.join(ROOT, 'db/migrations/067_coass_clinical_suite.sql')));
 });
+
+test('PF-Guide & Offline Heart/Lung Audio Auscultation v373: 18 sounds, 5-valve map, 24 3-point PF tests, 12 cranial nerves, & CSP hygiene', () => {
+  const wAusc = loadBrowserScript('js/coass-auscultation.js');
+  const ausc = wAusc.CLINED_COASS_AUSCULTATION;
+  assert.ok(ausc);
+  assert.equal(ausc.SOUNDS.length, 18);
+  assert.equal(ausc.SOUNDS.filter(s => s.cat === 'heart').length, 9);
+  assert.equal(ausc.SOUNDS.filter(s => s.cat === 'lung').length, 9);
+  assert.equal(ausc.CHEST_VALVES.length, 5);
+  assert.equal(ausc.COMPARE_PAIRS.length, 5);
+  for (const s of ausc.SOUNDS) {
+    assert.ok(s.how && s.finding && s.meaning && s.site && s.phase, `Sound ${s.id} must have complete 3-point guidance`);
+  }
+  const html = ausc.renderPanel();
+  assert.match(html, /Audio Auskultasi Jantung/);
+  assert.match(html, /coass-ausc-chest-svg/);
+  assert.match(html, /coass-ausc-wave-wrap/);
+
+  const wBed = loadBrowserScript('js/coass-bedside.js');
+  assert.ok(wBed.CLINED_COASS_BEDSIDE.PF_MANEUVERS.length >= 24);
+  for (const m of wBed.CLINED_COASS_BEDSIDE.PF_MANEUVERS) {
+    assert.ok(m.how && m.pos && m.meaning, `PF maneuver ${m.name} must have 3-point how/pos/meaning`);
+  }
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.CRANIAL_NERVES_12.length, 11); // CN I-VIII, IX&X, XI, XII (all 12 cranial nerves)
+
+  const auscSrc = fs.readFileSync(path.join(ROOT, 'js/coass-auscultation.js'), 'utf8');
+  assert.equal((auscSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
+});

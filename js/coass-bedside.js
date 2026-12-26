@@ -187,26 +187,46 @@
       ] }
   ];
 
-  /* ── DATA: PHYSICAL EXAM MANEUVERS & BEDSIDE PROCEDURES ─────────────── */
+  /* ── DATA: PHYSICAL EXAM MANEUVERS (3-POINT FORMAT) & 12 CRANIAL NERVES */
   const PF_MANEUVERS = [
-    { dept: 'Bedah', name: 'Murphy Sign', how: 'Palpasi dalam di kuadran kanan atas (batas arkus kosta + garis midklavikula) lalu minta pasien menarik napas dalam.', pos: 'Nyeri tajam mendadak yang menghentikan inspirasi (inspiratory arrest) → Kolesistitis akut.' },
-    { dept: 'Bedah', name: 'McBurney, Rovsing, Psoas, & Obturator', how: 'McBurney: tekan 1/3 lateral garis SIAS–umbilikus. Rovsing: tekan LLQ. Psoas: ekstensi panggul kanan. Obturator: rotasi interna panggul kanan fleksi 90°.', pos: 'Nyeri di RLQ → Apendisitis akut (Psoas: retrosekal; Obturator: pelvik).' },
-    { dept: 'Bedah', name: 'Ballottement & Fluid Wave (Asites)', how: 'Shifting dullness: perkusi dari umbilikus ke lateral lalu miringkan pasien 30–60 detik. Fluid wave: ketuk 1 sisi abdomen sementara tangan asisten menahan garis tengah.', pos: 'Perubahan pekak → timpani saat miring = Asites (minimal ~500 mL).' },
-    { dept: 'Neurologi', name: 'Kaku Kuduk, Kernig, & Brudzinski I/II', how: 'Kaku kuduk: fleksi pasif leher (singkirkan trauma servikal dulu!). Kernig: fleksi panggul & lutut 90°, lalu luruskan lutut. Brudzinski I: fleksi leher pasif.', pos: 'Tahanan/nyeri saat ekstensi lutut >135° (Kernig +) atau fleksi involunter panggul/lutut (Brudzinski +) → Iritasi meningeal (Meningitis / SAH).' },
-    { dept: 'Neurologi', name: 'Lasegue (SLR) & Patrick / Kontra-Patrick', how: 'Lasegue: angkat tungkai lurus dari tempat tidur (30–70°). Patrick (FABER): tumit di atas lutut kontralateral lalu tekan lutut ke bawah.', pos: 'Nyeri menjalar radikular <70° → HNP lumbal / iritasi n. ischiadicus. Patrick (+) → patologi sendi panggul/sakroiliaka.' },
-    { dept: 'Neurologi', name: 'Dix-Hallpike Maneuver (BPPV)', how: 'Pasien duduk, putar kepala 45° ke satu sisi, lalu baringkan cepat dengan kepala menggantung 20° di tepi bed. Amati mata 30–60 detik.', pos: 'Vertigo + nistagmus rotatoar torsional dengan latensi 2–10 detik & fatigable → BPPV kanalis posterior (terapi: Epley maneuver).' },
-    { dept: 'Neurologi', name: 'Pemeriksaan 12 Saraf Kranial (Cepat)', how: 'I: penciuman; II: visus/lapang pandang; III/IV/VI: gerak bola mata H + pupil; V: sensorik wajah & masseter; VII: angkat alis/tutup mata/senyum (sentral vs perifer!); VIII: bisik/Rinne-Weber; IX/X: uvula/gag; XI: angkat bahu/SCM; XII: julurkan lidah.', pos: 'VII Perifer (Bell palsy): dahi ikut lumpuh; VII Sentral (Stroke): dahi masih bisa berkerut.' },
-    { dept: 'Neurologi', name: 'Refleks Patologis Babinski & Chaddock', how: 'Babinski: gores lateral telapak kaki dari tumit melengkung ke medial pangkal ibu jari. Chaddock: gores bawah maleolus lateral.', pos: 'Dorsofleksi ibu jari kaki + mekarnya jari-jari lain (fanning) → Lesi UMN (traktus kortikospinalis).' },
-    { dept: 'IPD', name: 'Pengukuran JVP (5 + X cmH2O)', how: 'Baringkan 30–45°, palingkan kepala ke kiri, cari pulsasi vena jugularis interna kanan (tertinggi), ukur jarak vertikal ke sudut Louis (angulus sterni).', pos: 'Normal ≤ 5 + 2 cmH2O (≤7–8 cm). Meningkat → Gagal jantung kanan, tamponade, overload cairan, PPOK kor pulmonale.' },
-    { dept: 'IPD', name: 'Hepatojugular Reflux & Pitting Edema', how: 'Tekan kuadran kanan atas abdomen konstan 10–15 detik sambil lihat JVP. Pitting: tekan pretibia/maleolus medial 5 detik.', pos: 'JVP naik >3 cm menetap → disfungsi ventrikel kanan. Pitting +1 s.d. +4 → gagal jantung, SN, sirosis, PGK.' },
-    { dept: 'Obgyn', name: 'Manuver Leopold I–IV', how: 'I: tinggi fundus & bagian di fundus; II: punggung kanan/kiri; III: bagian terbawah & sudah masuk PAP belum (ballottement); IV: (menghadap kaki ibu) seberapa jauh masuk PAP (konvergen vs divergen).', pos: 'Menentukan letak, presentasi, posisi punggung (lokasi DJJ), & engagement kepala janin.' },
-    { dept: 'Obgyn', name: 'Pemeriksaan Dalam (VT) & Skor Bishop', how: 'Aseptik, 2 jari ke forniks/serviks: nilai pembukaan (cm), pendataran (%), konsistensi, posisi serviks, penurunan kepala (Hodge I–IV / Station -3 s.d. +3), selaput ketuban.', pos: 'Skor Bishop ≥8 → serviks matang, peluang keberhasilan induksi persalinan tinggi.' },
-    { dept: 'Anak', name: 'Tanda Dehidrasi WHO & CRT', how: 'Nilai 4 pilar: Keadaan umum (gelisah/letargis), Mata cekung, Haus/malas minum, Turgor kulit perut (cubit → kembali cepat/<2 dtk/sangat lambat >2 dtk). Cek CRT di sternum/jari.', pos: '≥2 tanda berat → Dehidrasi Berat (Rencana Terapi C: RL/NaCl 0.9% 100 mL/kg). ≥2 tanda ringan-sedang → Rencana B (Oralit 75 mL/kg/3 jam).' },
-    { dept: 'Anak', name: 'Skor Ballard & APGAR (Neonatus)', how: 'APGAR menit 1 & 5: Appearance, Pulse, Grimace, Activity, Respiration (0–2 tiap poin). Ballard: 6 maturitas neuromuskular + 6 maturitas fisik.', pos: 'APGAR 7–10 bugar; 4–6 asfiksia sedang; 0–3 asfiksia berat (segera resusitasi neonatus!).' },
-    { dept: 'Psikiatri', name: 'Wawancara Waham & Halusinasi (Status Mental)', how: 'Tanya terbuka & non-konfrontatif: "Apakah akhir-akhir ini Bapak/Ibu pernah mendengar suara saat sedang sendirian?" / "Apakah ada perasaan sedang diawasi atau pikiran bisa dibaca?" Uji realitas (RTA) tanpa berdebat.', pos: 'Catat isi waham (kejar/kebesaran/kontrol/bizarre), jenis halusinasi (auditorik komentator/perintah = risiko safety!), & derajat tilikan 1–6.' },
-    { dept: 'Psikiatri', name: 'MMSE (Mini-Mental State Examination)', how: 'Nilai 5 domain (skor maks 30): Orientasi W/T (10), Registrasi 3 kata (3), Atensi & Kalkulasi 100-7 (5), Recall 3 kata (3), Bahasa & Konstruksi pentagon (9).', pos: '24–30 normal; 18–23 gangguan kognitif ringan/sedang; ≤17 gangguan kognitif berat (Demensia/Delirium).' },
-    { dept: 'THT-KL', name: 'Tes Garpu Tala Rinne, Weber, & Schwabach', how: 'Garpu tala 512 Hz. Rinne: bandingkan konduksi tulang (mastoid) vs udara (depan telinga). Weber: letakkan di verteks/glabela (lateralisasi kanan/kiri?).', pos: 'Tuli Konduktif: Rinne (-) di telinga sakit, Weber lateralisasi ke telinga SAKIT. Tuli Sensorineural: Rinne (+) bilateral, Weber lateralisasi ke telinga SEHAT.' },
-    { dept: 'Mata', name: 'Refleks Pupil & RAPD (Swinging Flashlight)', how: 'Senter bergantian cepat kiri–kanan tiap 2–3 detik di ruang agak redup, amati refleks cahaya langsung & konsensual.', pos: 'Pupil justru berdilatasi saat disenter pada mata sakit → RAPD / Marcus Gunn pupil (+) (lesi n. optikus / retina luas).' }
+    { dept: 'Bedah', name: 'Murphy Sign', how: 'Palpasi dalam di kuadran kanan atas (batas arkus kosta + garis midklavikula) lalu minta pasien menarik napas dalam.', pos: 'Nyeri tajam mendadak yang menghentikan tarikan napas (inspiratory arrest).', meaning: 'Kolesistitis akut (iritasi kandung empedu menyentuh jari pemeriksa saat diafragma turun).' },
+    { dept: 'Bedah', name: 'McBurney, Rovsing, Psoas, & Obturator', how: 'McBurney: tekan 1/3 lateral garis SIAS–umbilikus. Rovsing: tekan dalam di LLQ. Psoas: ekstensi panggul kanan melawan tahanan. Obturator: rotasi interna panggul kanan fleksi 90°.', pos: 'Nyeri tekan/lepas di RLQ (McBurney/Rovsing +) atau nyeri saat regangan otot psoas/obturator.', meaning: 'Apendisitis akut (Psoas + mengarah ke apendiks retrosekal; Obturator + ke apendiks letak pelvik).' },
+    { dept: 'Bedah', name: 'Shifting Dullness & Fluid Wave (Asites)', how: 'Shifting dullness: perkusi dari umbilikus ke lateral sampai pekak, tahan jari lalu miringkan pasien 30–60 detik dan perkusi ulang. Fluid wave: ketuk satu sisi flank sementara tangan asisten menekan garis tengah perut.', pos: 'Area pekak berubah menjadi timpani saat dimiringkan, atau terasa gelombang cairan di sisi berlawanan.', meaning: 'Asites bermakna (minimal ±500 mL cairan bebas intra-abdomen: sirosis hepatis, sindrom nefrotik, gagal jantung, keganasan).' },
+    { dept: 'Bedah', name: 'Lachman & Anterior Drawer Test (Lutut)', how: 'Lachman: fleksi lutut 20–30°, fiksasi femur distal dengan satu tangan, tarik tibia proksimal ke anterior dengan tangan lain. Anterior Drawer: lutut fleksi 90°, tarik tibia ke depan.', pos: 'Translasi anterior tibia berlebihan dengan sensasi akhir lunak (soft/mushy endpoint) dibanding sisi sehat.', meaning: 'Ruptur Ligamen Krusiatum Anterior (ACL) — Lachman paling sensitif pada fase akut.' },
+    { dept: 'Bedah', name: 'McMurray Test (Meniskus Lutut)', how: 'Fleksi penuh lutut, putar tungkai ke eksternal + stres valgus lalu ekstensikan perlahan (meniskus medial); ulangi dengan rotasi internal + stres varus (meniskus lateral).', pos: 'Bunyi/sensasi klik disertai nyeri di garis sendi (joint line tenderness).', meaning: 'Robekan meniskus medial atau lateral sendi lutut.' },
+    { dept: 'Bedah', name: 'Modified Allen Test (Sebelum AGD Radialis)', how: 'Minta pasien mengepal erat, tekan kuat arteri radialis & ulnaris bersamaan sampai telapak pucat, buka kepalan, lalu lepaskan tekanan arteri ulnaris saja.', pos: 'Warna merah muda telapak tangan kembali dalam <5–7 detik (Allen Normal / Paten). Bila tetap pucat >10 detik = sirkulasi kolateral tidak adekuat.', meaning: 'Memastikan arteri ulnaris paten sebagai kolateral sebelum pungsi arteri radialis (AGD / arterial line).' },
+    { dept: 'Neurologi', name: 'Kaku Kuduk, Kernig, & Brudzinski I/II', how: 'Kaku kuduk: fleksi pasif leher (singkirkan trauma servikal dulu!). Kernig: fleksi panggul & lutut 90° lalu luruskan lutut. Brudzinski I: fleksi pasif leher sambil amati panggul/lutut.', pos: 'Tahanan/nyeri saat ekstensi lutut >135° (Kernig +) atau fleksi involunter panggul & lutut saat leher difleksikan (Brudzinski +).', meaning: 'Tanda rangsang meningeal → curiga Meningitis (bakteri/virus/TB) atau Perdarahan Subaraknoid (SAH).' },
+    { dept: 'Neurologi', name: 'Lasègue (SLR) & Patrick / Kontra-Patrick', how: 'Lasègue: angkat tungkai lurus pasif 30–70° dari tempat tidur. Patrick (FABER): letakkan tumit di atas lutut kontralateral lalu tekan lutut ke bawah perlahan.', pos: 'Nyeri tajam menjalar radikular dari bokong ke bawah lutut pada elevasi <70° (Lasègue +); nyeri pangkal paha/panggul (Patrick +).', meaning: 'Lasègue (+): kompresi radiks L4–S1 / HNP lumbal (iskialgia). Patrick (+): patologi sendi panggul/sakroiliaka.' },
+    { dept: 'Neurologi', name: 'Dix-Hallpike Maneuver (BPPV)', how: 'Pasien duduk, putar kepala 45° ke satu sisi, lalu baringkan cepat dengan kepala menggantung 20° di tepi bed. Amati mata 30–60 detik.', pos: 'Vertigo berputar + nistagmus torsional/rotatoar dengan latensi 2–10 detik, berlangsung <1 menit, & melemah saat diulang (fatigable).', meaning: 'BPPV kanalis semisirkularis posterior (vertigo perifer; terapi pilihan: Epley maneuver).' },
+    { dept: 'Neurologi', name: 'Refleks Patologis Babinski & Chaddock', how: 'Babinski: gores sisi lateral telapak kaki dari tumit melengkung ke medial pangkal ibu jari. Chaddock: gores kulit tepat di bawah maleolus lateral ke arah dorsolateral kaki.', pos: 'Dorsofleksi lambat ibu jari kaki disertai mekarnya jari-jari lain (fanning).', meaning: 'Lesi Upper Motor Neuron (UMN) pada traktus kortikospinalis (Stroke, cedera medula spinalis, tumor otak; normal pada bayi <1–2 tahun).' },
+    { dept: 'Neurologi', name: 'Romberg Test (Keseimbangan & Propriosepsi)', how: 'Minta pasien berdiri tegak dengan kedua kaki rapat dan lengan di samping, mula-mula mata terbuka 20 detik lalu minta menutup mata (pemeriksa siap menopang!).', pos: 'Stabil saat mata terbuka, tetapi langsung bergoyang hebat/jatuh saat mata ditutup (Romberg +).', meaning: 'Ataksia sensorik (lesi kolumna dorsalis medula spinalis / neuropati proprioseptif, def. B12) atau gangguan vestibular (bila goyang sejak mata terbuka → ataksia serebelar!).' },
+    { dept: 'Neurologi', name: 'Phalen & Tinel Test (Carpal Tunnel Syndrome)', how: 'Phalen: tempelkan kedua punggung tangan dengan fleksi pergelangan 90° selama 60 detik. Tinel: ketuk ringan ligamen karpal transversus di sisi volar pergelangan tangan.', pos: 'Kesemutan, baal, atau nyeri menjalar pada distribusi n. medianus (ibu jari, telunjuk, jari tengah, separuh lateral jari manis).', meaning: 'Kompresi nervus medianus di terowongan karpal → Carpal Tunnel Syndrome (CTS).' },
+    { dept: 'IPD', name: 'Pengukuran JVP (5 + X cmH2O)', how: 'Baringkan pasien 30–45°, palingkan kepala sedikit ke kiri, identifikasi puncak pulsasi vena jugularis interna kanan (bifasik, tak teraba, turun saat inspirasi), ukur tinggi vertikalnya dari angulus sterni (sudut Louis).', pos: 'Tinggi pulsasi >3–4 cm di atas angulus sterni (total >8–9 cmH2O di atas atrium kanan).', meaning: 'Peningkatan tekanan vena sentral → Gagal jantung kanan/kongestif, overload cairan, tamponade jantung, perikarditis konstriktif, atau PPOK kor pulmonale.' },
+    { dept: 'IPD', name: 'Hepatojugular Reflux & Pitting Edema', how: 'Tekan kuadran kanan atas abdomen konstan 10–15 detik sambil mengamati puncak JVP. Untuk pitting, tekan pretibia/maleolus medial mantap selama 5 detik.', pos: 'JVP naik >3 cm dan MENETAP selama penekanan; lekukan jari (pitting +1 s.d. +4) bertahan setelah dilepas.', meaning: 'Disfungsi ventrikel kanan / kongesti sistemik (Gagal jantung, Sindrom Nefrotik, Sirosis, PGK).' },
+    { dept: 'IPD', name: 'Nyeri Ketok CVA (Costovertebral Angle)', how: 'Posisikan pasien duduk, letakkan telapak tangan kiri rata di sudut kostovertebral (iga XII + otot paraspinal), lalu ketuk punggung tangan tersebut dengan sisi ulnar kepalan tangan kanan.', pos: 'Nyeri ketok tajam terlokalisir pada sisi pinggang yang diperiksa (CVA +).', meaning: 'Inflamasi parenkim/kapsul ginjal atau distensi ureter proksimal → Pielonefritis akut atau nefrolitiasis obstruktif.' },
+    { dept: 'IPD', name: 'Chvostek & Trousseau Sign (Hipokalsemia)', how: 'Chvostek: ketuk lembut n. fasialis tepat di anterior tragus telinga. Trousseau: pompa manset tensimeter 20 mmHg di atas sistolik selama 3 menit.', pos: 'Kedutan otot sudut mulut/wajah ipsilateral (Chvostek +) atau spasme karpopedal "tangan obstetrik" (Trousseau + — lebih spesifik!).', meaning: 'Iritabilitas neuromuskular akibat Hipokalsemia berat (pasca-tiroidektomi, hipoparatiroid, PGK, defisiensi vitamin D).' },
+    { dept: 'Obgyn', name: 'Manuver Leopold I–IV', how: 'I: ukur TFU & raba bagian di fundus. II: raba kedua sisi abdomen (punggung vs ekstremitas). III: raba bagian terbawah di atas simfisis & goyangkan (ballottement). IV: menghadap kaki ibu, raba sejauh mana bagian terbawah masuk PAP.', pos: 'Konvergen = kepala belum masuk PAP; Divergen = kepala sudah engaged masuk PAP.', meaning: 'Menentukan usia kehamilan (TFU), letak, presentasi, posisi punggung (titik auskultasi DJJ), dan penurunan kepala janin.' },
+    { dept: 'Obgyn', name: 'Pemeriksaan Dalam (VT) & Skor Bishop', how: 'Lakukan aseptik dengan 2 jari ke forniks/serviks: nilai pembukaan (0–10 cm), pendataran (%), konsistensi, posisi serviks, penurunan kepala (Hodge I–IV / Station -3 s.d. +3), serta keutuhan ketuban.', pos: 'Skor Bishop ≥8 menandakan serviks matang dan siap persalinan.', meaning: 'Menilai kemajuan kala I persalinan (fase laten vs aktif) serta memprediksi keberhasilan induksi persalinan.' },
+    { dept: 'Anak', name: 'Penilaian Dehidrasi WHO & CRT', how: 'Nilai 4 pilar utama: Keadaan umum (sadar/gelisah/letargis), Mata cekung, Kemampuan minum (haus/malas minum), dan Turgor kulit perut (cubit → kembali <2 dtk vs ≥2 dtk). Cek CRT di sternum/ujung jari.', pos: '≥2 tanda berat (letargis, mata sangat cekung, malas minum, turgor sangat lambat ≥2 dtk) atau CRT >2 detik.', meaning: 'Menentukan Rencana Terapi Diare WHO: A (Tanpa dehidrasi), B (Ringan-Sedang: Oralit 75 mL/kg/3 jam), atau C (Berat: RL/NaCl 100 mL/kg IV!).' },
+    { dept: 'Anak', name: 'Skor APGAR & Ballard (Neonatus)', how: 'Nilai APGAR tepat di menit ke-1 dan ke-5 (Appearance, Pulse, Grimace, Activity, Respiration; skor 0–2 per item). Lakukan Ballard (6 maturitas neuromuskular + 6 fisik) dalam 12–24 jam pertama.', pos: 'APGAR 7–10 bugar; 4–6 asfiksia sedang; 0–3 asfiksia berat (JANGAN tunggu menit ke-1 untuk mulai resusitasi bila bayi tidak bernapas!).', meaning: 'Menilai adaptasi kardiorespirasi bayi baru lahir, respons resusitasi neonatus, serta estimasi usia gestasi.' },
+    { dept: 'Psikiatri', name: 'Wawancara Waham & Halusinasi (Status Mental)', how: 'Gunakan pertanyaan terbuka & empatik non-konfrontatif: "Apakah Bapak/Ibu belakangan mendengar suara saat sedang sendiri?" / "Pernahkah merasa sedang diawasi?" Uji RTA tanpa membantah langsung.', pos: 'Terdapat persepsi tanpa stimulus (halusinasi auditorik komentator/perintah) atau keyakinan salah yang tidak tergoyahkan (waham kejar/kebesaran/kontrol).', meaning: 'Membedakan gangguan psikotik (F20–F29) vs afektif dengan ciri psikotik; halusinasi perintah (command) adalah RED FLAG risiko bunuh diri/kekerasan!' },
+    { dept: 'Psikiatri', name: 'MMSE (Mini-Mental State Examination)', how: 'Evaluasi 5 domain (skor maks 30): Orientasi waktu/tempat (10), Registrasi 3 kata (3), Atensi & kalkulasi 100-7 (5), Recall 3 kata (3), serta Bahasa & menyalin pentagon (9).', pos: 'Skor 24–30 normal; 18–23 gangguan kognitif ringan–sedang; ≤17 gangguan kognitif berat.', meaning: 'Skrining cepat gangguan neurokognitif (Demensia Alzheimer/Vaskular) dan pemantauan respons terapi.' },
+    { dept: 'THT-KL', name: 'Tes Garpu Tala Rinne, Weber, & Schwabach', how: 'Getarkan garpu tala 512 Hz. Rinne: tempelkan pangkal di prosesus mastoideus sampai tak terdengar lalu pindahkan ke depan liang telinga. Weber: letakkan di verteks/glabela dan tanyakan sisi mana terdengar lebih keras.', pos: 'Tuli Konduktif: Rinne (-) di telinga sakit, Weber lateralisasi ke telinga SAKIT. Tuli Sensorineural (SNHL): Rinne (+) bilateral, Weber lateralisasi ke telinga SEHAT.', meaning: 'Membedakan gangguan pendengaran konduktif (serumen, OMA/OMSK, otosklerosis) vs sensorineural (presbikusis, NIHL, tuli mendadak).' },
+    { dept: 'Mata', name: 'Refleks Pupil & RAPD (Swinging Flashlight)', how: 'Di ruang redup, arahkan cahaya senter bergantian cepat kiri–kanan tiap 2–3 detik sambil mengamati refleks cahaya langsung dan konsensual kedua pupil.', pos: 'Saat senter berpindah ke mata yang sakit, kedua pupil justru BERDILATASI (Marcus Gunn pupil / RAPD +).', meaning: 'Defek aferen bermakna pada nervus optikus (Neuritis Optikus, Glaukoma lanjut, CRAO) atau kerusakan retina luas.' }
+  ];
+
+  const CRANIAL_NERVES_12 = [
+    { num: 'CN I', name: 'Olfaktorius', fn: 'Sensorik khusus (penghidu)', how: 'Minta pasien menutup mata, tutup satu lubang hidung, dekatkan bau non-iritan (kopi, vanili, sabun — JANGAN amonia!). Uji kedua sisi.', pos: 'Anosmia / hiposmia unilateral atau bilateral.', meaning: 'Trauma kribiformis/basis kranii, infeksi saluran napas atas/COVID-19, meningioma sulkus olfaktorius (Foster-Kennedy), atau gejala awal Parkinson.' },
+    { num: 'CN II', name: 'Optikus', fn: 'Sensorik khusus (penglihatan & aferen pupil)', how: 'Uji ketajaman visus (Snellen/hitung jari), lapang pandang konfrontasi 4 kuadran, refleks cahaya langsung/konsensual (RAPD), dan funduskopi.', pos: 'Penurunan visus, hemianopsia bitemporal/homonim, RAPD (+), atau papiledema.', meaning: 'Lesi retina/nervus optikus (neuritis optik, glaukoma), kiasma (adenoma hipofisis → bitemporal), atau peningkatan TIK (papiledema).' },
+    { num: 'CN III', name: 'Okulomotorius', fn: 'Motorik gerak mata (kecuali LR6, SO4), levator palpebra, & parasimpatis konstriksi pupil', how: 'Periksa celah kelopak mata (ptosis), ukuran & refleks pupil, serta gerak bola mata mengikuti huruf "H" (atas, bawah, medial).', pos: 'Ptosis berat, posisi mata "down and out", dan midriasis pupil yang tidak bereaksi cahaya.', meaning: 'Palsy CN III dengan pupil midriasis = RED FLAG kompresi eksternal (Aneurisma A. Komunikans Posterior / Herniasi Unkal!); pupil normal = iskemia mikrovaskular (DM/HT).' },
+    { num: 'CN IV', name: 'Troklearis', fn: 'Motorik m. obliquus superior (depresi mata saat aduksi)', how: 'Minta pasien melirik ke arah medial-bawah (melihat ujung hidung/turun tangga) mengikuti jari pemeriksa.', pos: 'Diplopia vertikal memburuk saat melihat ke bawah-dalam (turun tangga/membaca); pasien memiringkan kepala ke sisi SEHAT (head tilt).', meaning: 'Palsy n. troklearis akibat trauma kepala tertutup (sering tersering!) atau neuropati mikrovaskular DM.' },
+    { num: 'CN V', name: 'Trigeminus', fn: 'Sensorik wajah (V1 Oftalmik, V2 Maksila, V3 Mandibula) + Motorik otot kunyah (masseter/temporalis)', how: 'Uji raba halus & nyeri tajam simetris di dahi (V1), pipi (V2), dagu (V3); raba kontraksi m. masseter saat menggigit; uji refleks kornea (aferen V1).', pos: 'Hipestesia distribusi V1–V3, nyeri tajam seperti tersengat listrik di pipi/rahang, atau deviasi rahang ke sisi lemah saat membuka mulut.', meaning: 'Neuralgia trigeminal, Herpes Zoster Oftalmikus (V1 — Hutchinson sign!), atau lesi batang otak pons/CPA.' },
+    { num: 'CN VI', name: 'Abdusens', fn: 'Motorik m. rektus lateral (abduksi bola mata)', how: 'Minta pasien melirik jauh ke samping kiri dan kanan tanpa menggerakkan kepala.', pos: 'Mata tidak mampu melirik ke lateral (esotropia) disertai diplopia horizontal saat melihat ke sisi lesi.', meaning: 'Peningkatan TIK (false localizing sign karena jalur CN VI panjang!), sinus kavernosus, trauma, atau DM.' },
+    { num: 'CN VII', name: 'Fasialis', fn: 'Motorik ekspresi wajah, pengecapan 2/3 anterior lidah, & sekresi lakrimal/saliva', how: 'Minta pasien mengerutkan dahi/angkat alis, menutup mata rapat melawan tahanan, menggembungkan pipi, dan tersenyum memperlihatkan gigi.', pos: 'Sentral (UMN): HANYA wajah bagian bawah lumpuh, DAHI MASIH BISA BERKERUT. Perifer (LMN): SELURUH separuh wajah (dahi + mata tak bisa tutup/lagoftalmos + sudut mulut jatuh) lumpuh.', meaning: 'Membedakan Stroke hemisfer kontralateral (CN VII Sentral) vs Bell\'s Palsy / otitis / tumor parotis (CN VII Perifer)!' },
+    { num: 'CN VIII', name: 'Vestibulokoklearis', fn: 'Pendengaran (koklear) & keseimbangan (vestibular)', how: 'Uji bisik/gesek jari di kedua telinga, tes garpu tala Rinne & Weber (512 Hz), serta amati nistagmus/keseimbangan (Dix-Hallpike).', pos: 'Tuli sensorineural (Rinne +, Weber ke sisi sehat), tinitus, vertigo, atau nistagmus.', meaning: 'Tuli mendadak (SSNHL), Neuroma Akustik (Schwannoma vestibular), Penyakit Meniere, BPPV, atau labirinitis.' },
+    { num: 'CN IX & X', name: 'Glosofaringeus & Vagus', fn: 'Sensorik faring (IX), motorik palatum/faring/laring (X), refleks muntah, & parasimpatis', how: 'Minta pasien membuka mulut & berkata "Aaaah" sambil amati elevasi palatum mole & posisi uvula; dengarkan kualitas suara (serak/sengau) dan uji refleks muntah bila terindikasi.', pos: 'Palatum sisi lesi tidak terangkat, uvula tertarik/deviasi ke sisi SEHAT, suara serak (disfonia), atau disfagia/tersedak.', meaning: 'Lesi bulbar/medula oblongata (Stroke Wallenberg), sindrom Guillain-Barré, miastenia gravis, atau cedera n. laringeus rekurens pasca-operasi tiroid.' },
+    { num: 'CN XI', name: 'Aksesorius', fn: 'Motorik m. trapezius & m. sternokleidomastoideus (SCM)', how: 'Minta pasien mengangkat kedua bahu melawan tahanan tangan pemeriksa (trapezius) dan menolehkan kepala ke kiri/kanan melawan tahanan pipi (SCM kontralateral!).', pos: 'Bahu ipsilateral jatuh/lemah dan kelemahan memutar kepala ke sisi berlawanan.', meaning: 'Cedera iatrogenik saat biopsi kelenjar leher posterior, trauma leher, atau lesi foramen jugulare.' },
+    { num: 'CN XII', name: 'Hipoglosus', fn: 'Motorik intrinsik & ekstrinsik lidah', how: 'Amati lidah saat istirahat di dasar mulut (atrofi/fasikulasi?), lalu minta pasien menjulurkan lidah lurus ke depan dan mendorong pipi dari dalam.', pos: 'Lidah berdeviasi ke sisi LESI ("licks the lesion") disertai atrofi & fasikulasi pada lesi LMN.', meaning: 'Lesi nervus hipoglosus/medula medial (Stroke arteri spinalis anterior), ALS, atau trauma leher.' }
   ];
 
   const PROCEDURES = [
@@ -240,7 +260,7 @@
     codeTimerSec: 120,
     codeTimerId: null,
 
-    atlasTab: 'pf', // 'pf' | 'proc'
+    atlasTab: 'pf', // 'ausc' | 'pf' | 'cn12' | 'proc'
     atlasDept: 'ALL',
     atlasQuery: '',
     procChecks: {}
@@ -493,42 +513,67 @@
     </div>`;
   }
 
-  /* ── FEATURE 6: ATLAS MANUVER PF & CHECKLIST PROSEDUR BEDSIDE ───────── */
+  /* ── FEATURE 6: ATLAS MANUVER PF (3-POIN), 12 SARAF KRANIAL, AUSKULTASI, & PROSEDUR */
   function renderExamAtlasView() {
     const depts = ['ALL', ...new Set(PF_MANEUVERS.map(m => m.dept))];
     const q = ui.atlasQuery.trim().toLowerCase();
     const list = PF_MANEUVERS.filter(m => {
       if (ui.atlasDept !== 'ALL' && m.dept !== ui.atlasDept) return false;
-      if (q && !`${m.name} ${m.dept} ${m.how} ${m.pos}`.toLowerCase().includes(q)) return false;
+      if (q && !`${m.name} ${m.dept} ${m.how} ${m.pos} ${m.meaning || ''}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    const cnList = CRANIAL_NERVES_12.filter(c => !q || `${c.num} ${c.name} ${c.fn} ${c.how} ${c.pos} ${c.meaning}`.toLowerCase().includes(q));
+    const auscCount = window.CLINED_COASS_AUSCULTATION?.SOUNDS?.length || 18;
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('cbt-stethoscope', 22, 'coass-ico coass-ico-lg')} Atlas Pemeriksaan Fisik &amp; Prosedur Bedside</h3>
-          <small>${PF_MANEUVERS.length} manuver pemeriksaan khusus lintas stase + ${PROCEDURES.length} checklist alat &amp; langkah prosedur wajib.</small>
+          <h3>${duo('cbt-stethoscope', 22, 'coass-ico coass-ico-lg')} PF-Guide &amp; Audio Auskultasi</h3>
+          <small>Panduan 3 poin (Cara → Hasil Positif → Arti Klinis): ${PF_MANEUVERS.length} special tests, 12 saraf kranial, ${auscCount} audio jantung/paru offline, &amp; ${PROCEDURES.length} prosedur bedside.</small>
         </div>
       </div>
 
       <div class="coass-seg-tabs" role="tablist">
-        <button type="button" class="coass-seg-btn ${ui.atlasTab === 'pf' ? 'active' : ''}" data-coass-act="bed-atlas-tab" data-tab="pf">Manuver PF (${PF_MANEUVERS.length})</button>
-        <button type="button" class="coass-seg-btn ${ui.atlasTab === 'proc' ? 'active' : ''}" data-coass-act="bed-atlas-tab" data-tab="proc">Prosedur Bedside (${PROCEDURES.length})</button>
+        <button type="button" class="coass-seg-btn ${ui.atlasTab === 'ausc' ? 'active' : ''}" data-coass-act="bed-atlas-tab" data-tab="ausc">Audio Jantung/Paru (${auscCount})</button>
+        <button type="button" class="coass-seg-btn ${ui.atlasTab === 'pf' ? 'active' : ''}" data-coass-act="bed-atlas-tab" data-tab="pf">Special Tests (${PF_MANEUVERS.length})</button>
+        <button type="button" class="coass-seg-btn ${ui.atlasTab === 'cn12' ? 'active' : ''}" data-coass-act="bed-atlas-tab" data-tab="cn12">12 Saraf Kranial</button>
+        <button type="button" class="coass-seg-btn ${ui.atlasTab === 'proc' ? 'active' : ''}" data-coass-act="bed-atlas-tab" data-tab="proc">Prosedur (${PROCEDURES.length})</button>
       </div>
+
+      ${ui.atlasTab === 'ausc' ? (window.CLINED_COASS_AUSCULTATION?.renderPanel?.({ compact: true }) || '') : ''}
 
       ${ui.atlasTab === 'pf' ? `
         <div class="coass-field" style="margin-bottom:8px">
-          <input class="coass-input" type="search" data-coass-bed-search="atlas" value="${esc(ui.atlasQuery)}" placeholder="Cari Murphy, Kernig, Dix-Hallpike, Leopold, MMSE, Rinne...">
+          <input class="coass-input" type="search" data-coass-bed-search="atlas" value="${esc(ui.atlasQuery)}" placeholder="Cari Murphy, McBurney, Kernig, Lasègue, Lachman, Allen, CVA, Rinne...">
         </div>
         <div class="coass-subnav" style="margin-bottom:10px">
           ${depts.map(d => `<button type="button" class="coass-pill-btn ${ui.atlasDept === d ? 'active' : ''}" data-coass-act="bed-atlas-dept" data-dept="${esc(d)}">${d === 'ALL' ? 'Semua Stase' : esc(d)}</button>`).join('')}
         </div>
         ${list.map(m => `<div class="coass-list-item">
-          <div style="margin-bottom:4px"><span class="coass-badge coass-badge-blue">${esc(m.dept)}</span> <b>${esc(m.name)}</b></div>
-          <div style="font-size:12.5px;margin-top:4px"><b>Cara Melakukan:</b> ${esc(m.how)}</div>
-          <div class="coass-aplus-tip" style="margin-top:6px">${duo('check-circle', 14, 'coass-ico coass-ico-sm')} <span><b>Hasil Positif &amp; Arti Klinis:</b> ${esc(m.pos)}</span></div>
+          <div style="margin-bottom:6px"><span class="coass-badge coass-badge-blue">${esc(m.dept)}</span> <b>${esc(m.name)}</b></div>
+          <div class="coass-pf-3pt">
+            <div><b>1. Cara Melakukan:</b> ${esc(m.how)}</div>
+            <div><b>2. Hasil Positif:</b> ${esc(m.pos)}</div>
+            <div class="coass-aplus-tip" style="margin-top:4px">${duo('check-circle', 14, 'coass-ico coass-ico-sm')} <span><b>3. Arti Klinis:</b> ${esc(m.meaning || '')}</span></div>
+          </div>
         </div>`).join('') || '<div class="coass-list-item">Tidak ada manuver yang cocok dengan pencarian.</div>'}
-      ` : `
+      ` : ''}
+
+      ${ui.atlasTab === 'cn12' ? `
+        <div class="coass-field" style="margin-bottom:10px">
+          <input class="coass-input" type="search" data-coass-bed-search="atlas" value="${esc(ui.atlasQuery)}" placeholder="Cari saraf kranial (mis. CN VII, Bell palsy, pupil, ptosis, uvula, lidah)...">
+        </div>
+        ${cnList.map(c => `<div class="coass-list-item">
+          <div style="margin-bottom:6px"><span class="coass-badge coass-badge-blue">${esc(c.num)}</span> <b>N. ${esc(c.name)}</b> <span class="coass-badge coass-badge-slate">${esc(c.fn)}</span></div>
+          <div class="coass-pf-3pt">
+            <div><b>1. Cara Melakukan:</b> ${esc(c.how)}</div>
+            <div><b>2. Hasil Positif / Abnormal:</b> ${esc(c.pos)}</div>
+            <div class="coass-aplus-tip" style="margin-top:4px">${duo('study-lab-brain', 14, 'coass-ico coass-ico-sm')} <span><b>3. Arti Klinis:</b> ${esc(c.meaning)}</span></div>
+          </div>
+        </div>`).join('') || '<div class="coass-list-item">Tidak ada saraf kranial yang cocok.</div>'}
+      ` : ''}
+
+      ${ui.atlasTab === 'proc' ? `
         ${PROCEDURES.map(pr => `<div class="coass-list-item">
           <b>${esc(pr.title)}</b>
           <div style="font-size:12px;color:var(--muted);margin:5px 0 8px"><b>Persiapan Alat:</b> ${esc(pr.tools)}</div>
@@ -540,7 +585,7 @@
             </label>`;
           }).join('')}
         </div>`).join('')}
-      `}
+      ` : ''}
     </div>`;
   }
 
@@ -586,7 +631,13 @@
       rerender();
       return true;
     }
-    if (act === 'bed-atlas-tab') { ui.atlasTab = btn.dataset.tab === 'proc' ? 'proc' : 'pf'; rerender(); return true; }
+    if (act === 'bed-atlas-tab') {
+      const allowed = new Set(['ausc', 'pf', 'cn12', 'proc']);
+      ui.atlasTab = allowed.has(btn.dataset.tab) ? btn.dataset.tab : 'pf';
+      if (ui.atlasTab !== 'ausc') window.CLINED_COASS_AUSCULTATION?.stop?.();
+      rerender();
+      return true;
+    }
     if (act === 'bed-atlas-dept') { ui.atlasDept = btn.dataset.dept || 'ALL'; rerender(); return true; }
     return false;
   }
@@ -750,6 +801,7 @@
     INTERACTIONS,
     CODE_CARDS,
     PF_MANEUVERS,
+    CRANIAL_NERVES_12,
     PROCEDURES,
     renderSyringePumpTab,
     renderAdvancedScoresTab,
