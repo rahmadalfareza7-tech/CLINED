@@ -172,11 +172,20 @@
   ];
 
   const CHEST_VALVES = [
-    { id: 'h_as', code: 'A', label: 'Aorta (ICS 2 Kanan)', x: 88, y: 62, color: '#ef4444' },
-    { id: 'h_pda', code: 'P', label: 'Pulmonal / PDA (ICS 2 Kiri)', x: 132, y: 62, color: '#3b82f6' },
-    { id: 'h_ar', code: 'E', label: 'Erb\'s Point (ICS 3 Kiri)', x: 136, y: 92, color: '#f59e0b' },
-    { id: 'h_rub', code: 'T', label: 'Trikuspid / Sternum (ICS 4 Kiri)', x: 130, y: 122, color: '#8b5cf6' },
-    { id: 'h_mr', code: 'M', label: 'Mitral / Apeks (ICS 5 LMC)', x: 162, y: 142, color: '#16a34a' }
+    { id: 'h_as', code: 'A', name: 'Area Aorta', loc: 'ICS 2 Parasternal Kanan', sound: 'Stenosis Aorta', x: 112, y: 91, color: '#ef4444', dark: '#b91c1c' },
+    { id: 'h_pda', code: 'P', name: 'Area Pulmonal', loc: 'ICS 2 Parasternal Kiri', sound: 'PDA / Pulmonal', x: 168, y: 91, color: '#3b82f6', dark: '#1d4ed8' },
+    { id: 'h_ar', code: 'E', name: "Erb's Point", loc: 'ICS 3 Parasternal Kiri', sound: 'Regurgitasi Aorta', x: 168, y: 118, color: '#f59e0b', dark: '#b45309' },
+    { id: 'h_rub', code: 'T', name: 'Area Trikuspid', loc: 'ICS 4–5 Parasternal Kiri', sound: 'Pericardial Rub', x: 166, y: 146, color: '#8b5cf6', dark: '#6d28d9' },
+    { id: 'h_mr', code: 'M', name: 'Area Mitral (Apeks)', loc: 'ICS 5 Midklavikula Kiri', sound: 'Regurgitasi Mitral', x: 198, y: 176, color: '#22c55e', dark: '#15803d' }
+  ];
+
+  const LUNG_ZONES = [
+    { id: 'l_stridor', code: '1', name: 'Trakea / Laring', loc: 'Leher Anterior (Suprasternal)', sound: 'Stridor (Red Flag)', x: 140, y: 46, color: '#ef4444', dark: '#b91c1c' },
+    { id: 'l_vesicular', code: '2', name: 'Apeks / Lapang Atas', loc: 'ICS 1–2 Kanan (Perifer)', sound: 'Vesikuler Normal', x: 96, y: 92, color: '#22c55e', dark: '#15803d' },
+    { id: 'l_bronchial', code: '3', name: 'Bronkus / Konsolidasi', loc: 'Parasternal / Lobus Padat', sound: 'Suara Bronkial', x: 184, y: 96, color: '#8b5cf6', dark: '#6d28d9' },
+    { id: 'l_wheeze', code: '4', name: 'Lapang Tengah Difus', loc: 'ICS 3–4 Bilateral', sound: 'Wheezing (Mengi)', x: 88, y: 136, color: '#f59e0b', dark: '#b45309' },
+    { id: 'l_fine_crackle', code: '5', name: 'Basal Paru', loc: 'ICS 5–6 Basal Bilateral', sound: 'Ronki Basah Halus', x: 188, y: 168, color: '#0284c7', dark: '#0369a1' },
+    { id: 'l_pleural_rub', code: '6', name: 'Lateral Dada Bawah', loc: 'Garis Aksila Anterior', sound: 'Pleural Friction Rub', x: 74, y: 176, color: '#e11d48', dark: '#9f1239' }
   ];
 
   /* ── WEB AUDIO PHYSIOLOGICAL SYNTHESIS ENGINE (100% OFFLINE) ────────── */
@@ -644,23 +653,207 @@
   }
 
   function renderChestMapSvg(activeId) {
-    return `<div class="coass-ausc-chest">
-      <svg viewBox="0 0 220 180" class="coass-ausc-chest-svg" role="img" aria-label="Peta 5 Titik Auskultasi Jantung A-P-E-T-M">
-        <path d="M58,28 C44,58 40,126 52,168 L168,168 C180,126 176,58 162,28 C142,20 128,16 110,16 C92,16 78,20 58,28 Z" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.22" stroke-width="2"/>
-        <rect x="104" y="28" width="12" height="104" rx="5" fill="currentColor" fill-opacity="0.12"/>
-        <text x="110" y="14" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor" fill-opacity="0.55">STERNUM · KLIK TITIK KATUP</text>
-        <text x="54" y="42" font-size="8.5" font-weight="700" fill="currentColor" fill-opacity="0.45">KANAN</text>
-        <text x="148" y="42" font-size="8.5" font-weight="700" fill="currentColor" fill-opacity="0.45">KIRI</text>
-        ${CHEST_VALVES.map(v => {
-          const isAct = activeId === v.id;
-          return `<g data-coass-act="ausc-valve" data-id="${esc(v.id)}" style="cursor:pointer">
-            <circle cx="${v.x}" cy="${v.y}" r="${isAct ? 14 : 11}" fill="${v.color}" fill-opacity="${isAct ? '0.95' : '0.82'}" stroke="#ffffff" stroke-width="2.2"/>
-            <text x="${v.x}" y="${v.y + 3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff">${esc(v.code)}</text>
-          </g>`;
-        }).join('')}
-      </svg>
-      <div class="coass-ausc-valve-legend">
-        ${CHEST_VALVES.map(v => `<button type="button" class="coass-pill-btn ${activeId === v.id ? 'active' : ''}" data-coass-act="ausc-valve" data-id="${esc(v.id)}" style="font-size:11.5px;min-height:28px;padding:3px 9px"><b>${esc(v.code)}</b> · ${esc(v.label)}</button>`).join('')}
+    return `<div class="coass-ausc-map-card">
+      <div class="coass-ausc-map-head">
+        <div>
+          <b>${duo('heart-organ', 16, 'coass-ico')} Peta 5 Titik Auskultasi Jantung (A–P–E–T–M)</b>
+          <small>Klik titik anatomi pada dada atau daftar di samping untuk langsung memutar suaranya.</small>
+        </div>
+        <span class="coass-badge coass-badge-slate">Tampak Anterior</span>
+      </div>
+      <div class="coass-ausc-chest">
+        <div class="coass-ausc-stage">
+          <svg viewBox="-12 0 300 250" class="coass-ausc-chest-svg" role="img" aria-label="Peta Anatomi 5 Titik Auskultasi Jantung A-P-E-T-M">
+            <!-- Orientation Pill Badges -->
+            <rect x="-4" y="10" width="54" height="18" rx="9" fill="#e2e8f0" fill-opacity="0.9"/>
+            <text x="23" y="22.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#475569">KANAN</text>
+            <rect x="226" y="10" width="54" height="18" rx="9" fill="#e2e8f0" fill-opacity="0.9"/>
+            <text x="253" y="22.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#475569">KIRI</text>
+
+            <!-- Natural Anatomical Torso Silhouette (clean open-neck bust) -->
+            <path d="M114,8 L114,32 C108,39 84,42 54,50 C34,56 26,74 30,104 L42,118 C46,154 48,198 54,238 L226,238 C232,198 234,154 238,118 L250,104 C254,74 246,56 226,50 C196,42 172,39 166,32 L166,8 Z"
+              fill="#f1f5f9"/>
+            <path d="M114,10 L114,32 C108,39 84,42 54,50 C34,56 26,74 30,104 L42,118 C46,154 48,198 54,238 L226,238 C232,198 234,154 238,118 L250,104 C254,74 246,56 226,50 C196,42 172,39 166,32 L166,10"
+              fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Subtle Collarbone / Neck Hollow -->
+            <path d="M118,34 C128,42 152,42 162,34" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round"/>
+
+            <!-- Translucent Anatomical Lungs -->
+            <path d="M126,64 C112,58 84,66 70,96 C58,124 58,166 64,196 C78,200 108,194 126,184 Z"
+              fill="#fecdd3" fill-opacity="0.48" stroke="#fda4af" stroke-width="1.5"/>
+            <path d="M154,64 C168,58 196,66 210,96 C222,124 222,166 216,196 C200,200 178,192 166,180 C158,170 154,152 154,136 Z"
+              fill="#fecdd3" fill-opacity="0.48" stroke="#fda4af" stroke-width="1.5"/>
+
+            <!-- Anatomical Heart Silhouette (Great Vessels + Chambers + Apex at ICS 5 LMC) -->
+            <g opacity="0.88">
+              <!-- Superior Vena Cava -->
+              <path d="M118,88 L118,116 L132,116 L132,88 Z" fill="#93c5fd" stroke="#3b82f6" stroke-width="1.2"/>
+              <!-- Aortic Arch -->
+              <path d="M132,114 C132,86 144,74 156,78 C164,80 166,92 162,106" fill="none" stroke="#f43f5e" stroke-width="9" stroke-linecap="round"/>
+              <!-- Pulmonary Trunk -->
+              <path d="M144,116 C146,102 158,94 170,94" fill="none" stroke="#818cf8" stroke-width="7" stroke-linecap="round"/>
+              <!-- Heart Body -->
+              <path d="M132,108 C118,116 116,142 126,162 C138,184 174,196 196,184 C206,176 202,150 186,128 C172,110 150,100 132,108 Z"
+                fill="#fb7185" fill-opacity="0.72" stroke="#e11d48" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Glossy Duolingo Highlight -->
+              <path d="M134,124 C128,134 130,148 138,158" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Thoracic Ribcage (Ribs 1–6 defining ICS 1–5) -->
+            <g fill="none" stroke="#94a3b8" stroke-opacity="0.58" stroke-linecap="round">
+              <!-- Right Ribs (Viewer Left) -->
+              <path d="M130,62 C108,60 84,66 72,78" stroke-width="3.6"/>
+              <path d="M130,78 C102,77 74,84 62,98" stroke-width="3.8"/>
+              <path d="M130,104 C98,104 68,112 58,126" stroke-width="3.8"/>
+              <path d="M130,132 C98,134 68,142 58,156" stroke-width="3.8"/>
+              <path d="M131,158 C102,164 72,172 60,186" stroke-width="3.8"/>
+              <path d="M133,172 C108,186 80,198 64,212" stroke-width="3.6"/>
+              <!-- Left Ribs (Viewer Right) -->
+              <path d="M150,62 C172,60 196,66 208,78" stroke-width="3.6"/>
+              <path d="M150,78 C178,77 206,84 218,98" stroke-width="3.8"/>
+              <path d="M150,104 C182,104 212,112 222,126" stroke-width="3.8"/>
+              <path d="M150,132 C182,134 212,142 222,156" stroke-width="3.8"/>
+              <path d="M149,158 C178,164 208,172 220,186" stroke-width="3.8"/>
+              <path d="M147,172 C172,186 200,198 216,212" stroke-width="3.6"/>
+            </g>
+
+            <!-- Clavicles (S-Curved Bone Bars) -->
+            <path d="M126,50 C104,44 74,45 48,54" fill="none" stroke="#fffdf7" stroke-width="6" stroke-linecap="round"/>
+            <path d="M126,50 C104,44 74,45 48,54" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M154,50 C176,44 206,45 232,54" fill="none" stroke="#fffdf7" stroke-width="6" stroke-linecap="round"/>
+            <path d="M154,50 C176,44 206,45 232,54" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/>
+
+            <!-- Anatomical Sternum (Manubrium + Angle of Louis + Body + Xiphoid) -->
+            <g fill="#fffdf7" stroke="#94a3b8" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M128,48 Q140,54 152,48 L155,66 L149,76 L131,76 L125,66 Z"/>
+              <rect x="131" y="76" width="18" height="86" rx="6"/>
+              <path d="M135,162 L145,162 L140,178 Z"/>
+            </g>
+            <!-- Sternal Angle of Louis Marker -->
+            <line x1="131" y1="76" x2="149" y2="76" stroke="#64748b" stroke-width="1.5"/>
+
+            <!-- Left Midclavicular Line (LMC) Dashed Guide -->
+            <line x1="198" y1="45" x2="198" y2="226" stroke="#16a34a" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <text x="198" y="234" text-anchor="middle" font-size="8" font-weight="800" fill="#15803d">LMC KIRI</text>
+
+            <!-- ICS Micro-Guides (cleanly outside left rib margin) -->
+            <g font-size="7.8" font-weight="800" fill="#64748b">
+              <text x="20" y="94" text-anchor="end">ICS 2</text>
+              <line x1="23" y1="91" x2="36" y2="91" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>
+              <text x="20" y="121" text-anchor="end">ICS 3</text>
+              <line x1="23" y1="118" x2="38" y2="118" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>
+              <text x="20" y="149" text-anchor="end">ICS 4</text>
+              <line x1="23" y1="146" x2="40" y2="146" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>
+              <text x="20" y="179" text-anchor="end">ICS 5</text>
+              <line x1="23" y1="176" x2="42" y2="176" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>
+            </g>
+
+            <!-- 5 Tactile Duolingo-Style Valve Pins -->
+            ${CHEST_VALVES.map(v => {
+              const isAct = activeId === v.id;
+              return `<g class="coass-valve-pin ${isAct ? 'is-active' : ''}" data-coass-act="ausc-valve" data-id="${esc(v.id)}">
+                ${isAct ? `<circle cx="${v.x}" cy="${v.y}" r="18" fill="${v.color}" fill-opacity="0.22" class="coass-valve-pulse"/>` : ''}
+                <circle cx="${v.x}" cy="${v.y + 2.5}" r="${isAct ? 13 : 11.5}" fill="${v.dark}"/>
+                <circle cx="${v.x}" cy="${v.y}" r="${isAct ? 13 : 11.5}" fill="${v.color}" stroke="#ffffff" stroke-width="2.4"/>
+                <text x="${v.x}" y="${v.y + 4}" text-anchor="middle" font-size="${isAct ? 11.5 : 10.5}" font-weight="900" fill="#ffffff">${esc(v.code)}</text>
+              </g>`;
+            }).join('')}
+          </svg>
+        </div>
+
+        <div class="coass-ausc-valve-list">
+          ${CHEST_VALVES.map(v => {
+            const isAct = activeId === v.id;
+            return `<button type="button" class="coass-valve-row ${isAct ? 'is-active' : ''}" data-coass-act="ausc-valve" data-id="${esc(v.id)}">
+              <span class="coass-valve-dot" style="background:${v.color};box-shadow:0 2px 0 ${v.dark}">${esc(v.code)}</span>
+              <span class="coass-valve-info">
+                <b>${esc(v.name)}</b>
+                <small>${esc(v.loc)} · ${esc(v.sound)}</small>
+              </span>
+              <span class="coass-valve-play">${isAct && ui.playingId === v.id ? duo('sound', 14, 'coass-ico coass-ico-sm') : '›'}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderLungMapSvg(activeId) {
+    return `<div class="coass-ausc-map-card">
+      <div class="coass-ausc-map-head">
+        <div>
+          <b>${duo('lungs-organ', 16, 'coass-ico')} Peta Zona Auskultasi Paru &amp; Jalan Napas</b>
+          <small>Bandingkan kiri &amp; kanan simetris (pola tangga). Klik titik zona untuk memutar suara khasnya.</small>
+        </div>
+        <span class="coass-badge coass-badge-slate">Trakea &amp; Paru</span>
+      </div>
+      <div class="coass-ausc-chest">
+        <div class="coass-ausc-stage">
+          <svg viewBox="0 0 280 245" class="coass-ausc-chest-svg" role="img" aria-label="Peta Anatomi Zona Auskultasi Paru">
+            <rect x="10" y="10" width="54" height="18" rx="9" fill="#e2e8f0" fill-opacity="0.85"/>
+            <text x="37" y="22.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#475569">KANAN</text>
+            <rect x="216" y="10" width="54" height="18" rx="9" fill="#e2e8f0" fill-opacity="0.85"/>
+            <text x="243" y="22.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#475569">KIRI</text>
+
+            <!-- Soft Torso Backdrop (clean open-neck bust) -->
+            <path d="M114,8 L114,32 C108,39 84,42 54,50 C34,56 26,74 30,104 L42,118 C46,154 48,196 54,234 L226,234 C232,196 234,154 238,118 L250,104 C254,74 246,56 226,50 C196,42 172,39 166,32 L166,8 Z"
+              fill="#f1f5f9"/>
+            <path d="M114,10 L114,32 C108,39 84,42 54,50 C34,56 26,74 30,104 L42,118 C46,154 48,196 54,234 L226,234 C232,196 234,154 238,118 L250,104 C254,74 246,56 226,50 C196,42 172,39 166,32 L166,10"
+              fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Trachea + Cartilage Rings + Main Bronchi -->
+            <g>
+              <rect x="131" y="22" width="18" height="68" rx="6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.8"/>
+              <line x1="133" y1="34" x2="147" y2="34" stroke="#7dd3fc" stroke-width="2"/>
+              <line x1="133" y1="46" x2="147" y2="46" stroke="#7dd3fc" stroke-width="2"/>
+              <line x1="133" y1="58" x2="147" y2="58" stroke="#7dd3fc" stroke-width="2"/>
+              <line x1="133" y1="70" x2="147" y2="70" stroke="#7dd3fc" stroke-width="2"/>
+              <path d="M136,88 L114,106 M144,88 L166,106" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+            </g>
+
+            <!-- Right Lung (3 Lobes with Horizontal & Oblique Fissures) -->
+            <path d="M126,70 C110,60 80,70 66,102 C54,132 54,174 62,206 C80,212 110,206 126,196 Z"
+              fill="#fda4af" fill-opacity="0.52" stroke="#f43f5e" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M114,106 L96,118 M110,110 L102,138 M98,120 L78,130 M102,138 L86,162" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62,134 C82,132 106,134 126,136" fill="none" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <path d="M126,136 C106,158 84,180 64,196" fill="none" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+            <!-- Left Lung (2 Lobes with Cardiac Notch & Oblique Fissure) -->
+            <path d="M154,70 C170,60 200,70 214,102 C226,132 226,174 218,206 C198,212 174,202 162,188 C154,176 156,158 164,148 C156,136 154,116 154,70 Z"
+              fill="#fda4af" fill-opacity="0.52" stroke="#f43f5e" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M166,106 L184,118 M170,110 L178,138 M182,120 L202,130 M178,138 L194,162" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M158,136 C178,156 198,176 218,194" fill="none" stroke="#e11d48" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+            <!-- Diaphragm Arch -->
+            <path d="M58,212 Q100,198 140,210 Q180,198 222,212" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+            <text x="140" y="228" text-anchor="middle" font-size="8" font-weight="800" fill="#64748b">DIAFRAGMA · BANDINGKAN SIMETRIS</text>
+
+            <!-- 6 Tactile Lung Zone Pins -->
+            ${LUNG_ZONES.map(z => {
+              const isAct = activeId === z.id;
+              return `<g class="coass-valve-pin ${isAct ? 'is-active' : ''}" data-coass-act="ausc-valve" data-id="${esc(z.id)}">
+                ${isAct ? `<circle cx="${z.x}" cy="${z.y}" r="17" fill="${z.color}" fill-opacity="0.22" class="coass-valve-pulse"/>` : ''}
+                <circle cx="${z.x}" cy="${z.y + 2.5}" r="${isAct ? 12.5 : 11}" fill="${z.dark}"/>
+                <circle cx="${z.x}" cy="${z.y}" r="${isAct ? 12.5 : 11}" fill="${z.color}" stroke="#ffffff" stroke-width="2.4"/>
+                <text x="${z.x}" y="${z.y + 4}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${esc(z.code)}</text>
+              </g>`;
+            }).join('')}
+          </svg>
+        </div>
+
+        <div class="coass-ausc-valve-list">
+          ${LUNG_ZONES.map(z => {
+            const isAct = activeId === z.id;
+            return `<button type="button" class="coass-valve-row ${isAct ? 'is-active' : ''}" data-coass-act="ausc-valve" data-id="${esc(z.id)}">
+              <span class="coass-valve-dot" style="background:${z.color};box-shadow:0 2px 0 ${z.dark}">${esc(z.code)}</span>
+              <span class="coass-valve-info">
+                <b>${esc(z.name)}</b>
+                <small>${esc(z.loc)} · ${esc(z.sound)}</small>
+              </span>
+              <span class="coass-valve-play">${isAct && ui.playingId === z.id ? duo('sound', 14, 'coass-ico coass-ico-sm') : '›'}</span>
+            </button>`;
+          }).join('')}
+        </div>
       </div>
     </div>`;
   }
@@ -785,7 +978,7 @@
           </div>
         </div>
 
-        ${cur.cat === 'heart' ? renderChestMapSvg(cur.id) : ''}
+        ${cur.cat === 'heart' ? renderChestMapSvg(cur.id) : renderLungMapSvg(cur.id)}
 
         <div class="coass-list-item" style="margin-top:10px">
           <div style="font-size:12.5px;font-weight:800;margin-bottom:6px">${duo('scale-balance', 15, 'coass-ico coass-ico-sm')} Bandingkan Cepat (Sering Bikin Bingung Co-Ass):</div>
@@ -834,7 +1027,7 @@
       const id = btn.dataset.id;
       const meta = SOUNDS.find(s => s.id === id);
       if (meta) {
-        ui.cat = 'heart';
+        ui.cat = meta.cat;
         ui.selectedId = id;
         ui.bellMode = Boolean(meta.bellPref);
         ui.rateOverride = null;
@@ -898,6 +1091,7 @@
     SOUNDS,
     COMPARE_PAIRS,
     CHEST_VALVES,
+    LUNG_ZONES,
     play,
     stop,
     renderPanel,

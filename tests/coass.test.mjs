@@ -721,6 +721,7 @@ test('PF-Guide & Offline Heart/Lung Audio Auscultation v373: 18 sounds, 5-valve 
   assert.equal(ausc.SOUNDS.filter(s => s.cat === 'heart').length, 9);
   assert.equal(ausc.SOUNDS.filter(s => s.cat === 'lung').length, 9);
   assert.equal(ausc.CHEST_VALVES.length, 5);
+  assert.equal(ausc.LUNG_ZONES.length, 6);
   assert.equal(ausc.COMPARE_PAIRS.length, 5);
   for (const s of ausc.SOUNDS) {
     assert.ok(s.how && s.finding && s.meaning && s.site && s.phase, `Sound ${s.id} must have complete 3-point guidance`);

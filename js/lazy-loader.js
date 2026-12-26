@@ -75,7 +75,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=16'],
+      styles: ['css/coass.css?v=17'],
       scripts: [
         'js/coass-data.js?v=3',
         'js/coass-skdi-2026.js?v=1',
@@ -83,7 +83,7 @@
         'js/coass-data-clinical.js?v=1',
         'js/coass-store.js?v=2',
         'js/coass-rotation.js?v=2',
-        'js/coass-auscultation.js?v=1',
+        'js/coass-auscultation.js?v=2',
         'js/coass-bedside.js?v=2',
         'js/coass-learning.js?v=1',
         'js/coass-clinical.js?v=14',
