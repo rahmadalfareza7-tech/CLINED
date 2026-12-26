@@ -591,8 +591,11 @@
     </div>`;
   }
 
-  /* ── Arsip Referat RS (Mounted Directly Inside Room RS Hub) ─────────── */
+  /* ── Arsip Stase RS (9 Kategori + DPJP + Warning Tag) ───────────────── */
   function renderReferatPanel(ctx) {
+    if (window.CLINED_COASS_ROTATION?.renderArsipStasePanel) {
+      return window.CLINED_COASS_ROTATION.renderArsipStasePanel(ctx, uiState.showReferatForm);
+    }
     const room = ctx.activeRoom;
     const canApprove = room && ['chief', 'co_chief'].includes(room.role);
     const roomHospName = room?.hospital_name || ctx.activeHospital?.name || 'RS Aktif';
@@ -767,18 +770,28 @@
     const waScheduleText = `Jadwal Jaga ${roomTitle}:\n` +
       schedules.slice(0, 31).map(s => `- ${String(s.shift_date).slice(0, 10)} (${s.post_name || 'Jaga Malam'}): ${s.assigned_name || 'Co-Ass'}`).join('\n');
 
+    const rot = window.CLINED_COASS_ROTATION;
+    const jagaTab = rot?.getUiState?.().jagaSubTab === 'poli' ? 'poli' : 'malam';
+
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>Jadwal Jaga — ${esc(roomTitle)}</h3>
-          <small>Pembagian jaga adil, tukar shift 2-arah, &amp; ekspor ke WA atau kalender.</small>
+          <h3>Jadwal Jaga &amp; Poli — ${esc(roomTitle)}</h3>
+          <small>Pembagian jaga malam adil, matriks Poli &amp; Bangsal Senin–Sabtu, tukar shift, &amp; ekspor kalender.</small>
         </div>
         <div class="coass-row-actions">
-          ${isChief ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-jaga-config">${showCfg ? 'Tutup Pengaturan' : 'Atur Jadwal'}</button>` : ''}
-          <a class="coass-btn coass-btn-blue coass-btn-sm" href="/api/coass/jaga/ics?roomId=${encodeURIComponent(ctx.activeRoom.id)}" target="_blank" rel="noopener noreferrer">Kalender .ics</a>
-          <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(waScheduleText))}" target="_blank" rel="noopener noreferrer">Kirim WA</a>
+          ${jagaTab === 'malam' && isChief ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-jaga-config">${showCfg ? 'Tutup Pengaturan' : 'Atur Jadwal'}</button>` : ''}
+          ${jagaTab === 'malam' ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="/api/coass/jaga/ics?roomId=${encodeURIComponent(ctx.activeRoom.id)}" target="_blank" rel="noopener noreferrer">Kalender .ics</a>
+          <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(waScheduleText))}" target="_blank" rel="noopener noreferrer">Kirim WA</a>` : ''}
         </div>
       </div>
+
+      <div class="coass-seg-tabs" role="tablist">
+        <button type="button" class="coass-seg-btn ${jagaTab === 'malam' ? 'active' : ''}" data-coass-act="rot-jaga-sub" data-tab="malam">Jadwal Jaga Malam (${schedules.length})</button>
+        <button type="button" class="coass-seg-btn ${jagaTab === 'poli' ? 'active' : ''}" data-coass-act="rot-jaga-sub" data-tab="poli">Matriks Poli &amp; Bangsal${(ctx.poliConflicts || []).length ? ` (${ctx.poliConflicts.length} Konflik)` : ''}</button>
+      </div>
+
+      ${jagaTab === 'poli' && rot ? rot.renderPoliBangsalPanel(ctx) : `
 
       ${showCfg ? `<div class="coass-grid-2" style="margin-bottom:10px">
         <form class="coass-list-item" data-coass-submit="jaga-holiday">
@@ -832,6 +845,7 @@
           </div>` : (sw.status === 'pending' && String(sw.requester_id) === String(ctx.me?.id || '') ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="jaga-swap-decide" data-id="${esc(sw.id)}" data-decision="cancelled">✕ Batal</button>` : '')}
         </div>`).join('')}
       </div>` : ''}
+      `}
     </div>`;
   }
 
@@ -854,18 +868,28 @@
     const domainLines = [...domainMap.entries()].map(([dom, v]) => `${dom}: ${v.done}/${v.total} (${Math.round(v.done * 100 / v.total)}%)`);
     const osceWa = `Rapor OSCE CLINED — ${cur.title}\nSkor Total: ${pct}% (${done}/${total})\n${domainLines.join('\n')}\nRed Flag Terlewat: ${redCount}`;
 
+    const rot = window.CLINED_COASS_ROTATION;
+    const osceTab = rot?.getUiState?.().osceSubTab === 'interview15' ? 'interview15' : 'osce';
+
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/timer-clock.svg" alt="" width="22" height="22"> Simulasi OSCE (15 Menit)</h3>
-          <small>Latihan berpasangan: kandidat menjalankan stasiun, partner membuka skrip pasien &amp; rubrik.</small>
+          <h3><img src="assets/icons/duo/timer-clock.svg" alt="" width="22" height="22"> Simulasi OSCE &amp; Wawancara (15 Menit)</h3>
+          <small>Latihan stasiun OSCE berpasangan atau simulasi ujian wawancara 15 menit (alert menit ke-10 + 12 poin status mental).</small>
         </div>
-        <div class="coass-row-actions">
+        ${osceTab === 'osce' ? `<div class="coass-row-actions">
           <span class="coass-timer-big" id="coassOsceTimer">${formatMMSS(uiState.osceSec)}</span>
           <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-toggle">${uiState.osceTimerId ? 'Jeda' : 'Mulai 15 Mnt'}</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-reset">↺</button>
-        </div>
+        </div>` : ''}
       </div>
+
+      <div class="coass-seg-tabs" role="tablist">
+        <button type="button" class="coass-seg-btn ${osceTab === 'osce' ? 'active' : ''}" data-coass-act="rot-osce-sub" data-tab="osce">Stasiun OSCE (${stations.length})</button>
+        <button type="button" class="coass-seg-btn ${osceTab === 'interview15' ? 'active' : ''}" data-coass-act="rot-osce-sub" data-tab="interview15">Ujian Wawancara 15 Mnt</button>
+      </div>
+
+      ${osceTab === 'interview15' && rot ? rot.renderInterview15Panel() : `
       <div class="coass-field">
         <label>Pilih Stasiun OSCE (${stations.length} Stasiun)</label>
         <select class="coass-select" data-coass-change="osce-select">
@@ -910,6 +934,7 @@
           </div>
         </div>
       </div>
+      `}
     </div>`;
   }
 

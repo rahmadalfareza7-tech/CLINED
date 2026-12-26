@@ -39,6 +39,14 @@
     jagaSchedules: [],
     jagaSwaps: [],
 
+    // Rotation Suite v371 (Aplusan, LAPJAG, Tasks, Poli/Bangsal)
+    aplusGuide: null,
+    aplusDpjp: [],
+    lapjagEntries: [],
+    staseTasks: [],
+    poliRoster: [],
+    poliConflicts: [],
+
     // MOD-06 Copilot local state
     copilotTab: 'calc', // 'calc' | 'soap' | 'alarm'
     calcTab: 'pedi',
@@ -75,6 +83,7 @@
 
   function store() { return window.CLINED_COASS_STORE; }
   function clinicalUI() { return window.CLINED_COASS_CLINICAL_UI; }
+  function rotUI() { return window.CLINED_COASS_ROTATION; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -154,40 +163,56 @@
     const hosp = activeHospital();
     if (!st) return;
     if (hosp) {
-      const [protRes, radRes, exRes] = await Promise.all([
+      const deptForAplus = room?.department || 'Psikiatri';
+      const [protRes, radRes, exRes, apRes, lapRes] = await Promise.all([
         st.apiFetch(`/api/coass/protap?hospitalId=${hosp.id}`).catch(() => null),
         st.apiFetch(`/api/coass/radar?hospitalId=${hosp.id}`).catch(() => null),
-        st.apiFetch(`/api/coass/examiner-qa?hospitalId=${hosp.id}`).catch(() => null)
+        st.apiFetch(`/api/coass/examiner-qa?hospitalId=${hosp.id}`).catch(() => null),
+        st.apiFetch(`/api/coass/aplus?hospitalId=${hosp.id}&department=${encodeURIComponent(deptForAplus)}`).catch(() => null),
+        st.apiFetch(`/api/coass/lapjag?hospitalId=${hosp.id}&department=${encodeURIComponent(deptForAplus)}`).catch(() => null)
       ]);
       if (Array.isArray(protRes?.notes)) state.protaps = protRes.notes;
       if (Array.isArray(radRes?.posts)) state.radarPosts = radRes.posts;
       if (Array.isArray(exRes?.questions)) state.examinerQuestions = exRes.questions;
+      if (apRes) {
+        state.aplusGuide = apRes.guide || null;
+        state.aplusDpjp = Array.isArray(apRes.dpjpProfiles) ? apRes.dpjpProfiles : [];
+      }
+      if (Array.isArray(lapRes?.entries)) state.lapjagEntries = lapRes.entries;
     }
+    const taskQs = room?.department ? `?department=${encodeURIComponent(room.department)}` : '';
     const refQs = new URLSearchParams();
     if (hosp?.id) refQs.set('hospitalId', String(hosp.id));
     if (room && state.referatScope !== 'rs' && room.department) {
       refQs.set('department', String(room.department));
     }
     const refUrl = refQs.toString() ? `/api/coass/referat?${refQs.toString()}` : '/api/coass/referat';
-    const [appRes, refRes] = await Promise.all([
+    const [appRes, refRes, taskRes] = await Promise.all([
       st.apiFetch(room ? `/api/coass/appraise?roomId=${encodeURIComponent(room.id)}` : '/api/coass/appraise').catch(() => null),
-      st.apiFetch(refUrl).catch(() => null)
+      st.apiFetch(refUrl).catch(() => null),
+      st.apiFetch(`/api/coass/tasks${taskQs}`).catch(() => null)
     ]);
     if (Array.isArray(appRes?.notes)) state.appraiseNotes = appRes.notes;
     if (Array.isArray(refRes?.referats)) state.referatFiles = refRes.referats;
     if (Array.isArray(refRes?.requests)) state.referatRequests = refRes.requests;
+    if (Array.isArray(taskRes?.tasks)) state.staseTasks = taskRes.tasks;
 
     if (room) {
       state.handovers = await st.pullHandoverFromServer(room.id);
-      const [memRes, jagaRes] = await Promise.all([
+      const [memRes, jagaRes, poliRes] = await Promise.all([
         st.apiFetch(`/api/coass/rooms/${encodeURIComponent(room.id)}/members`).catch(() => null),
-        st.apiFetch(`/api/coass/jaga?roomId=${encodeURIComponent(room.id)}`).catch(() => null)
+        st.apiFetch(`/api/coass/jaga?roomId=${encodeURIComponent(room.id)}`).catch(() => null),
+        st.apiFetch(`/api/coass/poli-roster?roomId=${encodeURIComponent(room.id)}`).catch(() => null)
       ]);
       if (Array.isArray(memRes?.members)) state.roomMembers = memRes.members;
       if (jagaRes) {
         state.jagaHolidays = jagaRes.holidays || [];
         state.jagaSchedules = jagaRes.schedules || [];
         state.jagaSwaps = jagaRes.swaps || [];
+      }
+      if (poliRes) {
+        state.poliRoster = Array.isArray(poliRes.entries) ? poliRes.entries : [];
+        state.poliConflicts = Array.isArray(poliRes.conflicts) ? poliRes.conflicts : [];
       }
     }
   }
@@ -398,6 +423,8 @@
         <button type="button" class="coass-seg-btn ${tab === 'logbook' ? 'active' : ''}" data-coass-act="skdi-tab" data-tab="logbook">Logbook Saya (${activeLogs.length})</button>
         <button type="button" class="coass-seg-btn ${tab === 'catalog' ? 'active' : ''}" data-coass-act="skdi-tab" data-tab="catalog">Kompetensi per Stase</button>
       </div>
+
+      ${rotUI()?.renderQuickLogAndTtd?.({ me: state.me, activeRoom: activeRoom() }, formDept, activeLogs) || ''}
 
       ${state.skdiShowForm ? `<form class="coass-list-item" data-coass-submit="skdi-add" style="margin-bottom:12px">
         <b>Catat Prosedur / Kasus — Stase ${esc(formDept)}</b>
@@ -1168,8 +1195,22 @@
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod08">
             <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/analytics-chart.svg" alt="" width="24" height="24"></span>
             <div>
-              <b>Logbook SKDI</b>
-              <small>Target &amp; ekspor PDF</small>
+              <b>Logbook &amp; Poli</b>
+              <small>Quick-Log 15 dtk &amp; TTD</small>
+            </div>
+          </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="tasks">
+            <span class="coass-tool-well tint-green"><img src="assets/icons/duo/check-circle.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Tugas &amp; PR Stase</b>
+              <small>Minggu 1–4 &amp; berkas ujian</small>
+            </div>
+          </button>
+          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="aplus">
+            <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/compass-radar.svg" alt="" width="24" height="24"></span>
+            <div>
+              <b>Buku Aplusan RS</b>
+              <small>Day-1, profil DPJP &amp; PJJ</small>
             </div>
           </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod09">
@@ -1227,11 +1268,19 @@
             </span>
             <span class="coass-grouped-chev" aria-hidden="true">›</span>
           </button>
+          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="drill">
+            <span class="coass-grouped-ico"><img src="assets/icons/duo/flashcards-deck.svg" alt="" width="20" height="20"></span>
+            <span class="coass-grouped-txt">
+              <b>Flash-Drill Kriteria &amp; Obat</b>
+              <small>PPDGJ-III, psikofarmaka, antidotum &amp; skor</small>
+            </span>
+            <span class="coass-grouped-chev" aria-hidden="true">›</span>
+          </button>
           <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod11">
             <span class="coass-grouped-ico"><img src="assets/icons/duo/timer-clock.svg" alt="" width="20" height="20"></span>
             <span class="coass-grouped-txt">
-              <b>Simulasi OSCE</b>
-              <small>Timer 15 menit &amp; rubrik penguji</small>
+              <b>Simulasi OSCE &amp; Wawancara 15 Mnt</b>
+              <small>Timer alert mnt-10, 12 poin status mental &amp; rubrik</small>
             </span>
             <span class="coass-grouped-chev" aria-hidden="true">›</span>
           </button>
@@ -1263,7 +1312,13 @@
       referatScope: state.referatScope,
       jagaHolidays: state.jagaHolidays,
       jagaSchedules: state.jagaSchedules,
-      jagaSwaps: state.jagaSwaps
+      jagaSwaps: state.jagaSwaps,
+      aplusGuide: state.aplusGuide,
+      aplusDpjp: state.aplusDpjp,
+      lapjagEntries: state.lapjagEntries,
+      staseTasks: state.staseTasks,
+      poliRoster: state.poliRoster,
+      poliConflicts: state.poliConflicts
     };
 
     const syncCls = !state.syncStatus.online
@@ -1275,22 +1330,26 @@
     if (state.view === 'home') {
       contentHtml = renderCoassHome(room, syncCls);
     } else {
-      const isRoomHub = ['referat', 'handover', 'mod10', 'radar', 'rooms'].includes(state.view);
+      const isRoomHub = ['aplus', 'referat', 'handover', 'mod10', 'radar', 'rooms'].includes(state.view);
       const inActiveRoom = isRoomHub && Boolean(room);
       const roomTabs = [
-        ['referat', 'Referat'],
-        ['handover', 'Operan'],
+        ['aplus', 'Aplusan'],
+        ['referat', 'Arsip'],
+        ['handover', 'LAPJAG'],
         ['mod10', 'Jadwal'],
         ['radar', 'Radar'],
         ['rooms', 'Anggota']
       ];
       let modHtml = '';
-      if (state.view === 'rooms-list' || (isRoomHub && !room)) {
+      if (state.view === 'rooms-list' || (isRoomHub && !room && state.view !== 'aplus')) {
         modHtml = renderRoomList();
-      } else if (state.view === 'mod06') modHtml = renderMod06();
+      } else if (state.view === 'aplus') modHtml = rotUI()?.renderAplusanView(ctx) || '';
+      else if (state.view === 'tasks') modHtml = rotUI()?.renderTasksView(ctx) || '';
+      else if (state.view === 'drill') modHtml = rotUI()?.renderFlashDrillView() || '';
+      else if (state.view === 'mod06') modHtml = renderMod06();
       else if (state.view === 'mod08') modHtml = renderMod08();
       else if (state.view === 'rooms') modHtml = renderGroupRooms();
-      else if (state.view === 'handover') modHtml = renderGroupHandover();
+      else if (state.view === 'handover') modHtml = rotUI()?.renderLapjagPanel?.(ctx, renderGroupHandover()) || renderGroupHandover();
       else if (state.view === 'radar') modHtml = renderGroupRadar();
       else if (ui) {
         if (state.view === 'referat') modHtml = ui.renderReferatPanel(ctx);
@@ -1349,6 +1408,18 @@
       const act = btn.dataset.coassAct;
 
       if (clinicalUI()?.handleClinicalAction(act, btn, render)) return;
+      if (rotUI()?.handleAction(act, btn, render)) return;
+
+      if (act === 'rot-lapjag-copy') {
+        const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
+        if (entry) {
+          const s = entry.subjective_json || {}, o = entry.objective_json || {}, a = entry.assessment_json || {}, p = entry.planning_json || {};
+          const txt = `[LAPJAG ${entry.department} · ${entry.university_tag} · ${String(entry.entry_date || '').slice(0, 10)}]\nPasien: ${entry.patient_code}\nS: ${s.rps || '-'}${s.rpd ? `\nRPD/RPK: ${s.rpd}` : ''}\nO: ${o.ms1 || o.main || '-'}${o.ms2 ? `\n${o.ms2}` : ''}\nA: ${entry.template_type === 'psikiatri' ? `Aksis I: ${a.aksis1 || '-'} | Aksis II/III: ${a.aksis23 || '-'} | Aksis IV/V: ${a.aksis45 || '-'}` : (a.main || '-')}\nP: ${p.pharm || '-'}${p.nonpharm ? `\nNon-Farmako: ${p.nonpharm}` : ''}`;
+          navigator.clipboard?.writeText(txt).catch(() => {});
+          window.showToast?.('Format LAPJAG rapi disalin ke clipboard!');
+        }
+        return;
+      }
 
       if (act === 'go') {
         state.view = btn.dataset.view || 'home';
@@ -1661,6 +1732,80 @@
           window.showToast?.('Status tukar jaga diperbarui!');
           await loadRoomScoped();
           render();
+        } else if (act === 'rot-dpjp-del') {
+          await store().apiFetch(`/api/coass/aplus/dpjp/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('Profil DPJP dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'rot-dpjp-to-tasks') {
+          const p = state.aplusDpjp.find(x => String(x.id) === String(btn.dataset.id));
+          if (p) {
+            const dept = activeRoom()?.department || p.department || 'Psikiatri';
+            const rTasks = Array.isArray(p.required_tasks) ? p.required_tasks : [];
+            const items = [
+              { taskType: 'kenalan_dpjp', title: `Kenalan & minta arahan ${p.doctor_name}`, dpjpName: p.doctor_name, weekTarget: 1, notes: p.poli_schedule || '' },
+              ...rTasks.map((t, idx) => ({
+                taskType: t.toLowerCase().includes('referat') ? 'referat' : (t.toLowerCase().includes('kasus') ? 'lapkas' : (t.toLowerCase().includes('jurnal') ? 'jurding' : (t.toLowerCase().includes('refresh') ? 'refreshing' : (t.toLowerCase().includes('mini') ? 'minicase' : 'dt')))),
+                title: `${t} — ${p.doctor_name}`,
+                dpjpName: p.doctor_name,
+                weekTarget: Math.min(4, 1 + Math.floor(idx / 2)),
+                notes: p.submission_format || ''
+              }))
+            ];
+            await store().apiFetch('/api/coass/tasks', { method: 'POST', body: { roomId: activeRoom()?.id || null, department: dept, items } });
+            window.showToast?.(`${items.length} tugas dari ${p.doctor_name} masuk ke Tugas Stase!`);
+            await loadRoomScoped();
+            render();
+          }
+        } else if (act === 'rot-lapjag-del') {
+          await store().apiFetch(`/api/coass/lapjag/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('Catatan LAPJAG dihapus.');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'rot-lapjag-to-skdi') {
+          const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
+          if (entry) {
+            const a = entry.assessment_json || {};
+            const diag = entry.template_type === 'psikiatri' ? (a.aksis1 || 'Kasus Psikiatri') : (a.main || 'Kasus Jaga');
+            await store().saveSkdiLocal({
+              skdi_code: 'CASE-LAPJAG',
+              skill_name: `LAPJAG: ${diag.slice(0, 70)}`,
+              entry_type: 'case',
+              department: entry.department || activeRoom()?.department || 'IPD',
+              hospital_id: entry.hospital_id || activeHospital()?.id || null,
+              participation_level: 'assist',
+              unit_location: 'IGD',
+              technical_notes: `${entry.patient_code} · ${diag}`.slice(0, 200)
+            });
+            state.skdiLogs = await store().getAll('skdi_logs');
+            window.showToast?.('Kasus LAPJAG disalin ke Logbook SKDI!');
+          }
+        } else if (act === 'rot-task-preset') {
+          const r = activeRoom();
+          const dept = r?.department || 'Psikiatri';
+          const items = [
+            { taskType: 'kenalan_dpjp', title: 'Kenalan DPJP Pembimbing & minta arahan tugas', weekTarget: 1 },
+            { taskType: 'refreshing', title: 'Ajukan judul & presentasi Refreshing', weekTarget: 1 },
+            { taskType: 'jurding', title: 'Ajukan 3 jurnal untuk ACC Journal Reading', weekTarget: 2 },
+            { taskType: 'referat', title: 'Ajukan 2 judul & presentasi Referat', weekTarget: 2 },
+            { taskType: 'lapkas', title: 'Ambil pasien & susun Laporan Kasus', weekTarget: 3 },
+            { taskType: 'pjj', title: 'Bimbingan & tugas PJJ Kampus', weekTarget: 3 },
+            { taskType: 'logbook_ttd', title: 'Lengkapi catatan pasien & minta TTD Logbook', weekTarget: 4 },
+            { taskType: 'berkas_ujian', title: 'Siapkan Status Ujian 2 rangkap + Map + Lembar Penilaian', weekTarget: 4 }
+          ];
+          await store().apiFetch('/api/coass/tasks', { method: 'POST', body: { roomId: r?.id || null, department: dept, items } });
+          window.showToast?.('Paket checklist 4 minggu + berkas ujian dibuat!');
+          await loadRoomScoped();
+          render();
+        } else if (act === 'rot-task-status') {
+          await store().apiFetch(`/api/coass/tasks/${encodeURIComponent(btn.dataset.id)}`, { method: 'PATCH', body: { status: btn.dataset.status } });
+          await loadRoomScoped();
+          render();
+        } else if (act === 'rot-task-del') {
+          await store().apiFetch(`/api/coass/tasks/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+          window.showToast?.('Tugas dihapus.');
+          await loadRoomScoped();
+          render();
         }
       } catch (err) {
         window.showToast?.(`${err?.message || 'Gagal memproses permintaan.'}`);
@@ -1688,6 +1833,7 @@
         return;
       }
       clinicalUI()?.handleClinicalInput(el, render);
+      rotUI()?.handleInput(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -1722,6 +1868,7 @@
         return;
       }
       clinicalUI()?.handleClinicalInput(el, render);
+      rotUI()?.handleInput(el, render);
     });
 
     let formBusy = false;
@@ -2094,6 +2241,11 @@
             hospitalId: String(chosenHospId),
             department: chosenDept,
             title: String(fd.get('title') || file.name),
+            category: String(fd.get('category') || 'referat'),
+            dpjpName: String(fd.get('dpjpName') || '').trim(),
+            periodLabel: String(fd.get('periodLabel') || r.period_label || '').trim(),
+            warningTag: String(fd.get('warningTag') || '').trim(),
+            katingNote: String(fd.get('katingNote') || '').trim(),
             optIn: '1'
           });
           await store().apiFetch(`/api/coass/referat/upload?${qs.toString()}`, {
@@ -2103,8 +2255,198 @@
             body: file
           });
           clinicalUI()?.closeForm?.('referat');
-          window.showToast?.(`Referat PDF masuk ke ${chosenHospName} · ${chosenDept}!`);
+          window.showToast?.(`Berkas PDF masuk ke Arsip ${chosenHospName} · ${chosenDept}!`);
           await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'referat-link-add') {
+        const r = activeRoom();
+        if (!r) return;
+        try {
+          await store().apiFetch('/api/coass/referat/link', {
+            method: 'POST',
+            body: {
+              roomId: r.id,
+              hospitalId: Number(r.hospital_id),
+              department: r.department,
+              title: String(fd.get('title') || '').trim(),
+              externalUrl: String(fd.get('externalUrl') || '').trim(),
+              category: String(fd.get('category') || 'referat'),
+              dpjpName: String(fd.get('dpjpName') || '').trim(),
+              periodLabel: String(fd.get('periodLabel') || r.period_label || '').trim(),
+              warningTag: String(fd.get('warningTag') || '').trim(),
+              katingNote: String(fd.get('katingNote') || '').trim()
+            }
+          });
+          clinicalUI()?.closeForm?.('referat');
+          window.showToast?.('Tautan arsip stase berhasil disimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'aplus-guide-save') {
+        const hosp = activeHospital();
+        const dept = activeRoom()?.department || 'Psikiatri';
+        if (!hosp) return;
+        const lines = String(fd.get('day1Checklist') || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        try {
+          await store().apiFetch('/api/coass/aplus/guide', {
+            method: 'PUT',
+            body: {
+              hospitalId: hosp.id,
+              department: dept,
+              day1Checklist: lines,
+              logisticsNotes: String(fd.get('logisticsNotes') || ''),
+              pjjNotes: String(fd.get('pjjNotes') || ''),
+              updatedPeriod: String(fd.get('updatedPeriod') || '')
+            }
+          });
+          rotUI()?.closeForm?.('guide');
+          window.showToast?.('Buku Aplusan RS berhasil disimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'aplus-dpjp-save') {
+        const hosp = activeHospital();
+        const dept = activeRoom()?.department || 'Psikiatri';
+        if (!hosp) return;
+        try {
+          await store().apiFetch('/api/coass/aplus/dpjp', {
+            method: 'POST',
+            body: {
+              id: String(fd.get('id') || '') || undefined,
+              hospitalId: hosp.id,
+              department: dept,
+              doctorName: String(fd.get('doctorName') || '').trim(),
+              roleType: String(fd.get('roleType') || 'keduanya'),
+              poliSchedule: String(fd.get('poliSchedule') || '').trim(),
+              poliQuota: Number(fd.get('poliQuota') ?? 2),
+              requiredTasks: fd.getAll('requiredTasks').map(String),
+              submissionFormat: String(fd.get('submissionFormat') || '').trim(),
+              guidanceStyle: String(fd.get('guidanceStyle') || '').trim(),
+              examMechanism: String(fd.get('examMechanism') || '').trim(),
+              examLocation: String(fd.get('examLocation') || '').trim(),
+              lastVerifiedPeriod: String(fd.get('lastVerifiedPeriod') || '').trim(),
+              tips: String(fd.get('tips') || '').trim()
+            }
+          });
+          rotUI()?.closeForm?.('dpjp');
+          window.showToast?.('Profil DPJP tersimpan di Buku Aplusan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'lapjag-add') {
+        const hosp = activeHospital();
+        const r = activeRoom();
+        if (!hosp) return;
+        const tpl = String(fd.get('templateType') || 'umum');
+        try {
+          const res = await store().apiFetch('/api/coass/lapjag', {
+            method: 'POST',
+            body: {
+              roomId: r?.id || null,
+              hospitalId: hosp.id,
+              department: r?.department || 'Psikiatri',
+              universityTag: String(fd.get('universityTag') || 'YARSI'),
+              periodLabel: r?.period_label || '',
+              entryDate: String(fd.get('entryDate') || ''),
+              patientCode: String(fd.get('patientCode') || ''),
+              templateType: tpl,
+              pptUrl: String(fd.get('pptUrl') || '').trim(),
+              subjective: { rps: String(fd.get('subj_rps') || ''), rpd: String(fd.get('subj_rpd') || '') },
+              objective: tpl === 'psikiatri'
+                ? { ms1: String(fd.get('obj_ms1') || ''), ms2: String(fd.get('obj_ms2') || '') }
+                : { main: String(fd.get('obj_main') || '') },
+              assessment: tpl === 'psikiatri'
+                ? { aksis1: String(fd.get('ass_a1') || ''), aksis23: String(fd.get('ass_a23') || ''), aksis45: String(fd.get('ass_a45') || '') }
+                : { main: String(fd.get('ass_main') || '') },
+              planning: { pharm: String(fd.get('plan_pharm') || ''), nonpharm: String(fd.get('plan_nonpharm') || '') }
+            }
+          });
+          rotUI()?.closeForm?.('lapjag');
+          window.showToast?.(res?.anonymized ? 'LAPJAG tersimpan (identitas pasien otomatis disensor)!' : 'LAPJAG berhasil disimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'stase-task-add') {
+        const r = activeRoom();
+        try {
+          await store().apiFetch('/api/coass/tasks', {
+            method: 'POST',
+            body: {
+              roomId: r?.id || null,
+              department: r?.department || 'Psikiatri',
+              taskType: String(fd.get('taskType') || 'referat'),
+              weekTarget: Number(fd.get('weekTarget') || 1),
+              dpjpName: String(fd.get('dpjpName') || '').trim(),
+              title: String(fd.get('title') || '').trim(),
+              dueDate: String(fd.get('dueDate') || '').trim() || undefined,
+              notes: String(fd.get('notes') || '').trim()
+            }
+          });
+          rotUI()?.closeForm?.('task');
+          window.showToast?.('Tugas / PR berhasil ditambahkan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'poli-roster-save') {
+        const r = activeRoom();
+        if (!r) return;
+        const wk = Number(fd.get('weekNumber') || 0);
+        const memberName = String(fd.get('memberName') || '').trim();
+        const universityTag = String(fd.get('universityTag') || 'YARSI');
+        const poliDpjp = String(fd.get('poliDpjp') || '').trim();
+        const entries = [1, 2, 3, 4, 5, 6].map(d => ({
+          weekNumber: wk,
+          dayOfWeek: d,
+          memberName,
+          universityTag,
+          assignment: String(fd.get(`day_${d}`) || 'P'),
+          poliDpjp: String(fd.get(`day_${d}`) || 'P') === 'P' ? poliDpjp : ''
+        }));
+        try {
+          await store().apiFetch('/api/coass/poli-roster', { method: 'POST', body: { roomId: r.id, entries } });
+          rotUI()?.closeForm?.('poli');
+          window.showToast?.('Matriks Poli & Bangsal tersimpan!');
+          await loadRoomScoped();
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+      if (kind === 'quick-log-poli') {
+        const dept = normDept(fd.get('department') || activeRoom()?.department || 'IPD');
+        const init = String(fd.get('patientInit') || '').trim();
+        const diag = String(fd.get('diagnosis') || '').trim();
+        const tx = String(fd.get('therapy') || '').trim();
+        const dpjp = String(fd.get('dpjp') || '').trim();
+        const safeInit = init.replace(/\b((?:[Tt]n|[Nn]y|[Nn]n|[Aa]n|[Bb]y)\.?)\s+([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})+)\b/g, (_, p, fn) => `${p} ${fn.split(/\s+/).map(w => `${w[0]}.`).join('')}`);
+        try {
+          await store().saveSkdiLocal({
+            skdi_code: `POLI-${diag.replace(/[^a-z0-9]+/gi, '').slice(0, 12).toUpperCase() || 'CASE'}`,
+            skill_name: diag || 'Pasien Poli',
+            entry_type: 'case',
+            department: dept,
+            hospital_id: activeHospital()?.id || null,
+            participation_level: 'observe',
+            unit_location: 'Poliklinik',
+            supervisor_initial: dpjp.slice(0, 20),
+            technical_notes: `${safeInit}${tx ? ` · Tx: ${tx}` : ''}`.slice(0, 220),
+            logged_at: new Date().toISOString()
+          });
+          state.skdiLogs = await store().getAll('skdi_logs');
+          rotUI()?.closeForm?.('quicklog');
+          window.showToast?.(`Pasien poli tercatat cepat untuk TTD ${dpjp || 'DPJP'}!`);
           render();
         } catch (err) { window.showToast?.(`${err.message}`); }
         return;

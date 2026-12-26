@@ -1,4 +1,4 @@
-const SW_VERSION = 'v370-duo-svg-icons';
+const SW_VERSION = 'v371-coass-rotation-suite';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
@@ -55,6 +55,7 @@ const CORE = [
   './js/coass-guidelines-data.js',
   './js/coass-data-clinical.js',
   './js/coass-store.js',
+  './js/coass-rotation.js',
   './js/coass-clinical.js',
   './js/coass-app.js',
   './js/latihan-materi.js',

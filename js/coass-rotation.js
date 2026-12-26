@@ -1,0 +1,982 @@
+/* CLINED Goes to Co-Ass · Rotation Suite UI & Datasets
+   7 Real-World Clinical Rotation Features:
+   1. Buku Aplusan RS & Profil DPJP (Day-1, Logistik, Pembimbing/Penguji, PJJ)
+   2. Arsip Stase 9 Kategori + Filter DPJP + Warning Tag Kating + Tautan Eksternal
+   3. LAPJAG Kolaboratif + Template Status Klinis per Stase (12 Poin Status Mental + Aksis I-V)
+   4. Task & Milestone Tracker Minggu 1-4 + PR Penguji + Checklist Berkas Ujian
+   5. Matriks Jadwal Poli & Bangsal Senin-Sabtu + Cek Kuota Poli Lintas Kampus
+   6. Quick-Log Poli 15 Detik + Rekap Logbook Siap TTD per DPJP
+   7. Simulator Ujian Wawancara 15 Menit (Alert Menit 10) & Flash-Drill Kriteria/Obat Stase
+   Strict CSP: ZERO inline event handlers. 100% Duolingo 2D SVG icons. */
+(() => {
+  'use strict';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const duo = (name, size = 16, cls = 'coass-ico') => `<img class="${cls}" src="assets/icons/duo/${name}.svg" alt="" width="${size}" height="${size}">`;
+
+  const DOC_CATEGORIES = [
+    { id: 'referat', label: 'Referat', ico: 'document-pdf' },
+    { id: 'lapkas', label: 'Laporan Kasus', ico: 'clipboard' },
+    { id: 'jurding', label: 'Journal Reading', ico: 'materials-books' },
+    { id: 'refreshing', label: 'Refreshing', ico: 'lightbulb' },
+    { id: 'dt', label: 'Diskusi Topik', ico: 'people-group' },
+    { id: 'minicase', label: 'Mini Case / Mini-CEX', ico: 'cbt-stethoscope' },
+    { id: 'lapjag', label: 'Lapjag', ico: 'ambulance-igd' },
+    { id: 'penyuluhan', label: 'Poster Penyuluhan', ico: 'landscape-frame' },
+    { id: 'ujian_pjj', label: 'Status Ujian / PJJ', ico: 'medal-badge' }
+  ];
+
+  const WARNING_TAGS = [
+    { id: '', label: 'Tanpa Tag', cls: 'coass-badge-slate' },
+    { id: 'verified_acc', label: 'Terverifikasi ACC', cls: 'coass-badge-green' },
+    { id: 'exam_used', label: 'Dipakai Ujian', cls: 'coass-badge-blue' },
+    { id: 'needs_revision', label: 'Ada Revisi', cls: 'coass-badge-amber' },
+    { id: 'caution_wd', label: 'Cek Ulang WD / Jangan Copas', cls: 'coass-badge-red' }
+  ];
+
+  const TASK_TYPES = [
+    { id: 'kenalan_dpjp', label: 'Kenalan DPJP' },
+    { id: 'referat', label: 'Referat' },
+    { id: 'lapkas', label: 'Laporan Kasus' },
+    { id: 'jurding', label: 'Journal Reading' },
+    { id: 'refreshing', label: 'Refreshing' },
+    { id: 'dt', label: 'Diskusi Topik' },
+    { id: 'minicase', label: 'Mini Case / Mini-CEX' },
+    { id: 'lapjag', label: 'Lapjag' },
+    { id: 'penyuluhan', label: 'Poster Penyuluhan' },
+    { id: 'pjj', label: 'Bimbingan / Ujian PJJ' },
+    { id: 'logbook_ttd', label: 'TTD Logbook' },
+    { id: 'berkas_ujian', label: 'Berkas Ujian (Map + 2 Rangkap)' },
+    { id: 'pr_penguji', label: 'PR Tulis Tangan / Penguji' }
+  ];
+
+  const TASK_STATUSES = [
+    { id: 'belum', label: 'Belum', cls: 'coass-badge-slate' },
+    { id: 'ajukan_judul', label: 'Ajukan Judul', cls: 'coass-badge-amber' },
+    { id: 'acc', label: 'ACC DPJP', cls: 'coass-badge-blue' },
+    { id: 'presentasi', label: 'Sudah Maju', cls: 'coass-badge-blue' },
+    { id: 'revisi', label: 'Revisi', cls: 'coass-badge-red' },
+    { id: 'selesai', label: 'Selesai / Jilid', cls: 'coass-badge-green' }
+  ];
+
+  const MENTAL_STATUS_12 = [
+    { id: 'ms01', no: 1, title: 'Penampilan Umum', hint: 'Usia tampak, pakaian, kebersihan/perawatan diri, postur, kontak mata' },
+    { id: 'ms02', no: 2, title: 'Perilaku & Psikomotor', hint: 'Kooperatif/tidak, gelisah, agitasi, hiperaktif, retardasi, katatonia' },
+    { id: 'ms03', no: 3, title: 'Mood, Afek & Keserasian', hint: 'Mood (subjektif: eutimia/disforik/depresif/euforia) vs Afek (objektif: luas/terbatas/tumpul/datar/labil) + Serasi/Tidak' },
+    { id: 'ms04', no: 4, title: 'Pembicaraan', hint: 'Volume, kuantitas, irama, kelancaran, kecepatan, artikulasi, intonasi' },
+    { id: 'ms05', no: 5, title: 'Persepsi', hint: 'Ilusi, Halusinasi (auditorik/visual/taktil/olfaktorik/gustatorik), Depersonalisasi, Derealisasi' },
+    { id: 'ms06', no: 6, title: 'Proses & Isi Pikir', hint: 'Bentuk (realistik/autistik), Arus (koheren/asosiasi longgar/flight of ideas/sirkumstansial), Isi (waham kejar/kebesaran/thought echo-insertion-withdrawal-broadcasting, ide bunuh diri/melukai)' },
+    { id: 'ms07', no: 7, title: 'Sensorium & Kognitif', hint: 'Kesadaran, Orientasi (W/T/O), Memori (segera/pendek/panjang), Konsentrasi, Abstraksi, Intelegensi' },
+    { id: 'ms08', no: 8, title: 'Pengendalian Impuls', hint: 'Baik/terganggu (riwayat agresivitas, membanting barang, self-harm)' },
+    { id: 'ms09', no: 9, title: 'Daya Nilai (Judgement)', hint: 'Daya nilai sosial & uji daya nilai (menilai konsekuensi tindakan)' },
+    { id: 'ms10', no: 10, title: 'Tilikan (Insight 1–6)', hint: 'Derajat 1 (menyangkal total) s.d. Derajat 6 (tilikan emosional sejati)' },
+    { id: 'ms11', no: 11, title: 'Taraf Dapat Dipercaya', hint: 'Dapat dipercaya / tidak dapat dipercaya (perlu alloanamnesis keluarga)' },
+    { id: 'ms12', no: 12, title: 'RTA (Reality Testing Ability)', hint: 'Baik (non-psikotik) / Terganggu (psikotik — waham/halusinasi nyata)' }
+  ];
+
+  const HIERARCHY_F0_F5 = [
+    { code: 'F0', label: 'Organik (GMO)', q: 'Singkirkan demam, trauma kepala, kejang, delirium, demensia, metabolik' },
+    { code: 'F1', label: 'Zat Psikoaktif (NAPZA)', q: 'Tanyakan alkohol, amfetamin, ganja, opioid, benzodiazepin, obat bebas' },
+    { code: 'F2', label: 'Skizofrenia & Psikotik', q: 'Gejala ≥1 bulan: thought echo/insertion/withdrawal/broadcasting, waham, halusinasi' },
+    { code: 'F3', label: 'Gangguan Mood (Afektif)', q: 'Episode manik/hipomanik (bipolar) atau depresi (≥2 minggu: anhedonia, afek depresif, anergia)' },
+    { code: 'F4', label: 'Neurotik & Stres', q: 'Cemas menyeluruh (GAD), panik, fobia, OCD, PTSD, somatoform' },
+    { code: 'F5', label: 'Sindrom Perilaku', q: 'Insomnia non-organik, gangguan makan, disfungsi seksual' }
+  ];
+
+  const FLASH_DRILLS = [
+    { id: 'fd01', dept: 'Psikiatri', cat: 'Definisi Buku Biru FKUI', q: 'Bedakan Emosi, Mood, dan Afek menurut Buku Biru FKUI!', a: 'Emosi: perasaan kompleks disertai respons fisik & perilaku. Mood: suasana perasaan internal yang meresap & menetap (subjektif, ditanya ke pasien). Afek: ekspresi emosi eksternal yang tampak pada wajah/sikap saat pemeriksaan (objektif, diamati pemeriksa).' },
+    { id: 'fd02', dept: 'Psikiatri', cat: 'Definisi Buku Biru FKUI', q: 'Apa perbedaan Agitasi dan Gelisah?', a: 'Gelisah (restlessness): rasa tidak tenang subjektif dengan gerakan ringan yang masih terkendali. Agitasi psikomotor: aktivitas motorik & verbal berlebihan, tidak bertujuan, disertai ketegangan emosi tinggi dan berisiko agresivitas/membahayakan diri atau orang lain (kegawatdaruratan psikiatri).' },
+    { id: 'fd03', dept: 'Psikiatri', cat: 'PPDGJ-III', q: 'Sebutkan kriteria diagnosis Skizofrenia (F20) menurut PPDGJ-III!', a: 'Minimal 1 gejala sangat jelas (atau ≥2 bila kurang jelas) dari kelompok (a)-(d): (a) Thought echo/insertion/withdrawal/broadcasting; (b) Delusion of control/influence/passivity/perception; (c) Halusinasi auditorik berkomentar/berdiskusi; (d) Waham menetap mustahil. ATAU minimal 2 dari (e)-(h): halusinasi menetap, arus pikir terputus/neologisme, perilaku katatonik, gejala negatif. Durasi ≥ 1 bulan + bukan organik/zat/mood primer.' },
+    { id: 'fd04', dept: 'Psikiatri', cat: 'PPDGJ-III', q: 'Sebutkan 3 gejala utama & gejala lainnya pada Episode Depresi (F32) PPDGJ-III!', a: 'Gejala Utama (Trias): (1) Afek depresif, (2) Kehilangan minat & kegembiraan (anhedonia), (3) Mudah lelah & aktivitas menurun (anergia). Durasi ≥ 2 minggu. Ringan: 2 utama + 2 lainnya; Sedang: 2 utama + 3-4 lainnya; Berat: 3 utama + ≥4 lainnya.' },
+    { id: 'fd05', dept: 'Psikiatri', cat: 'PPDGJ-III', q: 'Sebutkan 6 Derajat Tilikan (Insight)!', a: '1: Menyangkal total dirinya sakit. 2: Ambivalen (sedikit sadar tapi sekaligus menyangkal). 3: Sadar sakit namun menyalahkan faktor luar/orang lain/organik. 4: Sadar sakit karena sesuatu yang tidak diketahui dalam dirinya. 5: Tilikan intelektual (tahu sakit & butuh obat, namun belum mengubah perilaku). 6: Tilikan emosional sejati (paham mendalam dan mampu mengubah perilaku).' },
+    { id: 'fd06', dept: 'Psikiatri', cat: 'Psikofarmaka', q: 'Haloperidol: golongan, mekanisme reseptor, dosis lazim/maks, & efek samping utama?', a: 'Antipsikotik Tipikal (FGA, butirofenon). Antagonis kuat reseptor D2 mesolimbik & nigrostriatal. Dosis oral: 5–15 mg/hari (maks 20–30 mg/hr); Agitasi akut IM: 5 mg IM (ulangi tiap 30–60 mnt, maks 15–20 mg/hr). Efek samping utama: EPS (distonia akut, akatisia, parkinsonisme, tardive dyskinesia), hiperprolaktinemia, pemanjangan QTc, NMS.' },
+    { id: 'fd07', dept: 'Psikiatri', cat: 'Psikofarmaka', q: 'Risperidone vs Clozapine: mekanisme, dosis, & monitoring wajib!', a: 'Risperidone (SGA, antagonis 5-HT2A > D2): dosis 2–6 mg/hari (maks 8–12 mg); risiko hiperprolaktinemia & EPS pada dosis >6 mg. Clozapine (lini terakhir Skizofrenia Resisten, antagonis D4/5-HT2A): titrasi mulai 12,5–25 mg/hr → target 200–450 mg/hr (maks 900 mg); WAJIB monitor leukosit/ANC (risiko agranulositosis), miokarditis, kejang, hipersalivasi, sindrom metabolik.' },
+    { id: 'fd08', dept: 'Psikiatri', cat: 'Psikofarmaka', q: 'Tatalaksana cepat EPS Distonia Akut & Akatisia!', a: 'Distonia akut (tortikolis, krisis okulogirik): injeksi Difenhidramin 25–50 mg IM/IV atau Sulfas Atropin / Triheksifenidil (THP) 2 mg PO (2–3x/hari). Akatisia: turunkan dosis antipsikotik, berikan Propranolol 10–40 mg/hari atau Benzodiazepin (Lorazepam/Diazepam).' },
+    { id: 'fd09', dept: 'Psikiatri', cat: 'Kegawatdaruratan & NAPZA', q: 'Sebutkan golongan NAPZA dan Antidotum spesifiknya!', a: 'Opioid (heroin/morfin: miosis pinpoint, depresi napas) → Nalokson 0,4–2 mg IV/IM. Benzodiazepin (sedasi, ataksia) → Flumazenil (hati-hati risiko kejang). Parasetamol → N-Asetilsistein. Organofosfat → Sulfas Atropin + Pralidoksim. Amfetamin/Kokain (agitasi, hipertensi, takikardia) → Suportif + Benzodiazepin (hindari beta-bloker non-selektif).' },
+    { id: 'fd10', dept: 'Psikiatri', cat: 'Psikofarmaka', q: 'Mood Stabilizer untuk Bipolar: Lithium vs Asam Valproat (dosis & pantauan)!', a: 'Lithium karbonat: 600–1200 mg/hr (target kadar serum 0,6–1,2 mEq/L, toksik >1,5); monitor fungsi ginjal, tiroid (TSH), EKG, tremor, teratogenik (anomali Ebstein). Asam Valproat / Divalproex: 500–1500 mg/hr (20–30 mg/kg/hr); monitor fungsi hati (SGOT/SGPT), trombosit, amonia, teratogenik (neural tube defect).' },
+    { id: 'fd11', dept: 'Psikiatri', cat: 'Psikofarmaka', q: 'SSRI lini pertama Depresi & Cemas (Sertraline / Fluoxetine): dosis & edukasi wajib!', a: 'Sertraline 50 mg 1x1 pagi (maks 200 mg/hr); Fluoxetine 20 mg 1x1 pagi (maks 60–80 mg/hr, t½ panjang). Edukasi: efek klinis optimal baru muncul 2–4 minggu (jangan stop mendadak — risiko sindrom diskontinuasi), pantau aktivasi/ide bunuh diri pada 2 minggu pertama, waspada Sindrom Serotonin.' },
+    { id: 'fd12', dept: 'IPD', cat: 'Kriteria & Obat Wajib', q: 'Kriteria Diagnosis & Tatalaksana Awal KAD (ADA/EASD 2024 & PERKENI 2024)!', a: 'Trias KAD: GDS ≥200 mg/dL (atau riwayat DM), Ketonemia (β-OHB ≥3,0 mmol/L) / ketonuria ≥2+, Asidosis metabolik (pH <7,30 atau HCO3 <18). Tatalaksana: (1) Resusitasi NaCl 0,9% 1–1,5 L/jam pertama; (2) Cek K+ dulu! Bila K+ <3,5 tunda insulin & koreksi KCl dulu; (3) Insulin reguler IV 0,1 U/kg/jam; (4) Tambah D5% saat GDS <250 mg/dL. Resolusi: β-OHB <0,6 + pH ≥7,3 / HCO3 ≥18.' },
+    { id: 'fd13', dept: 'IPD', cat: 'Kriteria & Obat Wajib', q: 'Klasifikasi AKI KDIGO & Indikasi Hemodialisis Cito (AEIOU)!', a: 'KDIGO AKI: Stage 1 (Cr naik ≥0,3 mg/dL dlm 48 jam atau 1,5–1,9x; UO <0,5 mL/kg/jam 6–12 jam); Stage 2 (Cr 2,0–2,9x; UO ≥12 jam); Stage 3 (Cr ≥3x atau ≥4 mg/dL atau RRT; UO <0,3 ≥24 jam / anuria ≥12 jam). Indikasi HD Cito AEIOU: Acidosis refrakter (pH <7,1), Electrolyte (hiperkalemia >6,5 + EKG), Intoxication, Overload cairan/edema paru refrakter, Uremia berat (ensefalopati/perikarditis).' },
+    { id: 'fd14', dept: 'Bedah', cat: 'Kriteria & Skor', q: 'Skor Alvarado Apendisitis Akut (MANTRELS) & interpretasinya!', a: 'Migration nyeri ke RLQ (1), Anorexia (1), Nausea/vomiting (1), Tenderness RLQ (2), Rebound tenderness (1), Elevated temp ≥37,3°C (1), Leukocytosis >10.000 (2), Shift to left (1). Total 10: 1–4 kecil kemungkinan; 5–6 observasi/USG/CT; 7–10 sangat sugestif apendisitis akut → konsultasi bedah.' },
+    { id: 'fd15', dept: 'Bedah', cat: 'Resusitasi', q: 'Rumus Parkland Luka Bakar (ABA) & target urine output!', a: 'ABA: 2–4 mL × BB (kg) × %TBSA (derajat II & III) menggunakan RL dalam 24 jam. Separuh volume diberikan dalam 8 jam pertama SEJAK KEJADIAN luka bakar, sisanya dalam 16 jam berikutnya. Target urine output dewasa: 0,5 mL/kg/jam (anak: 1 mL/kg/jam).' },
+    { id: 'fd16', dept: 'Anak', cat: 'Kegawatdaruratan IDAI', q: 'Algoritma Kejang Demam / Status Epileptikus Anak (IDAI)!', a: '0–5 mnt: ABC + O2 + Diazepam rektal (5 mg bila BB <12 kg; 10 mg bila BB ≥12 kg) atau Diazepam IV 0,3–0,5 mg/kg pelan (maks 10 mg). Masih kejang 5–10 mnt: ulang Diazepam 1x. Masih kejang: Fenitoin IV loading 20 mg/kg dalam NaCl 0,9% (maks 1000 mg, maks 1 mg/kg/mnt) atau Fenobarbital 20 mg/kg IV.' },
+    { id: 'fd17', dept: 'Obgyn', cat: 'PNPK POGI', q: 'Regimen MgSO4 Preeklampsia Berat / Eklampsia & Syarat Pemberiannya!', a: 'Loading dose: MgSO4 40% 4 gram (10 mL) dilarutkan dalam 10 mL aquabides IV pelan 15–20 menit. Maintenance: 6 gram dalam 500 mL RL (1 gram/jam) hingga 24 jam pascapersalinan/kejang terakhir. Syarat WAJIB: Refleks patella (+), RR ≥16x/mnt, Urin ≥30 mL/jam (0,5 mL/kg/jam), tersedia Antidotum Ca Glukonas 10% 10 mL IV.' },
+    { id: 'fd18', dept: 'Neurologi', cat: 'Kegawatdaruratan', q: 'Target TD & Window Trombolisis Stroke Iskemik Akut vs Stroke Hemoragik!', a: 'Stroke Iskemik: rTPA (Alteplase 0,9 mg/kg, maks 90 mg) window ≤4,5 jam (syarat TD <185/110 mmHg sebelum rTPA, pertahankan <180/105). Tanpa rTPA: permisif hipertensi, turunkan TD hanya bila ≥220/120 mmHg (turunkan 15% dalam 24 jam). Stroke Hemoragik (ICH): turunkan TD sistolik aman ke ~140 mmHg (Nikardipin IV), cegah penurunan berlebihan <130 mmHg.' }
+  ];
+
+  const ui = {
+    aplusTab: 'dpjp',       // 'day1' | 'dpjp' | 'pjj'
+    showGuideForm: false,
+    showDpjpForm: false,
+    editDpjpId: null,
+
+    arsipCat: 'ALL',
+    arsipDpjp: '',
+    arsipAddMode: 'pdf',    // 'pdf' | 'link'
+
+    lapjagSubTab: 'lapjag', // 'lapjag' | 'operan'
+    showLapjagForm: false,
+    lapjagTpl: '',
+
+    taskFilterWeek: 'ALL',  // 'ALL' | '1' | '2' | '3' | '4' | 'pr'
+    showTaskForm: false,
+
+    jagaSubTab: 'malam',    // 'malam' | 'poli'
+    poliWeek: 0,            // 0 = Pola Umum, 1..4 = Minggu 1..4
+    showPoliForm: false,
+
+    showQuickLog: false,
+    showTtdRecap: false,
+
+    // Feature 7a: 15-Minute Interview Exam Simulator
+    osceSubTab: 'osce',     // 'osce' | 'interview15'
+    intSec: 900,
+    intTimerId: null,
+    intWarned10: false,
+    intChecks: {},
+    intHierChecks: {},
+
+    // Feature 7b: Flash-Drill
+    drillDept: 'ALL',
+    drillIdx: 0,
+    drillFlipped: false,
+    drillMastered: {}
+  };
+
+  function fmtMMSS(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function playAlertTone(freq = 740) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.14, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.48);
+    } catch {}
+  }
+
+  function autoTemplateForDept(dept) {
+    const d = String(dept || '').toLowerCase();
+    if (d.includes('psikiatri') || d.includes('jiwa')) return 'psikiatri';
+    if (d.includes('bedah')) return 'bedah';
+    if (d.includes('obgyn')) return 'obgyn';
+    if (d.includes('anak')) return 'anak';
+    return 'umum';
+  }
+
+  function catMeta(id) {
+    return DOC_CATEGORIES.find(c => c.id === id) || DOC_CATEGORIES[0];
+  }
+
+  function warnMeta(id) {
+    return WARNING_TAGS.find(w => w.id === id) || WARNING_TAGS[0];
+  }
+
+  function statusMeta(id) {
+    return TASK_STATUSES.find(s => s.id === id) || TASK_STATUSES[0];
+  }
+
+  /* ── FEATURE 1: BUKU APLUSAN RS & PROFIL DPJP ───────────────────────── */
+  function renderAplusanView(ctx) {
+    const room = ctx.activeRoom;
+    const hosp = ctx.activeHospital;
+    const dept = room?.department || ctx.aplusDept || 'Psikiatri';
+    const hospName = hosp?.name || 'RS Jejaring';
+    const guide = ctx.aplusGuide;
+    const profiles = ctx.aplusDpjp || [];
+    const tab = ui.aplusTab || 'dpjp';
+    const checklist = Array.isArray(guide?.day1_checklist) ? guide.day1_checklist : [];
+    const editObj = ui.editDpjpId ? profiles.find(p => String(p.id) === String(ui.editDpjpId)) : null;
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>${duo('materials-books', 22, 'coass-ico coass-ico-lg')} Buku Aplusan RS — ${esc(hospName)} · ${esc(dept)}</h3>
+          <small>Panduan serah-terima antar gelombang: Day-1, profil pembimbing/penguji, kuota poli, &amp; PJJ.</small>
+        </div>
+        <div class="coass-row-actions">
+          ${guide?.updated_period ? `<span class="coass-badge coass-badge-green">Update: ${esc(guide.updated_period)}</span>` : ''}
+        </div>
+      </div>
+
+      ${!hosp ? `<div class="coass-empty-cta">
+        ${duo('hospital', 42, 'coass-ico')}
+        <b>Pilih Room RS Dulu</b>
+        <p>Masuk ke Room Stase agar Buku Aplusan otomatis tampil sesuai RS dan Stase kamu.</p>
+        <button type="button" class="coass-btn" data-coass-act="go" data-view="rooms-list">Buka Daftar Room</button>
+      </div>` : `
+      <div class="coass-seg-tabs" role="tablist">
+        <button type="button" class="coass-seg-btn ${tab === 'dpjp' ? 'active' : ''}" data-coass-act="rot-aplus-tab" data-tab="dpjp">Pembimbing &amp; Penguji (${profiles.length})</button>
+        <button type="button" class="coass-seg-btn ${tab === 'day1' ? 'active' : ''}" data-coass-act="rot-aplus-tab" data-tab="day1">Day-1 &amp; Logistik</button>
+        <button type="button" class="coass-seg-btn ${tab === 'pjj' ? 'active' : ''}" data-coass-act="rot-aplus-tab" data-tab="pjj">Panduan PJJ</button>
+      </div>
+
+      ${tab === 'dpjp' ? `
+        <div class="coass-card-head" style="margin-bottom:8px">
+          <b>Direktori Pembimbing &amp; Penguji (${profiles.length})</b>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-dpjp-toggle">${ui.showDpjpForm ? 'Tutup Form' : '+ Tambah Profil DPJP'}</button>
+        </div>
+
+        ${ui.showDpjpForm ? `<form class="coass-list-item" data-coass-submit="aplus-dpjp-save">
+          ${editObj ? `<input type="hidden" name="id" value="${esc(editObj.id)}">` : ''}
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Nama Dokter (DPJP)</label><input name="doctorName" class="coass-input" required value="${esc(editObj?.doctor_name || '')}" placeholder="dr. Nama Lengkap, Sp.KJ"></div>
+            <div class="coass-field"><label>Peran</label>
+              <select name="roleType" class="coass-select">
+                ${[['keduanya', 'Pembimbing & Penguji'], ['pembimbing', 'Pembimbing'], ['penguji', 'Penguji'], ['pjj', 'Dosen PJJ']].map(([v, l]) => `<option value="${v}" ${(editObj?.role_type || 'keduanya') === v ? 'selected' : ''}>${l}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Jadwal &amp; Jam Poli</label><input name="poliSchedule" class="coass-input" value="${esc(editObj?.poli_schedule || '')}" placeholder="Senin-Jumat 08.00 (standby 07.30)"></div>
+            <div class="coass-field"><label>Kuota Koas Poli / Hari</label><input name="poliQuota" type="number" min="0" max="30" class="coass-input" value="${Number(editObj?.poli_quota ?? 2)}"></div>
+            <div class="coass-field"><label>Format Kumpul Tugas</label><input name="submissionFormat" class="coass-input" value="${esc(editObj?.submission_format || '')}" placeholder="Print Jilid + PPT / Zoom"></div>
+          </div>
+          <div class="coass-field">
+            <label>Tugas yang Diminta (pilih yang berlaku)</label>
+            <div class="coass-chip-bar">
+              ${['Referat', 'Laporan Kasus', 'Journal Reading', 'Refreshing', 'Diskusi Topik', 'Mini-CEX', 'Lapjag', 'Poster Penyuluhan'].map(t => {
+                const curTasks = Array.isArray(editObj?.required_tasks) ? editObj.required_tasks : [];
+                return `<label class="coass-chip"><input type="checkbox" name="requiredTasks" value="${esc(t)}" ${curTasks.includes(t) ? 'checked' : ''}> ${esc(t)}</label>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Gaya Bimbingan &amp; Ekspektasi Akademik</label><textarea name="guidanceStyle" class="coass-textarea" rows="2" placeholder="Contoh: Ajukan 2-3 judul dulu, Zoom wajib on-cam, harus ada penanya...">${esc(editObj?.guidance_style || '')}</textarea></div>
+            <div class="coass-field"><label>Mekanisme &amp; Fokus Ujian</label><textarea name="examMechanism" class="coass-textarea" rows="2" placeholder="Wawancara 15 menit + Status Ujian 2 rangkap + map hijau, fokus kriteria PPDGJ-III...">${esc(editObj?.exam_mechanism || '')}</textarea></div>
+          </div>
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Lokasi Ujian</label><input name="examLocation" class="coass-input" value="${esc(editObj?.exam_location || '')}" placeholder="RSJI Klender / RSUD Koja / RSIJ CP"></div>
+            <div class="coass-field"><label>Gelombang Terakhir Verifikasi</label><input name="lastVerifiedPeriod" class="coass-input" value="${esc(editObj?.last_verified_period || room?.period_label || '')}" placeholder="Nov–Des 2026"></div>
+            <div class="coass-field"><label>Tips Kating (Profesional)</label><input name="tips" class="coass-input" value="${esc(editObj?.tips || '')}" placeholder="Catat CPPT saat poli buat logbook..."></div>
+          </div>
+          <div class="coass-alert-amber" style="margin-bottom:8px;font-size:12px">
+            ${duo('shield-safe', 14, 'coass-ico coass-ico-sm')} Etika Buku Aplusan: Fokus ke jadwal, alur bimbingan, tugas, &amp; ujian. Jangan mencantumkan nomor HP pribadi atau pelat kendaraan.
+          </div>
+          <div class="coass-row-actions">
+            <button type="submit" class="coass-btn coass-btn-sm">${duo('save-disk', 14, 'coass-ico coass-ico-sm')} Simpan Profil DPJP</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-dpjp-toggle">Batal</button>
+          </div>
+        </form>` : ''}
+
+        ${profiles.map(p => {
+          const rTasks = Array.isArray(p.required_tasks) ? p.required_tasks : [];
+          return `<div class="coass-list-item">
+            <div class="coass-card-head" style="margin-bottom:6px">
+              <div>
+                <b>${esc(p.doctor_name)}</b>
+                <span class="coass-badge coass-badge-blue">${esc(p.role_type === 'keduanya' ? 'Pembimbing & Penguji' : p.role_type.toUpperCase())}</span>
+                ${p.poli_quota ? `<span class="coass-badge coass-badge-amber">Kuota Poli: ${Number(p.poli_quota)}/hr</span>` : ''}
+                ${p.last_verified_period ? `<span class="coass-badge coass-badge-slate">${esc(p.last_verified_period)}</span>` : ''}
+              </div>
+              <div class="coass-row-actions">
+                ${rTasks.length ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-dpjp-to-tasks" data-id="${esc(p.id)}" title="Salin daftar tugas dokter ini ke Tracker Tugas pribadi">+ Ke Tugas Saya</button>` : ''}
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-dpjp-edit" data-id="${esc(p.id)}">Edit</button>
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-dpjp-del" data-id="${esc(p.id)}">${duo('trash', 14, 'coass-ico coass-ico-sm')}</button>
+              </div>
+            </div>
+            ${p.poli_schedule ? `<div class="coass-aplus-row"><b>Jadwal Poli:</b> ${esc(p.poli_schedule)}</div>` : ''}
+            ${rTasks.length ? `<div class="coass-chip-bar" style="margin:6px 0">${rTasks.map(t => `<span class="coass-badge coass-badge-green">${esc(t)}</span>`).join('')}${p.submission_format ? `<span class="coass-badge coass-badge-slate">${esc(p.submission_format)}</span>` : ''}</div>` : ''}
+            ${p.guidance_style ? `<div class="coass-aplus-row"><b>Bimbingan:</b> ${esc(p.guidance_style)}</div>` : ''}
+            ${p.exam_mechanism || p.exam_location ? `<div class="coass-aplus-row"><b>Ujian${p.exam_location ? ` (${esc(p.exam_location)})` : ''}:</b> ${esc(p.exam_mechanism || '-')}</div>` : ''}
+            ${p.tips ? `<div class="coass-aplus-tip">${duo('lightbulb', 14, 'coass-ico coass-ico-sm')} ${esc(p.tips)}</div>` : ''}
+          </div>`;
+        }).join('') || `<div class="coass-list-item">Belum ada profil pembimbing/penguji untuk <b>${esc(hospName)} · ${esc(dept)}</b>. Klik <b>+ Tambah Profil DPJP</b> untuk mulai membangun Buku Aplusan RS!</div>`}
+      ` : ''}
+
+      ${tab === 'day1' || tab === 'pjj' ? `
+        <div class="coass-card-head" style="margin-bottom:8px">
+          <b>${tab === 'day1' ? 'Checklist Hari Pertama & Logistik RS' : 'Panduan PJJ Kampus & Bimbingan Daring'}</b>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-guide-toggle">${ui.showGuideForm ? 'Tutup Edit' : 'Edit Panduan'}</button>
+        </div>
+
+        ${ui.showGuideForm ? `<form class="coass-list-item" data-coass-submit="aplus-guide-save">
+          <div class="coass-field"><label>Gelombang Update</label><input name="updatedPeriod" class="coass-input" value="${esc(guide?.updated_period || room?.period_label || '')}" placeholder="Nov–Des 2026"></div>
+          <div class="coass-field"><label>Checklist Day-1 (1 poin per baris)</label><textarea name="day1Checklist" class="coass-textarea" rows="4" placeholder="Datang 07.45 standby di Ruang Diklat/Ruko&#10;Fingerprint &amp; Nametag di bagian Diklat&#10;Tes administrasi/MMPI jika dipersyaratkan&#10;Hospital tour &amp; pembagian DPJP">${esc(checklist.join('\n'))}</textarea></div>
+          <div class="coass-field"><label>Logistik RS (Lokasi Ruko, Parkir, Ruang Poli, Berkas Ujian)</label><textarea name="logisticsNotes" class="coass-textarea" rows="3" placeholder="Lokasi ruang koas, aturan parkir motor/mobil, map hijau + lembar penilaian ujian...">${esc(guide?.logistics_notes || '')}</textarea></div>
+          <div class="coass-field"><label>Panduan PJJ Kampus (Jadwal Zoom, Poster, Aturan On-Cam, Ujian Teori)</label><textarea name="pjjNotes" class="coass-textarea" rows="3" placeholder="Alur chat dosen PJJ, pembagian kelompok, jadwal Zoom rutin, format poster &amp; ujian PJJ...">${esc(guide?.pjj_notes || '')}</textarea></div>
+          <div class="coass-row-actions">
+            <button type="submit" class="coass-btn coass-btn-sm">${duo('save-disk', 14, 'coass-ico coass-ico-sm')} Simpan Panduan Aplusan</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-guide-toggle">Batal</button>
+          </div>
+        </form>` : ''}
+
+        ${tab === 'day1' ? `
+          <div class="coass-list-item">
+            <b>Checklist Hari Pertama (Day-1)</b>
+            ${checklist.length ? `<ul class="coass-clean-ul">${checklist.map(c => `<li>${duo('check-circle', 14, 'coass-ico coass-ico-sm')} <span>${esc(c)}</span></li>`).join('')}</ul>`
+              : '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">Belum diisi. Klik <b>Edit Panduan</b> untuk menulis alur Day-1 (ruko, fingerprint, nametag, hospital tour).</div>'}
+          </div>
+          <div class="coass-list-item">
+            <b>Logistik &amp; Aturan RS</b>
+            <div style="white-space:pre-line;font-size:13px;margin-top:6px;line-height:1.55">${esc(guide?.logistics_notes || 'Belum ada catatan logistik (lokasi ruang koas, parkir motor/mobil, kelengkapan map ujian).')}</div>
+          </div>
+        ` : `
+          <div class="coass-list-item">
+            <b>Alur PJJ &amp; Bimbingan Kampus</b>
+            <div style="white-space:pre-line;font-size:13px;margin-top:6px;line-height:1.55">${esc(guide?.pjj_notes || 'Belum ada panduan PJJ. Klik Edit Panduan untuk mencatat alur Zoom, poster, dan ujian PJJ kampus.')}</div>
+          </div>
+        `}
+      ` : ''}
+      `}
+    </div>`;
+  }
+
+  /* ── FEATURE 2: ARSIP STASE 9 KATEGORI + FILTER DPJP + WARNING TAG ──── */
+  function renderArsipStasePanel(ctx, showForm) {
+    const room = ctx.activeRoom;
+    const canApprove = room && ['chief', 'co_chief'].includes(room.role);
+    const roomHospName = room?.hospital_name || ctx.activeHospital?.name || 'RS Aktif';
+    const roomDept = room?.department || '';
+    const scope = ctx.referatScope === 'rs' ? 'rs' : 'room';
+    const allFiles = ctx.referatFiles || [];
+    const dpjpChoices = [...new Set([
+      ...(ctx.aplusDpjp || []).map(p => p.doctor_name),
+      ...allFiles.map(f => f.dpjp_name)
+    ].filter(Boolean))].sort();
+
+    const filtered = allFiles.filter(f => {
+      if (ui.arsipCat !== 'ALL' && (f.doc_category || 'referat') !== ui.arsipCat) return false;
+      if (ui.arsipDpjp && String(f.dpjp_name || '').toLowerCase() !== ui.arsipDpjp.toLowerCase()) return false;
+      return true;
+    });
+
+    const buildWa = t => `https://wa.me/?text=${encodeURIComponent(t)}`;
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>${duo('document-pdf', 22, 'coass-ico coass-ico-lg')} Arsip Ilmiah &amp; Ujian — ${esc(roomHospName)}${scope === 'room' && roomDept ? ` · ${esc(roomDept)}` : ''}</h3>
+          <small>9 kategori arsip stase, dikelompokkan per DPJP, lengkap dengan tag peringatan kating.</small>
+        </div>
+        ${room ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="toggle-referat-form">${showForm ? 'Tutup' : '+ Tambah Arsip'}</button>` : ''}
+      </div>
+
+      ${room && showForm ? `<div class="coass-list-item">
+        <div class="coass-seg-tabs" style="margin-bottom:10px">
+          <button type="button" class="coass-seg-btn ${ui.arsipAddMode === 'pdf' ? 'active' : ''}" data-coass-act="rot-arsip-mode" data-mode="pdf">Unggah PDF (Watermark)</button>
+          <button type="button" class="coass-seg-btn ${ui.arsipAddMode === 'link' ? 'active' : ''}" data-coass-act="rot-arsip-mode" data-mode="link">Tautan PPT / Word / Drive / Audio</button>
+        </div>
+        <form data-coass-submit="${ui.arsipAddMode === 'pdf' ? 'referat-upload' : 'referat-link-add'}">
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Kategori Dokumen (9 Jenis)</label>
+              <select name="category" class="coass-select">
+                ${DOC_CATEGORIES.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="coass-field"><label>Nama DPJP (Pembimbing / Penguji)</label>
+              <input name="dpjpName" list="coassDpjpList" class="coass-input" placeholder="dr. Nama DPJP, Sp.KJ">
+              <datalist id="coassDpjpList">${dpjpChoices.map(d => `<option value="${esc(d)}"></option>`).join('')}</datalist>
+            </div>
+            <div class="coass-field"><label>Periode Gelombang</label><input name="periodLabel" class="coass-input" value="${esc(room.period_label || '')}" placeholder="Nov–Des 2026"></div>
+          </div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Judul Berkas</label><input name="title" class="coass-input" required placeholder="Contoh: Laporan Kasus Skizofrenia Paranoid"></div>
+            ${ui.arsipAddMode === 'pdf'
+              ? `<div class="coass-field"><label>File PDF (Maks 15 MB)</label><input name="pdfFile" type="file" accept="application/pdf" class="coass-input" required></div>`
+              : `<div class="coass-field"><label>Tautan HTTPS (Google Drive / Canva / PPT / Audio)</label><input name="externalUrl" type="url" class="coass-input" required placeholder="https://drive.google.com/..."></div>`}
+          </div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Status / Tag Peringatan Kating</label>
+              <select name="warningTag" class="coass-select">
+                ${WARNING_TAGS.map(w => `<option value="${esc(w.id)}">${esc(w.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="coass-field"><label>Catatan Kating (opsional)</label><input name="katingNote" class="coass-input" placeholder="Contoh: Sudah di-ACC / WD perlu dicek ulang"></div>
+          </div>
+          ${ui.arsipAddMode === 'pdf' ? `<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px">
+            <input type="checkbox" name="optIn" required> Saya menyetujui PDF ini masuk ke arsip <b>${esc(roomHospName)} · ${esc(roomDept)}</b> secara sukarela.
+          </label>` : ''}
+          <div class="coass-row-actions">
+            <button type="submit" class="coass-btn coass-btn-sm">${ui.arsipAddMode === 'pdf' ? 'Unggah PDF' : 'Simpan Tautan Arsip'}</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-referat-form">Batal</button>
+          </div>
+        </form>
+      </div>` : ''}
+
+      <div class="coass-chip-bar" style="margin-bottom:8px">
+        ${room ? `<button type="button" class="coass-pill-btn ${scope === 'room' ? 'active' : ''}" data-coass-act="referat-scope" data-scope="room">Stase ${esc(roomDept)}</button>
+        <button type="button" class="coass-pill-btn ${scope === 'rs' ? 'active' : ''}" data-coass-act="referat-scope" data-scope="rs">Semua Stase RS Ini</button>` : ''}
+        <select class="coass-room-select-inline" data-coass-change="rot-arsip-dpjp" aria-label="Filter DPJP">
+          <option value="">Semua DPJP (${dpjpChoices.length})</option>
+          ${dpjpChoices.map(d => `<option value="${esc(d)}" ${ui.arsipDpjp === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="coass-subnav" style="margin-bottom:10px">
+        <button type="button" class="coass-pill-btn ${ui.arsipCat === 'ALL' ? 'active' : ''}" data-coass-act="rot-arsip-cat" data-cat="ALL">Semua (${allFiles.length})</button>
+        ${DOC_CATEGORIES.map(c => {
+          const cnt = allFiles.filter(f => (f.doc_category || 'referat') === c.id).length;
+          return `<button type="button" class="coass-pill-btn ${ui.arsipCat === c.id ? 'active' : ''}" data-coass-act="rot-arsip-cat" data-cat="${esc(c.id)}">${esc(c.label)}${cnt ? ` (${cnt})` : ''}</button>`;
+        }).join('')}
+      </div>
+
+      ${filtered.map(f => {
+        const cm = catMeta(f.doc_category || 'referat');
+        const wm = warnMeta(f.warning_tag || '');
+        const isExt = Boolean(f.external_url && !Number(f.file_size_mb));
+        const canOpen = isExt || Boolean(f.is_owner_room || f.has_approved_access);
+        const shareUrl = room
+          ? `${location.origin}${location.pathname}?coass_room=${encodeURIComponent(room.invite_code)}&coass_ref=${f.id}`
+          : `${location.origin}${location.pathname}?coass_ref=${f.id}`;
+        return `<div class="coass-list-item">
+          <div class="coass-card-head" style="margin-bottom:4px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px">
+              <span class="coass-badge coass-badge-blue">${esc(cm.label)}</span>
+              ${f.dpjp_name ? `<span class="coass-badge">${esc(f.dpjp_name)}</span>` : ''}
+              ${f.warning_tag ? `<span class="coass-badge ${wm.cls}">${esc(wm.label)}</span>` : ''}
+              <b>${esc(f.title)}</b>
+            </div>
+            <small>${isExt ? 'Tautan' : `${Number(f.file_size_mb || 0).toFixed(2)} MB`}${f.period_label ? ` · ${esc(f.period_label)}` : ''}</small>
+          </div>
+          ${f.kating_note ? `<div class="coass-aplus-tip" style="margin:5px 0">${duo('warning-triangle', 14, 'coass-ico coass-ico-sm')} Catatan Kating: ${esc(f.kating_note)}</div>` : ''}
+          <div class="coass-row-actions">
+            ${isExt
+              ? `<a class="coass-btn coass-btn-sm" href="${esc(f.external_url)}" target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>`
+              : (canOpen
+                  ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-open" data-id="${esc(f.id)}" data-title="${esc(f.title)}">Baca PDF</button>`
+                  : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="referat-request" data-id="${esc(f.id)}">Minta Akses</button>`)}
+            ${!isExt ? `<a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWa(`Izin Chief, mohon acc akses Arsip "${f.title}" di CLINED Co-Ass: ${shareUrl}`))}" target="_blank" rel="noopener noreferrer">WA Chief</a>` : ''}
+            ${(f.is_owner_room || ctx.me?.role === 'admin') ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="referat-delete" data-id="${esc(f.id)}">Hapus</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') || `<div class="coass-list-item">Belum ada berkas pada filter ini di ${esc(roomHospName)}. Klik <b>+ Tambah Arsip</b> di atas.</div>`}
+
+      ${canApprove && (ctx.referatRequests || []).length ? `<div class="coass-list-item" style="margin-top:10px">
+        <b>Permintaan Akses Masuk (Chief/Co-Chief):</b>
+        ${ctx.referatRequests.map(rq => `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);margin-top:6px">
+          <span style="font-size:12.5px"><b>${esc(rq.requester_name)}</b> (${esc(rq.requester_hospital_name || '')}) → <i>${esc(rq.referat_title)}</i> <span class="coass-badge">${esc(rq.status)}</span></span>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-sm" data-coass-act="referat-decide" data-id="${esc(rq.id)}" data-decision="approved">Setujui</button>
+            <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="referat-decide" data-id="${esc(rq.id)}" data-decision="revoked">Tolak</button>
+          </div>
+        </div>`).join('')}
+      </div>` : ''}
+    </div>`;
+  }
+
+  /* ── FEATURE 3: LAPJAG KOLABORATIF + TEMPLATE STATUS PER STASE ──────── */
+  function renderLapjagPanel(ctx, operanHtml) {
+    const room = ctx.activeRoom;
+    const hosp = ctx.activeHospital;
+    const dept = room?.department || 'Psikiatri';
+    const tpl = ui.lapjagTpl || autoTemplateForDept(dept);
+    const entries = ctx.lapjagEntries || [];
+    const sub = ui.lapjagSubTab === 'operan' ? 'operan' : 'lapjag';
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>${duo('clipboard', 22, 'coass-ico coass-ico-lg')} LAPJAG &amp; Operan — ${esc(hosp?.name || 'RS Aktif')}</h3>
+          <small>Laporan jaga lintas kampus terstruktur per stase dengan auto-sensor identitas pasien.</small>
+        </div>
+        ${sub === 'lapjag' ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-lapjag-toggle">${ui.showLapjagForm ? 'Tutup Form' : '+ Tambah LAPJAG'}</button>` : ''}
+      </div>
+
+      <div class="coass-seg-tabs" role="tablist">
+        <button type="button" class="coass-seg-btn ${sub === 'lapjag' ? 'active' : ''}" data-coass-act="rot-lapjag-sub" data-tab="lapjag">LAPJAG Terstruktur (${entries.length})</button>
+        <button type="button" class="coass-seg-btn ${sub === 'operan' ? 'active' : ''}" data-coass-act="rot-lapjag-sub" data-tab="operan">Papan Operan Jaga</button>
+      </div>
+
+      ${sub === 'operan' ? operanHtml : `
+        ${ui.showLapjagForm ? `<form class="coass-list-item" data-coass-submit="lapjag-add">
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Template Status Stase</label>
+              <select name="templateType" class="coass-select" data-coass-change="rot-lapjag-tpl">
+                <option value="psikiatri" ${tpl === 'psikiatri' ? 'selected' : ''}>Psikiatri (12 Poin Status Mental + Aksis I–V)</option>
+                <option value="umum" ${tpl === 'umum' ? 'selected' : ''}>Umum / IPD / Neurologi</option>
+                <option value="bedah" ${tpl === 'bedah' ? 'selected' : ''}>Bedah (Status Lokalis)</option>
+                <option value="obgyn" ${tpl === 'obgyn' ? 'selected' : ''}>Obgyn (GPA / TFU / DJJ / VT)</option>
+                <option value="anak" ${tpl === 'anak' ? 'selected' : ''}>Anak (Antropometri &amp; Imunisasi)</option>
+              </select>
+            </div>
+            <div class="coass-field"><label>Universitas</label>
+              <select name="universityTag" class="coass-select">
+                <option value="YARSI">YARSI</option><option value="UMJ">UMJ</option><option value="UHAMKA">UHAMKA</option><option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="coass-field"><label>Tanggal Jaga</label><input name="entryDate" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}"></div>
+          </div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Kode / Inisial Pasien (Auto-Sensor Nama/RM/NIK)</label><input name="patientCode" class="coass-input" required placeholder="Tn. M / 34 th / L · IGD"></div>
+            <div class="coass-field"><label>Link PPT Lapjag (opsional, HTTPS)</label><input name="pptUrl" type="url" class="coass-input" placeholder="https://canva.com/... atau https://drive.google.com/..."></div>
+          </div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>S — Keluhan Utama &amp; RPS</label><textarea name="subj_rps" class="coass-textarea" rows="3" required placeholder="Keluhan utama, onset, perjalanan penyakit, stresor..."></textarea></div>
+            <div class="coass-field"><label>S — RPD / RPK / Riwayat Obat</label><textarea name="subj_rpd" class="coass-textarea" rows="3" placeholder="Riwayat episode sebelumnya, kepatuhan obat, keluarga..."></textarea></div>
+          </div>
+          ${tpl === 'psikiatri' ? `
+            <div class="coass-grid-2">
+              <div class="coass-field"><label>O — Status Mental (1–6: Penampilan, Psikomotor, Mood/Afek, Bicara, Persepsi, Pikir)</label><textarea name="obj_ms1" class="coass-textarea" rows="3" placeholder="Penampilan..., Psikomotor..., Mood/Afek..., Halusinasi..., Waham..."></textarea></div>
+              <div class="coass-field"><label>O — Status Mental (7–12: Sensorium, Impuls, Daya Nilai, Tilikan 1–6, Dipercaya, RTA)</label><textarea name="obj_ms2" class="coass-textarea" rows="3" placeholder="Orientasi W/T/O..., Pengendalian impuls..., Tilikan derajat..., RTA..."></textarea></div>
+            </div>
+            <div class="coass-grid-3">
+              <div class="coass-field"><label>A — Aksis I (Klinis)</label><input name="ass_a1" class="coass-input" placeholder="F20.0 Skizofrenia Paranoid"></div>
+              <div class="coass-field"><label>A — Aksis II &amp; III</label><input name="ass_a23" class="coass-input" placeholder="Aksis II: Z03.2 · Aksis III: GERD"></div>
+              <div class="coass-field"><label>A — Aksis IV &amp; V (GAF)</label><input name="ass_a45" class="coass-input" placeholder="Konflik keluarga · GAF 30-21"></div>
+            </div>
+          ` : `
+            <div class="coass-grid-2">
+              <div class="coass-field"><label>O — TTV &amp; ${tpl === 'bedah' ? 'Status Lokalis (Look/Feel/Move)' : (tpl === 'obgyn' ? 'Status Obstetri (GPA/TFU/DJJ/VT)' : (tpl === 'anak' ? 'Antropometri &amp; Status Gizi' : 'Pemeriksaan Fisik &amp; Penunjang'))}</label><textarea name="obj_main" class="coass-textarea" rows="3" placeholder="TD, N, RR, S, SpO2, temuan fisik utama, lab/EKG/foto..."></textarea></div>
+              <div class="coass-field"><label>A — Diagnosis Kerja &amp; Diagnosis Banding</label><textarea name="ass_main" class="coass-textarea" rows="3" placeholder="DK: ...&#10;DD: 1. ... 2. ..."></textarea></div>
+            </div>
+          `}
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>P — Farmakologi</label><textarea name="plan_pharm" class="coass-textarea" rows="2" placeholder="Obat, dosis, rute, frekuensi..."></textarea></div>
+            <div class="coass-field"><label>P — Non-Farmakologi &amp; Observasi</label><textarea name="plan_nonpharm" class="coass-textarea" rows="2" placeholder="Keamanan/observasi, edukasi keluarga, pemeriksaan lanjut..."></textarea></div>
+          </div>
+          <div class="coass-row-actions">
+            <button type="submit" class="coass-btn coass-btn-sm">${duo('shield-safe', 14, 'coass-ico coass-ico-sm')} Simpan LAPJAG (Auto-Sensor)</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-lapjag-toggle">Batal</button>
+          </div>
+        </form>` : ''}
+
+        ${entries.map(e => {
+          const s = e.subjective_json || {};
+          const o = e.objective_json || {};
+          const a = e.assessment_json || {};
+          const p = e.planning_json || {};
+          const diagSummary = e.template_type === 'psikiatri'
+            ? `Aksis I: ${a.aksis1 || '-'} · Aksis IV/V: ${a.aksis45 || '-'}`
+            : (a.main || '-');
+          return `<div class="coass-list-item">
+            <div class="coass-card-head" style="margin-bottom:4px">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px">
+                <span class="coass-badge coass-badge-blue">${esc(e.university_tag || 'YARSI')}</span>
+                <span class="coass-badge">${esc(String(e.entry_date || '').slice(0, 10))}</span>
+                <span class="coass-badge coass-badge-slate">${esc(e.template_type)}</span>
+                <b>${esc(e.patient_code)}</b>
+              </div>
+              <small>${esc(e.author_name || '')}</small>
+            </div>
+            <div style="font-size:12.5px;margin-top:4px"><b>S:</b> ${esc(s.rps || '-')}</div>
+            ${o.ms1 || o.main ? `<div style="font-size:12px;margin-top:3px;color:var(--muted)"><b>O:</b> ${esc((o.ms1 || o.main || '').slice(0, 220))}</div>` : ''}
+            <div style="font-size:12.5px;margin-top:3px"><b>A:</b> ${esc(diagSummary)}</div>
+            <div style="font-size:12px;margin-top:3px"><b>P:</b> ${esc(p.pharm || '-')}${p.nonpharm ? ` · ${esc(p.nonpharm)}` : ''}</div>
+            <div class="coass-row-actions" style="margin-top:8px">
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-lapjag-copy" data-id="${esc(e.id)}">${duo('clipboard', 14, 'coass-ico coass-ico-sm')} Salin Rapi</button>
+              <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rot-lapjag-to-skdi" data-id="${esc(e.id)}">+ Logbook SKDI</button>
+              ${e.ppt_url ? `<a class="coass-btn coass-btn-sm" href="${esc(e.ppt_url)}" target="_blank" rel="noopener noreferrer">PPT Lapjag ↗</a>` : ''}
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-lapjag-del" data-id="${esc(e.id)}">${duo('trash', 14, 'coass-ico coass-ico-sm')}</button>
+            </div>
+          </div>`;
+        }).join('') || '<div class="coass-list-item">Belum ada catatan LAPJAG di stase ini. Klik <b>+ Tambah LAPJAG</b> untuk mulai mengisi laporan jaga lintas kampus.</div>'}
+      `}
+    </div>`;
+  }
+
+  /* ── FEATURE 4: TASK & MILESTONE TRACKER STASE (MINGGU 1-4 + PR) ────── */
+  function renderTasksView(ctx) {
+    const room = ctx.activeRoom;
+    const dept = room?.department || 'Psikiatri';
+    const allTasks = ctx.staseTasks || [];
+    const doneCnt = allTasks.filter(t => t.status === 'selesai').length;
+    const pct = allTasks.length ? Math.round((doneCnt / allTasks.length) * 100) : 0;
+    const prCount = allTasks.filter(t => t.task_type === 'pr_penguji' && t.status !== 'selesai').length;
+    const filtered = allTasks.filter(t => {
+      if (ui.taskFilterWeek === 'ALL') return true;
+      if (ui.taskFilterWeek === 'pr') return t.task_type === 'pr_penguji';
+      return String(t.week_target) === String(ui.taskFilterWeek);
+    });
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>${duo('check-circle', 22, 'coass-ico coass-ico-lg')} Tugas &amp; PR Stase — ${esc(dept)}</h3>
+          <small>Pipeline Minggu 1–4: Ajukan Judul → ACC → Maju → Jilid, plus PR penguji &amp; berkas ujian.</small>
+        </div>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-task-preset">+ Paket 4 Minggu</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-task-toggle">${ui.showTaskForm ? 'Tutup' : '+ Tugas / PR'}</button>
+        </div>
+      </div>
+
+      <div class="coass-list-item" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800">
+          <span>Progres Stase (${doneCnt}/${allTasks.length} selesai · ${pct}%)</span>
+          ${prCount ? `<span class="coass-badge coass-badge-red">${prCount} PR Penguji Aktif</span>` : '<span class="coass-badge coass-badge-green">0 PR Tertunggak</span>'}
+        </div>
+        <div class="coass-prog-track" style="margin-top:6px"><div class="coass-prog-fill" style="width:${pct}%"></div></div>
+      </div>
+
+      ${ui.showTaskForm ? `<form class="coass-list-item" data-coass-submit="stase-task-add">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Jenis Tugas</label>
+            <select name="taskType" class="coass-select">
+              ${TASK_TYPES.map(t => `<option value="${esc(t.id)}">${esc(t.label)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="coass-field"><label>Target Minggu</label>
+            <select name="weekTarget" class="coass-select">
+              <option value="1">Minggu 1</option><option value="2">Minggu 2</option><option value="3">Minggu 3</option><option value="4">Minggu 4 (Ujian)</option>
+            </select>
+          </div>
+          <div class="coass-field"><label>DPJP / Penguji</label><input name="dpjpName" class="coass-input" placeholder="dr. Nama DPJP"></div>
+        </div>
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>Judul Tugas / PR</label><input name="title" class="coass-input" required placeholder="Contoh: PR Folio Antidotum NAPZA / Referat Bipolar"></div>
+          <div class="coass-field"><label>Tenggat (opsional)</label><input name="dueDate" type="date" class="coass-input"></div>
+        </div>
+        <div class="coass-field"><label>Catatan (Jumlah judul diajukan, format jilid, map hijau, dll.)</label><input name="notes" class="coass-input" placeholder="Ajukan 3 jurnal, print 2 rangkap..."></div>
+        <div class="coass-row-actions">
+          <button type="submit" class="coass-btn coass-btn-sm">Simpan Tugas</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-task-toggle">Batal</button>
+        </div>
+      </form>` : ''}
+
+      <div class="coass-subnav" style="margin-bottom:10px">
+        ${[['ALL', `Semua (${allTasks.length})`], ['1', 'Minggu 1'], ['2', 'Minggu 2'], ['3', 'Minggu 3'], ['4', 'Minggu 4'], ['pr', `PR Penguji (${prCount})`]].map(([id, lbl]) =>
+          `<button type="button" class="coass-pill-btn ${ui.taskFilterWeek === id ? 'active' : ''}" data-coass-act="rot-task-week" data-week="${id}">${lbl}</button>`
+        ).join('')}
+      </div>
+
+      ${filtered.map(t => {
+        const sm = statusMeta(t.status);
+        const typeLbl = TASK_TYPES.find(x => x.id === t.task_type)?.label || t.task_type;
+        const idx = TASK_STATUSES.findIndex(s => s.id === t.status);
+        const nextSt = TASK_STATUSES[(idx + 1) % TASK_STATUSES.length];
+        return `<div class="coass-list-item">
+          <div class="coass-card-head" style="margin-bottom:4px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px">
+              <span class="coass-badge ${t.task_type === 'pr_penguji' ? 'coass-badge-red' : 'coass-badge-slate'}">M${Number(t.week_target || 1)} · ${esc(typeLbl)}</span>
+              <span class="coass-badge ${sm.cls}">${esc(sm.label)}</span>
+              <b style="${t.status === 'selesai' ? 'text-decoration:line-through;opacity:.7' : ''}">${esc(t.title)}</b>
+            </div>
+            <small>${t.dpjp_name ? esc(t.dpjp_name) : ''}${t.due_date ? ` · ${esc(String(t.due_date).slice(0, 10))}` : ''}</small>
+          </div>
+          ${t.notes ? `<div style="font-size:12px;color:var(--muted);margin-bottom:6px">${esc(t.notes)}</div>` : ''}
+          <div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-task-status" data-id="${esc(t.id)}" data-status="${esc(nextSt.id)}">Lanjut → ${esc(nextSt.label)}</button>
+            ${t.status !== 'selesai' ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-task-status" data-id="${esc(t.id)}" data-status="selesai">Tandai Selesai</button>` : ''}
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-task-del" data-id="${esc(t.id)}">${duo('trash', 14, 'coass-ico coass-ico-sm')}</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="coass-list-item">Belum ada tugas pada filter ini. Klik <b>+ Paket 4 Minggu</b> untuk membuat checklist lengkap rotasi otomatis!</div>'}
+    </div>`;
+  }
+
+  /* ── FEATURE 5: MATRIKS JADWAL POLI & BANGSAL + KUOTA ───────────────── */
+  function renderPoliBangsalPanel(ctx) {
+    const room = ctx.activeRoom;
+    const entries = (ctx.poliRoster || []).filter(e => Number(e.week_number || 0) === Number(ui.poliWeek));
+    const conflicts = (ctx.poliConflicts || []).filter(c => Number(c.weekNumber || 0) === Number(ui.poliWeek));
+    const days = [[1, 'Sen'], [2, 'Sel'], [3, 'Rab'], [4, 'Kam'], [5, 'Jum'], [6, 'Sab']];
+    const dpjpNames = (ctx.aplusDpjp || []).map(p => p.doctor_name);
+
+    // Group rows by member_name
+    const byMember = new Map();
+    for (const e of entries) {
+      const k = e.member_name;
+      if (!byMember.has(k)) byMember.set(k, { name: e.member_name, univ: e.university_tag || 'YARSI', slots: {} });
+      byMember.get(k).slots[Number(e.day_of_week)] = e;
+    }
+
+    const badgeFor = a => a === 'P' ? 'coass-badge-blue' : (a === 'B' ? 'coass-badge-green' : (a === 'IGD' ? 'coass-badge-red' : (a === 'PJJ' ? 'coass-badge-amber' : 'coass-badge-slate')));
+
+    return `
+      <div class="coass-card-head" style="margin-bottom:8px">
+        <div class="coass-subnav" style="margin:0">
+          ${[[0, 'Pola Umum'], [1, 'Minggu 1'], [2, 'Minggu 2'], [3, 'Minggu 3'], [4, 'Minggu 4']].map(([w, l]) =>
+            `<button type="button" class="coass-pill-btn ${ui.poliWeek === w ? 'active' : ''}" data-coass-act="rot-poli-week" data-week="${w}">${l}</button>`
+          ).join('')}
+        </div>
+        <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-poli-toggle">${ui.showPoliForm ? 'Tutup' : '+ Isi Jadwal Poli/Bangsal'}</button>
+      </div>
+
+      ${conflicts.length ? `<div class="coass-alert-red" style="margin-bottom:10px">
+        ${duo('warning-triangle', 15, 'coass-ico coass-ico-sm')} <b>Peringatan Kuota Poli Melebihi Batas:</b>
+        ${conflicts.map(c => `<div>• ${days.find(d => d[0] === c.dayOfWeek)?.[1] || 'Hari ' + c.dayOfWeek} · <b>${esc(c.dpjp)}</b>: ${c.count}/${c.limit} koas (${esc(c.members.join(', '))})</div>`).join('')}
+      </div>` : ''}
+
+      ${ui.showPoliForm ? `<form class="coass-list-item" data-coass-submit="poli-roster-save">
+        <input type="hidden" name="weekNumber" value="${Number(ui.poliWeek)}">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Nama Koas</label><input name="memberName" class="coass-input" required value="${esc(ctx.me?.name || '')}" placeholder="Nama Co-Ass"></div>
+          <div class="coass-field"><label>Kampus</label>
+            <select name="universityTag" class="coass-select"><option>YARSI</option><option>UMJ</option><option>UHAMKA</option><option>Lainnya</option></select>
+          </div>
+          <div class="coass-field"><label>Poli DPJP (untuk cek kuota)</label>
+            <input name="poliDpjp" list="coassPoliDpjpList" class="coass-input" placeholder="dr. Nama DPJP (opsional)">
+            <datalist id="coassPoliDpjpList">${dpjpNames.map(d => `<option value="${esc(d)}"></option>`).join('')}</datalist>
+          </div>
+        </div>
+        <div class="coass-grid-6" style="margin-bottom:8px">
+          ${days.map(([dNum, dLbl]) => `<div class="coass-field" style="margin:0"><label>${dLbl}</label>
+            <select name="day_${dNum}" class="coass-select">
+              <option value="P">P (Poli)</option><option value="B">B (Bangsal)</option><option value="IGD">IGD</option><option value="PJJ">PJJ</option><option value="OFF">OFF</option>
+            </select>
+          </div>`).join('')}
+        </div>
+        <div class="coass-row-actions">
+          <button type="submit" class="coass-btn coass-btn-sm">Simpan Baris Mingguan</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-poli-toggle">Batal</button>
+        </div>
+      </form>` : ''}
+
+      <div class="coass-table-wrap">
+        <table class="coass-table">
+          <thead><tr><th>Koas (Kampus)</th>${days.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${[...byMember.values()].map(m => `<tr>
+              <td><b>${esc(m.name)}</b> <span class="coass-badge coass-badge-slate">${esc(m.univ)}</span></td>
+              ${days.map(([dNum]) => {
+                const slot = m.slots[dNum];
+                if (!slot) return '<td>—</td>';
+                return `<td><span class="coass-badge ${badgeFor(slot.assignment)}" title="${esc(slot.poli_dpjp || '')}">${esc(slot.assignment)}</span>${slot.poli_dpjp ? `<div style="font-size:10px;color:var(--muted);margin-top:2px">${esc(slot.poli_dpjp.slice(0, 14))}</div>` : ''}</td>`;
+              }).join('')}
+            </tr>`).join('') || '<tr><td colspan="7">Belum ada matriks Poli &amp; Bangsal untuk minggu ini. Klik <b>+ Isi Jadwal Poli/Bangsal</b> di atas.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:8px">Keterangan: <b>P</b> = Poli · <b>B</b> = Bangsal · <b>IGD</b> = Jaga IGD · <b>PJJ</b> = Daring Kampus · Kuota default maks 2 koas/hari per Poli DPJP (termasuk lintas kampus).</div>
+    `;
+  }
+
+  /* ── FEATURE 6: QUICK-LOG POLI 15 DETIK + REKAP SIAP TTD PER DPJP ──── */
+  function renderQuickLogAndTtd(ctx, activeDept, activeLogs) {
+    const byDpjp = new Map();
+    for (const row of activeLogs) {
+      const k = String(row.supervisor_initial || 'Belum diisi DPJP').trim() || 'Belum diisi DPJP';
+      if (!byDpjp.has(k)) byDpjp.set(k, []);
+      byDpjp.get(k).push(row);
+    }
+
+    return `
+      <div class="coass-row-actions" style="margin-bottom:10px">
+        <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rot-quicklog-toggle">${duo('xp-bolt', 14, 'coass-ico coass-ico-sm')} ${ui.showQuickLog ? 'Tutup Catat Cepat' : '+ Catat Cepat Poli (15 dtk)'}</button>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-ttd-toggle">${duo('pen-write', 14, 'coass-ico coass-ico-sm')} ${ui.showTtdRecap ? 'Tutup Rekap TTD' : `Rekap TTD per DPJP (${byDpjp.size})`}</button>
+      </div>
+
+      ${ui.showQuickLog ? `<form class="coass-list-item" data-coass-submit="quick-log-poli" style="margin-bottom:12px">
+        <b>Catat Cepat Pasien Poli — Stase ${esc(activeDept)} (Zero-Patient-ID)</b>
+        <div class="coass-grid-2" style="margin-top:8px">
+          <div class="coass-field"><label>Inisial &amp; Usia (auto-sensor)</label><input name="patientInit" class="coass-input" required placeholder="Tn. A / 42 th"></div>
+          <div class="coass-field"><label>DPJP Poli</label><input name="dpjp" class="coass-input" required placeholder="dr. Prasila, Sp.KJ"></div>
+          <div class="coass-field"><label>Diagnosis Kerja</label><input name="diagnosis" class="coass-input" required placeholder="F20.0 Skizofrenia Paranoid / HT Stage 2"></div>
+          <div class="coass-field"><label>Tatalaksana Singkat</label><input name="therapy" class="coass-input" placeholder="Risperidone 2x2 mg + THP 2x2 mg"></div>
+        </div>
+        <input type="hidden" name="department" value="${esc(activeDept)}">
+        <div class="coass-row-actions">
+          <button type="submit" class="coass-btn coass-btn-sm">${duo('save-disk', 14, 'coass-ico coass-ico-sm')} Simpan ke Logbook Poli</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-quicklog-toggle">Batal</button>
+        </div>
+      </form>` : ''}
+
+      ${ui.showTtdRecap ? `<div class="coass-list-item" style="margin-bottom:12px">
+        <div class="coass-card-head" style="margin-bottom:6px">
+          <b>Rekap Logbook Siap Tanda Tangan per DPJP</b>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="export-print">Cetak / PDF</button>
+        </div>
+        ${[...byDpjp.entries()].map(([dpjp, rows]) => `<div style="border-top:1px solid var(--line);padding:8px 0">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <b>${esc(dpjp)}</b>
+            <span class="coass-badge coass-badge-green">${rows.length} pasien/tindakan</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">${rows.slice(0, 8).map(r => `${esc(String(r.logged_at || '').slice(0, 10))}: ${esc(r.skill_name || r.skdi_code)} ${r.technical_notes ? `(${esc(r.technical_notes.slice(0, 50))})` : ''}`).join(' · ')}${rows.length > 8 ? ` · +${rows.length - 8} lainnya` : ''}</div>
+        </div>`).join('') || '<div style="font-size:12.5px;color:var(--muted)">Belum ada catatan logbook.</div>'}
+      </div>` : ''}
+    `;
+  }
+
+  /* ── FEATURE 7A: SIMULATOR UJIAN WAWANCARA 15 MENIT ─────────────────── */
+  function renderInterview15Panel() {
+    const msDone = MENTAL_STATUS_12.filter(m => ui.intChecks[m.id]).length;
+    const hierDone = HIERARCHY_F0_F5.filter(h => ui.intHierChecks[h.code]).length;
+    const isFinal5 = ui.intSec <= 300 && ui.intSec > 0;
+    const isEnded = ui.intSec <= 0;
+
+    return `
+      <div class="coass-card-head" style="margin-bottom:8px">
+        <div>
+          <b>Timer Ujian Wawancara 15 Menit (Alert Otomatis Menit ke-10)</b>
+          <div style="font-size:12px;color:var(--muted)">Latihan anamnesis berbatas waktu: 10 menit gali gejala &amp; hierarki F0–F5, 5 menit terakhir resume &amp; terminasi.</div>
+        </div>
+        <div class="coass-row-actions">
+          <span class="coass-timer-big ${isFinal5 || isEnded ? 'is-urgent' : ''}" id="coassIntTimer">${fmtMMSS(ui.intSec)}</span>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-int-toggle">${ui.intTimerId ? 'Jeda' : 'Mulai 15:00'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-int-reset">↺</button>
+        </div>
+      </div>
+
+      ${isFinal5 ? `<div class="coass-alert-amber" style="margin-bottom:10px">${duo('alert-siren', 16, 'coass-ico')} <b>5 Menit Terakhir!</b> Mulai rangkum temuan kunci (Resume), singkirkan DD utama, &amp; lakukan terminasi wawancara dengan empatik.</div>` : ''}
+      ${isEnded ? `<div class="coass-alert-red" style="margin-bottom:10px">${duo('timer-clock', 16, 'coass-ico')} <b>Waktu 15 Menit Habis!</b> Evaluasi kelengkapan checklist Status Mental &amp; Hierarki Diagnosis di bawah.</div>` : ''}
+
+      <div class="coass-grid-2">
+        <div class="coass-list-item">
+          <b>Checklist 12 Poin Status Mental (${msDone}/12)</b>
+          <div class="coass-prog-track" style="margin:6px 0 8px"><div class="coass-prog-fill" style="width:${Math.round(msDone * 100 / 12)}%"></div></div>
+          ${MENTAL_STATUS_12.map(m => `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:12.5px;cursor:pointer">
+            <input type="checkbox" data-coass-rot-ms="${esc(m.id)}" ${ui.intChecks[m.id] ? 'checked' : ''}>
+            <span><b>${m.no}. ${esc(m.title)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(m.hint)}</div></span>
+          </label>`).join('')}
+        </div>
+        <div class="coass-list-item">
+          <b>Alur Hierarki Diagnosis F0–F5 (${hierDone}/6)</b>
+          <div style="font-size:11.5px;color:var(--muted);margin:4px 0 8px">Singkirkan diagnosis secara berurutan dari atas ke bawah agar tidak melompat:</div>
+          ${HIERARCHY_F0_F5.map(h => `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:12.5px;cursor:pointer">
+            <input type="checkbox" data-coass-rot-hier="${esc(h.code)}" ${ui.intHierChecks[h.code] ? 'checked' : ''}>
+            <span><span class="coass-badge coass-badge-blue">${esc(h.code)}</span> <b>${esc(h.label)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(h.q)}</div></span>
+          </label>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ── FEATURE 7B: FLASH-DRILL KRITERIA DIAGNOSIS & OBAT STASE ────────── */
+  function renderFlashDrillView() {
+    const depts = ['ALL', ...new Set(FLASH_DRILLS.map(d => d.dept))];
+    const list = ui.drillDept === 'ALL' ? FLASH_DRILLS : FLASH_DRILLS.filter(d => d.dept === ui.drillDept);
+    const idx = Math.max(0, Math.min(ui.drillIdx, Math.max(0, list.length - 1)));
+    const cur = list[idx];
+    const masteredCnt = list.filter(d => ui.drillMastered[d.id]).length;
+
+    return `<div class="coass-card">
+      <div class="coass-card-head">
+        <div>
+          <h3>${duo('flashcards-deck', 22, 'coass-ico coass-ico-lg')} Flash-Drill Kriteria Diagnosis &amp; Obat Ujian</h3>
+          <small>Hafalan cepat definisi presisi PPDGJ-III / Buku Biru FKUI, psikofarmaka, antidotum, &amp; skor wajib stase.</small>
+        </div>
+        <span class="coass-badge coass-badge-green">${masteredCnt}/${list.length} Hafal</span>
+      </div>
+
+      <div class="coass-subnav" style="margin-bottom:10px">
+        ${depts.map(d => `<button type="button" class="coass-pill-btn ${ui.drillDept === d ? 'active' : ''}" data-coass-act="rot-drill-dept" data-dept="${esc(d)}">${d === 'ALL' ? `Semua (${FLASH_DRILLS.length})` : esc(d)}</button>`).join('')}
+      </div>
+
+      ${cur ? `<div class="coass-drill-card">
+        <div class="coass-card-head" style="margin-bottom:8px">
+          <div><span class="coass-badge coass-badge-blue">${esc(cur.dept)}</span> <span class="coass-badge">${esc(cur.cat)}</span></div>
+          <small>Kartu ${idx + 1} / ${list.length}</small>
+        </div>
+        <div class="coass-drill-q">${esc(cur.q)}</div>
+        ${ui.drillFlipped
+          ? `<div class="coass-result-box" style="margin-top:12px"><b>Jawaban Kunci Ujian:</b><div style="margin-top:6px;line-height:1.58">${esc(cur.a)}</div></div>`
+          : `<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">Ucapkan jawabanmu dulu seolah di depan penguji, lalu klik <b>Buka Jawaban</b>.</div>`}
+        <div class="coass-row-actions" style="margin-top:14px">
+          <button type="button" class="coass-btn" data-coass-act="rot-drill-flip">${ui.drillFlipped ? 'Sembunyikan Jawaban' : 'Buka Jawaban'}</button>
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rot-drill-master" data-id="${esc(cur.id)}">${ui.drillMastered[cur.id] ? 'Sudah Hafal ✓' : 'Tandai Hafal'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-drill-nav" data-dir="-1">‹ Sebelumnya</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-drill-nav" data-dir="1">Berikutnya ›</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  function handleAction(act, btn, rerender) {
+    if (act === 'rot-aplus-tab') { ui.aplusTab = btn.dataset.tab || 'dpjp'; rerender(); return true; }
+    if (act === 'rot-guide-toggle') { ui.showGuideForm = !ui.showGuideForm; rerender(); return true; }
+    if (act === 'rot-dpjp-toggle') { ui.showDpjpForm = !ui.showDpjpForm; ui.editDpjpId = null; rerender(); return true; }
+    if (act === 'rot-dpjp-edit') { ui.editDpjpId = btn.dataset.id || null; ui.showDpjpForm = true; rerender(); return true; }
+    if (act === 'rot-arsip-mode') { ui.arsipAddMode = btn.dataset.mode === 'link' ? 'link' : 'pdf'; rerender(); return true; }
+    if (act === 'rot-arsip-cat') { ui.arsipCat = btn.dataset.cat || 'ALL'; rerender(); return true; }
+    if (act === 'rot-lapjag-sub') { ui.lapjagSubTab = btn.dataset.tab === 'operan' ? 'operan' : 'lapjag'; rerender(); return true; }
+    if (act === 'rot-lapjag-toggle') { ui.showLapjagForm = !ui.showLapjagForm; rerender(); return true; }
+    if (act === 'rot-task-toggle') { ui.showTaskForm = !ui.showTaskForm; rerender(); return true; }
+    if (act === 'rot-task-week') { ui.taskFilterWeek = btn.dataset.week || 'ALL'; rerender(); return true; }
+    if (act === 'rot-jaga-sub') { ui.jagaSubTab = btn.dataset.tab === 'poli' ? 'poli' : 'malam'; rerender(); return true; }
+    if (act === 'rot-poli-week') { ui.poliWeek = Number(btn.dataset.week || 0); rerender(); return true; }
+    if (act === 'rot-poli-toggle') { ui.showPoliForm = !ui.showPoliForm; rerender(); return true; }
+    if (act === 'rot-quicklog-toggle') { ui.showQuickLog = !ui.showQuickLog; rerender(); return true; }
+    if (act === 'rot-ttd-toggle') { ui.showTtdRecap = !ui.showTtdRecap; rerender(); return true; }
+    if (act === 'rot-osce-sub') { ui.osceSubTab = btn.dataset.tab === 'interview15' ? 'interview15' : 'osce'; rerender(); return true; }
+    if (act === 'rot-int-toggle') {
+      if (ui.intTimerId) { clearInterval(ui.intTimerId); ui.intTimerId = null; }
+      else {
+        ui.intTimerId = setInterval(() => {
+          ui.intSec = Math.max(0, ui.intSec - 1);
+          const el = document.getElementById('coassIntTimer');
+          if (el) el.textContent = fmtMMSS(ui.intSec);
+          if (ui.intSec === 300 && !ui.intWarned10) {
+            ui.intWarned10 = true;
+            playAlertTone(880);
+            window.showToast?.('Menit ke-10: 5 menit terakhir — mulai Resume & Terminasi!');
+            rerender();
+          }
+          if (ui.intSec <= 0) {
+            clearInterval(ui.intTimerId);
+            ui.intTimerId = null;
+            playAlertTone(520);
+            rerender();
+          }
+        }, 1000);
+      }
+      rerender();
+      return true;
+    }
+    if (act === 'rot-int-reset') {
+      if (ui.intTimerId) clearInterval(ui.intTimerId);
+      ui.intTimerId = null;
+      ui.intSec = 900;
+      ui.intWarned10 = false;
+      ui.intChecks = {};
+      ui.intHierChecks = {};
+      rerender();
+      return true;
+    }
+    if (act === 'rot-drill-dept') { ui.drillDept = btn.dataset.dept || 'ALL'; ui.drillIdx = 0; ui.drillFlipped = false; rerender(); return true; }
+    if (act === 'rot-drill-flip') { ui.drillFlipped = !ui.drillFlipped; rerender(); return true; }
+    if (act === 'rot-drill-master') {
+      const id = btn.dataset.id;
+      if (id) ui.drillMastered[id] = !ui.drillMastered[id];
+      rerender();
+      return true;
+    }
+    if (act === 'rot-drill-nav') {
+      const list = ui.drillDept === 'ALL' ? FLASH_DRILLS : FLASH_DRILLS.filter(d => d.dept === ui.drillDept);
+      const dir = Number(btn.dataset.dir || 1);
+      ui.drillIdx = (ui.drillIdx + dir + list.length) % Math.max(1, list.length);
+      ui.drillFlipped = false;
+      rerender();
+      return true;
+    }
+    return false;
+  }
+
+  function handleInput(el, rerender) {
+    if (el.dataset.coassChange === 'rot-arsip-dpjp') { ui.arsipDpjp = el.value || ''; rerender(); return true; }
+    if (el.dataset.coassChange === 'rot-lapjag-tpl') { ui.lapjagTpl = el.value || 'umum'; rerender(); return true; }
+    if (el.dataset.coassRotMs) { ui.intChecks[el.dataset.coassRotMs] = el.checked; rerender(); return true; }
+    if (el.dataset.coassRotHier) { ui.intHierChecks[el.dataset.coassRotHier] = el.checked; rerender(); return true; }
+    return false;
+  }
+
+  window.CLINED_COASS_ROTATION = {
+    DOC_CATEGORIES,
+    WARNING_TAGS,
+    TASK_TYPES,
+    TASK_STATUSES,
+    MENTAL_STATUS_12,
+    HIERARCHY_F0_F5,
+    FLASH_DRILLS,
+    getUiState: () => ui,
+    closeForm(which) {
+      if (which === 'guide') ui.showGuideForm = false;
+      if (which === 'dpjp') { ui.showDpjpForm = false; ui.editDpjpId = null; }
+      if (which === 'lapjag') ui.showLapjagForm = false;
+      if (which === 'task') ui.showTaskForm = false;
+      if (which === 'poli') ui.showPoliForm = false;
+      if (which === 'quicklog') ui.showQuickLog = false;
+    },
+    renderAplusanView,
+    renderArsipStasePanel,
+    renderLapjagPanel,
+    renderTasksView,
+    renderPoliBangsalPanel,
+    renderQuickLogAndTtd,
+    renderInterview15Panel,
+    renderFlashDrillView,
+    handleAction,
+    handleInput
+  };
+})();

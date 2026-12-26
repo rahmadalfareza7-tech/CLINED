@@ -6,6 +6,11 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { Readable } from 'node:stream';
 import {
+  REFERAT_CATEGORIES,
+  TASK_STATUS_PIPELINE,
+  autoAnonymizePatientText,
+  checkAplusanEthics,
+  checkPoliQuotaConflicts,
   detectPatientIdentifier,
   generateJagaSchedule,
   buildJagaIcs,
@@ -480,4 +485,103 @@ test('Mode Co-Ass is strictly locked to Admin by default on both backend API and
   assert.match(lazySrc, /syncCoassModeLockUI/);
   assert.match(appSrc, /function isAdminUser\(/);
   assert.match(htmlSrc, /id="coassModeSwitchBtn"[^>]*is-locked/);
+});
+
+test('Rotation Suite v371: auto-anonymizer, Aplusan ethics guardrail, Poli quota conflict detector, & 9-category archive constants', () => {
+  assert.equal(REFERAT_CATEGORIES.length, 9);
+  assert.equal(TASK_STATUS_PIPELINE.length, 6);
+
+  // Auto-anonymize patient names, NIK, & RM numbers
+  const raw = 'Tn. Budi Santoso No RM: 00-12-34-56 NIK 3174051203990001 datang gelisah';
+  const safe = autoAnonymizePatientText(raw);
+  assert.ok(safe.includes('Tn. B.S.'), `Expected initials Tn. B.S., got: ${safe}`);
+  assert.ok(!safe.includes('Budi Santoso'));
+  assert.ok(!safe.includes('3174051203990001'));
+  assert.ok(!safe.includes('00-12-34-56'));
+
+  // Aplusan ethics guardrail blocks phone numbers & license plates, permits academic tips
+  assert.equal(checkAplusanEthics('Poli Senin-Jumat 08.00, kuota maks 2 koas, fokus PPDGJ-III.').safe, true);
+  assert.equal(checkAplusanEthics('Hubungi WA pribadi 081234567890 untuk janjian').safe, false);
+  assert.equal(checkAplusanEthics('Lihat mobil plat B 1869 WYP di parkiran').safe, false);
+
+  // Poli quota conflict detection across universities
+  const conflicts = checkPoliQuotaConflicts([
+    { week_number: 1, day_of_week: 1, member_name: 'A (YARSI)', assignment: 'P', poli_dpjp: 'dr. Prasila' },
+    { week_number: 1, day_of_week: 1, member_name: 'B (UMJ)', assignment: 'P', poli_dpjp: 'dr. Prasila' },
+    { week_number: 1, day_of_week: 1, member_name: 'C (UHAMKA)', assignment: 'P', poli_dpjp: 'dr. Prasila' },
+    { week_number: 1, day_of_week: 2, member_name: 'A (YARSI)', assignment: 'B', poli_dpjp: '' }
+  ], { 'dr. prasila': 2 }, 2);
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].count, 3);
+  assert.equal(conflicts[0].limit, 2);
+});
+
+test('Rotation Suite v371: backend endpoints (/aplus, /referat/link, /lapjag, /tasks, /poli-roster) & frontend coass-rotation.js hygiene', async () => {
+  const uid = '11111111-1111-4111-8111-111111111111';
+  const roomId = '33333333-3333-4333-8333-333333333333';
+  const mockPool = {
+    async query(sql, params) {
+      if (/FROM room_members rm/i.test(sql)) {
+        return { rows: [{ room_id: roomId, user_id: uid, role: 'chief', department: 'Psikiatri', hospital_id: 9, period_label: 'Nov-Des 2026' }] };
+      }
+      if (/INSERT INTO aplus_dpjp_profiles/i.test(sql)) return { rows: [{ id: params[0], doctor_name: params[3] }], rowCount: 1 };
+      if (/INSERT INTO referat_files/i.test(sql)) return { rows: [{ id: params[0], doc_category: params[6], dpjp_name: params[7], external_url: params[11] }], rowCount: 1 };
+      if (/INSERT INTO lapjag_entries/i.test(sql)) return { rows: [{ id: params[0], patient_code: params[7], template_type: params[8] }], rowCount: 1 };
+      if (/INSERT INTO stase_tasks/i.test(sql)) return { rows: [{ id: params[0], title: params[5], status: params[8] }], rowCount: 1 };
+      if (/SELECT \* FROM poli_bangsal_roster/i.test(sql)) {
+        return {
+          rows: [
+            { week_number: 0, day_of_week: 1, member_name: 'A', assignment: 'P', poli_dpjp: 'dr. X' },
+            { week_number: 0, day_of_week: 1, member_name: 'B', assignment: 'P', poli_dpjp: 'dr. X' },
+            { week_number: 0, day_of_week: 1, member_name: 'C', assignment: 'P', poli_dpjp: 'dr. X' }
+          ]
+        };
+      }
+      return { rows: [], rowCount: 1 };
+    }
+  };
+  const coass = createCoass({ ...helpers, getPool: () => mockPool, env: { COASS_ADMIN_ONLY: 'false' } });
+
+  // 1. Aplusan DPJP rejects phone number (422) and accepts clean academic profile (201)
+  const rBadDpjp = makeRes();
+  await coass.handle(makeReq('POST', '/api/coass/aplus/dpjp', { hospitalId: 9, department: 'Psikiatri', doctorName: 'dr. Test, Sp.KJ', tips: 'WA 081234567890' }), rBadDpjp, { id: uid, role: 'admin', is_coass_verified: true }, '/aplus/dpjp');
+  assert.equal(rBadDpjp.statusCode, 422);
+
+  const rOkDpjp = makeRes();
+  await coass.handle(makeReq('POST', '/api/coass/aplus/dpjp', { hospitalId: 9, department: 'Psikiatri', doctorName: 'dr. Test, Sp.KJ', poliQuota: 2, requiredTasks: ['Referat', 'Laporan Kasus'] }), rOkDpjp, { id: uid, role: 'admin', is_coass_verified: true }, '/aplus/dpjp');
+  assert.equal(rOkDpjp.statusCode, 201);
+
+  // 2. Arsip Stase external link supports 9 categories & enforces HTTPS
+  const rLink = makeRes();
+  await coass.handle(makeReq('POST', '/api/coass/referat/link', { roomId, title: 'PPT Status Ujian Skizofrenia', externalUrl: 'https://drive.google.com/file/d/abc/view', category: 'ujian_pjj', dpjpName: 'dr. Metta, Sp.KJ', warningTag: 'caution_wd', katingNote: 'Cek ulang WD' }), rLink, { id: uid, role: 'admin', is_coass_verified: true }, '/referat/link');
+  assert.equal(rLink.statusCode, 201);
+  assert.equal(JSON.parse(rLink.body).referat.doc_category, 'ujian_pjj');
+
+  // 3. LAPJAG auto-anonymizes patient names on save
+  const rLap = makeRes();
+  await coass.handle(makeReq('POST', '/api/coass/lapjag', { hospitalId: 9, department: 'Psikiatri', patientCode: 'Tn. Budi Santoso / 34 th', templateType: 'psikiatri', subjective: { rps: 'Gelisah 1 minggu' } }), rLap, { id: uid, role: 'admin', is_coass_verified: true }, '/lapjag');
+  assert.equal(rLap.statusCode, 201);
+  assert.equal(JSON.parse(rLap.body).entry.patient_code, 'Tn. B.S. / 34 th');
+
+  // 4. Stase Tasks batch preset creation
+  const rTask = makeRes();
+  await coass.handle(makeReq('POST', '/api/coass/tasks', { department: 'Psikiatri', items: [{ title: 'Referat', weekTarget: 1 }, { title: 'PR Penguji', taskType: 'pr_penguji', weekTarget: 4 }] }), rTask, { id: uid, role: 'admin', is_coass_verified: true }, '/tasks');
+  assert.equal(rTask.statusCode, 201);
+  assert.equal(JSON.parse(rTask.body).tasks.length, 2);
+
+  // 5. Poli & Bangsal roster returns quota conflict alerts
+  const rPoli = makeRes();
+  await coass.handle(makeReq('GET', `/api/coass/poli-roster?roomId=${roomId}`), rPoli, { id: uid, role: 'admin', is_coass_verified: true }, '/poli-roster');
+  assert.equal(rPoli.statusCode, 200);
+  assert.equal(JSON.parse(rPoli.body).conflicts.length, 1);
+
+  // 6. Frontend js/coass-rotation.js completeness & strict CSP hygiene
+  const wRot = loadBrowserScript('js/coass-rotation.js');
+  assert.equal(wRot.CLINED_COASS_ROTATION.DOC_CATEGORIES.length, 9);
+  assert.equal(wRot.CLINED_COASS_ROTATION.MENTAL_STATUS_12.length, 12);
+  assert.equal(wRot.CLINED_COASS_ROTATION.HIERARCHY_F0_F5.length, 6);
+  assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length >= 15);
+  const rotSrc = fs.readFileSync(path.join(ROOT, 'js/coass-rotation.js'), 'utf8');
+  assert.equal((rotSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
+  assert.ok(fs.existsSync(path.join(ROOT, 'db/migrations/066_coass_rotation_suite.sql')));
 });
