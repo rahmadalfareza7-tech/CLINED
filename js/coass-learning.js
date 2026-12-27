@@ -144,29 +144,33 @@
     showPearlForm: false,
     revealedPearls: {},
 
+    ukScreen: 'lobby',     // 'lobby' | 'session' | 'summary'
     ukDept: 'ALL',
     ukFilter: 'all',       // 'all' | 'todo' | 'wrong' | 'img'
     ukQuery: '',
-    ukShuffleSeed: 0,
+    ukCount: 25,           // 10 | 25 | 50 | 0 (0 = semua)
+    ukShuffle: true,
+    ukSessionIds: [],
+    ukSessionLabel: '',
+    ukSessionAnswers: {},  // { [qid]: { picked, ok } }
     ukIdx: 0,
     ukPicked: null,
-    ukJumpVal: '',
     ukZoomImg: null,
 
     editRotDept: null,
     prepH7Dept: null
   };
 
-  function getFilteredUkmppdList() {
+  function filterUkmppdPool({ dept = 'ALL', filter = 'all', query = '' } = {}) {
     const all = getAllUkmppdQuestions();
-    const curDept = ui.ukDept === 'ALL' ? 'ALL' : normDept(ui.ukDept);
+    const curDept = dept === 'ALL' ? 'ALL' : normDept(dept);
     const prog = readBankProg().items || {};
-    const qNorm = String(ui.ukQuery || '').trim().toLowerCase();
+    const qNorm = String(query || '').trim().toLowerCase();
 
     let list = curDept === 'ALL' ? all : all.filter(v => v.dept === curDept);
-    if (ui.ukFilter === 'todo') list = list.filter(v => !prog[v.id]);
-    else if (ui.ukFilter === 'wrong') list = list.filter(v => prog[v.id] && !prog[v.id].ok);
-    else if (ui.ukFilter === 'img') list = list.filter(v => Boolean(v.img));
+    if (filter === 'todo') list = list.filter(v => !prog[v.id]);
+    else if (filter === 'wrong') list = list.filter(v => prog[v.id] && !prog[v.id].ok);
+    else if (filter === 'img') list = list.filter(v => Boolean(v.img));
 
     if (qNorm) {
       list = list.filter(v =>
@@ -177,21 +181,47 @@
         (Array.isArray(v.opts) && v.opts.some(o => String(o).toLowerCase().includes(qNorm)))
       );
     }
-
-    if (ui.ukShuffleSeed) {
-      // Deterministic Fisher-Yates shuffle based on ui.ukShuffleSeed
-      list = list.slice();
-      let s = ui.ukShuffleSeed >>> 0;
-      const rand = () => {
-        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-        return s / 4294967296;
-      };
-      for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
-      }
-    }
     return list;
+  }
+
+  function shuffleCopy(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+  }
+
+  function startUkmppdSession({ dept = 'ALL', filter = 'all', query = '', count = 25, shuffle = true, label = '', explicitIds = null } = {}) {
+    let list;
+    if (Array.isArray(explicitIds) && explicitIds.length) {
+      const byId = new Map(getAllUkmppdQuestions().map(q => [q.id, q]));
+      list = explicitIds.map(id => byId.get(id)).filter(Boolean);
+    } else {
+      list = filterUkmppdPool({ dept, filter, query });
+      if (shuffle) list = shuffleCopy(list);
+      if (count > 0 && list.length > count) list = list.slice(0, count);
+    }
+    if (!list.length) {
+      window.showToast?.('Tidak ada soal yang cocok dengan pilihan ini. Coba ganti filter.');
+      return false;
+    }
+    ui.ukDept = dept;
+    ui.ukSessionIds = list.map(q => q.id);
+    ui.ukSessionLabel = label || `${dept === 'ALL' ? 'Semua Stase' : dept} · ${list.length} Soal`;
+    ui.ukSessionAnswers = {};
+    ui.ukIdx = 0;
+    ui.ukPicked = null;
+    ui.ukZoomImg = null;
+    ui.ukScreen = 'session';
+    window.scrollTo?.(0, 0);
+    return true;
+  }
+
+  function getActiveSessionQuestions() {
+    const byId = new Map(getAllUkmppdQuestions().map(q => [q.id, q]));
+    return ui.ukSessionIds.map(id => byId.get(id)).filter(Boolean);
   }
 
   /* ── FEATURE 4: EXPORT STATUS UJIAN / LAPORAN KASUS (.DOC & PRINT) ──── */
@@ -345,40 +375,177 @@
     </div>`;
   }
 
-  /* ── FEATURE 7: BRIDGE UKMPPD HARIAN PER STASE ──────────────────────── */
+  /* ── FEATURE 7: BANK SOAL UKMPPD (LOBBY PILIH STASE → SESI → RINGKASAN) ── */
   function renderUkmppdBridgeView(ctx) {
-    const activeDept = ctx.activeRoom?.department ? normDept(ctx.activeRoom.department) : 'ALL';
-    const curDept = ui.ukDept === 'ALL' ? 'ALL' : normDept(ui.ukDept);
+    const activeDept = ctx.activeRoom?.department ? normDept(ctx.activeRoom.department) : '';
     const all = getAllUkmppdQuestions();
-    const deptCounts = new Map();
-    for (const v of all) deptCounts.set(v.dept, (deptCounts.get(v.dept) || 0) + 1);
-    const depts = ['ALL', ...STASE_19.map(s => s.dept).filter(d => deptCounts.has(d))];
-
-    const list = getFilteredUkmppdList();
-    const idx = Math.max(0, Math.min(ui.ukIdx, Math.max(0, list.length - 1)));
-    const cur = list[idx];
     const daily = readDailyStats();
     const dailyDone = daily.doneIds.length;
     const dailyPct = Math.min(100, Math.round((dailyDone / 10) * 100));
-
     const progMap = readBankProg().items || {};
+
+    // Aggregate global & per-stase stats
+    const staseStats = new Map();
     let totalDone = 0, totalOk = 0, totalWrong = 0, totalImg = 0;
     for (const v of all) {
-      if (v.img) totalImg++;
+      let s = staseStats.get(v.dept);
+      if (!s) { s = { total: 0, img: 0, done: 0, ok: 0, wrong: 0 }; staseStats.set(v.dept, s); }
+      s.total++;
+      if (v.img) { s.img++; totalImg++; }
       const p = progMap[v.id];
       if (p) {
-        totalDone++;
-        if (p.ok) totalOk++; else totalWrong++;
+        s.done++; totalDone++;
+        if (p.ok) { s.ok++; totalOk++; } else { s.wrong++; totalWrong++; }
       }
     }
     const accPct = totalDone ? Math.round((totalOk / totalDone) * 100) : 0;
-    const curProg = cur ? progMap[cur.id] : null;
+
+    /* ── SCREEN 3: RINGKASAN SESI ───────────────────────────────────────── */
+    if (ui.ukScreen === 'summary') {
+      const sList = getActiveSessionQuestions();
+      const entries = sList.map((q, i) => ({ q, i, rec: ui.ukSessionAnswers[q.id] || null }));
+      const answered = entries.filter(e => e.rec);
+      const correct = answered.filter(e => e.rec.ok);
+      const wrong = answered.filter(e => !e.rec.ok);
+      const pct = answered.length ? Math.round((correct.length / answered.length) * 100) : 0;
+
+      return `<div class="coass-card">
+        <div class="coass-card-head">
+          <div>
+            <h3>${duo('medal-badge', 22, 'coass-ico coass-ico-lg')} Ringkasan Sesi Latihan</h3>
+            <small>${esc(ui.ukSessionLabel)}</small>
+          </div>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-lobby">‹ Pilih Stase / Paket</button>
+        </div>
+
+        <div class="coass-uk-summary-hero">
+          <div class="coass-uk-summary-score">${pct}%</div>
+          <div>
+            <div style="font-size:15px;font-weight:900">${pct >= 70 ? 'Mantap! Siap UKMPPD' : 'Terus Latihan — Evaluasi Soal Salah'}</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px">Dijawab: <b>${answered.length}/${sList.length}</b> · Benar: <b style="color:#16a34a">${correct.length}</b> · Salah: <b style="color:#dc2626">${wrong.length}</b></div>
+          </div>
+        </div>
+
+        <div class="coass-row-actions" style="margin:12px 0">
+          ${wrong.length ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-retry-wrong">Ulangi ${wrong.length} Soal Salah Sesi Ini ›</button>` : ''}
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="lrn-uk-lobby">Pilih Stase / Paket Lain</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-resume-session">Kembali ke Soal</button>
+        </div>
+
+        ${wrong.length ? `<div class="coass-list-item">
+          <div style="font-size:12.5px;font-weight:900;margin-bottom:8px">Daftar Soal yang Masih Keliru (${wrong.length}):</div>
+          <div style="display:grid;gap:7px">
+            ${wrong.slice(0, 15).map(e => `<div class="coass-uk-optexp-row">
+              <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:2px">
+                <span class="coass-badge coass-badge-blue">${esc(e.q.dept)}</span>
+                <small>Kunci: <b>${String.fromCharCode(65 + e.q.ans)}. ${esc(e.q.opts[e.q.ans] || '')}</b></small>
+              </div>
+              <div style="font-size:12.5px">${esc(e.q.q.slice(0, 150))}${e.q.q.length > 150 ? '…' : ''}</div>
+            </div>`).join('')}
+          </div>
+        </div>` : ''}
+      </div>`;
+    }
+
+    /* ── SCREEN 2: SESI LATIHAN SOAL ────────────────────────────────────── */
+    if (ui.ukScreen === 'session') {
+      const list = getActiveSessionQuestions();
+      const idx = Math.max(0, Math.min(ui.ukIdx, Math.max(0, list.length - 1)));
+      const cur = list[idx];
+      const curAnsRec = cur ? ui.ukSessionAnswers[cur.id] : null;
+      const effectivePicked = ui.ukPicked !== null ? ui.ukPicked : (curAnsRec ? curAnsRec.picked : null);
+      const sessVals = Object.values(ui.ukSessionAnswers);
+      const sessOk = sessVals.filter(v => v.ok).length;
+      const curProg = cur ? progMap[cur.id] : null;
+
+      return `<div class="coass-card">
+        <div class="coass-uk-sess-bar">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-lobby">‹ Pilih Stase</button>
+          <div class="coass-uk-sess-meta">
+            <b>${esc(ui.ukSessionLabel)}</b>
+            <small>Sesi ini: Benar ${sessOk}/${sessVals.length} · Target Hari Ini ${dailyDone}/10</small>
+          </div>
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="lrn-uk-finish">Ringkasan</button>
+        </div>
+
+        <div class="coass-prog-track" style="margin-bottom:12px"><div class="coass-prog-fill" style="width:${list.length ? Math.round(((idx + 1) / list.length) * 100) : 0}%"></div></div>
+
+        ${cur ? `<div class="coass-drill-card">
+          <div class="coass-card-head" style="margin-bottom:8px">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+              <span class="coass-badge coass-badge-blue">${esc(cur.dept)}</span>
+              ${cur.skdi ? `<span class="coass-badge coass-badge-amber">SKDI ${esc(cur.skdi)}</span>` : '<span class="coass-badge">Vignette UKMPPD</span>'}
+              ${cur.img ? '<span class="coass-badge coass-badge-green">Soal Bergambar</span>' : ''}
+              ${curProg ? `<span class="coass-badge ${curProg.ok ? 'coass-badge-green' : 'coass-badge-amber'}">${curProg.ok ? 'Sudah Benar ✓' : 'Perlu Ulang'}</span>` : ''}
+            </div>
+            <div class="coass-uk-jump-wrap">
+              <small>Soal</small>
+              <input type="number" min="1" max="${list.length}" class="coass-input coass-uk-jump" data-coass-input="lrn-uk-jump" value="${idx + 1}" aria-label="Lompat ke nomor soal">
+              <small>/ ${list.length.toLocaleString('id-ID')}</small>
+            </div>
+          </div>
+          <div class="coass-drill-q" style="margin-bottom:12px;font-size:14.2px;line-height:1.65">${esc(cur.q)}</div>
+          ${cur.img ? `<figure class="coass-uk-figure">
+            <button type="button" class="coass-uk-img-btn" data-coass-act="lrn-uk-zoom" data-src="${esc(cur.img)}" aria-label="Perbesar gambar klinis">
+              <img class="coass-uk-img" src="${esc(cur.img)}" alt="Gambar klinis soal UKMPPD ${esc(cur.dept)}" loading="lazy">
+              <span class="coass-uk-zoom-badge">Klik untuk perbesar</span>
+            </button>
+          </figure>` : ''}
+          <div style="display:grid;gap:7px">
+            ${cur.opts.map((opt, i) => {
+              const picked = effectivePicked === i;
+              const isAns = i === cur.ans;
+              let cls = 'coass-uk-opt';
+              if (effectivePicked !== null) {
+                if (isAns) cls += ' is-correct';
+                else if (picked) cls += ' is-wrong';
+              }
+              return `<button type="button" class="${cls}" data-coass-act="lrn-uk-pick" data-idx="${i}" data-qid="${esc(cur.id)}" data-ans="${cur.ans}">
+                <b>${String.fromCharCode(65 + i)}.</b> <span>${esc(opt)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${effectivePicked !== null ? `<div class="coass-result-box" style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">
+              <b>${effectivePicked === cur.ans ? 'Benar!' : `Belum tepat (Kunci: ${String.fromCharCode(65 + cur.ans)})`} — Pembahasan Klinis</b>
+              ${cur.ref ? `<span class="coass-badge coass-badge-green">✓ ${esc(cur.ref.slice(0, 72))}</span>` : ''}
+            </div>
+            ${cur.kw ? `<div class="coass-uk-kw"><b>Kata Kunci:</b> ${esc(cur.kw)}</div>` : ''}
+            <div style="margin-top:6px;line-height:1.6">${esc(cur.exp)}</div>
+            ${Array.isArray(cur.optExp) && cur.optExp.some((t, oi) => oi !== cur.ans && t) ? `<div class="coass-uk-optexp">
+              <div class="coass-uk-optexp-title">Kenapa Opsi Lain Kurang Tepat:</div>
+              ${cur.optExp.map((t, oi) => (oi !== cur.ans && t)
+                ? `<div class="coass-uk-optexp-row"><b>${String.fromCharCode(65 + oi)}. ${esc(cur.opts[oi] || '')}:</b> ${esc(t)}</div>`
+                : '').join('')}
+            </div>` : ''}
+          </div>` : `<div class="coass-uk-hint">Tip: Tekan tombol keyboard <b>1–5</b> untuk memilih A–E cepat, lalu <b>Enter / →</b> ke soal berikutnya.</div>`}
+          <div class="coass-row-actions" style="margin-top:12px">
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-nav" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>‹ Sebelumnya</button>
+            ${idx + 1 < list.length
+              ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-nav" data-dir="1">Soal Berikutnya ›</button>`
+              : `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-finish">Lihat Ringkasan Sesi ✓</button>`}
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-lobby">Ganti Stase</button>
+          </div>
+        </div>` : `<div class="coass-list-item">Sesi kosong. <button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-lobby">Kembali ke Pilih Stase</button></div>`}
+        ${ui.ukZoomImg ? `<div class="coass-uk-lightbox" data-coass-act="lrn-uk-zoom-close" role="dialog" aria-modal="true" aria-label="Perbesar gambar klinis">
+          <div class="coass-uk-lightbox-inner">
+            <button type="button" class="coass-uk-lightbox-close" data-coass-act="lrn-uk-zoom-close" aria-label="Tutup">&times;</button>
+            <img class="coass-uk-lightbox-img" src="${esc(ui.ukZoomImg)}" alt="Perbesaran gambar klinis UKMPPD">
+            <div class="coass-uk-lightbox-cap">Klik di luar gambar atau tekan Esc untuk menutup</div>
+          </div>
+        </div>` : ''}
+      </div>`;
+    }
+
+    /* ── SCREEN 1: LOBBY PILIH STASE & PAKET LATIHAN (DEFAULT) ─────────── */
+    const customMatch = filterUkmppdPool({ dept: 'ALL', filter: ui.ukFilter, query: ui.ukQuery });
+    const staseCards = STASE_19.filter(s => staseStats.has(s.dept));
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('medal-badge', 22, 'coass-ico coass-ico-lg')} Bank Soal &amp; UKMPPD Harian per Stase</h3>
-          <small>${all.length.toLocaleString('id-ID')} soal vignette klinis terverifikasi lintas ${deptCounts.size} stase · pembahasan lengkap + analisis distraktor.</small>
+          <h3>${duo('medal-badge', 22, 'coass-ico coass-ico-lg')} Bank Soal UKMPPD</h3>
+          <small>Pilih paket latihan atau stase terlebih dahulu · ${all.length.toLocaleString('id-ID')} soal terverifikasi (${totalImg} bergambar).</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="lrn-open-cbt">Simulasi CBT Penuh ›</button>
@@ -387,7 +554,7 @@
 
       ${bankState.status === 'loading' ? `<div class="coass-list-item" style="margin-bottom:10px;font-size:12.5px">Memuat ribuan soal UKMPPD terverifikasi dari bank soal…</div>` : ''}
 
-      <div class="coass-list-item" style="margin-bottom:10px">
+      <div class="coass-list-item" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:800">
           <span>Target Harian (${dailyDone}/10 soal · Benar: ${daily.correctIds.length}) · Bank: ${totalDone.toLocaleString('id-ID')}/${all.length.toLocaleString('id-ID')} (${accPct}% akurat)</span>
           <span class="coass-badge ${dailyDone >= 10 ? 'coass-badge-green' : 'coass-badge-amber'}">${dailyDone >= 10 ? 'Target Harian Tercapai ✓' : `Sisa ${Math.max(0, 10 - dailyDone)} soal`}</span>
@@ -395,85 +562,92 @@
         <div class="coass-prog-track" style="margin-top:6px"><div class="coass-prog-fill" style="width:${dailyPct}%"></div></div>
       </div>
 
-      <div class="coass-subnav" style="margin-bottom:10px">
-        ${depts.map(d => {
-          const cnt = d === 'ALL' ? all.length : (deptCounts.get(d) || 0);
-          return `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="lrn-uk-dept" data-dept="${esc(d)}">${d === 'ALL' ? `Semua Stase (${cnt.toLocaleString('id-ID')})` : `${d === activeDept ? `${duo('xp-bolt', 12, 'coass-ico coass-ico-sm')} ` : ''}${esc(d)} (${cnt})`}</button>`;
+      <div class="coass-uk-section-title">Paket Latihan Cepat</div>
+      <div class="coass-uk-quick-grid">
+        <button type="button" class="coass-uk-quick-card is-brand" data-coass-act="lrn-uk-quick" data-preset="daily">
+          <div class="coass-uk-quick-top">
+            <span class="coass-badge coass-badge-green">10 Soal</span>
+            <span class="coass-uk-quick-chev">›</span>
+          </div>
+          <b>Latihan Harian Cepat</b>
+          <small>10 soal acak prioritas belum dikerjakan untuk kejar target harian.</small>
+        </button>
+
+        <button type="button" class="coass-uk-quick-card is-sky" data-coass-act="lrn-uk-quick" data-preset="img" ${totalImg ? '' : 'disabled'}>
+          <div class="coass-uk-quick-top">
+            <span class="coass-badge coass-badge-blue">${totalImg} Soal Visual</span>
+            <span class="coass-uk-quick-chev">›</span>
+          </div>
+          <b>Khusus Soal Bergambar</b>
+          <small>EKG 12-lead, Foto Toraks, USG/CT, Lesi Kulit, Fundus &amp; Parasitologi.</small>
+        </button>
+
+        <button type="button" class="coass-uk-quick-card is-amber" data-coass-act="lrn-uk-quick" data-preset="wrong" ${totalWrong ? '' : 'disabled'}>
+          <div class="coass-uk-quick-top">
+            <span class="coass-badge coass-badge-amber">${totalWrong} Soal</span>
+            <span class="coass-uk-quick-chev">›</span>
+          </div>
+          <b>Ulangi Soal Salah</b>
+          <small>${totalWrong ? 'Fokus perbaiki soal yang sebelumnya masih keliru.' : 'Belum ada soal salah — mulai latihan dulu!'}</small>
+        </button>
+
+        <button type="button" class="coass-uk-quick-card" data-coass-act="lrn-uk-quick" data-preset="tryout50">
+          <div class="coass-uk-quick-top">
+            <span class="coass-badge">50 Soal Acak</span>
+            <span class="coass-uk-quick-chev">›</span>
+          </div>
+          <b>Tryout Mini Lintas Stase</b>
+          <small>Simulasi cepat 50 soal acak mencakup semua stase mayor &amp; minor.</small>
+        </button>
+      </div>
+
+      <div class="coass-uk-config-box">
+        <div class="coass-uk-config-row">
+          <span class="coass-uk-config-lbl">Jumlah / Sesi:</span>
+          <div class="coass-uk-filters">
+            ${[10, 25, 50, 0].map(n => `<button type="button" class="coass-pill-btn ${ui.ukCount === n ? 'active' : ''}" data-coass-act="lrn-uk-count" data-count="${n}">${n === 0 ? 'Semua' : `${n} Soal`}</button>`).join('')}
+          </div>
+        </div>
+        <div class="coass-uk-config-row">
+          <span class="coass-uk-config-lbl">Filter &amp; Urutan:</span>
+          <div class="coass-uk-filters">
+            <button type="button" class="coass-pill-btn ${ui.ukFilter === 'all' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="all">Semua</button>
+            <button type="button" class="coass-pill-btn ${ui.ukFilter === 'todo' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="todo">Belum</button>
+            <button type="button" class="coass-pill-btn ${ui.ukFilter === 'wrong' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="wrong">Salah</button>
+            <button type="button" class="coass-pill-btn ${ui.ukFilter === 'img' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="img">Bergambar</button>
+            <button type="button" class="coass-pill-btn ${ui.ukShuffle ? 'active' : ''}" data-coass-act="lrn-uk-shuffle">${ui.ukShuffle ? 'Acak ✓' : 'Berurutan'}</button>
+          </div>
+        </div>
+        <div class="coass-uk-toolbar" style="margin-bottom:0">
+          <input type="search" class="coass-input coass-uk-search" data-coass-input="lrn-uk-search" value="${esc(ui.ukQuery)}" placeholder="Cari topik/penyakit tertentu lalu mulai (mis. KAD, Preeklamsia, EKG, Visum)...">
+          ${ui.ukQuery.trim() ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-start-custom" ${customMatch.length ? '' : 'disabled'}>Mulai (${customMatch.length} Soal) ›</button>` : ''}
+        </div>
+      </div>
+
+      <div class="coass-uk-section-title" style="margin-top:14px">Pilih Berdasarkan Stase (${staseCards.length} Stase)</div>
+      <div class="coass-uk-stase-grid">
+        ${staseCards.map(st => {
+          const s = staseStats.get(st.dept);
+          const donePct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+          const stAcc = s.done ? Math.round((s.ok / s.done) * 100) : 0;
+          const isAct = st.dept === activeDept;
+          const matchCnt = filterUkmppdPool({ dept: st.dept, filter: ui.ukFilter, query: ui.ukQuery }).length;
+          return `<div class="coass-uk-stase-card ${isAct ? 'is-active-stase' : ''}">
+            <div class="coass-uk-stase-head">
+              <div>
+                <div class="coass-uk-stase-name">${st.no}. ${esc(st.dept)}</div>
+                <div class="coass-uk-stase-sub">${s.total} soal${s.img ? ` · ${s.img} bergambar` : ''}${s.done ? ` · ${s.done} dikerjakan (${stAcc}%)` : ''}</div>
+              </div>
+              ${isAct ? `<span class="coass-badge coass-badge-blue">${duo('xp-bolt', 12, 'coass-ico coass-ico-sm')} Aktif</span>` : ''}
+            </div>
+            <div class="coass-prog-track" style="height:6px;margin:7px 0 9px"><div class="coass-prog-fill" style="width:${donePct}%"></div></div>
+            <div class="coass-row-actions">
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-start-stase" data-dept="${esc(st.dept)}" ${matchCnt ? '' : 'disabled'}>Latihan (${ui.ukCount > 0 ? Math.min(ui.ukCount, matchCnt) : matchCnt}) ›</button>
+              ${s.img ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-start-stase-img" data-dept="${esc(st.dept)}">Bergambar (${s.img})</button>` : ''}
+            </div>
+          </div>`;
         }).join('')}
       </div>
-
-      <div class="coass-uk-toolbar">
-        <input type="search" class="coass-input coass-uk-search" data-coass-input="lrn-uk-search" value="${esc(ui.ukQuery)}" placeholder="Cari penyakit, obat, atau kata kunci (mis. KAD, Preeklamsia, BPPV, Visum)...">
-        <div class="coass-uk-filters">
-          <button type="button" class="coass-pill-btn ${ui.ukFilter === 'all' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="all">Semua</button>
-          <button type="button" class="coass-pill-btn ${ui.ukFilter === 'todo' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="todo">Belum</button>
-          <button type="button" class="coass-pill-btn ${ui.ukFilter === 'wrong' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="wrong">Salah (${totalWrong})</button>
-          ${totalImg ? `<button type="button" class="coass-pill-btn ${ui.ukFilter === 'img' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="img">Bergambar (${totalImg})</button>` : ''}
-          <button type="button" class="coass-pill-btn ${ui.ukShuffleSeed ? 'active' : ''}" data-coass-act="lrn-uk-shuffle">${ui.ukShuffleSeed ? 'Acak ✓' : 'Acak'}</button>
-        </div>
-      </div>
-
-      ${cur ? `<div class="coass-drill-card">
-        <div class="coass-card-head" style="margin-bottom:8px">
-          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
-            <span class="coass-badge coass-badge-blue">${esc(cur.dept)}</span>
-            ${cur.skdi ? `<span class="coass-badge coass-badge-amber">SKDI ${esc(cur.skdi)}</span>` : '<span class="coass-badge">Vignette UKMPPD</span>'}
-            ${curProg ? `<span class="coass-badge ${curProg.ok ? 'coass-badge-green' : 'coass-badge-amber'}">${curProg.ok ? 'Sudah Benar ✓' : 'Perlu Ulang'}</span>` : ''}
-          </div>
-          <div class="coass-uk-jump-wrap">
-            <small>Soal</small>
-            <input type="number" min="1" max="${list.length}" class="coass-input coass-uk-jump" data-coass-input="lrn-uk-jump" value="${idx + 1}" aria-label="Lompat ke nomor soal">
-            <small>/ ${list.length.toLocaleString('id-ID')}</small>
-          </div>
-        </div>
-        <div class="coass-drill-q" style="margin-bottom:12px;font-size:14.2px;line-height:1.65">${esc(cur.q)}</div>
-        ${cur.img ? `<figure class="coass-uk-figure">
-          <button type="button" class="coass-uk-img-btn" data-coass-act="lrn-uk-zoom" data-src="${esc(cur.img)}" aria-label="Perbesar gambar klinis">
-            <img class="coass-uk-img" src="${esc(cur.img)}" alt="Gambar klinis soal UKMPPD ${esc(cur.dept)}" loading="lazy">
-            <span class="coass-uk-zoom-badge">Klik untuk perbesar</span>
-          </button>
-        </figure>` : ''}
-        <div style="display:grid;gap:7px">
-          ${cur.opts.map((opt, i) => {
-            const picked = ui.ukPicked === i;
-            const isAns = i === cur.ans;
-            let cls = 'coass-uk-opt';
-            if (ui.ukPicked !== null) {
-              if (isAns) cls += ' is-correct';
-              else if (picked) cls += ' is-wrong';
-            }
-            return `<button type="button" class="${cls}" data-coass-act="lrn-uk-pick" data-idx="${i}" data-qid="${esc(cur.id)}" data-ans="${cur.ans}">
-              <b>${String.fromCharCode(65 + i)}.</b> <span>${esc(opt)}</span>
-            </button>`;
-          }).join('')}
-        </div>
-        ${ui.ukPicked !== null ? `<div class="coass-result-box" style="margin-top:12px">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">
-            <b>${ui.ukPicked === cur.ans ? 'Benar!' : `Belum tepat (Kunci: ${String.fromCharCode(65 + cur.ans)})`} — Pembahasan Klinis</b>
-            ${cur.ref ? `<span class="coass-badge coass-badge-green">✓ ${esc(cur.ref.slice(0, 72))}</span>` : ''}
-          </div>
-          ${cur.kw ? `<div class="coass-uk-kw"><b>Kata Kunci:</b> ${esc(cur.kw)}</div>` : ''}
-          <div style="margin-top:6px;line-height:1.6">${esc(cur.exp)}</div>
-          ${Array.isArray(cur.optExp) && cur.optExp.some((t, oi) => oi !== cur.ans && t) ? `<div class="coass-uk-optexp">
-            <div class="coass-uk-optexp-title">Kenapa Opsi Lain Kurang Tepat:</div>
-            ${cur.optExp.map((t, oi) => (oi !== cur.ans && t)
-              ? `<div class="coass-uk-optexp-row"><b>${String.fromCharCode(65 + oi)}. ${esc(cur.opts[oi] || '')}:</b> ${esc(t)}</div>`
-              : '').join('')}
-          </div>` : ''}
-        </div>` : `<div class="coass-uk-hint">Tip: Tekan tombol keyboard <b>1–5</b> untuk memilih A–E cepat, lalu <b>Enter / →</b> ke soal berikutnya.</div>`}
-        <div class="coass-row-actions" style="margin-top:12px">
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-nav" data-dir="-1">‹ Sebelumnya</button>
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-nav" data-dir="1">Soal Berikutnya ›</button>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="drill">Flash-Drill Obat ›</button>
-        </div>
-      </div>` : `<div class="coass-list-item">Tidak ada soal yang cocok dengan filter ini. <button type="button" class="coass-btn coass-btn-sm" style="margin-left:8px" data-coass-act="lrn-uk-reset">Reset Filter</button></div>`}
-      ${ui.ukZoomImg ? `<div class="coass-uk-lightbox" data-coass-act="lrn-uk-zoom-close" role="dialog" aria-modal="true" aria-label="Perbesar gambar klinis">
-        <div class="coass-uk-lightbox-inner">
-          <button type="button" class="coass-uk-lightbox-close" data-coass-act="lrn-uk-zoom-close" aria-label="Tutup">&times;</button>
-          <img class="coass-uk-lightbox-img" src="${esc(ui.ukZoomImg)}" alt="Perbesaran gambar klinis UKMPPD">
-          <div class="coass-uk-lightbox-cap">Klik di luar gambar atau tekan Esc untuk menutup</div>
-        </div>
-      </div>` : ''}
     </div>`;
   }
 
@@ -598,24 +772,51 @@
     if (act === 'lrn-pearl-tab') { ui.pearlTab = btn.dataset.tab === 'all' ? 'all' : 'due'; rerender(); return true; }
     if (act === 'lrn-pearl-dept') { ui.pearlDept = btn.dataset.dept || 'ALL'; rerender(); return true; }
     if (act === 'lrn-pearl-reveal') { ui.revealedPearls[btn.dataset.id] = true; rerender(); return true; }
-    if (act === 'lrn-uk-dept') { ui.ukDept = btn.dataset.dept || 'ALL'; ui.ukIdx = 0; ui.ukPicked = null; ui.ukZoomImg = null; rerender(); return true; }
-    if (act === 'lrn-uk-filter') { ui.ukFilter = btn.dataset.filter || 'all'; ui.ukIdx = 0; ui.ukPicked = null; ui.ukZoomImg = null; rerender(); return true; }
+    if (act === 'lrn-uk-lobby') { ui.ukScreen = 'lobby'; ui.ukZoomImg = null; window.scrollTo?.(0, 0); rerender(); return true; }
+    if (act === 'lrn-uk-finish') { ui.ukScreen = 'summary'; ui.ukZoomImg = null; window.scrollTo?.(0, 0); rerender(); return true; }
+    if (act === 'lrn-uk-resume-session') { ui.ukScreen = 'session'; rerender(); return true; }
+    if (act === 'lrn-uk-count') { ui.ukCount = Number(btn.dataset.count || 0); rerender(); return true; }
+    if (act === 'lrn-uk-filter') { ui.ukFilter = btn.dataset.filter || 'all'; rerender(); return true; }
+    if (act === 'lrn-uk-shuffle') { ui.ukShuffle = !ui.ukShuffle; rerender(); return true; }
     if (act === 'lrn-uk-zoom') { ui.ukZoomImg = btn.dataset.src || null; rerender(); return true; }
     if (act === 'lrn-uk-zoom-close') { ui.ukZoomImg = null; rerender(); return true; }
-    if (act === 'lrn-uk-shuffle') {
-      ui.ukShuffleSeed = ui.ukShuffleSeed ? 0 : (Date.now() & 0xfffffff) || 1;
-      ui.ukIdx = 0;
-      ui.ukPicked = null;
+    if (act === 'lrn-uk-quick') {
+      const p = btn.dataset.preset;
+      if (p === 'daily') {
+        const todo = filterUkmppdPool({ dept: 'ALL', filter: 'todo' });
+        startUkmppdSession({ dept: 'ALL', filter: todo.length >= 10 ? 'todo' : 'all', count: 10, shuffle: true, label: 'Latihan Harian · 10 Soal Acak' });
+      } else if (p === 'img') {
+        const cnt = ui.ukCount > 0 ? ui.ukCount : 0;
+        startUkmppdSession({ dept: 'ALL', filter: 'img', count: cnt, shuffle: ui.ukShuffle, label: `Khusus Soal Bergambar · ${cnt ? `${cnt} Soal` : 'Semua'}` });
+      } else if (p === 'wrong') {
+        startUkmppdSession({ dept: 'ALL', filter: 'wrong', count: 0, shuffle: true, label: 'Ulangi Soal Salah' });
+      } else if (p === 'tryout50') {
+        startUkmppdSession({ dept: 'ALL', filter: 'all', count: 50, shuffle: true, label: 'Tryout Mini UKMPPD · 50 Soal Acak' });
+      }
       rerender();
       return true;
     }
-    if (act === 'lrn-uk-reset') {
-      ui.ukDept = 'ALL';
-      ui.ukFilter = 'all';
-      ui.ukQuery = '';
-      ui.ukShuffleSeed = 0;
-      ui.ukIdx = 0;
-      ui.ukPicked = null;
+    if (act === 'lrn-uk-start-custom') {
+      startUkmppdSession({ dept: 'ALL', filter: ui.ukFilter, query: ui.ukQuery, count: ui.ukCount, shuffle: ui.ukShuffle, label: `Pencarian "${ui.ukQuery.trim()}"` });
+      rerender();
+      return true;
+    }
+    if (act === 'lrn-uk-start-stase') {
+      const d = btn.dataset.dept || 'ALL';
+      const cnt = ui.ukCount;
+      startUkmppdSession({ dept: d, filter: ui.ukFilter, query: ui.ukQuery, count: cnt, shuffle: ui.ukShuffle, label: `${d} · ${cnt ? `${cnt} Soal` : 'Semua Soal'}` });
+      rerender();
+      return true;
+    }
+    if (act === 'lrn-uk-start-stase-img') {
+      const d = btn.dataset.dept || 'ALL';
+      startUkmppdSession({ dept: d, filter: 'img', count: 0, shuffle: ui.ukShuffle, label: `${d} · Khusus Bergambar` });
+      rerender();
+      return true;
+    }
+    if (act === 'lrn-uk-retry-wrong') {
+      const wrongIds = ui.ukSessionIds.filter(id => ui.ukSessionAnswers[id] && !ui.ukSessionAnswers[id].ok);
+      startUkmppdSession({ explicitIds: wrongIds, label: `Ulangi ${wrongIds.length} Soal Salah Sesi Ini` });
       rerender();
       return true;
     }
@@ -623,26 +824,30 @@
       const picked = Number(btn.dataset.idx);
       const ans = Number(btn.dataset.ans);
       const qid = btn.dataset.qid;
+      if (ui.ukPicked !== null || (qid && ui.ukSessionAnswers[qid])) return true;
       ui.ukPicked = picked;
+      const isOk = picked === ans;
+      if (qid) ui.ukSessionAnswers[qid] = { picked, ok: isOk };
       const daily = readDailyStats();
       if (qid && !daily.doneIds.includes(qid)) {
         daily.doneIds.push(qid);
-        if (picked === ans && !daily.correctIds.includes(qid)) daily.correctIds.push(qid);
+        if (isOk && !daily.correctIds.includes(qid)) daily.correctIds.push(qid);
         saveDailyStats(daily);
       }
       if (qid) {
         const prog = readBankProg();
-        prog.items[qid] = { ok: picked === ans, at: Date.now() };
+        prog.items[qid] = { ok: isOk, at: Date.now() };
         saveBankProg(prog);
       }
       rerender();
       return true;
     }
     if (act === 'lrn-uk-nav') {
-      const list = getFilteredUkmppdList();
+      const list = getActiveSessionQuestions();
       const dir = Number(btn.dataset.dir || 1);
-      ui.ukIdx = (ui.ukIdx + dir + list.length) % Math.max(1, list.length);
+      ui.ukIdx = Math.max(0, Math.min(list.length - 1, ui.ukIdx + dir));
       ui.ukPicked = null;
+      ui.ukZoomImg = null;
       rerender();
       return true;
     }
@@ -679,10 +884,11 @@
     }
     if (el.dataset.coassInput === 'lrn-uk-jump') {
       const n = parseInt(el.value, 10);
-      const list = getFilteredUkmppdList();
+      const list = getActiveSessionQuestions();
       if (Number.isFinite(n) && n >= 1 && n <= list.length) {
         ui.ukIdx = n - 1;
         ui.ukPicked = null;
+        ui.ukZoomImg = null;
         rerender();
       }
       return true;
@@ -692,46 +898,56 @@
 
   function handleKeydown(e, rerender) {
     if (!e || e.ctrlKey || e.metaKey || e.altKey) return false;
+    if (ui.ukScreen !== 'session') return false;
     if (e.key === 'Escape' && ui.ukZoomImg) {
       e.preventDefault();
       ui.ukZoomImg = null;
       rerender();
       return true;
     }
-    const list = getFilteredUkmppdList();
+    const list = getActiveSessionQuestions();
     if (!list.length) return false;
     const idx = Math.max(0, Math.min(ui.ukIdx, list.length - 1));
     const cur = list[idx];
     if (!cur) return false;
+    const alreadyPicked = ui.ukPicked !== null || Boolean(ui.ukSessionAnswers[cur.id]);
     if (/^[1-5]$/.test(e.key)) {
       const optIdx = Number(e.key) - 1;
-      if (optIdx < cur.opts.length && ui.ukPicked === null) {
+      if (optIdx < cur.opts.length && !alreadyPicked) {
         e.preventDefault();
         ui.ukPicked = optIdx;
+        const isOk = optIdx === cur.ans;
+        ui.ukSessionAnswers[cur.id] = { picked: optIdx, ok: isOk };
         const daily = readDailyStats();
         if (!daily.doneIds.includes(cur.id)) {
           daily.doneIds.push(cur.id);
-          if (optIdx === cur.ans && !daily.correctIds.includes(cur.id)) daily.correctIds.push(cur.id);
+          if (isOk && !daily.correctIds.includes(cur.id)) daily.correctIds.push(cur.id);
           saveDailyStats(daily);
         }
         const prog = readBankProg();
-        prog.items[cur.id] = { ok: optIdx === cur.ans, at: Date.now() };
+        prog.items[cur.id] = { ok: isOk, at: Date.now() };
         saveBankProg(prog);
         rerender();
         return true;
       }
     }
-    if ((e.key === 'ArrowRight' || (e.key === 'Enter' && ui.ukPicked !== null))) {
+    if (e.key === 'ArrowRight' || (e.key === 'Enter' && alreadyPicked)) {
       e.preventDefault();
-      ui.ukIdx = (idx + 1) % list.length;
-      ui.ukPicked = null;
+      if (idx + 1 < list.length) {
+        ui.ukIdx = idx + 1;
+        ui.ukPicked = null;
+        ui.ukZoomImg = null;
+      } else {
+        ui.ukScreen = 'summary';
+      }
       rerender();
       return true;
     }
-    if (e.key === 'ArrowLeft') {
+    if (e.key === 'ArrowLeft' && idx > 0) {
       e.preventDefault();
-      ui.ukIdx = (idx - 1 + list.length) % list.length;
+      ui.ukIdx = idx - 1;
       ui.ukPicked = null;
+      ui.ukZoomImg = null;
       rerender();
       return true;
     }
@@ -745,6 +961,10 @@
     UKMPPD_VIGNETTES,
     getAllUkmppdQuestions,
     ensureBankLoaded,
+    openUkmppdLobby() {
+      ui.ukScreen = 'lobby';
+      ui.ukZoomImg = null;
+    },
     closeForm(which) {
       if (which === 'pearl') ui.showPearlForm = false;
       if (which === 'rot') ui.editRotDept = null;

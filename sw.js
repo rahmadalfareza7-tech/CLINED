@@ -1,4 +1,4 @@
-const SW_VERSION = 'v382-coass-ukmppd-img';
+const SW_VERSION = 'v383-coass-ukmppd-lobby';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;

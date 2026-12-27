@@ -850,4 +850,17 @@ test('Verified Google Drive UKMPPD Bank integrity, 19-stase mapping, zero waterm
   assert.equal(r200.statusCode, 200);
   assert.equal(r200.headers['Content-Encoding'], 'gzip');
   assert.ok(r200.headers.ETag && r200.headers.ETag.startsWith('"ukb-'));
+
+  // Verify 3-screen Lobby -> Session -> Summary flow (never dumps question immediately on open)
+  const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} }, scrollTo: () => {} });
+  const lobbyHtml = wLrn.CLINED_COASS_LEARNING.renderUkmppdBridgeView({ activeRoom: { department: 'Ilmu Penyakit Dalam' } });
+  assert.match(lobbyHtml, /Paket Latihan Cepat/);
+  assert.match(lobbyHtml, /Pilih Berdasarkan Stase/);
+  assert.doesNotMatch(lobbyHtml, /coass-uk-opt/, 'Lobby must let user choose stase/package before rendering question options');
+  let rerendered = 0;
+  wLrn.CLINED_COASS_LEARNING.handleAction('lrn-uk-start-stase', { dataset: { dept: 'Ilmu Penyakit Dalam' } }, () => { rerendered++; });
+  assert.equal(rerendered, 1);
+  const sessHtml = wLrn.CLINED_COASS_LEARNING.renderUkmppdBridgeView({});
+  assert.match(sessHtml, /coass-uk-opt/, 'Session screen must render question options after selecting a stase');
+  assert.match(sessHtml, /‹ Pilih Stase/);
 });

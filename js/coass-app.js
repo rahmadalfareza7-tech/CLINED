@@ -1544,6 +1544,7 @@
       if (act === 'go') {
         auscUI()?.stop?.();
         state.view = btn.dataset.view || 'home';
+        if (state.view === 'ukmppd') lrnUI()?.openUkmppdLobby?.();
         window.scrollTo(0, 0);
         render();
         return;

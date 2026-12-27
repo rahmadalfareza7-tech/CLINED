@@ -95,7 +95,7 @@
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 4px 0 96px;
+  padding: 4px 0 126px;
   color: var(--text, #182429);
   font-family: var(--clined-font, "Nunito", "Plus Jakarta Sans", system-ui, sans-serif);
   box-sizing: border-box;
@@ -2903,6 +2903,221 @@ details.coass-list-item[open] > summary::after {
   color: rgba(255, 255, 255, 0.85);
   font-size: 12px;
   font-weight: 700;
+}
+
+/* ── UKMPPD 3-Screen Lobby (Quick Presets, Session Config, 19-Stase Grid) ── */
+.coass-uk-section-title {
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted, #5c6f68);
+  margin: 4px 0 8px;
+}
+
+.coass-uk-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.coass-uk-quick-card {
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  border-bottom-width: 3px;
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.coass-uk-quick-card:hover:not(:disabled) {
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 6px 16px rgba(15, 42, 36, 0.07);
+}
+
+.coass-uk-quick-card:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.coass-uk-quick-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.coass-uk-quick-card.is-brand {
+  background: linear-gradient(135deg, rgba(88, 204, 2, 0.08), var(--card, #ffffff) 65%);
+  border-color: rgba(88, 204, 2, 0.42);
+}
+
+.coass-uk-quick-card.is-sky {
+  background: linear-gradient(135deg, rgba(28, 176, 246, 0.08), var(--card, #ffffff) 65%);
+  border-color: rgba(28, 176, 246, 0.42);
+}
+
+.coass-uk-quick-card.is-amber {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), var(--card, #ffffff) 65%);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.coass-uk-quick-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.coass-uk-quick-chev {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--muted, #5c6f68);
+  line-height: 1;
+}
+
+.coass-uk-quick-card b {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.coass-uk-quick-card small {
+  font-size: 12px;
+  color: var(--muted, #5c6f68);
+  line-height: 1.42;
+}
+
+.coass-uk-config-box {
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f7faf8);
+  display: grid;
+  gap: 9px;
+}
+
+:root.dark .coass-uk-config-box {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.coass-uk-config-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.coass-uk-config-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted, #5c6f68);
+  min-width: 102px;
+}
+
+.coass-uk-stase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.coass-uk-stase-card {
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.coass-uk-stase-card.is-active-stase {
+  border-color: var(--sky, #1cb0f6);
+  background: linear-gradient(180deg, rgba(28, 176, 246, 0.06), var(--card, #ffffff) 65%);
+}
+
+.coass-uk-stase-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.coass-uk-stase-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.coass-uk-stase-sub {
+  font-size: 11.8px;
+  color: var(--muted, #5c6f68);
+  margin-top: 2px;
+}
+
+.coass-uk-sess-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.coass-uk-sess-meta {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.coass-uk-sess-meta b {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.coass-uk-sess-meta small {
+  font-size: 11.8px;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-uk-summary-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 15px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f7faf8);
+}
+
+:root.dark .coass-uk-summary-hero {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.coass-uk-summary-score {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--brand, #58cc02), #3ba100);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .coass-uk-quick-grid,
+  .coass-uk-stase-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 680px) {
