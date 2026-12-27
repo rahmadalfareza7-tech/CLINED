@@ -156,9 +156,44 @@ test('recover() replays unsent today daily refs into /api/xp while skipping user
   assert.equal(res3.recoveredEvents, 1);
 });
 
-test('clined_xp_daily_flushed_v1 is excluded from server sync and cleared on account switch', () => {
+test('clined_xp_daily_flushed_v1 and clined_xp_daily_blocks_v1 are excluded from server sync and cleared on account switch', () => {
   assert.equal(isValidSyncKey('clined_xp_daily_flushed_v1'), false);
+  assert.equal(isValidSyncKey('clined_xp_daily_blocks_v1'), false);
   assert.match(onlineSyncSrc, /xp_daily_flushed/);
-  assert.match(onlineSyncSrc, /'clined_xp_queue_v1',\s*'clined_xp_daily_flushed_v1'/);
+  assert.match(onlineSyncSrc, /xp_daily_blocks/);
+  assert.match(onlineSyncSrc, /'clined_xp_queue_v1',\s*'clined_xp_daily_flushed_v1',\s*'clined_xp_daily_blocks_v1'/);
   assert.match(onlineSyncSrc, /pushXp:\s*xpVal\s*=>/);
+});
+
+test('recover() preserves block metadata remembered via enqueue() so per-block leaderboard never loses XP on reload', async () => {
+  const day = todayWib();
+  const sentPayloads = [];
+  const env = bootXpSync({
+    initialStorage: {
+      gaster_v11_xp: '100',
+      clined_xp_daily_refs_v1: JSON.stringify({
+        v: 2,
+        day,
+        refs: { 'quiz|Bank Soal Mulsis-006': 20 }
+      })
+    },
+    fetchImpl: async (_url, init) => {
+      sentPayloads.push(JSON.parse(init.body));
+      return { ok: true, status: 200, json: async () => ({ ok: true, xpAllTime: 100 }) };
+    }
+  });
+
+  // Simulate enqueue recording block, then queue being cleared before flush (e.g. crash/reload)
+  env.api.enqueue('quiz', 'Bank Soal Mulsis-006', 20, 'MULSIS');
+  env.localStorage.setItem('clined_xp_queue_v1', '[]');
+
+  const res = env.api.recover();
+  assert.equal(res.recoveredEvents, 1);
+  await new Promise(r => setImmediate(r));
+  await new Promise(r => setImmediate(r));
+
+  assert.equal(sentPayloads.length, 1);
+  assert.deepEqual(sentPayloads[0].events, [
+    { kind: 'quiz', ref: 'Bank Soal Mulsis-006', amount: 20, block: 'MULSIS' }
+  ]);
 });

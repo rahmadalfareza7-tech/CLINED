@@ -81,8 +81,12 @@ function addXP(amount,reason="",meta){
     return {before,after:before,gained:0,leveledUp:false,duplicate:true};
   }
   const gained=claim.delta;
-  const rawBankBlock=(typeof blockForBank==='function'&&typeof selectedBank!=='undefined'&&!window.__clinedCustomQuiz)?blockForBank(selectedBank):'';
-  const evBlock=meta?.block||(rawBankBlock&&rawBankBlock!=='OTHER'?rawBankBlock:'')||(typeof selectedBank!=='undefined'&&selectedBank==='userbank'?'':(typeof getCurrentBlockId==='function'?getCurrentBlockId():''));
+  const nonBlockKind=kind==='quest'||kind==='duel'||kind==='userbank'||/^(duel-local:|bl:|igd2:|rl:|quest:|ub:|rnd:)/i.test(String(ref||''));
+  const explicitBlock=meta && Object.prototype.hasOwnProperty.call(meta,'block') ? meta.block : undefined;
+  const rawBankBlock=(!nonBlockKind&&explicitBlock===undefined&&typeof blockForBank==='function'&&typeof selectedBank!=='undefined'&&!window.__clinedCustomQuiz)?blockForBank(selectedBank):'';
+  const evBlock=(nonBlockKind||explicitBlock===null)
+    ? ''
+    : (explicitBlock||(rawBankBlock&&rawBankBlock!=='OTHER'?rawBankBlock:'')||(typeof selectedBank!=='undefined'&&selectedBank==='userbank'?'':(typeof getCurrentBlockId==='function'?getCurrentBlockId():'')));
   try{if(claim.total>0 && kind!=="userbank")window.CLINED_XP?.enqueue(kind,ref,claim.total,evBlock);}catch(e){}
   const after=before+gained;
   set(KEY.xp,after);
@@ -147,11 +151,14 @@ function canonicalBlockName(value){
   if(v==='MUSKULO'||v==='MUSKULOSKELETAL')return 'MUSKULOSKELETAL';
   if(v==='ENDO'||v==='ENDOKRIN'||v==='ENDOKRINE')return 'ENDOKRINE';
   if(v==='RESPIRASI'||v==='RESPIRATORY')return 'RESPIRATORY';
-  if(v==='KARDIO'||v==='KARDIOVASKULAR'||v==='KARDIOLOGI')return 'KARDIOLOGI';
+  if(v==='KARDIO'||v==='KARDIOVASKULAR'||v==='KARDIOVASKULER'||v==='KARDIOLOGI')return 'KARDIOLOGI';
+  if(v==='HEMATO'||v==='HEMATOLOGI')return 'HEMATOLOGI';
+  if(v==='REPRO'||v==='REPRODUKSI')return 'REPRODUKSI';
   if(v==='GASTRO'||v==='GASTROINTESTINAL'||v==='GIT')return 'GIT';
   if(v==='PANCAINDRA'||v==='PANCA INDRA')return 'PANCA INDRA';
   if(v==='KEDOKTERAN KOMUNITAS'||v==='KEDOKOM'||v==='KEDKOM')return 'KEDKOM';
   if(v==='KEDOKTERAN KELUARGA'||v==='KEDKEL')return 'KEDKEL';
+  if(v==='MULTISISTEM'||v==='MULTI SISTEM'||v==='MULSIS')return 'MULSIS';
   return v;
 }
 window.CLINED_CANONICAL_BLOCK=canonicalBlockName;
@@ -1898,19 +1905,21 @@ function gradeExam(){
     recordDailyQuestion();
     const ref=quizXpRef(q);
     const kind=q.bank==="userbank"?"userbank":"quiz";
+    const qRawBlock=(kind!=="userbank"&&q.bank)?blockForBank(q.bank):'';
+    const qBlock=(qRawBlock&&qRawBlock!=='OTHER')?qRawBlock:undefined;
     if(!valid){
-      const r=addXP(5,"Soal dikerjakan",{kind,ref,silent:true});
+      const r=addXP(5,"Soal dikerjakan",{kind,ref,block:qBlock,silent:true});
       totalXP+=Number(r?.gained||0);
       return;
     }
     recordQuestionPerformance(q,correct);
     if(correct){
       recordRight(q);
-      const r=addXP(20,"Jawaban benar",{kind,ref,silent:true});
+      const r=addXP(20,"Jawaban benar",{kind,ref,block:qBlock,silent:true});
       totalXP+=Number(r?.gained||0);
     }else{
       recordWrong(q);
-      const r=addXP(5,"Jawaban salah",{kind,ref,silent:true});
+      const r=addXP(5,"Jawaban salah",{kind,ref,block:qBlock,silent:true});
       totalXP+=Number(r?.gained||0);
     }
   });
@@ -1941,12 +1950,14 @@ function answer(i){
   const answerPos=pos;
   const ref=quizXpRef(q);
   const kind=q.bank==="userbank"?"userbank":"quiz";
+  const qRawBlock=(kind!=="userbank"&&q.bank)?blockForBank(q.bank):'';
+  const qBlock=(qRawBlock&&qRawBlock!=='OTHER')?qRawBlock:undefined;
   if(q.incomplete || q.jawabanBenar==null){
     q.selectedAnswer=i;
     document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
     $("nextBtn").hidden=false;$("nextBtn").style.display="block";$("nextBtn").textContent=pos===quiz.length-1?"Lihat Hasil":"Selanjutnya";
     try{recordDailyQuestion();}catch{}
-    try{addXP(5,"Soal dikerjakan",{kind,ref,notifyDuplicate:true});}catch{}
+    try{addXP(5,"Soal dikerjakan",{kind,ref,block:qBlock,notifyDuplicate:true});}catch{}
     try{saveSession();}catch{}
     requestAnimationFrame(()=>{
       if(pos!==answerPos)return;
@@ -1979,9 +1990,9 @@ function answer(i){
   try{
     if(good){
       const gain=20 + Math.min(30,Math.max(0,(curStreak-1)*5));
-      addXP(gain,curStreak>1?`Jawaban benar • streak ${curStreak} 🔥`:"Jawaban benar",{kind,ref,notifyDuplicate:true});
+      addXP(gain,curStreak>1?`Jawaban benar • streak ${curStreak} 🔥`:"Jawaban benar",{kind,ref,block:qBlock,notifyDuplicate:true});
     }else{
-      addXP(5,"Tetap semangat—jawaban salah",{kind,ref,notifyDuplicate:true});
+      addXP(5,"Tetap semangat—jawaban salah",{kind,ref,block:qBlock,notifyDuplicate:true});
     }
   }catch{}
   try{saveSession();}catch{}
@@ -2950,10 +2961,25 @@ function blockForBank(bankId){
   if(meta) return canonicalBlockName(meta);
   if(['utama','pulmonis','arsip2021'].includes(bankId)) return 'SSP';
   const k=String(bankId||'').toLowerCase();
+  if(/\bbm1\b|^bm1[-_]/.test(k)) return 'BM1';
+  if(/\bbm2\b|^bm2[-_]/.test(k)) return 'BM2';
+  if(/\bhnc\b|^hnc[-_]/.test(k)) return 'HNC';
+  if(/\bmp1\b|^mp1[-_]/.test(k)) return 'MP1';
+  if(/\bmp2\b|^mp2[-_]/.test(k)) return 'MP2';
+  if(/\bmpt\b|^mpt[-_]/.test(k)) return 'MPT';
   if(k.includes('kedkom')) return 'KEDKOM';
   if(k.includes('kedkel')) return 'KEDKEL';
   if(k.includes('muskulo')) return 'MUSKULOSKELETAL';
-  if(k.includes('mulsis')) return 'MULSIS';
+  if(k.includes('respir')||/^respi[-_]/.test(k)) return 'RESPIRATORY';
+  if(k.includes('kardio')||k.startsWith('cvs-')) return 'KARDIOLOGI';
+  if(k.includes('hemato')) return 'HEMATOLOGI';
+  if(k.includes('gastro')||/^git[-_]/.test(k)) return 'GIT';
+  if(k.includes('forensik')) return 'FORENSIK';
+  if(k.includes('ginjal')) return 'GINJAL';
+  if(k.includes('endo')||k.startsWith('gaster-')) return 'ENDOKRINE';
+  if(k.includes('repro')) return 'REPRODUKSI';
+  if(/\bssp\b|^ssp[-_]/.test(k)) return 'SSP';
+  if(k.includes('mulsis')||k.includes('multisistem')) return 'MULSIS';
   if(k.includes('pancaindra')||k.includes('panca indra')||k.includes('panca_indra')) return 'PANCA INDRA';
   return 'OTHER';
 }

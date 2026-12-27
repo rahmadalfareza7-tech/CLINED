@@ -421,7 +421,8 @@
     try {
       if (typeof window.addXP === 'function' && report.correct > 0) {
         const xp = Math.min(180, Math.max(15, report.correct * 2 + (report.passed ? 25 : 0)));
-        const res = window.addXP(xp, `Simulasi CBT • ${report.pct}%`, { kind: 'quiz', ref: `cbt:${report.id}`, silent: true });
+        const cbtBlock = (state.exam?.scope && state.exam.scope !== 'ALL') ? state.exam.scope : null;
+        const res = window.addXP(xp, `Simulasi CBT • ${report.pct}%`, { kind: 'quiz', ref: `cbt:${report.id}`, block: cbtBlock, silent: true });
         if (res?.gained > 0 && typeof window.showXPPopup === 'function') {
           window.showXPPopup(res.gained, `Simulasi CBT • ${report.pct}%`, !!res.leveledUp);
         }

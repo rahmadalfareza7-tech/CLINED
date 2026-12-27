@@ -4,6 +4,7 @@
   const QK = 'clined_xp_queue_v1';
   const DAILY_REFS_KEY = 'clined_xp_daily_refs_v1';
   const DAILY_FLUSHED_KEY = 'clined_xp_daily_flushed_v1';
+  const DAILY_BLOCKS_KEY = 'clined_xp_daily_blocks_v1';
   const XP_KEY = 'gaster_v11_xp';
   const LEGACY_XP_KEYS = ['clined_xp', 'xp', 'gaster_v10_xp', 'gaster_v9_xp', 'gaster_v8_xp', 'medical_rpg_xp'];
   const MAX_Q = 400;
@@ -53,6 +54,30 @@
 
   function writeDailyFlushed(state) {
     try { localStorage.setItem(DAILY_FLUSHED_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function readDailyBlocks(day) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DAILY_BLOCKS_KEY) || '{}');
+      if (raw && raw.day === day && raw.blocks && typeof raw.blocks === 'object') {
+        return { day, blocks: { ...raw.blocks } };
+      }
+    } catch {}
+    return { day, blocks: {} };
+  }
+
+  function rememberDailyBlock(kind, ref, block) {
+    const blk = String(block || '').trim().slice(0, 60);
+    if (!blk || !ref) return;
+    try {
+      const day = todayWibKey();
+      const state = readDailyBlocks(day);
+      const token = `${kind || 'quiz'}|${String(ref).slice(0, 80)}`;
+      if (state.blocks[token] !== blk) {
+        state.blocks[token] = blk;
+        localStorage.setItem(DAILY_BLOCKS_KEY, JSON.stringify(state));
+      }
+    } catch {}
   }
 
   function recordFlushedBatch(batch) {
@@ -137,6 +162,7 @@
       const rawDaily = JSON.parse(localStorage.getItem(DAILY_REFS_KEY) || '{}');
       if (rawDaily && rawDaily.day === day && rawDaily.refs && typeof rawDaily.refs === 'object') {
         const flushed = readDailyFlushed(day);
+        const dailyBlocks = readDailyBlocks(day);
         const queue = rd();
         const queuedMax = new Map();
         for (const item of queue) {
@@ -160,7 +186,10 @@
           const alreadyFlushed = Math.round(Number(flushed.refs[token]) || 0);
           const alreadyQueued = queuedMax.get(token) || 0;
           if (amt > alreadyFlushed && amt > alreadyQueued) {
-            toAdd.push({ kind, ref, amount: amt });
+            const ev = { kind, ref, amount: amt };
+            const blk = String(dailyBlocks.blocks[token] || '').trim().slice(0, 60);
+            if (blk) ev.block = blk;
+            toAdd.push(ev);
             queuedMax.set(token, amt);
           }
         }
@@ -182,7 +211,10 @@
     const a = Math.round(Number(amount));
     if (!ref || !(a > 0)) return;
     const item = { kind: kind || 'quiz', ref: String(ref).slice(0, 80), amount: a };
-    if (block) item.block = String(block).trim().slice(0, 60);
+    if (block) {
+      item.block = String(block).trim().slice(0, 60);
+      rememberDailyBlock(item.kind, item.ref, item.block);
+    }
     const q = rd(); q.push(item); wr(q);
     if (!firstQueuedAt) firstQueuedAt = Date.now();
     // Jangan biarkan timer terus ter-reset saat user menjawab soal berturut-turut:

@@ -126,6 +126,8 @@ window.CLINED_Leaderboard = (function () {
     }
     listEl.innerHTML = `<div class="leaderboard-loading">Memuat peringkat ${escHtml(block)}…</div>`;
     try {
+      try { window.CLINED_XP?.recover?.(); } catch {}
+      try { await window.CLINED_XP?.flush?.(); } catch {}
       const r = await fetch(`/api/leaderboard?block=${encodeURIComponent(block)}`, { credentials: 'same-origin', cache: 'no-store' });
       if (!r.ok) throw new Error();
       const d = await r.json();
