@@ -1,4 +1,4 @@
-const SW_VERSION = 'v402-coass-rainbow-holo';
+const SW_VERSION = 'v403-coass-sig-font';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

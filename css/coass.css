@@ -167,6 +167,14 @@
 }
 
 /* ── 1. Kartu Tanda Dokter Muda (Classic California Heritage × NJ DMV Print Style) ── */
+@font-face {
+  font-family: "ClinedSignature";
+  src: url("../assets/fonts/coass/great-vibes-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .coass-idcard.coass-dl-card {
   position: relative;
   box-sizing: border-box;
@@ -564,24 +572,25 @@
 }
 
 .coass-dl-sig {
-  width: 132px;
-  max-width: 138px;
-  min-height: 22px;
+  width: 136px;
+  max-width: 142px;
+  min-height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive;
-  font-size: 12.2px;
-  font-weight: 600;
-  font-style: italic;
-  color: #17202a;
-  line-height: 1.15;
+  font-family: "ClinedSignature", "Great Vibes", "Snell Roundhand", "Brush Script MT", cursive;
+  font-size: 20.5px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.01em;
+  color: #131c26;
+  line-height: 1.08;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transform: rotate(-2.2deg);
-  padding: 1px 2px 0;
+  transform: rotate(-2deg);
+  padding: 3px 4px 2px;
 }
 
 .coass-dl-sig-img {
@@ -960,9 +969,11 @@
     font-size: 5px;
   }
   .coass-dl-sig {
-    width: 92px;
-    max-width: 94px;
-    font-size: 10px;
+    width: 96px;
+    max-width: 100px;
+    min-height: 22px;
+    font-size: 16.5px;
+    padding: 2px 3px 1px;
   }
   .coass-dl-v-red {
     font-size: 12.2px;
@@ -1034,9 +1045,11 @@
     padding: 6px 6px 6px 9px;
   }
   .coass-dl-sig {
-    width: 94px;
-    max-width: 96px;
-    font-size: 10.2px;
+    width: 96px;
+    max-width: 100px;
+    min-height: 22px;
+    font-size: 16.5px;
+    padding: 2px 3px 1px;
   }
   .coass-dl-v-red {
     font-size: 12.5px;
