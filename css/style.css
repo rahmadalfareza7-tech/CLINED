@@ -1029,7 +1029,7 @@ button,.primary,.secondary,.small-btn,.dashboard-mini-btn,.duo-banner-btn,.duo-u
 .account-password-field input{padding-right:68px!important}
 .account-password-toggle{position:absolute;right:7px;min-width:55px;height:36px;border:0;border-radius:11px;background:#eaf7fb;color:#159bd0;font-size:10px;font-weight:950;cursor:pointer}
 .account-password-toggle:active{transform:scale(.96)}
-html,body,body *,button,input,select,textarea{font-family:"Nunito","Inter",ui-rounded,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif,Arial,sans-serif!important}
+html,body,body *:not(.coass-dl-sig):not(.cmf-dl-sig),button,input,select,textarea{font-family:"Nunito","Inter",ui-rounded,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif,Arial,sans-serif!important}
 .ui-icon,.floating-nav-icon,.menu-icon,.answer-letter,.dashboard-mini-btn,.account-avatar,.icon,.emoji,[class*="icon"]{font-family:"Feather Bold","Feather","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",Inter,sans-serif!important}
 .card,.block-card,.exam-launch-card,.answer,.answer-btn,.answer-option,.choice,.study-tool,.menu-item,.feedback-card,.question-tool-btn,.dashboard-stat-card,.dashboard-mini-card,.exam-card{border-radius:var(--clined-radius-lg)!important}
 .block-card,.exam-launch-card{border-radius:25px!important}
