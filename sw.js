@@ -1,4 +1,4 @@
-const SW_VERSION = 'v385-coass-room-directory';
+const SW_VERSION = 'v386-coass-pro-calcs';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
@@ -58,6 +58,7 @@ const CORE = [
   './js/coass-rotation.js',
   './js/coass-auscultation.js',
   './js/coass-bedside.js',
+  './js/coass-calculators.js',
   './js/coass-learning.js',
   './js/coass-clinical.js',
   './js/coass-app.js',

@@ -3158,6 +3158,213 @@ details.coass-list-item[open] > summary::after {
   }
 }
 
+/* ── Pro Clinical Calculators (WHO/CDC Growth SVG · Pedz Gauge · Animated Heart/CO) ── */
+.coass-calc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0;
+  border-radius: 12px;
+  color: var(--text, #182429);
+}
+
+.coass-calc-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.coass-calc-metric {
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coass-calc-metric small {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-calc-metric b {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text, #182429);
+}
+
+.coass-calc-metric span {
+  font-size: 12px;
+  color: var(--muted, #5c6f68);
+  line-height: 1.38;
+}
+
+.coass-calc-stat-pill {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1.5px dashed var(--line, #cbd5e1);
+  background: var(--surface-2, #f5f8f6);
+  display: flex;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+
+:root.dark .coass-calc-stat-pill {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.coass-badge-red {
+  background: rgba(239, 68, 68, 0.14);
+  color: #dc2626;
+}
+
+.coass-pedz-gauge {
+  margin: 10px 0 6px;
+}
+
+.coass-pedz-gauge-lbl {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.2px;
+  margin-bottom: 5px;
+}
+
+.coass-pedz-bar {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-2, #e5ece8);
+  overflow: visible;
+}
+
+.coass-pedz-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.coass-pedz-fill.is-green {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+}
+
+.coass-pedz-fill.is-amber {
+  background: linear-gradient(90deg, #f59e0b, #ea580c);
+}
+
+.coass-pedz-fill.is-red {
+  background: linear-gradient(90deg, #f43f5e, #dc2626);
+}
+
+.coass-pedz-tick {
+  position: absolute;
+  top: -3px;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.coass-pedz-tick.is-hi {
+  background: #dc2626;
+}
+
+/* ── Live Animated Heart & Circulation Loop (CO / MAP Visualizer) ── */
+.coass-hemo-stage {
+  margin: 8px 0 12px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: linear-gradient(180deg, rgba(13, 148, 136, 0.04), var(--card, #ffffff));
+}
+
+.coass-hemo-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--text, #182429);
+}
+
+.coass-hemo-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coassHeartBeat var(--beat-dur, 0.77s) cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.coass-hemo-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: coassHaloPulse var(--beat-dur, 0.77s) ease-out infinite;
+}
+
+.coass-hemo-flow {
+  animation: coassBloodFlow var(--flow-dur, 1.2s) linear infinite;
+}
+
+@keyframes coassHeartBeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(var(--beat-scale, 1.12)); }
+  28% { transform: scale(0.97); }
+  42% { transform: scale(1.05); }
+  62% { transform: scale(1); }
+}
+
+@keyframes coassHaloPulse {
+  0% { transform: scale(0.86); opacity: 0.28; }
+  55% { transform: scale(1.18); opacity: 0.05; }
+  100% { transform: scale(0.86); opacity: 0.28; }
+}
+
+@keyframes coassBloodFlow {
+  from { stroke-dashoffset: 68; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coass-hemo-heart,
+  .coass-hemo-halo,
+  .coass-hemo-flow {
+    animation: none;
+  }
+}
+
+.coass-range {
+  width: 100%;
+  accent-color: var(--sky, #1cb0f6);
+  cursor: pointer;
+}
+
+.coass-calc-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .coass-calc-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 680px) {
   .coass-study-grid {
     grid-template-columns: 1fr;

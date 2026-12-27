@@ -864,3 +864,63 @@ test('Verified Google Drive UKMPPD Bank integrity, 19-stase mapping, zero waterm
   assert.match(sessHtml, /coass-uk-opt/, 'Session screen must render question options after selecting a stase');
   assert.match(sessHtml, /‹ Pilih Stase/);
 });
+
+test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + Dextrose mixer, Animated MAP/CO, & MDCalc accuracy', () => {
+  const wCalc = loadBrowserScript('js/coass-calculators.js');
+  const C = wCalc.CLINED_COASS_CALCS;
+
+  // 1. WHO 2006 (<=5y) exact median = ~0.00 SD & wasted detection
+  const gMed = C.calcGrowth({ standard: 'auto', sex: 'M', ageMonths: 24, weightKg: 12.15, heightCm: 87.1 });
+  assert.equal(gMed.std, 'WHO');
+  assert.ok(Math.abs(gMed.zWfa) < 0.1, `Expected ~0 SD at WHO median, got ${gMed.zWfa}`);
+  assert.ok(Math.abs(gMed.zHfa) < 0.1, `Expected ~0 SD height at WHO median, got ${gMed.zHfa}`);
+
+  const gWasted = C.calcGrowth({ standard: 'WHO', sex: 'M', ageMonths: 24, weightKg: 8.5, heightCm: 87 });
+  assert.ok(gWasted.zWfh < -3, `Expected severely wasted <-3 SD, got ${gWasted.zWfh}`);
+  assert.match(gWasted.nutStatus, /Gizi Buruk/);
+
+  // 2. CDC 2000 (>5y) auto-select & obesity >=P95
+  const gCdc = C.calcGrowth({ standard: 'auto', sex: 'M', ageMonths: 120, weightKg: 50, heightCm: 138 });
+  assert.equal(gCdc.std, 'CDC');
+  assert.ok(gCdc.primaryNutPct >= 95, `Expected CDC obesity >=P95, got P${gCdc.primaryNutPct}`);
+  assert.match(gCdc.nutStatus, /Obesitas/);
+
+  // 3. Pedz AAP 2017 Pediatric BP staging (child & adolescent >=13y)
+  const bpNorm = C.calcPedzBp({ sex: 'M', ageYears: 8, heightCm: 128, sbp: 98, dbp: 60 });
+  assert.equal(bpNorm.grade, 'Normal');
+  const bpSt2 = C.calcPedzBp({ sex: 'M', ageYears: 8, heightCm: 128, sbp: 136, dbp: 88 });
+  assert.match(bpSt2.grade, /Derajat 2/);
+  const bpAdol = C.calcPedzBp({ sex: 'F', ageYears: 15, heightCm: 160, sbp: 132, dbp: 82 });
+  assert.match(bpAdol.grade, /Derajat 1/);
+
+  // 4. GIR formula: (10% * 3 mL/hr) / (6 * 1 kg) = 5.0 mg/kg/min + Dextrose alligation mixer
+  const gir = C.calcGir({ weightKg: 1, dextPct: 10, rateMlHr: 3 });
+  assert.equal(gir.gir, 5);
+  assert.match(gir.zone, /Optimal/);
+  const mix = C.calcDextroseMix({ targetPct: 12.5, totalVol: 500, lowPct: 10, highPct: 40 });
+  assert.equal(mix.ok, true);
+  assert.ok(Math.abs(mix.volHigh - 41.7) <= 0.2);
+  assert.ok(Math.abs(mix.volLow - 458.3) <= 0.2);
+
+  // 5. MAP, CO, CI, SVR & Shock profile detection + Animated Heart SVG
+  const hemoNorm = C.calcHemodynamics({ sbp: 120, dbp: 80, hr: 75, sv: 70, cvp: 8, weightKg: 65, heightCm: 168 });
+  assert.equal(hemoNorm.map, 93.3);
+  assert.equal(hemoNorm.co, 5.25);
+  assert.match(hemoNorm.profile, /Stabil/);
+  const hemoCardio = C.calcHemodynamics({ sbp: 80, dbp: 54, hr: 118, sv: 28, cvp: 18, weightKg: 65, heightCm: 168 });
+  assert.match(hemoCardio.profile, /Kardiogenik/);
+  const hemoHtml = C.renderHemoTab();
+  assert.match(hemoHtml, /coass-hemo-heart/);
+  assert.match(hemoHtml, /coass-hemo-flow/);
+
+  // 6. MDCalc essentials: Corrected Ca/Na, Child-Pugh, Downes, HPL
+  const labs = C.calcCorrectedLabs({ ca: 7.2, alb: 2.0, na: 130, gds: 500 });
+  assert.equal(labs.caCorr, 8.8);
+  assert.equal(labs.naCorr, 139.6);
+  assert.equal(C.calcChildPugh({ bili: 4, alb: 2.5, inr: 2.5, ascites: 3, enceph: 3 }).pts, 15);
+  assert.equal(C.calcDownes({ rr: 2, cyan: 2, retr: 2, grunt: 1, air: 1 }).score, 8);
+
+  // Strict CSP: zero inline handlers in js/coass-calculators.js
+  const calcSrc = fs.readFileSync(path.join(ROOT, 'js/coass-calculators.js'), 'utf8');
+  assert.equal((calcSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
+});

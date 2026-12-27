@@ -57,7 +57,7 @@
 
     // MOD-06 Copilot local state
     copilotTab: 'calc', // 'calc' | 'soap' | 'alarm'
-    calcTab: 'pedi',
+    calcTab: 'growth',
     calcOut: '',
     nightShiftMode: false,
     soapDraft: { bed: '', s: '', o: '', a: '', p: '' },
@@ -95,6 +95,7 @@
   function bedUI() { return window.CLINED_COASS_BEDSIDE; }
   function lrnUI() { return window.CLINED_COASS_LEARNING; }
   function auscUI() { return window.CLINED_COASS_AUSCULTATION; }
+  function calcUI() { return window.CLINED_COASS_CALCS; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -246,7 +247,7 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="22" height="22"> Kalkulator &amp; Catatan Jaga</h3>
-          <small>Dosis anak, cairan, elektrolit, skor klinis, SOAP, &amp; alarm · 100% offline.</small>
+          <small>WHO/CDC BB-TB, Pedz TD Anak, GIR, MAP &amp; Cardiac Output animasi, MDCalc, dosis, SOAP · 100% offline.</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-night">${state.nightShiftMode ? 'Mode Terang' : 'Mode Gelap'}</button>
@@ -265,6 +266,11 @@
       ${state.copilotTab === 'calc' ? `
         <div class="coass-subnav">
           ${[
+            ['growth', 'BB/TB WHO & CDC'],
+            ['pedz', 'Pedz TD Anak'],
+            ['gir', 'GIR Neonatus'],
+            ['hemo', 'MAP & CO Animasi'],
+            ['mdcalc', 'MDCalc · Saku Medis'],
             ['pedi', 'Dosis Anak'],
             ['fluid', 'Cairan Infus'],
             ['elec', 'Natrium / Kalium'],
@@ -274,6 +280,12 @@
             ['interact', 'Cek Interaksi Obat']
           ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.calcTab === id ? 'active' : ''}" data-coass-act="calc-tab" data-tab="${id}">${lbl}</button>`).join('')}
         </div>
+
+        ${state.calcTab === 'growth' ? (calcUI()?.renderGrowthTab?.() || '') : ''}
+        ${state.calcTab === 'pedz' ? (calcUI()?.renderPedzTab?.() || '') : ''}
+        ${state.calcTab === 'gir' ? (calcUI()?.renderGirTab?.() || '') : ''}
+        ${state.calcTab === 'hemo' ? (calcUI()?.renderHemoTab?.() || '') : ''}
+        ${state.calcTab === 'mdcalc' ? (calcUI()?.renderMdcalcTab?.() || '') : ''}
 
         ${state.calcTab === 'pedi' ? `<form class="coass-list-item" data-coass-submit="calc-pedi">
           <div class="coass-grid-3">
@@ -1257,7 +1269,7 @@
             <span class="coass-tool-well tint-green"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="24" height="24"></span>
             <div>
               <b>Kalkulator Jaga</b>
-              <small>Dosis, Syringe Pump &amp; Obat</small>
+              <small>WHO/CDC, Pedz, GIR, MAP/CO &amp; MDCalc</small>
             </div>
           </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="code-cards">
@@ -1577,6 +1589,7 @@
       if (bedUI()?.handleAction(act, btn, render)) return;
       if (lrnUI()?.handleAction(act, btn, render)) return;
       if (auscUI()?.handleAction(act, btn, render)) return;
+      if (calcUI()?.handleAction?.(act, btn, render)) return;
 
       if (act === 'lrn-lapjag-doc') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
@@ -2081,6 +2094,7 @@
       bedUI()?.handleInput(el, render);
       auscUI()?.handleInput(el, render);
       lrnUI()?.handleInput?.(el, render);
+      calcUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -2135,6 +2149,7 @@
       bedUI()?.handleInput(el, render);
       auscUI()?.handleInput(el, render);
       lrnUI()?.handleInput?.(el, render);
+      calcUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;
