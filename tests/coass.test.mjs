@@ -275,9 +275,9 @@ test('Frontend datasets completeness (144 Knowledge Hub cases across 19 official
   assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 10);
   assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 12);
   assert.ok(wData.CLINED_COASS_DATA.FORNAS_DRUGS.length >= 30);
-  assert.equal(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length, 16);
+  assert.ok(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length >= 22);
   assert.equal(wData.CLINED_COASS_DATA.KIE_VISUALS.length, 8);
-  assert.equal(wData.CLINED_COASS_DATA.OSCE_STATIONS.length, 8);
+  assert.ok(wData.CLINED_COASS_DATA.OSCE_STATIONS.length >= 14);
 
   // Zero !important in css/coass.css
   const coassCss = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
@@ -969,4 +969,139 @@ test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + De
   // Strict CSP: zero inline handlers in js/coass-calculators.js
   const calcSrc = fs.readFileSync(path.join(ROOT, 'js/coass-calculators.js'), 'utf8');
   assert.equal((calcSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
+});
+
+test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datasets, UKMPPD Tryout+flags, Study Pulse & CRDT sync', async () => {
+  const lsMap = new Map();
+  const mockStorage = {
+    getItem(k) { return lsMap.has(k) ? lsMap.get(k) : null; },
+    setItem(k, v) { lsMap.set(k, String(v)); },
+    removeItem(k) { lsMap.delete(k); }
+  };
+  const sharedWin = {
+    showToast() {},
+    scrollTo() {}
+  };
+  const sandbox = {
+    window: sharedWin,
+    localStorage: mockStorage,
+    document: { querySelector: () => null, getElementById: () => null },
+    setTimeout,
+    clearTimeout,
+    setInterval: () => 1,
+    clearInterval: () => {}
+  };
+  for (const rel of ['js/coass-skdi-2026.js', 'js/coass-data.js', 'js/coass-rotation.js', 'js/coass-learning.js', 'js/coass-clinical.js']) {
+    loadBrowserScript(rel, sandbox);
+  }
+
+  const D = sharedWin.CLINED_COASS_DATA;
+  const R = sharedWin.CLINED_COASS_ROTATION;
+  const L = sharedWin.CLINED_COASS_LEARNING;
+  const C = sharedWin.CLINED_COASS_CLINICAL_UI;
+
+  // 1. Expanded datasets integrity
+  assert.equal(D.RESEP_CASES.length, 8);
+  const fornasIds = new Set(D.FORNAS_DRUGS.map(d => d.id));
+  for (const rc of D.RESEP_CASES) {
+    for (const rid of rc.requiredIds) assert.ok(fornasIds.has(rid), `Missing required Fornas ID ${rid} in ${rc.id}`);
+    for (const fid of rc.forbiddenIds) assert.ok(fornasIds.has(fid), `Missing forbidden Fornas ID ${fid} in ${rc.id}`);
+  }
+  assert.equal(D.PENUNJANG_DRILLS.length, 22);
+  assert.equal(D.PENUNJANG_DRILLS.filter(d => d.type === 'RADIOLOGI').length, 4);
+  assert.equal(D.OSCE_STATIONS.length, 14);
+  assert.equal(R.FLASH_DRILLS.length, 57);
+
+  // 2. Flash-Drill persistence & 3-level active recall rating
+  R.handleAction('rot-drill-rate', { dataset: { id: 'fd01', level: 'hafal' } }, () => {});
+  R.handleAction('rot-drill-rate', { dataset: { id: 'fd02', level: 'ragu' } }, () => {});
+  const drillSum = R.getDrillSummary();
+  assert.equal(drillSum.mastered, 1);
+  assert.equal(drillSum.review, 1);
+  assert.equal(drillSum.total, 57);
+  const savedDrill = JSON.parse(mockStorage.getItem('clined_coass_drill_prog_v1'));
+  assert.equal(savedDrill.items.fd01.level, 'hafal');
+  assert.equal(savedDrill.items.fd02.level, 'ragu');
+
+  // 3. UKMPPD Pro: Tryout CBT timer mode, flagging/bookmarks, navigator map, summary breakdown & Study Pulse
+  L.startUkmppdSession({ dept: 'ALL', count: 5, shuffle: false, mode: 'exam', label: 'Tryout Test 5 Soal' });
+  const sessHtml = L.renderUkmppdBridgeView({});
+  assert.match(sessHtml, /coassUkTimer/, 'Tryout CBT mode must render countdown timer');
+  assert.match(sessHtml, /data-coass-act="lrn-uk-flag"/, 'Session must support flagging/bookmarking');
+  assert.match(sessHtml, /data-coass-act="lrn-uk-nav-toggle"/, 'Session must support navigator map toggle');
+
+  L.handleAction('lrn-uk-flag', { dataset: { qid: 'uk01' } }, () => {});
+  L.handleAction('lrn-uk-pick', { dataset: { qid: 'uk01', idx: '1', ans: '1' } }, () => {});
+  L.handleAction('lrn-uk-nav-toggle', { dataset: {} }, () => {});
+  const navHtml = L.renderUkmppdBridgeView({});
+  assert.match(navHtml, /coass-uk-navmap/, 'Navigator grid must render when toggled');
+  assert.match(navHtml, /is-flag/, 'Flagged question must show flag indicator in navigator');
+
+  L.handleAction('lrn-uk-finish', { dataset: {} }, () => {});
+  const sumHtml = L.renderUkmppdBridgeView({});
+  assert.match(sumHtml, /Peta Kekuatan &amp; Kelemahan per Stase/, 'Summary must render per-stase weakness breakdown');
+
+  const pulse = L.getLearningPulse({ clinicalPearls: [] });
+  assert.equal(pulse.dailyDone, 1);
+  assert.equal(pulse.ukFlagged, 1);
+  assert.equal(pulse.drillMastered, 1);
+  assert.equal(pulse.penunjangTotal, 22);
+  L.stopTimers();
+
+  // 4. Penunjang Pro persistence + Radiologi SVG + Resep case evaluator + OSCE history
+  C.handleClinicalAction('drill-cat', { dataset: { cat: 'RADIOLOGI' } }, () => {});
+  const radHtml = C.renderMod03();
+  assert.match(radHtml, /Tension Pneumothorax/, 'RADIOLOGI filter must display pneumothorax case');
+  C.handleClinicalAction('drill-pick', { dataset: { opt: '0' } }, () => {});
+  assert.equal(C.getPenunjangSummary().mastered, 1);
+
+  C.handleClinicalAction('resep-add', { dataset: { id: 'ht-captopril' } }, () => {});
+  C.handleClinicalAction('resep-case-check', { dataset: {} }, () => {});
+  const rxFailHtml = C.renderMod02();
+  assert.match(rxFailHtml, /KONTRAINDIKASI \/ TIDAK TEPAT/, 'Resep challenge must catch Kaptopril in pregnancy');
+
+  C.handleClinicalAction('osce-save-hist', { dataset: {} }, () => {});
+  assert.equal(C.getOsceHistoryCount(), 1);
+  const osceHtml = C.renderMod11();
+  assert.match(osceHtml, /Riwayat Latihan OSCE/, 'OSCE view must display saved session history');
+
+  // 5. CRDT sync merge parity in lib/sync-merge.mjs
+  const { mergeJsonKey } = await import('../lib/sync-merge.mjs');
+  const mergedUk = JSON.parse(mergeJsonKey(
+    'clined_coass_ukmppd_prog_v1',
+    JSON.stringify({ items: { uk01: { ok: true, flagged: true, at: 200 } } }),
+    JSON.stringify({ items: { uk01: { ok: false, at: 100 } } })
+  ).value);
+  assert.equal(mergedUk.items.uk01.ok, true);
+  assert.equal(mergedUk.items.uk01.flagged, true);
+
+  const mergedDrill = JSON.parse(mergeJsonKey(
+    'clined_coass_drill_prog_v1',
+    JSON.stringify({ items: { fd01: { level: 'hafal', at: 200 } } }),
+    JSON.stringify({ items: { fd02: { level: 'ragu', at: 150 } } })
+  ).value);
+  assert.equal(mergedDrill.items.fd01.level, 'hafal');
+  assert.equal(mergedDrill.items.fd02.level, 'ragu');
+
+  const mergedPen = JSON.parse(mergeJsonKey(
+    'clined_coass_penunjang_prog_v1',
+    JSON.stringify({ items: { 'drill-rad-ptx': { seen: 2, correct: 1, ok: true, at: 200 } } }),
+    JSON.stringify({ items: { 'drill-rad-ptx': { seen: 1, correct: 0, ok: false, at: 100 } } })
+  ).value);
+  assert.equal(mergedPen.items['drill-rad-ptx'].ok, true);
+  assert.equal(mergedPen.items['drill-rad-ptx'].seen, 2);
+
+  const mergedOsce = JSON.parse(mergeJsonKey(
+    'clined_coass_osce_hist_v1',
+    JSON.stringify([{ id: 'a', pct: 80, date: '2026-12-27T02:00:00Z' }]),
+    JSON.stringify([{ id: 'b', pct: 70, date: '2026-12-26T02:00:00Z' }])
+  ).value);
+  assert.equal(mergedOsce.length, 2);
+  assert.equal(mergedOsce[0].id, 'a');
+
+  // 6. Strict CSP across all modified Co-Ass files
+  for (const rel of ['js/coass-data.js', 'js/coass-rotation.js', 'js/coass-learning.js', 'js/coass-clinical.js', 'js/coass-app.js']) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.equal((src.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0, `${rel} must have zero inline event handlers`);
+  }
 });

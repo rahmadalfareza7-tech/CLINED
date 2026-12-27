@@ -121,8 +121,39 @@
     { id: 'fd35', dept: 'Ilmu Kedokteran Keluarga', cat: 'Family Tools', q: 'Apa kepanjangan Family APGAR & SCREEM serta interpretasi skor APGAR?', a: 'APGAR: Adaptation, Partnership, Growth, Affection, Resolve (skor 0–2 tiap item; 7–10 fungsional, 4–6 disfungsi sedang, 0–3 disfungsi berat). SCREEM: Social, Cultural, Religious, Economic, Educational, Medical (menilai sumber daya vs hambatan keluarga).' },
     { id: 'fd36', dept: 'Tugas Akhir', cat: 'Oxford CEBM', q: 'Sebutkan rumus ARR, RRR, NNT dan kapan suatu RR/OR dianggap bermakna secara statistik?', a: 'ARR = CER - EER; RRR = ARR / CER; NNT = 1 / ARR (makin kecil NNT, makin kuat manfaat klinis). RR atau OR bermakna secara statistik (p <0,05) bila rentang 95% Confidence Interval (CI) TIDAK melewati angka 1.' },
     { id: 'fd37', dept: 'Ruhul Islam', cat: 'Maqashid & IDF-DAR', q: 'Sebutkan 5 Maqashid Syariah dalam Kedokteran & syarat wajib pasien DM membatalkan puasa!', a: '5 Maqashid Syariah: Hifdz ad-Din (agama), Hifdz an-Nafs (nyawa), Hifdz al-Aql (akal), Hifdz an-Nasl (keturunan), Hifdz al-Mal (harta). Pasien DM WAJIB segera membatalkan puasa bila GDS <70 mg/dL, GDS >300 mg/dL, atau muncul gejala hipoglikemia/dehidrasi berat.' },
-    { id: 'fd38', dept: 'Kepaniteraan Umum Komprehensif', cat: 'OSCE & UKMPPD', q: 'Sebutkan 7 aspek penilaian utama stasion OSCE Nasional (15 menit)!', a: '(1) Anamnesis terfokus & red flags, (2) Pemeriksaan fisik (wajib cuci tangan WHO!), (3) Usulan & interpretasi penunjang, (4) Diagnosis kerja + minimal 2 DDx, (5) Farmakoterapi (resep lengkap R/, S, paraf, Pro, usia) & non-farmakoterapi, (6) Komunikasi & edukasi tanda bahaya, (7) Perilaku profesional.' }
+    { id: 'fd38', dept: 'Kepaniteraan Umum Komprehensif', cat: 'OSCE & UKMPPD', q: 'Sebutkan 7 aspek penilaian utama stasion OSCE Nasional (15 menit)!', a: '(1) Anamnesis terfokus & red flags, (2) Pemeriksaan fisik (wajib cuci tangan WHO!), (3) Usulan & interpretasi penunjang, (4) Diagnosis kerja + minimal 2 DDx, (5) Farmakoterapi (resep lengkap R/, S, paraf, Pro, usia) & non-farmakoterapi, (6) Komunikasi & edukasi tanda bahaya, (7) Perilaku profesional.' },
+    { id: 'fd39', dept: 'Ilmu Penyakit Dalam', cat: 'Kriteria & Obat Wajib', q: 'Bedakan Syok Hipovolemik, Kardiogenik, Distributif (Sepsis), & Obstruktif secara hemodinamik!', a: 'Hipovolemik: CVP ↓, CO ↓, SVR ↑ (akral dingin). Kardiogenik: CVP ↑, CO ↓, SVR ↑ (ronki, JVP tinggi). Distributif/Sepsis awal: CVP ↓, CO ↑/normal, SVR ↓↓ (akral hangat, tekanan nadi lebar). Obstruktif (Tamponade/Tension PTX/PE masif): CVP ↑↑, CO ↓, SVR ↑.' },
+    { id: 'fd40', dept: 'Ilmu Penyakit Saraf', cat: 'PERDOSNI / AAN', q: 'Bedakan Lesi UMN vs LMN serta Parese N. VII Sentral vs Perifer!', a: 'UMN: spastisitas, hiperrefleks, refleks patologis Babinski (+), atrofi minimal (disuse). LMN: flaksid, hipo/arefleks, atrofi nyata, fasikulasi (+). N. VII Sentral (stroke): dahi MASIH bisa dikerutkan (inervasi bilateral); N. VII Perifer (Bell\'s palsy): dahi ikut lumpuh + lagoftalmos ipsilateral.' },
+    { id: 'fd41', dept: 'Ilmu Penyakit Saraf', cat: 'Kegawatdaruratan Neuro', q: 'Sebutkan Trias Cushing & tatalaksana cepat peningkatan TIK akut!', a: 'Trias Cushing (tanda herniasi otak!): Hipertensi (tekanan nadi melebar) + Bradikardia + Napas ireguler. Stabilisasi cepat: elevasi kepala 30° posisi midline, normoventilasi (PaCO2 35–40), Manitol 20% 0,5–1 g/kg IV (bila tidak hipotensi) atau NaCl 3% hipertonik, hindari demam/hipoglikemia/hipoksemia.' },
+    { id: 'fd42', dept: 'Ilmu Kesehatan Anak', cat: 'IDAI Respirologi', q: 'Batas takipnea WHO pada anak (Pneumonia) & terapi lini-1 rawat jalan vs rawat inap!', a: 'Batas napas cepat WHO: <2 bulan ≥60x/mnt; 2–11 bulan ≥50x/mnt; 1–5 tahun ≥40x/mnt. Rawat jalan (tanpa tarikan dinding dada/sianosis): Amoksisilin 40–50 mg/kg/hari (atau 80–90 mg/kg/hr dosis tinggi) dibagi 2–3 dosis 5 hari. Rawat inap: Ampisilin IV + Gentamisin (atau Ceftriaxone bila berat).' },
+    { id: 'fd43', dept: 'Ilmu Penyakit Bedah', cat: 'Kegawatdaruratan Bedah', q: 'Bedakan Hernia Reponibilis, Ireponibilis, Inkarserata, & Strangulata!', a: 'Reponibilis: isi kantong masih bisa masuk kembali. Ireponibilis: tidak bisa masuk lagi namun belum ada tanda sumbatan/iskemia. Inkarserata: ireponibilis + tanda obstruksi usus (muntah, kembung, tak bisa flatus). Strangulata: gangguan vaskularisasi → nyeri hebat, kemerahan, demam, leukositosis → operasi CITO!' },
+    { id: 'fd44', dept: 'Ilmu Obstetri dan Ginekologi', cat: 'POGI Obstetri', q: 'Bedakan Plasenta Previa vs Solusio Plasenta pada perdarahan antepartum (TM 3)!', a: 'Plasenta Previa: perdarahan merah SEGAR, TIDAK nyeri, uterus lunak tak tegang, DJJ biasanya masih baik — KONTRAINDIKASI periksa dalam (VT) sebelum USG! Solusio Plasenta: darah merah gelap/kehitaman, NYERI perut hebat, uterus tegang keras seperti papan (Couvelaire), syok sering tak sebanding jumlah darah keluar, DJJ gawat/hilang.' },
+    { id: 'fd45', dept: 'Ilmu Kesehatan Mata', cat: 'PNPK / AAO', q: 'Bedakan Mata Merah Visus Normal vs Mata Merah Visus Turun!', a: 'Visus NORMAL: Konjungtivitis (injeksi konjungtiva, sekret, tidak fotofobia), Episkleritis, Perdarahan Subkonjungtiva, Pterigium grade I-II. Visus TURUN (kegawatan/rujuk!): Keratitis/Ulkus Kornea (injeksi siliar, infiltrat, fluorescein +), Uveitis Anterior (sel/flare, miosis, sinekia), Glaukoma Akut (kornea edema, pupil mid-dilatasi, TIO keras), Endoftalmitis.' },
+    { id: 'fd46', dept: 'Ilmu Kes Telinga Hidung & Tenggorokan', cat: 'PERHATI-KL', q: 'Sebutkan 5 Stadium Otitis Media Akut (OMA) & indikasi Miringotomi!', a: '(1) Oklusi Tuba (MT retraksi), (2) Hiperemis/Pre-supurasi (MT merah melebar), (3) Supurasi (MT menonjol/bulging, nyeri hebat, demam tinggi → indikasi MIRINGOTOMI + antibiotik!), (4) Perforasi (sekret mukopurulen keluar, nyeri mereda → obat cuci telinga H2O2 3% + tetes Ofloksasin), (5) Resolusi.' },
+    { id: 'fd47', dept: 'Ilmu Kes Telinga Hidung & Tenggorokan', cat: 'PERHATI-KL', q: 'Bedakan Vertigo Perifer (BPPV/Meniere) vs Vertigo Sentral (Stroke Batang Otak/Serebelum) — HINTS!', a: 'Perifer: berputar hebat, mual-muntah berat, dipicu posisi (BPPV → Dix-Hallpike + terapi manuver Epley!), nistagmus horizontal searah, hilang dengan fiksasi visual. Sentral: pusing goyang/ataksia berat, defisit neurologis fokal (diplopia, disartria, disfagia), nistagmus vertikal/berubah arah → curiga stroke fossa posterior (CT/MRI cito!).' },
+    { id: 'fd48', dept: 'Ilmu Kesehatan Kulit dan Kelamin', cat: 'PERDOSKI', q: 'Bedakan Herpes Zoster vs Herpes Simpleks & dosis Asiklovir yang tepat!', a: 'Herpes Zoster (reaktivasi VZV): vesikel berkelompok di atas kulit eritematosa UNILATERAL sesuai dermatom, nyeri/terbakar; terapi optimal <72 jam: Asiklovir 5×800 mg/hr selama 7 hari (atau Valasiklovir 3×1000 mg). Herpes Simpleks (HSV-1/2): vesikel dangkal berulang di bibir/genital; Asiklovir 5×200 mg (atau 3×400 mg) 7–10 hari (primer).' },
+    { id: 'fd49', dept: 'Ilmu Anestesi', cat: 'ASA / DAS 2025', q: 'Sebutkan 6 Prediktor Jalan Napas Sulit (LEMON) & Klasifikasi Mallampati I–IV!', a: 'LEMON: Look externally (jenggot, obesitas, trauma), Evaluate 3-3-2 (buka mulut 3 jari, hyoid-mentum 3 jari, tiroid-mulut 2 jari), Mallampati (I: palatum molle+uvula+pilar terlihat penuh; II: pilar tertutup; III: hanya pangkal uvula; IV: hanya palatum durum), Obstruction, Neck mobility.' },
+    { id: 'fd50', dept: 'Ilmu Anestesi', cat: 'Resusitasi Cairan', q: 'Sebutkan Rumus Maintenance Cairan Holliday-Segar (4-2-1) & Indikasi Intubasi!', a: 'Holliday-Segar per jam: 4 mL/kg untuk 10 kg pertama + 2 mL/kg untuk 10 kg kedua + 1 mL/kg untuk tiap kg sisanya (mis. BB 25 kg → 40 + 20 + 5 = 65 mL/jam). Indikasi intubasi: gagal proteksi airway (GCS ≤8), obstruksi jalan napas, gagal oksigenasi (hipoksemia refrakter), gagal ventilasi (hiperkapnia/kelelahan napas).' },
+    { id: 'fd51', dept: 'Ilmu Kedokteran Forensik', cat: 'Tanatologi & Trauma', q: 'Sebutkan urutan & waktu munculnya Livor Mortis, Rigor Mortis, dan Pembusukan!', a: 'Lebam mayat (Livor mortis): mulai 20–30 mnt, menetap (tidak hilang ditekan) setelah 8–12 jam. Kaku mayat (Rigor mortis): mulai 2–4 jam, lengkap 12 jam, menghilang setelah 24–36 jam. Pembusukan (dekomposisi): tampak kehijauan di perut kanan bawah (sekum) mulai 24–36 jam pascakematian.' },
+    { id: 'fd52', dept: 'Ilmu Kedokteran Forensik', cat: 'Forensik Klinik', q: 'Perbedaan Luka Memar/Lecet/Robek (Kekerasan Tumpul) vs Luka Iris/Tusuk (Kekerasan Tajam)!', a: 'Kekerasan Tumpul (luka robek/vulnus laceratum): tepi TIDAK rata, sudut tumpul, ADA jembatan jaringan (tissue bridge), rambut utuh/tercabut, sekitar memar/lecet. Kekerasan Tajam (luka iris/tusuk): tepi RATA, sudut LANCIP, TIDAK ADA jembatan jaringan, rambut ikut terpotong rata.' },
+    { id: 'fd53', dept: 'Ilmu Kesehatan Masyarakat', cat: 'Epidemiologi & Imunisasi', q: 'Sebutkan Jadwal Imunisasi Dasar Lengkap (IDL) Kemenkes/IDAI 0–9 Bulan!', a: 'Lahir (<24 jam): HB-0. Usia 1 bln: BCG + Polio 1 (OPV). Usia 2 bln: DPT-HB-Hib 1 + Polio 2 + PCV 1 + RV 1. Usia 3 bln: DPT-HB-Hib 2 + Polio 3 + PCV 2 + RV 2. Usia 4 bln: DPT-HB-Hib 3 + Polio 4 + IPV 1 + RV 3. Usia 9 bln: Campak-Rubela (MR) + IPV 2. Booster 18 bln: DPT-HB-Hib + MR.' },
+    { id: 'fd54', dept: 'Ilmu Radiologi', cat: 'Foto Toraks ABCDEF', q: 'Sebutkan langkah sistematis membaca Foto Toraks (ABCDEF) & syarat foto layak baca (PIER)!', a: 'Layak baca (PIER/RIPE): Rotation (klavikula simetris thd prosesus spinosus), Inspiration (iga posterior 9–10 / anterior 6 terlihat di atas diafragma), Penetration (vertebra torakal samar di belakang jantung), Exposure/Position (PA vs AP). Baca ABCDEF: Airway, Breathing (paru/pleura), Cardiac (CTR <50% pada PA), Diaphragm, Everything else (tulang/jaringan lunak), Foreign bodies.' },
+    { id: 'fd55', dept: 'Kepaniteraan Umum Dasar', cat: 'Komunikasi Klinis', q: 'Sebutkan 6 Langkah Menyampaikan Berita Buruk (Protokol SPIKES)!', a: 'S = Setting up (ruang privat, duduk sejajar, libatkan keluarga bila dikehendaki), P = Perception (tanya apa yang sudah pasien tahu), I = Invitation (minta izin seberapa rinci ingin tahu), K = Knowledge (beri warning shot, bahasa sederhana tanpa jargon), E = Emotions (akui & validasi emosi dengan empati), S = Strategy & Summary (rencana tindak lanjut jelas).' },
+    { id: 'fd56', dept: 'Elektif', cat: 'Rujukan & Telemedisin', q: 'Sebutkan 4 Kriteria TACC Rujukan FKTP ke FKRTL pada Sistem JKN/BPJS!', a: 'T = Time (penyakit kronis/lama tak membaik sesuai waktu pengobatan FKTP), A = Age (faktor usia risiko tinggi, mis. neonatus/lansia rapuh), C = Complication (muncul komplikasi berat di luar kompetensi SKDI 4A), C = Comorbidity (penyakit penyerta lain yang memperberat tatalaksana).' },
+    { id: 'fd57', dept: 'Tugas Akhir', cat: 'EBM & Desain Studi', q: 'Urutkan Piramida Bukti Ilmiah (Level of Evidence) dari tertinggi ke terendah & bedakan p-value vs CI!', a: 'Tertinggi → Terendah: (1) Systematic Review & Meta-Analisis RCT, (2) RCT (uji klinis acak tersamar ganda), (3) Kohort, (4) Kasus-Kontrol, (5) Cross-Sectional, (6) Case Series/Case Report, (7) Opini Pakar/In-vitro. p-value (<0,05) hanya menunjukkan signifikansi statistik; 95% CI menunjukkan besar efek sekaligus presisi estimasi!' }
   ];
+
+  const DRILL_PROG_KEY = 'clined_coass_drill_prog_v1';
+  function readDrillProg() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DRILL_PROG_KEY) || '{}');
+      if (raw && typeof raw.items === 'object' && !Array.isArray(raw.items)) return raw;
+    } catch {}
+    return { items: {} };
+  }
+  function saveDrillProg(prog) {
+    try { localStorage.setItem(DRILL_PROG_KEY, JSON.stringify(prog)); } catch {}
+  }
 
   const ui = {
     aplusTab: 'dpjp',       // 'day1' | 'dpjp' | 'pjj'
@@ -156,11 +187,14 @@
     intChecks: {},
     intHierChecks: {},
 
-    // Feature 7b: Flash-Drill
+    // Feature 7b: Flash-Drill Pro (Persisted Active Recall + Spaced Confidence)
     drillDept: 'ALL',
+    drillFilter: 'all',     // 'all' | 'unmastered' | 'review'
+    drillQuery: '',
+    drillShuffled: false,
+    drillOrder: [],
     drillIdx: 0,
-    drillFlipped: false,
-    drillMastered: {}
+    drillFlipped: false
   };
 
   function fmtMMSS(sec) {
@@ -854,25 +888,87 @@
     `;
   }
 
-  /* ── FEATURE 7B: FLASH-DRILL KRITERIA DIAGNOSIS & OBAT STASE ────────── */
+  function getFilteredDrills() {
+    const prog = readDrillProg().items || {};
+    const q = String(ui.drillQuery || '').trim().toLowerCase();
+    let list = FLASH_DRILLS.filter(d => {
+      if (ui.drillDept !== 'ALL' && d.dept !== ui.drillDept) return false;
+      const lvl = prog[d.id]?.level || '';
+      if (ui.drillFilter === 'unmastered' && lvl === 'hafal') return false;
+      if (ui.drillFilter === 'review' && lvl !== 'lupa' && lvl !== 'ragu') return false;
+      if (q && !`${d.q} ${d.a} ${d.dept} ${d.cat}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (ui.drillShuffled && ui.drillOrder.length) {
+      const rank = new Map(ui.drillOrder.map((id, i) => [id, i]));
+      list = list.slice().sort((a, b) => (rank.get(a.id) ?? 9999) - (rank.get(b.id) ?? 9999));
+    }
+    return list;
+  }
+
+  function shuffleDrillOrder() {
+    const ids = FLASH_DRILLS.map(d => d.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+    }
+    ui.drillOrder = ids;
+  }
+
+  function rateDrillCard(id, level) {
+    if (!id) return;
+    const prog = readDrillProg();
+    prog.items[id] = { level, at: Date.now() };
+    saveDrillProg(prog);
+  }
+
+  function getDrillSummary() {
+    const prog = readDrillProg().items || {};
+    let mastered = 0, review = 0;
+    for (const d of FLASH_DRILLS) {
+      const lvl = prog[d.id]?.level;
+      if (lvl === 'hafal') mastered++;
+      else if (lvl === 'lupa' || lvl === 'ragu') review++;
+    }
+    return { mastered, review, total: FLASH_DRILLS.length };
+  }
+
+  /* ── FEATURE 7B: FLASH-DRILL PRO (57 KARTU · 19 STASE · SPACED RECALL) ── */
   function renderFlashDrillView() {
     const canonOrder = window.CLINED_COASS_DATA?.DEPARTMENTS || [];
     const avail = new Set(FLASH_DRILLS.map(d => d.dept));
     const ordered = canonOrder.filter(d => avail.has(d));
     const extra = [...avail].filter(d => !ordered.includes(d));
     const depts = ['ALL', ...ordered, ...extra];
-    const list = ui.drillDept === 'ALL' ? FLASH_DRILLS : FLASH_DRILLS.filter(d => d.dept === ui.drillDept);
+    const prog = readDrillProg().items || {};
+    const deptPool = ui.drillDept === 'ALL' ? FLASH_DRILLS : FLASH_DRILLS.filter(d => d.dept === ui.drillDept);
+    const masteredCnt = deptPool.filter(d => prog[d.id]?.level === 'hafal').length;
+    const reviewCnt = deptPool.filter(d => prog[d.id]?.level === 'lupa' || prog[d.id]?.level === 'ragu').length;
+    const masteredPct = deptPool.length ? Math.round((masteredCnt / deptPool.length) * 100) : 0;
+    const list = getFilteredDrills();
     const idx = Math.max(0, Math.min(ui.drillIdx, Math.max(0, list.length - 1)));
     const cur = list[idx];
-    const masteredCnt = list.filter(d => ui.drillMastered[d.id]).length;
+    const curLvl = cur ? (prog[cur.id]?.level || '') : '';
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('flashcards-deck', 22, 'coass-ico coass-ico-lg')} Flash-Drill Kriteria Diagnosis &amp; Obat Ujian</h3>
-          <small>Hafalan cepat definisi presisi PPDGJ-III / Buku Biru FKUI, psikofarmaka, antidotum, &amp; skor wajib stase.</small>
+          <h3>${duo('flashcards-deck', 22, 'coass-ico coass-ico-lg')} Flash-Drill Kriteria &amp; Obat Ujian (${FLASH_DRILLS.length} Kartu)</h3>
+          <small>Active recall 19 stase: kriteria diagnosis terbaru, dosis emergensi, antidotum, &amp; jebakan penguji. Progres tersimpan otomatis!</small>
         </div>
-        <span class="coass-badge coass-badge-green">${masteredCnt}/${list.length} Hafal</span>
+        <span class="coass-badge coass-badge-green">${masteredCnt}/${deptPool.length} Hafal (${masteredPct}%)</span>
+      </div>
+
+      <div class="coass-prog-track" style="margin-bottom:10px"><div class="coass-prog-fill" style="width:${masteredPct}%"></div></div>
+
+      <div class="coass-row-actions" style="margin-bottom:10px;justify-content:space-between;flex-wrap:wrap">
+        <div class="coass-uk-filters">
+          <button type="button" class="coass-pill-btn ${ui.drillFilter === 'all' ? 'active' : ''}" data-coass-act="rot-drill-filter" data-filter="all">Semua (${deptPool.length})</button>
+          <button type="button" class="coass-pill-btn ${ui.drillFilter === 'unmastered' ? 'active' : ''}" data-coass-act="rot-drill-filter" data-filter="unmastered">Belum Hafal (${deptPool.length - masteredCnt})</button>
+          <button type="button" class="coass-pill-btn ${ui.drillFilter === 'review' ? 'active' : ''}" data-coass-act="rot-drill-filter" data-filter="review">Perlu Ulang (${reviewCnt})</button>
+          <button type="button" class="coass-pill-btn ${ui.drillShuffled ? 'active' : ''}" data-coass-act="rot-drill-shuffle">${ui.drillShuffled ? 'Acak ✓' : 'Acak'}</button>
+        </div>
+        <input type="search" class="coass-input" style="max-width:240px" data-coass-input="rot-drill-search" value="${esc(ui.drillQuery)}" placeholder="Cari obat / kriteria...">
       </div>
 
       <div class="coass-subnav" style="margin-bottom:10px">
@@ -881,20 +977,31 @@
 
       ${cur ? `<div class="coass-drill-card">
         <div class="coass-card-head" style="margin-bottom:8px">
-          <div><span class="coass-badge coass-badge-blue">${esc(cur.dept)}</span> <span class="coass-badge">${esc(cur.cat)}</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+            <span class="coass-badge coass-badge-blue">${esc(cur.dept)}</span>
+            <span class="coass-badge">${esc(cur.cat)}</span>
+            ${curLvl === 'hafal' ? '<span class="coass-badge coass-badge-green">✓ Hafal</span>' : (curLvl === 'ragu' ? '<span class="coass-badge coass-badge-amber">Ragu</span>' : (curLvl === 'lupa' ? '<span class="coass-badge coass-badge-red">Ulangi</span>' : ''))}
+          </div>
           <small>Kartu ${idx + 1} / ${list.length}</small>
         </div>
         <div class="coass-drill-q">${esc(cur.q)}</div>
         ${ui.drillFlipped
-          ? `<div class="coass-result-box" style="margin-top:12px"><b>Jawaban Kunci Ujian:</b><div style="margin-top:6px;line-height:1.58">${esc(cur.a)}</div></div>`
-          : `<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">Ucapkan jawabanmu dulu seolah di depan penguji, lalu klik <b>Buka Jawaban</b>.</div>`}
-        <div class="coass-row-actions" style="margin-top:14px">
-          <button type="button" class="coass-btn" data-coass-act="rot-drill-flip">${ui.drillFlipped ? 'Sembunyikan Jawaban' : 'Buka Jawaban'}</button>
-          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rot-drill-master" data-id="${esc(cur.id)}">${ui.drillMastered[cur.id] ? 'Sudah Hafal ✓' : 'Tandai Hafal'}</button>
+          ? `<div class="coass-result-box" style="margin-top:12px">
+              <b>Jawaban Kunci Ujian:</b>
+              <div style="margin-top:6px;line-height:1.6">${esc(cur.a)}</div>
+            </div>
+            <div class="coass-drill-rate-row" style="margin-top:12px">
+              <button type="button" class="coass-btn coass-btn-danger coass-btn-sm" data-coass-act="rot-drill-rate" data-id="${esc(cur.id)}" data-level="lupa">1 · Lupa (Ulangi)</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-drill-rate" data-id="${esc(cur.id)}" data-level="ragu">2 · Masih Ragu</button>
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-drill-rate" data-id="${esc(cur.id)}" data-level="hafal">3 · Hafal ✓</button>
+            </div>`
+          : `<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">Ucapkan jawabanmu dulu seolah di depan penguji, lalu tekan <b>Spasi</b> atau klik <b>Buka Jawaban</b>.</div>`}
+        <div class="coass-row-actions" style="margin-top:12px">
+          <button type="button" class="coass-btn ${ui.drillFlipped ? 'coass-btn-ghost' : ''}" data-coass-act="rot-drill-flip">${ui.drillFlipped ? 'Sembunyikan' : 'Buka Jawaban (Spasi)'}</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-drill-nav" data-dir="-1">‹ Sebelumnya</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-drill-nav" data-dir="1">Berikutnya ›</button>
         </div>
-      </div>` : ''}
+      </div>` : `<div class="coass-list-item">Semua kartu pada filter ini sudah tuntas! <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rot-drill-filter" data-filter="all">Tampilkan Semua Kartu</button></div>`}
     </div>`;
   }
 
@@ -950,17 +1057,36 @@
       return true;
     }
     if (act === 'rot-drill-dept') { ui.drillDept = btn.dataset.dept || 'ALL'; ui.drillIdx = 0; ui.drillFlipped = false; rerender(); return true; }
+    if (act === 'rot-drill-filter') { ui.drillFilter = btn.dataset.filter || 'all'; ui.drillIdx = 0; ui.drillFlipped = false; rerender(); return true; }
+    if (act === 'rot-drill-shuffle') {
+      ui.drillShuffled = !ui.drillShuffled;
+      if (ui.drillShuffled) shuffleDrillOrder();
+      ui.drillIdx = 0;
+      ui.drillFlipped = false;
+      rerender();
+      return true;
+    }
     if (act === 'rot-drill-flip') { ui.drillFlipped = !ui.drillFlipped; rerender(); return true; }
-    if (act === 'rot-drill-master') {
+    if (act === 'rot-drill-rate' || act === 'rot-drill-master') {
       const id = btn.dataset.id;
-      if (id) ui.drillMastered[id] = !ui.drillMastered[id];
+      const lvl = btn.dataset.level || 'hafal';
+      if (id) {
+        rateDrillCard(id, lvl);
+        const list = getFilteredDrills();
+        if (list.length > 1) {
+          ui.drillIdx = (ui.drillIdx + 1) % list.length;
+        } else {
+          ui.drillIdx = 0;
+        }
+        ui.drillFlipped = false;
+      }
       rerender();
       return true;
     }
     if (act === 'rot-drill-nav') {
-      const list = ui.drillDept === 'ALL' ? FLASH_DRILLS : FLASH_DRILLS.filter(d => d.dept === ui.drillDept);
+      const list = getFilteredDrills();
       const dir = Number(btn.dataset.dir || 1);
-      ui.drillIdx = (ui.drillIdx + dir + list.length) % Math.max(1, list.length);
+      ui.drillIdx = (ui.drillIdx + dir + Math.max(1, list.length)) % Math.max(1, list.length);
       ui.drillFlipped = false;
       rerender();
       return true;
@@ -968,11 +1094,68 @@
     return false;
   }
 
+  let drillSearchTimer = 0;
   function handleInput(el, rerender) {
     if (el.dataset.coassChange === 'rot-arsip-dpjp') { ui.arsipDpjp = el.value || ''; rerender(); return true; }
     if (el.dataset.coassChange === 'rot-lapjag-tpl') { ui.lapjagTpl = el.value || 'umum'; rerender(); return true; }
     if (el.dataset.coassRotMs) { ui.intChecks[el.dataset.coassRotMs] = el.checked; rerender(); return true; }
     if (el.dataset.coassRotHier) { ui.intHierChecks[el.dataset.coassRotHier] = el.checked; rerender(); return true; }
+    if (el.dataset.coassInput === 'rot-drill-search') {
+      ui.drillQuery = el.value || '';
+      ui.drillIdx = 0;
+      ui.drillFlipped = false;
+      clearTimeout(drillSearchTimer);
+      drillSearchTimer = setTimeout(() => {
+        const pos = el.selectionStart;
+        rerender();
+        const nextEl = document.querySelector('[data-coass-input="rot-drill-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+      }, 140);
+      return true;
+    }
+    return false;
+  }
+
+  function handleKeydown(e, rerender) {
+    if (!e || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const list = getFilteredDrills();
+    if (!list.length) return false;
+    const idx = Math.max(0, Math.min(ui.drillIdx, list.length - 1));
+    const cur = list[idx];
+    if (!cur) return false;
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      ui.drillFlipped = !ui.drillFlipped;
+      rerender();
+      return true;
+    }
+    if (ui.drillFlipped && (e.key === '1' || e.key === '2' || e.key === '3')) {
+      e.preventDefault();
+      const lvl = e.key === '1' ? 'lupa' : (e.key === '2' ? 'ragu' : 'hafal');
+      rateDrillCard(cur.id, lvl);
+      const nextList = getFilteredDrills();
+      ui.drillIdx = nextList.length > 1 ? (idx + 1) % nextList.length : 0;
+      ui.drillFlipped = false;
+      rerender();
+      return true;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      ui.drillIdx = (idx + 1) % list.length;
+      ui.drillFlipped = false;
+      rerender();
+      return true;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      ui.drillIdx = (idx - 1 + list.length) % list.length;
+      ui.drillFlipped = false;
+      rerender();
+      return true;
+    }
     return false;
   }
 
@@ -985,6 +1168,13 @@
     HIERARCHY_F0_F5,
     FLASH_DRILLS,
     getUiState: () => ui,
+    getDrillSummary,
+    setDrillDept(dept) {
+      ui.drillDept = dept || 'ALL';
+      ui.drillFilter = 'all';
+      ui.drillIdx = 0;
+      ui.drillFlipped = false;
+    },
     closeForm(which) {
       if (which === 'guide') ui.showGuideForm = false;
       if (which === 'dpjp') { ui.showDpjpForm = false; ui.editDpjpId = null; }
@@ -1002,6 +1192,7 @@
     renderInterview15Panel,
     renderFlashDrillView,
     handleAction,
-    handleInput
+    handleInput,
+    handleKeydown
   };
 })();

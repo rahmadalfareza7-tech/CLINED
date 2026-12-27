@@ -64,6 +64,9 @@
     'clined_coass_study_mastery_v1',
     'clined_coass_ukmppd_daily_v1',
     'clined_coass_ukmppd_prog_v1',
+    'clined_coass_drill_prog_v1',
+    'clined_coass_penunjang_prog_v1',
+    'clined_coass_osce_hist_v1',
     'clined_exam_plan_v1',
     'alpha5_block_stat_reset_v1',
   ]);
@@ -1386,6 +1389,10 @@
           const doneIds = [...new Set([...(Array.isArray(srv.doneIds) ? srv.doneIds : []), ...(Array.isArray(loc.doneIds) ? loc.doneIds : [])])];
           const correctIds = [...new Set([...(Array.isArray(srv.correctIds) ? srv.correctIds : []), ...(Array.isArray(loc.correctIds) ? loc.correctIds : [])])];
           const merged = { date: sd, doneIds, correctIds };
+          const streak = Math.max(Number(loc.streak) || 0, Number(srv.streak) || 0);
+          const lastDate = String(loc.lastDate || '') >= String(srv.lastDate || '') ? String(loc.lastDate || '') : String(srv.lastDate || '');
+          if (streak > 0) merged.streak = streak;
+          if (lastDate) merged.lastDate = lastDate;
           return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
         }
         if (ld > sd) return { value: JSON.stringify(loc), dirty: true };
@@ -1399,10 +1406,57 @@
           if (!lv || typeof lv !== 'object') continue;
           const sv = mergedItems[qid];
           if (!sv || typeof sv !== 'object' || (Number(lv.at) || 0) >= (Number(sv.at) || 0)) {
-            mergedItems[qid] = { ok: Boolean(lv.ok), at: Number(lv.at) || 0 };
+            const rec = { at: Number(lv.at) || 0 };
+            if (typeof lv.ok === 'boolean') rec.ok = lv.ok;
+            else if (sv && typeof sv.ok === 'boolean') rec.ok = sv.ok;
+            if (lv.flagged === true) rec.flagged = true;
+            mergedItems[qid] = rec;
           }
         }
         const merged = { items: mergedItems };
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'clined_coass_drill_prog_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const lMap = (loc.items && typeof loc.items === 'object' && !Array.isArray(loc.items)) ? loc.items : {};
+        const sMap = (srv.items && typeof srv.items === 'object' && !Array.isArray(srv.items)) ? srv.items : {};
+        const mergedItems = { ...sMap };
+        for (const [id, lv] of Object.entries(lMap)) {
+          if (!lv || typeof lv !== 'object') continue;
+          const sv = mergedItems[id];
+          if (!sv || typeof sv !== 'object' || (Number(lv.at) || 0) >= (Number(sv.at) || 0)) {
+            mergedItems[id] = { level: String(lv.level || 'hafal'), at: Number(lv.at) || 0 };
+          }
+        }
+        const merged = { items: mergedItems };
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'clined_coass_penunjang_prog_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const lMap = (loc.items && typeof loc.items === 'object' && !Array.isArray(loc.items)) ? loc.items : {};
+        const sMap = (srv.items && typeof srv.items === 'object' && !Array.isArray(srv.items)) ? srv.items : {};
+        const mergedItems = { ...sMap };
+        for (const [id, lv] of Object.entries(lMap)) {
+          if (!lv || typeof lv !== 'object') continue;
+          const sv = mergedItems[id] || {};
+          mergedItems[id] = {
+            seen: Math.max(Number(lv.seen) || 0, Number(sv.seen) || 0),
+            correct: Math.max(Number(lv.correct) || 0, Number(sv.correct) || 0),
+            ok: Boolean(lv.ok || sv.ok),
+            at: Math.max(Number(lv.at) || 0, Number(sv.at) || 0)
+          };
+        }
+        const merged = { items: mergedItems };
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'clined_coass_osce_hist_v1' && Array.isArray(loc) && Array.isArray(srv)) {
+        const byId = new Map();
+        for (const row of [...srv, ...loc]) {
+          if (!row || typeof row !== 'object') continue;
+          const k = String(row.id || `${row.stationId || ''}_${row.date || ''}`);
+          if (!byId.has(k)) byId.set(k, row);
+        }
+        const merged = [...byId.values()]
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+          .slice(0, 40);
         return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
       }
       if (key === 'clined_exam_plan_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {

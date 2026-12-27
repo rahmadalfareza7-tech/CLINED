@@ -4345,3 +4345,211 @@ details.coass-list-item[open] > summary::after {
     border-top: 1px solid var(--line, #e6ece9);
   }
 }
+
+/* ── v394 Co-Ass Learning Pro: Study Pulse, UKMPPD Navigator & Analytics ── */
+.coass-pulse-card {
+  background: var(--card, #ffffff);
+  border: 1.5px solid var(--line, #dfe6e2);
+  border-radius: 16px;
+  padding: 14px 15px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 11px;
+}
+
+.coass-pulse-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coass-pulse-head b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.8px;
+  color: var(--text, #182429);
+}
+
+.coass-pulse-head small {
+  display: block;
+  font-size: 11.8px;
+  color: var(--muted, #60727a);
+  margin-top: 2px;
+}
+
+.coass-pulse-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coass-pulse-stat {
+  appearance: none;
+  text-align: left;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f6faf8);
+  border-radius: 12px;
+  padding: 9px 10px;
+  cursor: pointer;
+  color: var(--text, #182429);
+  font: inherit;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+button.coass-pulse-stat:hover {
+  border-color: var(--sky, #1cb0f6);
+  transform: translateY(-1px);
+}
+
+.coass-pulse-stat b {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.coass-pulse-stat small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted, #60727a);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.coass-pulse-stat.is-green {
+  border-color: rgba(88, 204, 2, 0.42);
+  background: rgba(88, 204, 2, 0.08);
+}
+
+.coass-pulse-stat.is-green b {
+  color: var(--ok-text, #15803d);
+}
+
+.coass-pulse-stat.is-amber {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.09);
+}
+
+.coass-pulse-stat.is-amber b {
+  color: #b45309;
+}
+
+.coass-pulse-focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line, #dfe6e2);
+}
+
+.coass-pulse-focus-txt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12.6px;
+  font-weight: 700;
+  color: var(--text, #182429);
+}
+
+.coass-uk-navmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 6px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f8f6);
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.coass-uk-navcell {
+  position: relative;
+  height: 32px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coass-uk-navcell.is-cur {
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 0 0 2px rgba(28, 176, 246, 0.22);
+}
+
+.coass-uk-navcell.is-ans {
+  background: rgba(28, 176, 246, 0.14);
+  border-color: rgba(28, 176, 246, 0.55);
+  color: var(--sky-text, #0b7bb3);
+}
+
+.coass-uk-navcell.is-ok {
+  background: rgba(88, 204, 2, 0.14);
+  border-color: var(--brand, #58cc02);
+  color: var(--ok-text, #15803d);
+}
+
+.coass-uk-navcell.is-bad {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: var(--danger, #ff4b4b);
+  color: var(--danger-text, #b91c1c);
+}
+
+.coass-uk-navcell.is-flag::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+
+.coass-uk-opt.is-picked {
+  background: rgba(28, 176, 246, 0.12);
+  border-color: var(--sky, #1cb0f6);
+  color: var(--sky-text, #0b7bb3);
+}
+
+.coass-uk-breakdown {
+  display: grid;
+  gap: 8px;
+}
+
+.coass-uk-bd-row {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface-2, #f6faf8);
+}
+
+.coass-uk-bd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.coass-drill-rate-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .coass-pulse-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

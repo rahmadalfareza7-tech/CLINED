@@ -1,4 +1,4 @@
-const SW_VERSION = 'v393-coass-card-cinema';
+const SW_VERSION = 'v394-coass-learning-pro';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
