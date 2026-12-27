@@ -1105,3 +1105,86 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
     assert.equal((src.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0, `${rel} must have zero inline event handlers`);
   }
 });
+
+test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filters, pas foto API validation & 3D flip parity', async () => {
+  const { isValidSyncKey } = await import('../lib/sync-merge.mjs');
+  assert.equal(isValidSyncKey('clined_coass_card_meta_v1'), false, 'Local photo meta cache must stay excluded from learning_states sync');
+
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  const lazySrc = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
+  const mig68 = fs.readFileSync(path.join(ROOT, 'db/migrations/068_coass_id_card_photo.sql'), 'utf8');
+
+  assert.match(mig68, /coass_photo_url/);
+  assert.match(mig68, /coass_photo_filter/);
+  assert.match(mig68, /coass_signature/);
+  assert.match(appSrc, /coass-dl-card/);
+  assert.match(appSrc, /coass-dl-ghost/);
+  assert.match(appSrc, /processPasFotoFile/);
+  assert.match(appSrc, /data-coass-file="id-photo"/);
+  assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-dmv/);
+  assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-retro/);
+  assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-realid/);
+  assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-clean/);
+  assert.match(cssSrc, /@container\s*\(max-width:\s*520px\)/);
+  assert.equal((cssSrc.match(/!important/g) || []).length, 0, 'css/coass.css must contain zero !important rules');
+  assert.match(lazySrc, /cmf-dl-face/);
+  assert.match(lazySrc, /cmf-dl-ghost/);
+
+  // Backend /api/coass/profile PATCH validation: accepts clean JPEG data URL & rejects invalid URL
+  const { createCoass } = await import('../lib/coass.mjs');
+  let savedRow = {
+    name: 'Rahmad Alfareza',
+    username: 'reza',
+    role: 'admin',
+    mode_preference: 'coass',
+    npm: '1102023232',
+    angkatan: '2023',
+    is_coass_verified: true,
+    coass_photo_url: null,
+    coass_photo_filter: 'dmv',
+    coass_signature: null
+  };
+  const fakeClient = {
+    async query(sql, params) {
+      if (/^BEGIN|^COMMIT|^ROLLBACK/i.test(sql)) return { rows: [], rowCount: 0 };
+      if (/UPDATE users/i.test(sql)) {
+        if (params[6]) savedRow.coass_photo_url = params[7];
+        if (params[8]) savedRow.coass_photo_filter = params[8];
+        if (params[9]) savedRow.coass_signature = params[10];
+        return { rows: [savedRow], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    },
+    release() {}
+  };
+  const fakePool = {
+    async query(sql) {
+      if (/ALTER TABLE users/i.test(sql)) return { rows: [], rowCount: 0 };
+      if (/FROM users WHERE/i.test(sql)) return { rows: [savedRow], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    },
+    async connect() { return fakeClient; }
+  };
+  const coass = createCoass({
+    getPool: () => fakePool,
+    json: (res, code, data) => { res.statusCode = code; res.body = data; },
+    fail: (res, code, msg) => { res.statusCode = code; res.body = { error: msg }; },
+    body: async req => req._body || {},
+    origin: () => {},
+    limit: () => true
+  });
+  const adminUser = { id: 'u1', name: 'Reza', username: 'reza', role: 'admin', is_coass_verified: true };
+
+  const badRes = {};
+  await coass.handle({ method: 'PATCH', url: '/api/coass/profile', _body: { coassPhotoUrl: 'javascript:alert(1)' } }, badRes, adminUser, '/profile');
+  assert.equal(badRes.statusCode, 400);
+
+  const okPhoto = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA==';
+  const okRes = {};
+  await coass.handle({ method: 'PATCH', url: '/api/coass/profile', _body: { coassPhotoUrl: okPhoto, coassPhotoFilter: 'retro', coassSignature: 'Rahmad A.' } }, okRes, adminUser, '/profile');
+  assert.equal(okRes.statusCode, 200);
+  assert.equal(okRes.body.profile.coassPhotoUrl, okPhoto);
+  assert.equal(okRes.body.profile.coassPhotoFilter, 'retro');
+  assert.equal(okRes.body.profile.coassSignature, 'Rahmad A.');
+});

@@ -562,24 +562,43 @@
 
   function getTransitionCardData() {
     const u = typeof window.authCurrentUser === 'function' ? (window.authCurrentUser() || {}) : {};
-    const coassMeta = window.CLINED_COASS?.getCardMeta?.() || {};
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem('clined_coass_card_meta_v1') || 'null'); } catch {}
+    const coassMeta = window.CLINED_COASS?.getCardMeta?.() || cached || {};
     const domChar = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src')
       || document.querySelector('.coass-id-photo img.is-avatar')?.getAttribute('src')
       || '';
     const charSrc = coassMeta.charSrc || domChar || '';
+    const customPhotoUrl = String(coassMeta.coassPhotoUrl || cached?.coassPhotoUrl || '').trim();
+    const photoFilter = String(coassMeta.coassPhotoFilter || cached?.coassPhotoFilter || 'dmv').trim().toLowerCase();
     const displayName = coassMeta.name || u.name || u.username || 'Dokter Muda';
+    const sigText = String(coassMeta.coassSignature || cached?.coassSignature || '').trim() || displayName;
+    const nameParts = String(displayName).trim().split(/\s+/).filter(Boolean);
+    const nameLast = (nameParts.length >= 2 ? nameParts[nameParts.length - 1] : (nameParts[0] || 'DOKTER MUDA')).toUpperCase();
+    const nameFirst = (nameParts.length >= 2 ? nameParts.slice(0, -1).join(' ') : 'DOKTER MUDA').toUpperCase();
     const levelTxt = document.getElementById('levelBadge')?.textContent?.trim() || 'Lv. 1';
     const xpTxt = document.getElementById('xpTotal')?.textContent?.trim() || 'Pre-Klinik';
     const npmVal = String(coassMeta.npm || '').trim();
+    const angkatanVal = String(coassMeta.angkatan || '').trim();
+    const expYear = /^\d{4}$/.test(angkatanVal) ? String(Number(angkatanVal) + 5) : '2028';
+    const staseName = String(coassMeta.staseName || 'PROGRAM PROFESI DOKTER').toUpperCase();
+    const hospitalName = String(coassMeta.hospitalName || 'CLINED CLINICAL EDUCATION').toUpperCase();
     const staseLine = coassMeta.staseLine || 'Program Profesi Dokter · CLINED';
     const serial = npmVal
       ? `CLN-${npmVal.slice(-8).toUpperCase()}`
       : `CLN-${String(u.username || 'DM').replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase()}`;
-    return { displayName, charSrc, levelTxt, xpTxt, npmVal, staseLine, serial, isVerified: Boolean(coassMeta.isVerified) };
+    const dlnDisplay = npmVal ? npmVal.toUpperCase() : serial.replace(/^CLN-/, 'DM');
+    const microCode = (npmVal ? npmVal.slice(-4) : 'CL26').toUpperCase();
+    return {
+      displayName, nameLast, nameFirst, sigText, charSrc, customPhotoUrl, photoFilter,
+      levelTxt, xpTxt, npmVal, angkatanVal, expYear, staseName, hospitalName, staseLine,
+      serial, dlnDisplay, microCode, isVerified: Boolean(coassMeta.isVerified)
+    };
   }
 
   const CMF_CREST_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-  const CMF_SEAL_SVG = '<svg class="cmf-seal-bg" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="2"/><path d="M50 28V72M28 50H72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>';
+  const CMF_SEAL_SVG = '<svg class="cmf-seal-bg" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2.6" stroke-dasharray="3.2 2.2"/><circle cx="50" cy="50" r="36" stroke="currentColor" stroke-width="1.6"/><path d="M50 31V69M31 50H69" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>';
+  const CMF_BEAR_SVG = '<svg class="cmf-dl-bear" viewBox="0 0 92 52" fill="none" aria-hidden="true"><path d="M14 44C12 44 10 42 10.5 38.5L13 27C10.5 26 8.5 23.5 9.5 20.5C10.5 17.5 14 15.5 18 14.5C22 10.5 29 7.5 37.5 7.5C45 7.5 51.5 9.5 57.5 12.2C61.5 11.5 66 12 69.5 14C72 12 75.5 12.5 76.5 15.2C79 16 82 17.8 83 20.5C84 22.8 82.8 25.2 80.5 26.2L77.5 27.2C76.2 29.8 74.2 31.8 71.5 33L73.5 42.5C73.8 44 72.5 45.2 70.8 45.2H65.5C63.8 45.2 62.6 44 62.2 42.2L60.2 34.5C56.8 35.5 52.8 36 48.5 35.8L47 42.5C46.6 44 45.4 45.2 43.8 45.2H38.5C36.8 45.2 35.6 43.8 36 42L37.4 34.2C34 33.8 31 32.8 28.5 31.4L26.2 42.5C25.8 44 24.6 45.2 23 45.2H17.5C16 45.2 14.8 44.5 14 44Z" fill="#BE8A24"/><path d="M51 14.8L53.4 20.1L59.2 20.8L54.8 24.7L56 30.4L51 27.5L46 30.4L47.2 24.7L42.8 20.8L48.6 20.1L51 14.8Z" fill="#FFFDF7" fill-opacity="0.92"/></svg>';
   const CMF_CHIP_SVG = '<svg class="cmf-chip-svg" viewBox="0 0 38 26" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="36.5" height="24.5" rx="5" fill="#F2CB61" stroke="#B5831D" stroke-width="1.5"/><path d="M13 1V25M25 1V25M1 9H13M25 9H37M1 17H13M25 17H37M13 13H25" stroke="#9A6D14" stroke-width="1.1"/></svg>';
   const CMF_BARCODE_SVG = '<svg class="cmf-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
 
@@ -593,6 +612,11 @@
     const d = getTransitionCardData();
     const avatarHtml = d.charSrc
       ? `<img class="is-char" src="${escHtml(d.charSrc)}" alt="">`
+      : '<img class="is-ico" src="assets/icons/duo/cbt-stethoscope.svg" alt="">';
+    const coassPhotoSrc = d.customPhotoUrl || d.charSrc;
+    const coassIsCustom = Boolean(d.customPhotoUrl);
+    const coassPhotoHtml = coassPhotoSrc
+      ? `<img class="cmf-dl-img ${coassIsCustom ? 'is-custom' : 'is-char'}" src="${escHtml(coassPhotoSrc)}" alt="">`
       : '<img class="is-ico" src="assets/icons/duo/cbt-stethoscope.svg" alt="">';
 
     const existing = document.getElementById('clinedModeFlipOverlay');
@@ -646,41 +670,47 @@
               <div class="cmf-sheen cmf-anim" aria-hidden="true"></div>
             </div>
 
-            <div class="cmf-face cmf-face-coass">
-              <div class="cmf-band cmf-band-coass">
-                <div class="cmf-band-left">
-                  <span class="cmf-crest">${CMF_CREST_SVG}</span>
-                  <div class="cmf-band-title">
-                    <b>Kartu Tanda Dokter Muda</b>
-                    <small>Program Profesi Dokter · CLINED Co-Ass</small>
-                  </div>
+            <div class="cmf-face cmf-face-coass cmf-dl-face">
+              <div class="cmf-dl-holo" aria-hidden="true"></div>
+              <div class="cmf-dl-head">
+                <div class="cmf-dl-brand">
+                  <b>CLINED CO-ASS</b>
+                  <small>IDN</small>
                 </div>
-                <span class="cmf-pill cmf-pill-gold">${d.isVerified ? 'Co-Ass ✓' : 'Co-Ass'}</span>
+                <span class="cmf-dl-doc">DOKTER MUDA LICENSE</span>
+                ${CMF_BEAR_SVG}
               </div>
-              <div class="cmf-body">
-                ${CMF_SEAL_SVG}
-                <div class="cmf-avatar-col">
-                  <div class="cmf-avatar-frame">${avatarHtml}</div>
-                  <span class="cmf-role-micro">${d.isVerified ? 'Co-Ass Aktif' : 'Dokter Muda'}</span>
+              <div class="cmf-dl-body">
+                <div class="cmf-dl-left">
+                  <div class="cmf-dl-photo is-filter-${escHtml(d.photoFilter)}">
+                    ${coassPhotoHtml}
+                    <span class="cmf-dl-grain" aria-hidden="true"></span>
+                    <span class="cmf-dl-holo-dm" aria-hidden="true">DM</span>
+                    <span class="cmf-dl-pseal" aria-hidden="true">${CMF_SEAL_SVG}</span>
+                  </div>
+                  <span class="cmf-dl-sig">${escHtml(d.sigText)}</span>
                 </div>
-                <div class="cmf-fields">
-                  <div class="cmf-fields-top">
-                    <span class="cmf-meta-chip">${d.npmVal ? `NPM ${escHtml(d.npmVal)}` : 'DOKTER MUDA'}</span>
-                    ${CMF_CHIP_SVG}
+                <div class="cmf-dl-info">
+                  <div class="cmf-dl-reds">
+                    <span><em>4d NPM</em><b>${escHtml(d.dlnDisplay)}</b></span>
+                    <span><em>4b EXP</em><b>${escHtml(d.expYear)}</b></span>
                   </div>
-                  <div>
-                    <span class="cmf-lbl">Nama Lengkap</span>
-                    <span class="cmf-name">${escHtml(d.displayName)}</span>
+                  <div class="cmf-dl-line"><em>1</em><b>${escHtml(d.nameLast)}</b></div>
+                  <div class="cmf-dl-line"><em>2</em><b>${escHtml(d.nameFirst)}</b></div>
+                  <div class="cmf-dl-addr"><em>8</em><span>${escHtml(d.staseName)}<br>${escHtml(d.hospitalName)}</span></div>
+                  <div class="cmf-dl-tags">
+                    <span><em>9 CLASS</em><b>DM</b></span>
+                    <span><em>15 ROLE</em><b>${d.isVerified ? 'CO-ASS ✓' : 'CO-ASS'}</b></span>
                   </div>
-                  <div>
-                    <span class="cmf-lbl">Stase / Rumah Sakit</span>
-                    <span class="cmf-sub">${escHtml(d.staseLine)}</span>
-                  </div>
+                </div>
+                <div class="cmf-dl-right" aria-hidden="true">
+                  <span class="cmf-dl-laser">${escHtml(d.microCode)}</span>
+                  <div class="cmf-dl-ghost">${coassPhotoHtml}</div>
                 </div>
               </div>
-              <div class="cmf-foot">
+              <div class="cmf-foot cmf-dl-foot">
                 <span class="cmf-foot-left">${CMF_BARCODE_SVG}<span>${escHtml(d.serial)}</span></span>
-                <span>PROFESI DOKTER</span>
+                <span>DOKTER MUDA</span>
               </div>
               <div class="cmf-sheen cmf-anim" aria-hidden="true"></div>
             </div>

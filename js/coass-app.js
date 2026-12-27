@@ -89,8 +89,109 @@
     // Sync badge
     syncStatus: { online: true, syncing: false, pendingCount: 0, label: 'Tersimpan di Server' },
     booted: false,
-    showVerifyModal: false
+    showVerifyModal: false,
+    photoDraft: null,
+    photoDraftCleared: false,
+    photoFilterDraft: null
   };
+
+  const COASS_CARD_CACHE_KEY = 'clined_coass_card_meta_v1';
+  const CARD_FILTER_PRESETS = [
+    { id: 'dmv', label: 'DMV Print', hint: 'Tone hangat + grain cetak ID plastik (vibes NJ/CA)' },
+    { id: 'retro', label: '90s Film', hint: 'Warna film analog vintage + tekstur cetak klasik' },
+    { id: 'realid', label: 'Real-ID', hint: 'Bersih & tajam khas California Real-ID' },
+    { id: 'clean', label: 'Natural', hint: 'Warna foto asli dengan segel keamanan halus' }
+  ];
+
+  function normCardFilter(v) {
+    const k = String(v || '').trim().toLowerCase();
+    return CARD_FILTER_PRESETS.some(p => p.id === k) ? k : 'dmv';
+  }
+
+  function writeCardMetaCache(me, room) {
+    try {
+      const u = window.authCurrentUser?.() || {};
+      const payload = {
+        name: me?.name || u.name || u.username || 'Dokter Muda',
+        npm: String(me?.npm || '').trim(),
+        angkatan: String(me?.angkatan || '').trim(),
+        isVerified: Boolean(me?.isCoassVerified),
+        staseLine: room ? `${normDept(room.department)} · ${room.hospital_name || 'RS Jejaring'}` : 'Program Profesi Dokter · CLINED',
+        staseName: room ? normDept(room.department) : 'PROGRAM PROFESI DOKTER',
+        hospitalName: room ? (room.hospital_name || 'RS JEJARING CLINED') : 'CLINED CLINICAL EDUCATION',
+        roomCode: room?.invite_code || '',
+        coassPhotoUrl: me?.coassPhotoUrl || '',
+        coassPhotoFilter: normCardFilter(me?.coassPhotoFilter),
+        coassSignature: me?.coassSignature || ''
+      };
+      localStorage.setItem(COASS_CARD_CACHE_KEY, JSON.stringify(payload));
+    } catch {}
+  }
+
+  function splitLicenseName(fullName) {
+    const clean = String(fullName || 'Dokter Muda').trim().replace(/\s+/g, ' ');
+    const parts = clean.split(' ').filter(Boolean);
+    if (parts.length >= 2) {
+      return {
+        last: parts[parts.length - 1].toUpperCase(),
+        first: parts.slice(0, -1).join(' ').toUpperCase()
+      };
+    }
+    return { last: (parts[0] || 'DOKTER MUDA').toUpperCase(), first: 'DOKTER MUDA' };
+  }
+
+  function processPasFotoFile(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        reject(new Error('Pilih file gambar (JPG, PNG, atau WebP).'));
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        reject(new Error('Ukuran file maksimal 12 MB.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('File gambar tidak valid.'));
+        img.onload = () => {
+          try {
+            const targetW = 360;
+            const targetH = 480;
+            const targetRatio = targetW / targetH;
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            const srcRatio = srcW / srcH;
+            let sx = 0, sy = 0, sw = srcW, sh = srcH;
+            if (srcRatio > targetRatio) {
+              sw = srcH * targetRatio;
+              sx = (srcW - sw) / 2;
+            } else {
+              sh = srcW / targetRatio;
+              // Upper-center portrait crop bias so head & eyes stay centered
+              sy = Math.max(0, (srcH - sh) * 0.22);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#43798f';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+            let dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+            if (dataUrl.length > 180_000) dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            if (dataUrl.length > 195_000) dataUrl = canvas.toDataURL('image/jpeg', 0.58);
+            resolve(dataUrl);
+          } catch {
+            reject(new Error('Gagal memproses pas foto.'));
+          }
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   function store() { return window.CLINED_COASS_STORE; }
   function clinicalUI() { return window.CLINED_COASS_CLINICAL_UI; }
@@ -165,6 +266,7 @@
           }
           if (!state.activeRoomId && state.rooms.length) state.activeRoomId = state.rooms[0].id;
         }
+        writeCardMetaCache(state.me, activeRoom());
       }
       if (Array.isArray(dirRes?.rooms)) state.directoryRooms = dirRes.rooms;
     } catch {}
@@ -240,7 +342,9 @@
   const ICO_HOSP = duoIco('hospital', 22, 'coass-ico coass-ico-lg');
   const ICO_SEARCH = duoIco('search-lens', 18, 'coass-ico');
   const ICO_CREST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
-  const ICO_SEAL = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="35" stroke="currentColor" stroke-width="2"/><path d="M50 28V72M28 50H72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>';
+  const ICO_SEAL = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3.2 2.2"/><circle cx="50" cy="50" r="37" stroke="currentColor" stroke-width="1.6"/><circle cx="50" cy="50" r="24" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/><path d="M50 32V68M32 50H68" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="currentColor" fill-opacity="0.22"/></svg>';
+  const ICO_DL_BEAR = '<svg class="coass-dl-bear-svg" viewBox="0 0 92 52" fill="none" aria-hidden="true"><path d="M14 44C12 44 10 42 10.5 38.5L13 27C10.5 26 8.5 23.5 9.5 20.5C10.5 17.5 14 15.5 18 14.5C22 10.5 29 7.5 37.5 7.5C45 7.5 51.5 9.5 57.5 12.2C61.5 11.5 66 12 69.5 14C72 12 75.5 12.5 76.5 15.2C79 16 82 17.8 83 20.5C84 22.8 82.8 25.2 80.5 26.2L77.5 27.2C76.2 29.8 74.2 31.8 71.5 33L73.5 42.5C73.8 44 72.5 45.2 70.8 45.2H65.5C63.8 45.2 62.6 44 62.2 42.2L60.2 34.5C56.8 35.5 52.8 36 48.5 35.8L47 42.5C46.6 44 45.4 45.2 43.8 45.2H38.5C36.8 45.2 35.6 43.8 36 42L37.4 34.2C34 33.8 31 32.8 28.5 31.4L26.2 42.5C25.8 44 24.6 45.2 23 45.2H17.5C16 45.2 14.8 44.5 14 44Z" fill="url(#clnBearGold)"/><path d="M51 14.8L53.4 20.1L59.2 20.8L54.8 24.7L56 30.4L51 27.5L46 30.4L47.2 24.7L42.8 20.8L48.6 20.1L51 14.8Z" fill="#FFFDF7" fill-opacity="0.92"/><defs><linearGradient id="clnBearGold" x1="10" y1="8" x2="82" y2="45" gradientUnits="userSpaceOnUse"><stop stop-color="#C9962F"/><stop offset="0.52" stop-color="#B07A1C"/><stop offset="1" stop-color="#D7A947"/></linearGradient></defs></svg>';
+  const ICO_DL_SCENIC = '<svg class="coass-dl-scenic-svg" viewBox="0 0 640 340" preserveAspectRatio="none" fill="none" aria-hidden="true"><g opacity="0.22" stroke="#3E7C99" stroke-width="0.9"><path d="M-10 66C95 34 205 104 325 66C445 28 545 86 650 48"/><path d="M-10 76C98 44 208 114 328 76C448 38 548 96 650 58"/><path d="M-10 86C101 54 211 124 331 86C451 48 551 106 650 68"/><path d="M-10 96C104 64 214 134 334 96C454 58 554 116 650 78"/></g><g opacity="0.16" stroke="#A6824B" stroke-width="0.9"><path d="M-10 238C125 200 245 280 375 236C495 196 575 252 650 222"/><path d="M-10 250C128 212 248 292 378 248C498 208 578 264 650 234"/><path d="M-10 262C131 224 251 304 381 260C501 220 581 276 650 246"/></g><g opacity="0.12" fill="#376C58"><path d="M318 286L330 62L335 62L343 286Z"/><path d="M362 286L373 36L379 36L388 286Z"/><path d="M408 286L417 72L422 72L431 286Z"/><path d="M454 286L464 24L471 24L480 286Z"/><path d="M300 94L332 42L364 94L345 94L368 128L340 128L358 160L306 160L324 128L296 128L319 94Z"/><path d="M342 74L376 18L410 74L390 74L414 112L386 112L404 148L348 148L366 112L338 112L362 74Z"/><path d="M428 66L467 8L506 66L484 66L510 106L480 106L500 144L434 144L454 106L424 106L450 66Z"/></g><path d="M518 0H640V340H496C504 242 512 126 518 0Z" fill="#9A7858" fill-opacity="0.11"/></svg>';
   const ICO_BARCODE = '<svg class="coass-id-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
   const ICO_USER = duoIco('doctor-mascot', 18, 'coass-ico');
 
@@ -1115,32 +1219,54 @@
     const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
     const username = state.me?.username || curUser.username || '';
     const charSrc = getCharImgSrc();
+    const activePhotoUrl = state.photoDraftCleared
+      ? ''
+      : (state.photoDraft || state.me?.coassPhotoUrl || '');
+    const previewSrc = activePhotoUrl || charSrc;
+    const isCustomPhoto = Boolean(activePhotoUrl);
+    const activeFilter = normCardFilter(state.photoFilterDraft || state.me?.coassPhotoFilter || 'dmv');
+    const activeFilterObj = CARD_FILTER_PRESETS.find(p => p.id === activeFilter) || CARD_FILTER_PRESETS[0];
     const verified = Boolean(state.me?.isCoassVerified);
 
     return `<div class="coass-modal-backdrop" id="coassVerifyModal" data-coass-backdrop="verify">
       <div class="coass-modal-card coass-prof-modal">
         <div class="coass-card-head" style="margin-bottom:12px">
           <div>
-            <h3>Identitas Kartu Co-Ass</h3>
-            <small>Atur data yang tampil di Kartu Tanda Dokter Muda.</small>
+            <h3>Identitas &amp; Pas Foto Kartu Co-Ass</h3>
+            <small>Unggah pas foto sendiri dengan filter cetak DMV otomatis &amp; atur data lisensi.</small>
           </div>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="close-verify" aria-label="Tutup">✕</button>
         </div>
 
         <div class="coass-prof-hero">
           <div class="coass-prof-photo-wrap">
-            <div class="coass-prof-photo">
-              ${charSrc
-                ? `<img class="is-avatar" src="${esc(charSrc)}" alt="Foto Karakter">`
+            <div class="coass-prof-photo coass-dl-photo-stage is-filter-${esc(activeFilter)} ${isCustomPhoto ? 'has-custom' : ''}">
+              ${previewSrc
+                ? `<img class="coass-dl-img ${isCustomPhoto ? 'is-custom-photo' : 'is-avatar'}" src="${esc(previewSrc)}" alt="Pratinjau Pas Foto">`
                 : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Profil">'}
+              <span class="coass-dl-photo-grade" aria-hidden="true"></span>
+              <span class="coass-dl-photo-grain" aria-hidden="true"></span>
+              <span class="coass-dl-holo-dm" aria-hidden="true">DM</span>
+              <span class="coass-dl-photo-seal" aria-hidden="true">${ICO_SEAL}</span>
             </div>
-            <button type="button" class="coass-id-link" data-coass-act="open-char-studio">Ganti Karakter</button>
+            <label class="coass-prof-upload-btn" for="coassPasFotoInput">Unggah Pas Foto</label>
+            <input id="coassPasFotoInput" type="file" accept="image/*" class="coass-sr-file" data-coass-file="id-photo">
+            ${isCustomPhoto
+              ? '<button type="button" class="coass-id-link" data-coass-act="clear-id-photo">Pakai Karakter</button>'
+              : '<button type="button" class="coass-id-link" data-coass-act="open-char-studio">Ganti Karakter</button>'}
           </div>
           <div class="coass-prof-info">
             <div class="coass-prof-name">${esc(displayName)}</div>
             <div class="coass-prof-handle">
               ${username ? `<span>@${esc(username)}</span>` : ''}
               <span class="coass-badge ${verified ? 'coass-badge-green' : 'coass-badge-amber'}">${verified ? 'Co-Ass Terverifikasi ✓' : 'Belum Verifikasi'}</span>
+            </div>
+            <div class="coass-prof-filter-box">
+              <span class="coass-prof-filter-lbl">Filter Foto Kartu</span>
+              <div class="coass-prof-filter-pills" role="radiogroup" aria-label="Pilih Filter Pas Foto">
+                ${CARD_FILTER_PRESETS.map(p => `<button type="button" class="coass-filter-pill ${activeFilter === p.id ? 'active' : ''}" data-coass-act="set-photo-filter" data-filter="${esc(p.id)}">${esc(p.label)}</button>`).join('')}
+              </div>
+              <small class="coass-prof-filter-hint">${esc(activeFilterObj.hint)}</small>
             </div>
             <div class="coass-prof-stats">
               <div><b>${uniqueSkills}/${catalog.length}</b><span>SKDI</span></div>
@@ -1165,9 +1291,13 @@
               <input id="coassProfAngk" name="angkatan" class="coass-input" inputmode="numeric" value="${esc(state.me?.angkatan || '')}" maxlength="10" placeholder="2023">
             </div>
           </div>
-          <div class="coass-prof-hint">NPM &amp; angkatan ditampilkan di Kartu Tanda Dokter Muda dan watermark saat membaca Referat PDF.</div>
+          <div class="coass-field">
+            <label for="coassProfSig">Tanda Tangan Kartu (Opsional)</label>
+            <input id="coassProfSig" name="signature" class="coass-input" value="${esc(state.me?.coassSignature || '')}" maxlength="60" placeholder="${esc(displayName)}">
+          </div>
+          <div class="coass-prof-hint">Pas foto otomatis di-crop 3:4 &amp; disesuaikan dengan filter cetak kartu ID. NPM &amp; angkatan juga dipakai untuk watermark Referat PDF.</div>
           <div class="coass-row-actions">
-            <button type="submit" class="coass-btn">Simpan Perubahan</button>
+            <button type="submit" class="coass-btn">Simpan Kartu</button>
             <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="close-verify">Batal</button>
           </div>
         </form>
@@ -1350,6 +1480,18 @@
       ? `${room.department} · ${room.hospital_name || 'RS Jejaring'}`
       : 'Belum masuk Room Stase';
     const charSrc = getCharImgSrc();
+    const customPhotoUrl = String(state.me?.coassPhotoUrl || '').trim();
+    const cardPhotoSrc = customPhotoUrl || charSrc;
+    const isCustomPhoto = Boolean(customPhotoUrl);
+    const cardFilter = normCardFilter(state.me?.coassPhotoFilter || 'dmv');
+    const nameSplit = splitLicenseName(displayName);
+    const sigText = String(state.me?.coassSignature || '').trim() || displayName;
+    const expYear = /^\d{4}$/.test(angkatanVal) ? String(Number(angkatanVal) + 5) : '2028';
+    const dlnDisplay = npmVal ? npmVal.toUpperCase() : serialCode.replace(/^CLN-/, 'DM');
+    const microCode = (npmVal ? npmVal.slice(-4) : 'CL26').toUpperCase();
+    const staseUpper = room ? normDept(room.department).toUpperCase() : 'PROGRAM PROFESI DOKTER';
+    const hospUpper = room ? String(room.hospital_name || 'RS JEJARING CLINED').toUpperCase() : 'CLINED CLINICAL EDUCATION · IDN';
+    const roomBadgeTxt = room?.invite_code ? String(room.invite_code).toUpperCase() : 'NONE';
     const showSyncPill = !state.syncStatus.online || state.syncStatus.pendingCount > 0;
 
     const allItems = getHomeMenuItems(totalGuidelines, totalTopics);
@@ -1402,71 +1544,116 @@
         </div>
       </nav>
 
-      <section class="coass-idcard" aria-label="Kartu Tanda Dokter Muda">
-        <div class="coass-id-band">
-          <div class="coass-id-brand">
-            <span class="coass-id-crest">${ICO_CREST}</span>
-            <div class="coass-id-brand-txt">
-              <b>Kartu Tanda Dokter Muda</b>
-              <small>Program Profesi Dokter · CLINED Co-Ass</small>
-            </div>
+      <section class="coass-idcard coass-dl-card" aria-label="Kartu Tanda Dokter Muda">
+        <div class="coass-dl-scenic" aria-hidden="true">${ICO_DL_SCENIC}</div>
+        <div class="coass-dl-holo-band" aria-hidden="true"></div>
+        <div class="coass-dl-watermark-seal" aria-hidden="true">${ICO_SEAL}</div>
+
+        <header class="coass-dl-head">
+          <div class="coass-dl-title-col">
+            <span class="coass-dl-state">CLINED CO-ASS</span>
+            <span class="coass-dl-country">IDN</span>
           </div>
-          <div class="coass-id-band-right">
+          <span class="coass-dl-doctype">DOKTER MUDA LICENSE</span>
+          <div class="coass-dl-bear-wrap">
+            ${ICO_DL_BEAR}
             ${state.me?.isCoassVerified
-              ? '<span class="coass-id-status">Co-Ass ✓</span>'
-              : '<button type="button" class="coass-id-status is-action" data-coass-act="open-verify">Verifikasi</button>'}
+              ? '<span class="coass-dl-verif-dot" title="Co-Ass Terverifikasi">✓</span>'
+              : '<button type="button" class="coass-dl-verif-btn" data-coass-act="open-verify">Verif</button>'}
+          </div>
+        </header>
+
+        <div class="coass-dl-main">
+          <div class="coass-dl-left">
+            <div class="coass-dl-photo-box">
+              <span class="coass-dl-perf" aria-hidden="true"></span>
+              <div class="coass-dl-micro-frame" aria-hidden="true">
+                <span class="coass-dl-mf-top">${esc(microCode)}·${esc(microCode)}·${esc(microCode)}·${esc(microCode)}</span>
+                <span class="coass-dl-mf-left">${esc(microCode)}${esc(microCode)}${esc(microCode)}${esc(microCode)}${esc(microCode)}</span>
+                <span class="coass-dl-mf-right">${esc(microCode)}${esc(microCode)}${esc(microCode)}${esc(microCode)}${esc(microCode)}</span>
+                <span class="coass-dl-mf-bot">${esc(microCode)}·${esc(microCode)}·${esc(microCode)}·${esc(microCode)}</span>
+              </div>
+              <button type="button" class="coass-id-photo coass-dl-photo-stage is-filter-${esc(cardFilter)} ${isCustomPhoto ? 'has-custom' : ''}" data-coass-act="open-verify" title="Ubah Pas Foto, Filter DMV &amp; Identitas Kartu">
+                ${cardPhotoSrc
+                  ? `<img class="coass-dl-img ${isCustomPhoto ? 'is-custom-photo' : 'is-avatar'}" src="${esc(cardPhotoSrc)}" alt="Pas Foto Dokter Muda">`
+                  : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Dokter Muda">'}
+                <span class="coass-dl-photo-grade" aria-hidden="true"></span>
+                <span class="coass-dl-photo-grain" aria-hidden="true"></span>
+                <span class="coass-dl-holo-dm" aria-hidden="true">DM</span>
+                <span class="coass-dl-photo-seal" aria-hidden="true">${ICO_SEAL}</span>
+                <span class="coass-dl-photo-vert" aria-hidden="true">CO-ASS</span>
+              </button>
+            </div>
+            <div class="coass-dl-sig" title="Tanda tangan pemegang kartu">${esc(sigText)}</div>
+          </div>
+
+          <div class="coass-dl-fields">
+            <div class="coass-dl-red-row">
+              <div class="coass-dl-kv is-red-lg">
+                <span class="coass-dl-k">4d NPM</span>
+                <b class="coass-dl-v-red">${esc(dlnDisplay)}</b>
+              </div>
+              <div class="coass-dl-kv is-red-sm">
+                <span class="coass-dl-k">4b EXP</span>
+                <b class="coass-dl-v-red">${esc(expYear)}</b>
+              </div>
+            </div>
+
+            <div class="coass-dl-red-sub">
+              <span class="coass-dl-k">3 ANGK</span>
+              <b class="coass-dl-v-red-sm">${esc(angkatanVal || '2026')}</b>
+            </div>
+
+            <div class="coass-dl-name-block">
+              <div class="coass-dl-line"><span class="coass-dl-num">1</span><b class="coass-dl-name-val">${esc(nameSplit.last)}</b></div>
+              <div class="coass-dl-line"><span class="coass-dl-num">2</span><b class="coass-dl-name-val">${esc(nameSplit.first)}</b></div>
+              <div class="coass-dl-line is-addr">
+                <span class="coass-dl-num">8</span>
+                <span class="coass-dl-addr-txt">
+                  <span>${esc(staseUpper)}</span>
+                  <span>${esc(hospUpper)}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="coass-dl-class-grid">
+              <span><em>9 CLASS</em><b>DM</b></span>
+              <span><em>9a STATUS</em><b>${state.me?.isCoassVerified ? 'AKTIF' : 'VERIFY'}</b></span>
+              <span><em>12 ROOM</em><b>${esc(roomBadgeTxt)}</b></span>
+            </div>
+
+            <button type="button" class="coass-dl-skdi-strip" data-coass-act="go" data-view="mod08" title="Buka Logbook SKDI 2026">
+              <div class="coass-dl-skdi-row">
+                <span><em>4a SKDI</em> <b>${uniqueSkills}/${catalog.length} (${skdiPct}%)</b></span>
+                <span><em>5 HO</em> <b>${handsOnTotal}</b></span>
+              </div>
+              <div class="coass-dl-prog-track"><div class="coass-dl-prog-fill" style="width:${skdiPct}%"></div></div>
+            </button>
+
+            <div class="coass-dl-specs">
+              <span><em>15 ROLE</em><b>CO-ASS</b></span>
+              <span><em>16 STASE</em><b>19</b></span>
+              <span><em>17 SKS</em><b>48</b></span>
+            </div>
+          </div>
+
+          <div class="coass-dl-right-col" aria-hidden="true">
+            <span class="coass-dl-laser">${esc(microCode)}</span>
+            <div class="coass-dl-ghost">
+              ${cardPhotoSrc
+                ? `<img class="coass-dl-ghost-img ${isCustomPhoto ? 'is-custom-photo' : 'is-avatar'}" src="${esc(cardPhotoSrc)}" alt="">`
+                : '<img class="coass-dl-ghost-fb" src="assets/icons/duo/cbt-stethoscope.svg" alt="">'}
+            </div>
           </div>
         </div>
 
-        <div class="coass-id-body">
-          <div class="coass-id-watermark" aria-hidden="true">${ICO_SEAL}</div>
-
-          <div class="coass-id-photo-col">
-            <button type="button" class="coass-id-photo" data-coass-act="open-verify" title="Ubah Profil &amp; NPM Co-Ass">
-              ${charSrc
-                ? `<img class="is-avatar" src="${esc(charSrc)}" alt="Foto Dokter Muda">`
-                : '<img class="is-fallback" src="assets/icons/duo/cbt-stethoscope.svg" alt="Dokter Muda">'}
-            </button>
-            <span class="coass-id-role-tag">${state.me?.isCoassVerified ? 'Co-Ass Aktif' : 'Dokter Muda'}</span>
-          </div>
-
-          <div class="coass-id-fields">
-            <div class="coass-id-top-meta">
-              <span class="coass-id-npm">${npmVal ? `NPM ${esc(npmVal)}` : 'NPM belum diisi'}</span>
-              ${angkatanVal ? `<span class="coass-id-batch">ANGK. ${esc(angkatanVal)}</span>` : '<span class="coass-id-batch">PROFESI</span>'}
-            </div>
-
-            <div class="coass-id-row">
-              <span class="coass-id-lbl">Nama Lengkap</span>
-              <span class="coass-id-name">${esc(displayName)}</span>
-            </div>
-
-            <div class="coass-id-row">
-              <span class="coass-id-lbl">Stase / Rumah Sakit</span>
-              <span class="coass-id-val">${esc(staseLine)}</span>
-            </div>
-
-            <button type="button" class="coass-id-skdi-box" data-coass-act="go" data-view="mod08" title="Buka Logbook SKDI 2026">
-              <div class="coass-id-skdi-top">
-                <span>Capaian SKDI 2026</span>
-                <span>${uniqueSkills}/${catalog.length} · ${skdiPct}%</span>
-              </div>
-              <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${skdiPct}%"></div></div>
-              <div class="coass-id-skdi-sub">
-                <span>${handsOnTotal} Hands-On tercatat</span>
-                <span>Buka Logbook ›</span>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <div class="coass-id-foot">
+        <div class="coass-id-foot coass-dl-foot">
           <div class="coass-id-serial">
             ${ICO_BARCODE}
             <span>${esc(serialCode)}</span>
           </div>
           <div class="coass-id-foot-actions">
-            <button type="button" class="coass-id-link" data-coass-act="open-verify">Edit Identitas ›</button>
+            <button type="button" class="coass-id-link" data-coass-act="open-verify">Pas Foto &amp; Filter ›</button>
           </div>
         </div>
       </section>
@@ -1897,8 +2084,33 @@
         return;
       }
       if (act === 'toggle-night') { state.nightShiftMode = !state.nightShiftMode; render(); return; }
-      if (act === 'open-verify') { state.showVerifyModal = true; render(); return; }
-      if (act === 'close-verify') { state.showVerifyModal = false; render(); return; }
+      if (act === 'open-verify') {
+        state.photoDraft = null;
+        state.photoDraftCleared = false;
+        state.photoFilterDraft = normCardFilter(state.me?.coassPhotoFilter || 'dmv');
+        state.showVerifyModal = true;
+        render();
+        return;
+      }
+      if (act === 'close-verify') {
+        state.showVerifyModal = false;
+        state.photoDraft = null;
+        state.photoDraftCleared = false;
+        state.photoFilterDraft = null;
+        render();
+        return;
+      }
+      if (act === 'set-photo-filter') {
+        state.photoFilterDraft = normCardFilter(btn.dataset.filter);
+        render();
+        return;
+      }
+      if (act === 'clear-id-photo') {
+        state.photoDraft = null;
+        state.photoDraftCleared = true;
+        render();
+        return;
+      }
       if (act === 'open-char-studio') {
         state.showVerifyModal = false;
         render();
@@ -2359,6 +2571,21 @@
         loadRoomScoped().then(() => render());
         return;
       }
+      if (el.dataset.coassFile === 'id-photo') {
+        const file = el.files && el.files[0];
+        if (!file) return;
+        processPasFotoFile(file)
+          .then(dataUrl => {
+            state.photoDraft = dataUrl;
+            state.photoDraftCleared = false;
+            window.showToast?.('Pas foto siap! Pilih filter lalu klik Simpan Kartu.');
+            render();
+          })
+          .catch(err => {
+            window.showToast?.(err?.message || 'Gagal memproses pas foto.');
+          });
+        return;
+      }
       if (el.dataset.coassChange === 'referat-filter-dept') {
         state.referatDept = el.value || '';
         loadRoomScoped().then(() => render());
@@ -2650,17 +2877,30 @@
         try {
           const payload = {
             npm: String(fd.get('npm') || '').trim(),
-            angkatan: String(fd.get('angkatan') || '').trim()
+            angkatan: String(fd.get('angkatan') || '').trim(),
+            coassPhotoFilter: normCardFilter(state.photoFilterDraft || state.me?.coassPhotoFilter || 'dmv'),
+            coassSignature: String(fd.get('signature') || '').trim()
           };
+          if (state.photoDraftCleared) {
+            payload.coassPhotoUrl = '';
+          } else if (state.photoDraft) {
+            payload.coassPhotoUrl = state.photoDraft;
+          }
           const nextName = String(fd.get('name') || '').trim();
           if (nextName.length >= 2) payload.name = nextName;
           const res = await store().apiFetch('/api/coass/profile', {
             method: 'PATCH',
             body: payload
           });
-          if (res.profile) state.me = Object.assign({}, state.me || {}, res.profile);
+          if (res.profile) {
+            state.me = Object.assign({}, state.me || {}, res.profile);
+            writeCardMetaCache(state.me, activeRoom());
+          }
           state.showVerifyModal = false;
-          window.showToast?.('Identitas Kartu Co-Ass diperbarui!');
+          state.photoDraft = null;
+          state.photoDraftCleared = false;
+          state.photoFilterDraft = null;
+          window.showToast?.('Kartu Tanda Dokter Muda diperbarui!');
           render();
         } catch (err) { window.showToast?.(`${err.message}`); }
         return;
@@ -3207,13 +3447,27 @@
   function getCardMeta() {
     const r = activeRoom();
     const u = window.authCurrentUser?.() || {};
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(COASS_CARD_CACHE_KEY) || 'null'); } catch {}
+    const name = state.me?.name || cached?.name || u.name || u.username || 'Dokter Muda';
+    const npm = String(state.me?.npm || cached?.npm || '').trim();
+    const angkatan = String(state.me?.angkatan || cached?.angkatan || '').trim();
+    const coassPhotoUrl = state.me ? String(state.me.coassPhotoUrl || '') : String(cached?.coassPhotoUrl || '');
+    const coassPhotoFilter = normCardFilter(state.me?.coassPhotoFilter || cached?.coassPhotoFilter || 'dmv');
+    const coassSignature = state.me ? String(state.me.coassSignature || '') : String(cached?.coassSignature || '');
     return {
-      name: state.me?.name || u.name || u.username || 'Dokter Muda',
-      npm: String(state.me?.npm || '').trim(),
-      angkatan: String(state.me?.angkatan || '').trim(),
-      isVerified: Boolean(state.me?.isCoassVerified),
-      staseLine: r ? `${normDept(r.department)} · ${r.hospital_name || 'RS Jejaring'}` : 'Program Profesi Dokter · CLINED',
-      charSrc: getCharImgSrc() || ''
+      name,
+      npm,
+      angkatan,
+      isVerified: Boolean(state.me?.isCoassVerified ?? cached?.isVerified),
+      staseLine: r ? `${normDept(r.department)} · ${r.hospital_name || 'RS Jejaring'}` : (cached?.staseLine || 'Program Profesi Dokter · CLINED'),
+      staseName: r ? normDept(r.department) : (cached?.staseName || 'PROGRAM PROFESI DOKTER'),
+      hospitalName: r ? (r.hospital_name || 'RS JEJARING CLINED') : (cached?.hospitalName || 'CLINED CLINICAL EDUCATION'),
+      roomCode: r?.invite_code || cached?.roomCode || '',
+      charSrc: getCharImgSrc() || '',
+      coassPhotoUrl,
+      coassPhotoFilter,
+      coassSignature
     };
   }
 

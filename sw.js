@@ -1,4 +1,4 @@
-const SW_VERSION = 'v395-block-leaderboard-fix';
+const SW_VERSION = 'v396-coass-license-card';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
