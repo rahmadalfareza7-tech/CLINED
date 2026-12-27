@@ -2723,6 +2723,86 @@ details.coass-list-item[open] > summary::after {
   background: var(--brand, #58cc02);
 }
 
+/* ── UKMPPD Bank Toolbar, Keyword Pill & Per-Option Distractor Reasoning ── */
+.coass-uk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.coass-uk-search {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.coass-uk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coass-uk-jump-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-uk-jump {
+  width: 64px;
+  padding: 4px 7px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.coass-uk-kw {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(28, 176, 246, 0.1);
+  border: 1px solid rgba(28, 176, 246, 0.28);
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+
+.coass-uk-optexp {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line, #d4e0da);
+  display: grid;
+  gap: 5px;
+}
+
+.coass-uk-optexp-title {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-uk-optexp-row {
+  font-size: 12.6px;
+  line-height: 1.5;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--surface-2, #f5f8f6);
+}
+
+:root.dark .coass-uk-optexp-row {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.coass-uk-hint {
+  margin-top: 9px;
+  font-size: 11.8px;
+  color: var(--muted, #5c6f68);
+}
+
 @media (max-width: 680px) {
   .coass-study-grid {
     grid-template-columns: 1fr;

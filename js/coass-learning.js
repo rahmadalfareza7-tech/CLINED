@@ -72,6 +72,7 @@
   ];
 
   const DAILY_KEY = 'clined_coass_ukmppd_daily_v1';
+  const PROG_KEY = 'clined_coass_ukmppd_prog_v1';
   function readDailyStats() {
     const today = new Date().toISOString().slice(0, 10);
     try {
@@ -83,6 +84,59 @@
   function saveDailyStats(st) {
     try { localStorage.setItem(DAILY_KEY, JSON.stringify(st)); } catch {}
   }
+  function readBankProg() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PROG_KEY) || '{}');
+      if (raw && typeof raw.items === 'object' && !Array.isArray(raw.items)) return raw;
+    } catch {}
+    return { items: {} };
+  }
+  function saveBankProg(prog) {
+    try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch {}
+  }
+
+  /* ── LAZY-LOADED VERIFIED UKMPPD BANK (GZIPPED JSON FROM /api/coass/ukmppd-bank) ── */
+  const bankState = {
+    status: 'idle', // 'idle' | 'loading' | 'ready' | 'error'
+    extra: [],
+    version: ''
+  };
+  let bankPromise = null;
+
+  function getAllUkmppdQuestions() {
+    if (!bankState.extra.length) return UKMPPD_VIGNETTES;
+    return UKMPPD_VIGNETTES.concat(bankState.extra);
+  }
+
+  function ensureBankLoaded(onReady) {
+    if (bankState.status === 'ready') return Promise.resolve(bankState.extra);
+    if (bankPromise) {
+      if (typeof onReady === 'function') bankPromise.then(() => onReady());
+      return bankPromise;
+    }
+    bankState.status = 'loading';
+    bankPromise = fetch('/api/coass/ukmppd-bank', { credentials: 'include' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data && Array.isArray(data.questions) && data.questions.length) {
+          bankState.extra = data.questions.map(q => ({
+            ...q,
+            dept: normDept(q.dept)
+          }));
+          bankState.version = String(data.version || '');
+        }
+        bankState.status = 'ready';
+        if (typeof onReady === 'function') onReady();
+        return bankState.extra;
+      })
+      .catch(() => {
+        bankState.status = 'error';
+        bankPromise = null;
+        if (typeof onReady === 'function') onReady();
+        return [];
+      });
+    return bankPromise;
+  }
 
   const ui = {
     pearlTab: 'due',       // 'due' | 'all'
@@ -91,12 +145,52 @@
     revealedPearls: {},
 
     ukDept: 'ALL',
+    ukFilter: 'all',       // 'all' | 'todo' | 'wrong'
+    ukQuery: '',
+    ukShuffleSeed: 0,
     ukIdx: 0,
     ukPicked: null,
+    ukJumpVal: '',
 
     editRotDept: null,
     prepH7Dept: null
   };
+
+  function getFilteredUkmppdList() {
+    const all = getAllUkmppdQuestions();
+    const curDept = ui.ukDept === 'ALL' ? 'ALL' : normDept(ui.ukDept);
+    const prog = readBankProg().items || {};
+    const qNorm = String(ui.ukQuery || '').trim().toLowerCase();
+
+    let list = curDept === 'ALL' ? all : all.filter(v => v.dept === curDept);
+    if (ui.ukFilter === 'todo') list = list.filter(v => !prog[v.id]);
+    else if (ui.ukFilter === 'wrong') list = list.filter(v => prog[v.id] && !prog[v.id].ok);
+
+    if (qNorm) {
+      list = list.filter(v =>
+        (v.q && v.q.toLowerCase().includes(qNorm)) ||
+        (v.exp && v.exp.toLowerCase().includes(qNorm)) ||
+        (v.kw && v.kw.toLowerCase().includes(qNorm)) ||
+        (v.dept && v.dept.toLowerCase().includes(qNorm)) ||
+        (Array.isArray(v.opts) && v.opts.some(o => String(o).toLowerCase().includes(qNorm)))
+      );
+    }
+
+    if (ui.ukShuffleSeed) {
+      // Deterministic Fisher-Yates shuffle based on ui.ukShuffleSeed
+      list = list.slice();
+      let s = ui.ukShuffleSeed >>> 0;
+      const rand = () => {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+      }
+    }
+    return list;
+  }
 
   /* ── FEATURE 4: EXPORT STATUS UJIAN / LAPORAN KASUS (.DOC & PRINT) ──── */
   function buildStatusDocHtml(entry, ctx = {}) {
@@ -253,48 +347,82 @@
   function renderUkmppdBridgeView(ctx) {
     const activeDept = ctx.activeRoom?.department ? normDept(ctx.activeRoom.department) : 'ALL';
     const curDept = ui.ukDept === 'ALL' ? 'ALL' : normDept(ui.ukDept);
-    const availableSet = new Set(UKMPPD_VIGNETTES.map(v => v.dept));
-    const depts = ['ALL', ...STASE_19.map(s => s.dept).filter(d => availableSet.has(d))];
-    const list = curDept === 'ALL' ? UKMPPD_VIGNETTES : UKMPPD_VIGNETTES.filter(v => v.dept === curDept);
+    const all = getAllUkmppdQuestions();
+    const deptCounts = new Map();
+    for (const v of all) deptCounts.set(v.dept, (deptCounts.get(v.dept) || 0) + 1);
+    const depts = ['ALL', ...STASE_19.map(s => s.dept).filter(d => deptCounts.has(d))];
+
+    const list = getFilteredUkmppdList();
     const idx = Math.max(0, Math.min(ui.ukIdx, Math.max(0, list.length - 1)));
     const cur = list[idx];
     const daily = readDailyStats();
     const dailyDone = daily.doneIds.length;
     const dailyPct = Math.min(100, Math.round((dailyDone / 10) * 100));
 
+    const progMap = readBankProg().items || {};
+    let totalDone = 0, totalOk = 0, totalWrong = 0;
+    for (const v of all) {
+      const p = progMap[v.id];
+      if (p) {
+        totalDone++;
+        if (p.ok) totalOk++; else totalWrong++;
+      }
+    }
+    const accPct = totalDone ? Math.round((totalOk / totalDone) * 100) : 0;
+    const curProg = cur ? progMap[cur.id] : null;
+
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('medal-badge', 22, 'coass-ico coass-ico-lg')} UKMPPD Harian per Stase</h3>
-          <small>Cicil 10 soal vignette UKMPPD setiap hari sesuai stase aktif agar lulus UKMPPD one-shot!</small>
+          <h3>${duo('medal-badge', 22, 'coass-ico coass-ico-lg')} Bank Soal &amp; UKMPPD Harian per Stase</h3>
+          <small>${all.length.toLocaleString('id-ID')} soal vignette klinis terverifikasi lintas ${deptCounts.size} stase · pembahasan lengkap + analisis distraktor.</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="lrn-open-cbt">Simulasi CBT Penuh ›</button>
         </div>
       </div>
 
+      ${bankState.status === 'loading' ? `<div class="coass-list-item" style="margin-bottom:10px;font-size:12.5px">Memuat ribuan soal UKMPPD terverifikasi dari bank soal…</div>` : ''}
+
       <div class="coass-list-item" style="margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800">
-          <span>Target Harian UKMPPD (${dailyDone}/10 soal hari ini · Benar: ${daily.correctIds.length})</span>
-          <span class="coass-badge ${dailyDone >= 10 ? 'coass-badge-green' : 'coass-badge-amber'}">${dailyDone >= 10 ? 'Target Tercapai ✓' : `Sisa ${Math.max(0, 10 - dailyDone)} soal`}</span>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:800">
+          <span>Target Harian (${dailyDone}/10 soal · Benar: ${daily.correctIds.length}) · Bank: ${totalDone.toLocaleString('id-ID')}/${all.length.toLocaleString('id-ID')} (${accPct}% akurat)</span>
+          <span class="coass-badge ${dailyDone >= 10 ? 'coass-badge-green' : 'coass-badge-amber'}">${dailyDone >= 10 ? 'Target Harian Tercapai ✓' : `Sisa ${Math.max(0, 10 - dailyDone)} soal`}</span>
         </div>
         <div class="coass-prog-track" style="margin-top:6px"><div class="coass-prog-fill" style="width:${dailyPct}%"></div></div>
       </div>
 
       <div class="coass-subnav" style="margin-bottom:10px">
-        ${depts.map(d => `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="lrn-uk-dept" data-dept="${esc(d)}">${d === 'ALL' ? `Semua Stase (${UKMPPD_VIGNETTES.length})` : `${d === activeDept ? `${duo('xp-bolt', 12, 'coass-ico coass-ico-sm')} ` : ''}${esc(d)}`}</button>`).join('')}
+        ${depts.map(d => {
+          const cnt = d === 'ALL' ? all.length : (deptCounts.get(d) || 0);
+          return `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="lrn-uk-dept" data-dept="${esc(d)}">${d === 'ALL' ? `Semua Stase (${cnt.toLocaleString('id-ID')})` : `${d === activeDept ? `${duo('xp-bolt', 12, 'coass-ico coass-ico-sm')} ` : ''}${esc(d)} (${cnt})`}</button>`;
+        }).join('')}
+      </div>
+
+      <div class="coass-uk-toolbar">
+        <input type="search" class="coass-input coass-uk-search" data-coass-input="lrn-uk-search" value="${esc(ui.ukQuery)}" placeholder="Cari penyakit, obat, atau kata kunci (mis. KAD, Preeklamsia, BPPV, Visum)...">
+        <div class="coass-uk-filters">
+          <button type="button" class="coass-pill-btn ${ui.ukFilter === 'all' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="all">Semua</button>
+          <button type="button" class="coass-pill-btn ${ui.ukFilter === 'todo' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="todo">Belum</button>
+          <button type="button" class="coass-pill-btn ${ui.ukFilter === 'wrong' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="wrong">Salah (${totalWrong})</button>
+          <button type="button" class="coass-pill-btn ${ui.ukShuffleSeed ? 'active' : ''}" data-coass-act="lrn-uk-shuffle">${ui.ukShuffleSeed ? 'Acak ✓' : 'Acak'}</button>
+        </div>
       </div>
 
       ${cur ? `<div class="coass-drill-card">
         <div class="coass-card-head" style="margin-bottom:8px">
           <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
             <span class="coass-badge coass-badge-blue">${esc(cur.dept)}</span>
-            <span class="coass-badge">Vignette UKMPPD</span>
-            ${cur.ref ? `<span class="coass-badge coass-badge-green">✓ ${esc(cur.ref)}</span>` : ''}
+            ${cur.skdi ? `<span class="coass-badge coass-badge-amber">SKDI ${esc(cur.skdi)}</span>` : '<span class="coass-badge">Vignette UKMPPD</span>'}
+            ${curProg ? `<span class="coass-badge ${curProg.ok ? 'coass-badge-green' : 'coass-badge-amber'}">${curProg.ok ? 'Sudah Benar ✓' : 'Perlu Ulang'}</span>` : ''}
           </div>
-          <small>Soal ${idx + 1} / ${list.length}</small>
+          <div class="coass-uk-jump-wrap">
+            <small>Soal</small>
+            <input type="number" min="1" max="${list.length}" class="coass-input coass-uk-jump" data-coass-input="lrn-uk-jump" value="${idx + 1}" aria-label="Lompat ke nomor soal">
+            <small>/ ${list.length.toLocaleString('id-ID')}</small>
+          </div>
         </div>
-        <div class="coass-drill-q" style="margin-bottom:12px;font-size:14.2px;line-height:1.62">${esc(cur.q)}</div>
+        <div class="coass-drill-q" style="margin-bottom:12px;font-size:14.2px;line-height:1.65">${esc(cur.q)}</div>
         <div style="display:grid;gap:7px">
           ${cur.opts.map((opt, i) => {
             const picked = ui.ukPicked === i;
@@ -310,15 +438,25 @@
           }).join('')}
         </div>
         ${ui.ukPicked !== null ? `<div class="coass-result-box" style="margin-top:12px">
-          <b>${ui.ukPicked === cur.ans ? 'Benar!' : 'Perlu Penguatan:'} Pembahasan Klinis:</b>
-          <div style="margin-top:4px;line-height:1.55">${esc(cur.exp)}</div>
-        </div>` : ''}
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center">
+            <b>${ui.ukPicked === cur.ans ? 'Benar!' : `Belum tepat (Kunci: ${String.fromCharCode(65 + cur.ans)})`} — Pembahasan Klinis</b>
+            ${cur.ref ? `<span class="coass-badge coass-badge-green">✓ ${esc(cur.ref.slice(0, 72))}</span>` : ''}
+          </div>
+          ${cur.kw ? `<div class="coass-uk-kw"><b>Kata Kunci:</b> ${esc(cur.kw)}</div>` : ''}
+          <div style="margin-top:6px;line-height:1.6">${esc(cur.exp)}</div>
+          ${Array.isArray(cur.optExp) && cur.optExp.some((t, oi) => oi !== cur.ans && t) ? `<div class="coass-uk-optexp">
+            <div class="coass-uk-optexp-title">Kenapa Opsi Lain Kurang Tepat:</div>
+            ${cur.optExp.map((t, oi) => (oi !== cur.ans && t)
+              ? `<div class="coass-uk-optexp-row"><b>${String.fromCharCode(65 + oi)}. ${esc(cur.opts[oi] || '')}:</b> ${esc(t)}</div>`
+              : '').join('')}
+          </div>` : ''}
+        </div>` : `<div class="coass-uk-hint">Tip: Tekan tombol keyboard <b>1–5</b> untuk memilih A–E cepat, lalu <b>Enter / →</b> ke soal berikutnya.</div>`}
         <div class="coass-row-actions" style="margin-top:12px">
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-uk-nav" data-dir="-1">‹ Sebelumnya</button>
           <button type="button" class="coass-btn coass-btn-sm" data-coass-act="lrn-uk-nav" data-dir="1">Soal Berikutnya ›</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="drill">Flash-Drill Obat ›</button>
         </div>
-      </div>` : ''}
+      </div>` : `<div class="coass-list-item">Tidak ada soal yang cocok dengan filter ini. <button type="button" class="coass-btn coass-btn-sm" style="margin-left:8px" data-coass-act="lrn-uk-reset">Reset Filter</button></div>`}
     </div>`;
   }
 
@@ -444,6 +582,24 @@
     if (act === 'lrn-pearl-dept') { ui.pearlDept = btn.dataset.dept || 'ALL'; rerender(); return true; }
     if (act === 'lrn-pearl-reveal') { ui.revealedPearls[btn.dataset.id] = true; rerender(); return true; }
     if (act === 'lrn-uk-dept') { ui.ukDept = btn.dataset.dept || 'ALL'; ui.ukIdx = 0; ui.ukPicked = null; rerender(); return true; }
+    if (act === 'lrn-uk-filter') { ui.ukFilter = btn.dataset.filter || 'all'; ui.ukIdx = 0; ui.ukPicked = null; rerender(); return true; }
+    if (act === 'lrn-uk-shuffle') {
+      ui.ukShuffleSeed = ui.ukShuffleSeed ? 0 : (Date.now() & 0xfffffff) || 1;
+      ui.ukIdx = 0;
+      ui.ukPicked = null;
+      rerender();
+      return true;
+    }
+    if (act === 'lrn-uk-reset') {
+      ui.ukDept = 'ALL';
+      ui.ukFilter = 'all';
+      ui.ukQuery = '';
+      ui.ukShuffleSeed = 0;
+      ui.ukIdx = 0;
+      ui.ukPicked = null;
+      rerender();
+      return true;
+    }
     if (act === 'lrn-uk-pick') {
       const picked = Number(btn.dataset.idx);
       const ans = Number(btn.dataset.ans);
@@ -455,11 +611,16 @@
         if (picked === ans && !daily.correctIds.includes(qid)) daily.correctIds.push(qid);
         saveDailyStats(daily);
       }
+      if (qid) {
+        const prog = readBankProg();
+        prog.items[qid] = { ok: picked === ans, at: Date.now() };
+        saveBankProg(prog);
+      }
       rerender();
       return true;
     }
     if (act === 'lrn-uk-nav') {
-      const list = ui.ukDept === 'ALL' ? UKMPPD_VIGNETTES : UKMPPD_VIGNETTES.filter(v => v.dept === ui.ukDept);
+      const list = getFilteredUkmppdList();
       const dir = Number(btn.dataset.dir || 1);
       ui.ukIdx = (ui.ukIdx + dir + list.length) % Math.max(1, list.length);
       ui.ukPicked = null;
@@ -478,11 +639,87 @@
     return false;
   }
 
+  let searchTimer = 0;
+  function handleInput(el, rerender) {
+    if (!el || !el.dataset) return false;
+    if (el.dataset.coassInput === 'lrn-uk-search') {
+      ui.ukQuery = el.value || '';
+      ui.ukIdx = 0;
+      ui.ukPicked = null;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const pos = el.selectionStart;
+        rerender();
+        const nextEl = document.querySelector('[data-coass-input="lrn-uk-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+      }, 140);
+      return true;
+    }
+    if (el.dataset.coassInput === 'lrn-uk-jump') {
+      const n = parseInt(el.value, 10);
+      const list = getFilteredUkmppdList();
+      if (Number.isFinite(n) && n >= 1 && n <= list.length) {
+        ui.ukIdx = n - 1;
+        ui.ukPicked = null;
+        rerender();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function handleKeydown(e, rerender) {
+    if (!e || e.ctrlKey || e.metaKey || e.altKey) return false;
+    const list = getFilteredUkmppdList();
+    if (!list.length) return false;
+    const idx = Math.max(0, Math.min(ui.ukIdx, list.length - 1));
+    const cur = list[idx];
+    if (!cur) return false;
+    if (/^[1-5]$/.test(e.key)) {
+      const optIdx = Number(e.key) - 1;
+      if (optIdx < cur.opts.length && ui.ukPicked === null) {
+        e.preventDefault();
+        ui.ukPicked = optIdx;
+        const daily = readDailyStats();
+        if (!daily.doneIds.includes(cur.id)) {
+          daily.doneIds.push(cur.id);
+          if (optIdx === cur.ans && !daily.correctIds.includes(cur.id)) daily.correctIds.push(cur.id);
+          saveDailyStats(daily);
+        }
+        const prog = readBankProg();
+        prog.items[cur.id] = { ok: optIdx === cur.ans, at: Date.now() };
+        saveBankProg(prog);
+        rerender();
+        return true;
+      }
+    }
+    if ((e.key === 'ArrowRight' || (e.key === 'Enter' && ui.ukPicked !== null))) {
+      e.preventDefault();
+      ui.ukIdx = (idx + 1) % list.length;
+      ui.ukPicked = null;
+      rerender();
+      return true;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      ui.ukIdx = (idx - 1 + list.length) % list.length;
+      ui.ukPicked = null;
+      rerender();
+      return true;
+    }
+    return false;
+  }
+
   window.CLINED_COASS_LEARNING = {
     STASE_19,
     STASE_13: STASE_19,
     TOTAL_SKS,
     UKMPPD_VIGNETTES,
+    getAllUkmppdQuestions,
+    ensureBankLoaded,
     closeForm(which) {
       if (which === 'pearl') ui.showPearlForm = false;
       if (which === 'rot') ui.editRotDept = null;
@@ -492,6 +729,8 @@
     renderPearlsView,
     renderUkmppdBridgeView,
     renderRoadmapView,
-    handleAction
+    handleAction,
+    handleInput,
+    handleKeydown
   };
 })();

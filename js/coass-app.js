@@ -1287,8 +1287,8 @@
           <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="ukmppd">
             <span class="coass-grouped-ico"><img src="assets/icons/duo/medal-badge.svg" alt="" width="20" height="20"></span>
             <span class="coass-grouped-txt">
-              <b>UKMPPD Harian per Stase</b>
-              <small>Target 10 soal/hari, pembahasan &amp; bridge CBT</small>
+              <b>Bank Soal UKMPPD per Stase</b>
+              <small>Ribuan vignette terverifikasi, pembahasan &amp; CBT</small>
             </span>
             <span class="coass-grouped-chev" aria-hidden="true">›</span>
           </button>
@@ -1433,7 +1433,10 @@
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
-      else if (state.view === 'ukmppd') modHtml = lrnUI()?.renderUkmppdBridgeView?.(ctx) || '';
+      else if (state.view === 'ukmppd') {
+        lrnUI()?.ensureBankLoaded?.(render);
+        modHtml = lrnUI()?.renderUkmppdBridgeView?.(ctx) || '';
+      }
       else if (state.view === 'roadmap') modHtml = lrnUI()?.renderRoadmapView?.(ctx) || '';
       else if (state.view === 'mod06') modHtml = renderMod06();
       else if (state.view === 'mod08') modHtml = renderMod08();
@@ -1970,6 +1973,7 @@
       rotUI()?.handleInput(el, render);
       bedUI()?.handleInput(el, render);
       auscUI()?.handleInput(el, render);
+      lrnUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -2007,6 +2011,7 @@
       rotUI()?.handleInput(el, render);
       bedUI()?.handleInput(el, render);
       auscUI()?.handleInput(el, render);
+      lrnUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;
@@ -2721,7 +2726,7 @@
       });
       window.addEventListener('clined:sync-applied', ev => {
         const keys = Array.isArray(ev?.detail?.keys) ? ev.detail.keys : [];
-        const relevant = Boolean(ev?.detail?.full) || keys.some(k => k === 'clined_coass_study_mastery_v1' || k === 'clined_coass_ukmppd_daily_v1' || k === 'clined_coass_guide_done_v1');
+        const relevant = Boolean(ev?.detail?.full) || keys.some(k => k === 'clined_coass_study_mastery_v1' || k === 'clined_coass_ukmppd_daily_v1' || k === 'clined_coass_ukmppd_prog_v1' || k === 'clined_coass_guide_done_v1');
         if (!relevant) return;
         try { state.guideDismissed = localStorage.getItem('clined_coass_guide_done_v1') === '1'; } catch {}
         const page = document.getElementById('coassPage');
@@ -2731,14 +2736,21 @@
         render();
       });
       window.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
-        if (state.showVerifyModal || state.roomModal || state.swapDraft) {
-          state.showVerifyModal = false;
-          state.roomModal = null;
-          state.roomModalHint = '';
-          state.swapDraft = null;
-          render();
+        if (e.key === 'Escape') {
+          if (state.showVerifyModal || state.roomModal || state.swapDraft) {
+            state.showVerifyModal = false;
+            state.roomModal = null;
+            state.roomModalHint = '';
+            state.swapDraft = null;
+            render();
+          }
+          return;
         }
+        const page = document.getElementById('coassPage');
+        if (!page?.classList.contains('active') || state.view !== 'ukmppd') return;
+        const ae = document.activeElement;
+        if (ae && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName)) return;
+        lrnUI()?.handleKeydown?.(e, render);
       });
     }
 

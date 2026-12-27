@@ -6,6 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { Readable } from 'node:stream';
 import {
+  COASS_DEPARTMENTS,
   REFERAT_CATEGORIES,
   TASK_STATUS_PIPELINE,
   autoAnonymizePatientText,
@@ -792,4 +793,52 @@ test('PF-Guide & Real Stethoscope Heart/Lung Audio Auscultation v376: 19 sounds,
   assert.match(appSrc, /prevHScrolls/);
   const navSrc = fs.readFileSync(path.join(ROOT, 'js/floating-nav.js'), 'utf8');
   assert.match(navSrc, /initHorizontalScrollAssist/);
+});
+
+test('Verified Google Drive UKMPPD Bank integrity, 19-stase mapping, zero watermarks, & gzipped /api/coass/ukmppd-bank', async () => {
+  const bankPath = path.join(ROOT, 'seed-data/coass-ukmppd-bank.json');
+  assert.ok(fs.existsSync(bankPath), 'seed-data/coass-ukmppd-bank.json must exist');
+  const data = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
+  assert.ok(Array.isArray(data.questions), 'questions must be an array');
+  assert.ok(data.questions.length >= 1500, `Expected >=1500 verified UKMPPD questions, got ${data.questions.length}`);
+  assert.equal(data.total, data.questions.length);
+
+  const validDepts = new Set(COASS_DEPARTMENTS);
+  const seenIds = new Set();
+  const seenStems = new Set();
+  const ansDist = new Set();
+  const watermarkRe = /futuredoctorindonesia|0821\s*4629|0813\s*3723|ukdi\s*corner|#hackyourbrain/i;
+
+  for (const q of data.questions) {
+    assert.ok(q.id && !seenIds.has(q.id), `Duplicate or missing id: ${q.id}`);
+    seenIds.add(q.id);
+    assert.ok(validDepts.has(q.dept), `Invalid stase dept "${q.dept}" on ${q.id}`);
+    assert.ok(typeof q.q === 'string' && q.q.length >= 30, `Short stem on ${q.id}`);
+    const stemKey = q.q.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 140);
+    assert.ok(!seenStems.has(stemKey), `Duplicate stem on ${q.id}`);
+    seenStems.add(stemKey);
+    assert.ok(Array.isArray(q.opts) && q.opts.length === 5, `Expected 5 options on ${q.id}`);
+    for (const o of q.opts) {
+      assert.ok(typeof o === 'string' && o.trim().length > 0, `Empty option on ${q.id}`);
+      assert.doesNotMatch(o, watermarkRe, `Watermark leaked in option on ${q.id}`);
+    }
+    assert.ok(Number.isInteger(q.ans) && q.ans >= 0 && q.ans < 5, `Invalid ans index ${q.ans} on ${q.id}`);
+    ansDist.add(q.ans);
+    assert.ok(typeof q.exp === 'string' && q.exp.length >= 40, `Missing/short explanation on ${q.id}`);
+    assert.doesNotMatch(q.q, watermarkRe, `Watermark leaked in stem on ${q.id}`);
+    assert.doesNotMatch(q.exp, watermarkRe, `Watermark leaked in exp on ${q.id}`);
+  }
+  assert.equal(ansDist.size, 5, 'UKMPPD bank must distribute answer keys across all 5 options A–E');
+
+  // Verify /api/coass/ukmppd-bank serves gzipped JSON to authenticated Co-Ass admin & blocks non-admin
+  const coass = createCoass({ ...helpers, getPool: () => ({ query: async () => ({ rows: [] }) }), env: { COASS_ADMIN_ONLY: 'true' } });
+  const r403 = makeRes();
+  await coass.handle(makeReq('GET', '/api/coass/ukmppd-bank'), r403, { id: 'u1', role: 'member' }, '/ukmppd-bank');
+  assert.equal(r403.statusCode, 403);
+
+  const r200 = makeRes();
+  await coass.handle(makeReq('GET', '/api/coass/ukmppd-bank', undefined, { 'accept-encoding': 'gzip' }), r200, { id: 'u1', role: 'admin' }, '/ukmppd-bank');
+  assert.equal(r200.statusCode, 200);
+  assert.equal(r200.headers['Content-Encoding'], 'gzip');
+  assert.ok(r200.headers.ETag && r200.headers.ETag.startsWith('"ukb-'));
 });

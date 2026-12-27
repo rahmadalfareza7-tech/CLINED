@@ -63,6 +63,7 @@
     'clined_tb_fc_v1',
     'clined_coass_study_mastery_v1',
     'clined_coass_ukmppd_daily_v1',
+    'clined_coass_ukmppd_prog_v1',
     'clined_exam_plan_v1',
     'alpha5_block_stat_reset_v1',
   ]);
@@ -1389,6 +1390,20 @@
         }
         if (ld > sd) return { value: JSON.stringify(loc), dirty: true };
         return { value: JSON.stringify(srv), dirty: false };
+      }
+      if (key === 'clined_coass_ukmppd_prog_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const lMap = (loc.items && typeof loc.items === 'object' && !Array.isArray(loc.items)) ? loc.items : {};
+        const sMap = (srv.items && typeof srv.items === 'object' && !Array.isArray(srv.items)) ? srv.items : {};
+        const mergedItems = { ...sMap };
+        for (const [qid, lv] of Object.entries(lMap)) {
+          if (!lv || typeof lv !== 'object') continue;
+          const sv = mergedItems[qid];
+          if (!sv || typeof sv !== 'object' || (Number(lv.at) || 0) >= (Number(sv.at) || 0)) {
+            mergedItems[qid] = { ok: Boolean(lv.ok), at: Number(lv.at) || 0 };
+          }
+        }
+        const merged = { items: mergedItems };
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
       }
       if (key === 'clined_exam_plan_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
         const lt = Number(loc.updatedAt) || 0, st = Number(srv.updatedAt) || 0;
