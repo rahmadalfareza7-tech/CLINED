@@ -681,13 +681,20 @@
             </div>
 
             <div class="cmf-face cmf-face-coass cmf-dl-face">
-              <div class="cmf-dl-holo" aria-hidden="true"></div>
               <div class="cmf-dl-head">
-                <div class="cmf-dl-brand">
-                  <b>CLINED CO-ASS</b>
-                  <small>IDN</small>
+                <div class="cmf-dl-head-left">
+                  <div class="cmf-dl-head-top">
+                    <div class="cmf-dl-brand">
+                      <b>CLINED</b>
+                      <small>IDN</small>
+                    </div>
+                    <span class="cmf-dl-doc">DOKTER MUDA LICENSE</span>
+                  </div>
+                  <div class="cmf-dl-gold-rules" aria-hidden="true">
+                    <span class="cmf-dl-gold-top"></span>
+                    <span class="cmf-dl-gold-bot"></span>
+                  </div>
                 </div>
-                <span class="cmf-dl-doc">DOKTER MUDA LICENSE</span>
                 ${CMF_BEAR_SVG}
               </div>
               <div class="cmf-dl-body">
