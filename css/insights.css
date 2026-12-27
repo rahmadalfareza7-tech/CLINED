@@ -150,3 +150,40 @@ html body #adminContentWorkspace .gl-form input[type=text], html body #adminCont
 .usage-row small { display: block; font-weight: 700; opacity: .6; font-size: 11px; }
 .us-kpis b { font-size: 19px; white-space: nowrap; } .us-kpis span { line-height: 1.25; }
 .us-days small { white-space: nowrap; overflow: visible; font-size: 8px; min-height: 10px; } .us-days > div:nth-child(n+2) small { margin-left: -6px; }
+.us-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.us-range-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.us-pill-btn { padding: 6px 11px; border-radius: 999px; border: 1.5px solid var(--line, #dbe4de); background: var(--card, #ffffff); color: var(--text, #1c282e); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.us-pill-btn.active { background: var(--sky, #1cb0f6); border-color: var(--sky-dark, #1690cb); color: #ffffff; }
+.us-kpis-exec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.us-kpi-card { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px; border-radius: 14px; background: var(--surface, #f4f6f7); border: 1.5px solid var(--line, #dfe6e2); min-width: 0; }
+.us-kpi-card small { font-size: 11px; font-weight: 800; color: var(--muted, #64748b); }
+.us-kpi-card b { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.us-kpi-card span { font-size: 11px; font-weight: 700; color: var(--muted, #64748b); line-height: 1.25; }
+.us-kpi-card.is-live { border-color: rgba(88, 204, 2, 0.45); background: rgba(88, 204, 2, 0.08); }
+.us-kpi-card.is-rev { border-color: rgba(28, 176, 246, 0.45); background: rgba(28, 176, 246, 0.08); }
+.us-delta { font-style: normal; font-size: 11px; font-weight: 900; padding: 1px 6px; border-radius: 999px; vertical-align: middle; }
+.us-delta.is-up { background: rgba(22, 163, 74, 0.16); color: #15803d; }
+.us-delta.is-down { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+.us-box { padding: 12px; border-radius: 14px; border: 1.5px solid var(--line, #dfe6e2); background: var(--card, #ffffff); margin-bottom: 10px; }
+.us-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.us-chip { padding: 3px 9px; border-radius: 999px; background: rgba(28, 176, 246, 0.12); color: #0284c7; font-size: 11px; font-weight: 800; }
+.us-funnel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.us-funnel > div { padding: 8px 6px; border-radius: 10px; text-align: center; background: var(--surface, #f4f6f7); border: 1px solid var(--line, #e2e8f0); }
+.us-funnel small { display: block; font-size: 10px; font-weight: 800; color: var(--muted, #64748b); }
+.us-funnel b { display: block; font-size: 16px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.us-funnel > div.is-ok { border-color: rgba(22, 163, 74, 0.4); background: rgba(22, 163, 74, 0.09); }
+.us-funnel > div.is-warn, .us-health-grid > div.is-warn { border-color: rgba(217, 119, 6, 0.45); background: rgba(217, 119, 6, 0.1); }
+.us-top-prods { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #dfe6e2); display: grid; gap: 5px; }
+.us-sub-lbl { font-size: 11px; font-weight: 900; color: var(--muted, #64748b); text-transform: uppercase; letter-spacing: 0.04em; }
+.us-prod-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 12px; }
+.us-prod-row small { color: var(--muted, #64748b); font-weight: 700; }
+.us-prod-row b { font-variant-numeric: tabular-nums; }
+.us-health-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.us-health-grid > div { padding: 8px 9px; border-radius: 10px; background: var(--surface, #f4f6f7); border: 1px solid var(--line, #e2e8f0); min-width: 0; }
+.us-health-grid small { display: block; font-size: 10px; font-weight: 800; color: var(--muted, #64748b); }
+.us-health-grid b { display: block; font-size: 13px; font-weight: 900; margin-top: 2px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .us-kpis-exec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .us-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .us-health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

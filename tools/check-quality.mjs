@@ -69,7 +69,7 @@ if (runAll || args.has('--css')) {
     const imp = (clean.match(/!important/g) || []).length;
     totalImportant += imp;
   }
-  const MAX_IMPORTANT = 6750;
+  const MAX_IMPORTANT = 5000;
   if (totalImportant > MAX_IMPORTANT) {
     fail(`CSS !important debt exceeded ceiling (${totalImportant} > ${MAX_IMPORTANT})`);
   }
