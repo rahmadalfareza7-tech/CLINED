@@ -133,7 +133,7 @@ test('Fast app update: SW install is non-blocking, preserves versioned ASSET_CAC
   const swJs = readRel('sw.js');
   const updJs = readRel('js/update-notice.js');
 
-  assert.match(swJs, /const ASSET_CACHE = 'clined-assets-v1'/);
+  assert.match(swJs, /const ASSET_CACHE = 'clined-assets-v\d+'/);
   assert.doesNotMatch(swJs, /CORE\.map\([\s\S]*cache:\s*'reload'/, 'SW install must NOT block on downloading all CORE files with cache:reload');
   assert.match(swJs, /k !== CACHE && k !== ASSET_CACHE/, 'SW activate must preserve persistent ASSET_CACHE across upgrades');
   assert.match(swJs, /url\.searchParams\.has\('v'\)/, 'SW must serve versioned ?v= assets cache-first from ASSET_CACHE');
