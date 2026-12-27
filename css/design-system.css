@@ -2275,6 +2275,45 @@ body.dark .admin-lb-switch {
   transform: rotateY(180deg) translateZ(2px);
 }
 
+.cmf-dl-holo {
+  position: absolute;
+  right: -14%;
+  bottom: -26%;
+  width: 68%;
+  height: 82%;
+  pointer-events: none;
+  z-index: 1;
+  transform: rotate(-20deg);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(96, 198, 245, 0.24) 18%,
+    rgba(116, 224, 178, 0.26) 34%,
+    rgba(248, 212, 102, 0.28) 50%,
+    rgba(244, 146, 184, 0.25) 66%,
+    rgba(176, 152, 242, 0.22) 80%,
+    transparent 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+.cmf-dl-holo-gloss {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    122deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(128, 216, 252, 0.12) 22%,
+    rgba(255, 255, 255, 0.02) 38%,
+    rgba(148, 232, 196, 0.14) 56%,
+    rgba(252, 216, 128, 0.16) 68%,
+    rgba(244, 158, 200, 0.15) 79%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+}
+
 .cmf-dl-head {
   position: relative;
   z-index: 2;

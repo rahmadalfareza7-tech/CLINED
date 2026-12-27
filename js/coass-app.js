@@ -1615,6 +1615,8 @@
       </nav>
 
       <section class="coass-idcard coass-dl-card" aria-label="Kartu Tanda Dokter Muda">
+        <div class="coass-dl-holo-band" aria-hidden="true"></div>
+        <div class="coass-dl-holo-gloss" aria-hidden="true"></div>
         <header class="coass-dl-head">
           <div class="coass-dl-head-left">
             <div class="coass-dl-head-top">

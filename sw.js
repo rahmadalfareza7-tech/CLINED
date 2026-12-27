@@ -1,4 +1,4 @@
-const SW_VERSION = 'v401-coass-card-cache-fix';
+const SW_VERSION = 'v402-coass-rainbow-holo';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

@@ -75,7 +75,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=30'],
+      styles: ['css/coass.css?v=31'],
       scripts: [
         'js/coass-data.js?v=6',
         'js/coass-skdi-2026.js?v=2',
@@ -88,7 +88,7 @@
         'js/coass-calculators.js?v=3',
         'js/coass-learning.js?v=8',
         'js/coass-clinical.js?v=19',
-        'js/coass-app.js?v=37'
+        'js/coass-app.js?v=38'
       ]
     },
     admin: {
@@ -681,6 +681,8 @@
             </div>
 
             <div class="cmf-face cmf-face-coass cmf-dl-face">
+              <div class="cmf-dl-holo" aria-hidden="true"></div>
+              <div class="cmf-dl-holo-gloss" aria-hidden="true"></div>
               <div class="cmf-dl-head">
                 <div class="cmf-dl-head-left">
                   <div class="cmf-dl-head-top">
