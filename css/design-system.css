@@ -2268,7 +2268,7 @@ body.dark .admin-lb-switch {
 
 .cmf-face-coass {
   background:
-    url("../assets/coass/dl-card-bg.jpg") center / cover no-repeat,
+    url("../assets/coass/dl-card-bg.jpg?v=399") center / cover no-repeat,
     linear-gradient(112deg, #fbf8f0 0%, #f1f6fb 48%, #fbf6ea 100%);
   border: 1.5px solid #cbd5df;
   color: #141c24;
