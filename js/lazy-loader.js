@@ -88,7 +88,7 @@
         'js/coass-calculators.js?v=3',
         'js/coass-learning.js?v=7',
         'js/coass-clinical.js?v=18',
-        'js/coass-app.js?v=34'
+        'js/coass-app.js?v=35'
       ]
     },
     admin: {
@@ -554,6 +554,159 @@
     }
   }
 
+  let modeFlipBusy = false;
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function getTransitionCardData() {
+    const u = typeof window.authCurrentUser === 'function' ? (window.authCurrentUser() || {}) : {};
+    const coassMeta = window.CLINED_COASS?.getCardMeta?.() || {};
+    const domChar = document.querySelector('#homeCharacterCard img.char-skin-img')?.getAttribute('src')
+      || document.querySelector('.coass-id-photo img.is-avatar')?.getAttribute('src')
+      || '';
+    const charSrc = coassMeta.charSrc || domChar || '';
+    const displayName = coassMeta.name || u.name || u.username || 'Dokter Muda';
+    const levelTxt = document.getElementById('levelBadge')?.textContent?.trim() || 'Lv. 1';
+    const xpTxt = document.getElementById('xpTotal')?.textContent?.trim() || 'Pre-Klinik';
+    const npmVal = String(coassMeta.npm || '').trim();
+    const staseLine = coassMeta.staseLine || 'Program Profesi Dokter · CLINED';
+    const serial = npmVal
+      ? `CLN-${npmVal.slice(-8).toUpperCase()}`
+      : `CLN-${String(u.username || 'DM').replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase()}`;
+    return { displayName, charSrc, levelTxt, xpTxt, npmVal, staseLine, serial, isVerified: Boolean(coassMeta.isVerified) };
+  }
+
+  function playModeFlipTransition(toMode, onMidpoint) {
+    const runMid = () => { try { return onMidpoint?.(); } catch { return null; } };
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || modeFlipBusy) {
+      return Promise.resolve(runMid());
+    }
+    modeFlipBusy = true;
+    const isToCoass = toMode === 'coass';
+    const d = getTransitionCardData();
+    const avatarHtml = d.charSrc
+      ? `<img class="is-char" src="${escHtml(d.charSrc)}" alt="">`
+      : '<img class="is-ico" src="assets/icons/duo/cbt-stethoscope.svg" alt="">';
+
+    const existing = document.getElementById('clinedModeFlipOverlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'clinedModeFlipOverlay';
+    overlay.className = `cmf-overlay ${isToCoass ? 'to-coass' : 'to-preklinik'}`;
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.innerHTML = `
+      <div class="cmf-stage">
+        <div class="cmf-card">
+          <div class="cmf-face cmf-face-pre">
+            <div class="cmf-band cmf-band-pre">
+              <div class="cmf-band-title">
+                <b>Kartu Mahasiswa Pre-Klinik</b>
+                <small>CLINED · Clinical Education</small>
+              </div>
+              <span class="cmf-pill">Pre-Klinik</span>
+            </div>
+            <div class="cmf-body">
+              <div class="cmf-avatar-frame">${avatarHtml}</div>
+              <div class="cmf-fields">
+                <div>
+                  <span class="cmf-lbl">Nama Mahasiswa</span>
+                  <span class="cmf-name">${escHtml(d.displayName)}</span>
+                </div>
+                <div>
+                  <span class="cmf-lbl">Progres Belajar</span>
+                  <span class="cmf-sub">${escHtml(d.levelTxt)} · ${escHtml(d.xpTxt)}</span>
+                </div>
+                <span class="cmf-meta-chip">Mode Pre-Klinik</span>
+              </div>
+            </div>
+            <div class="cmf-foot">
+              <span>${escHtml(d.serial)}</span>
+              <span>CLINED PRE-KLINIK</span>
+            </div>
+            <div class="cmf-sheen" aria-hidden="true"></div>
+          </div>
+
+          <div class="cmf-face cmf-face-coass">
+            <div class="cmf-band cmf-band-coass">
+              <div class="cmf-band-title">
+                <b>Kartu Tanda Dokter Muda</b>
+                <small>Program Profesi Dokter · CLINED Co-Ass</small>
+              </div>
+              <span class="cmf-pill cmf-pill-gold">${d.isVerified ? 'Co-Ass ✓' : 'Co-Ass'}</span>
+            </div>
+            <div class="cmf-body">
+              <div class="cmf-avatar-frame">${avatarHtml}</div>
+              <div class="cmf-fields">
+                <div>
+                  <span class="cmf-lbl">Nama Lengkap</span>
+                  <span class="cmf-name">${escHtml(d.displayName)}</span>
+                </div>
+                <div>
+                  <span class="cmf-lbl">Stase / Rumah Sakit</span>
+                  <span class="cmf-sub">${escHtml(d.staseLine)}</span>
+                </div>
+                <span class="cmf-meta-chip">${d.npmVal ? `NPM ${escHtml(d.npmVal)}` : 'DOKTER MUDA · PROFESI'}</span>
+              </div>
+            </div>
+            <div class="cmf-foot">
+              <span>${escHtml(d.serial)}</span>
+              <span>CLINED CO-ASS</span>
+            </div>
+            <div class="cmf-sheen" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cmf-caption">
+        <span class="cmf-caption-dot" aria-hidden="true"></span>
+        <span>${isToCoass ? 'Memasuki Mode Co-Ass · Dokter Muda' : 'Kembali ke Mode Pre-Klinik'}</span>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    return new Promise(resolve => {
+      let midDone = false;
+      let finished = false;
+      let midPromise = null;
+      const timers = [];
+
+      const triggerMid = () => {
+        if (midDone) return;
+        midDone = true;
+        midPromise = Promise.resolve(runMid()).catch(() => {});
+      };
+
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        timers.forEach(clearTimeout);
+        triggerMid();
+        overlay.classList.add('is-exiting');
+        setTimeout(() => {
+          overlay.remove();
+          modeFlipBusy = false;
+          Promise.resolve(midPromise).finally(resolve);
+        }, 210);
+      };
+
+      overlay.addEventListener('click', finish, { once: true });
+
+      requestAnimationFrame(() => {
+        overlay.classList.add('is-visible');
+        timers.push(setTimeout(() => overlay.classList.add('is-flipping'), 110));
+        timers.push(setTimeout(triggerMid, 380));
+        timers.push(setTimeout(finish, 1020));
+      });
+    });
+  }
+
+  window.CLINED_MODE_TRANSITION = { play: playModeFlipTransition };
+
   async function openCoassMode(opts = {}) {
     if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) {
       return;
@@ -563,24 +716,34 @@
       window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
       return;
     }
-    try {
-      const page = document.getElementById('coassPage');
-      if (page && !page.classList.contains('active')) {
-        window.show?.('coassPage', { force: true });
-        window.scrollTo(0, 0);
+    const doSwitch = async () => {
+      try {
+        const page = document.getElementById('coassPage');
+        if (page && !page.classList.contains('active')) {
+          window.show?.('coassPage', { force: true });
+          window.scrollTo(0, 0);
+        }
+        const host = document.getElementById('coassHost');
+        if (host && !host.querySelector('.coass-shell')) {
+          host.innerHTML = '<div class="coass-card" style="text-align:center;padding:34px 18px"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="40" height="40" style="margin:0 auto 8px;display:block"><div style="font-weight:900;font-size:17px">Membuka Mode Co-Ass…</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Menyiapkan kalkulator jaga, kasus klinis, &amp; penyimpanan offline.</div></div>';
+        }
+        await load('coass');
+        await window.CLINED_COASS?.open?.(opts);
+      } catch (err) {
+        const host = document.getElementById('coassHost');
+        if (host) {
+          host.innerHTML = `<div class="coass-card-dark" style="text-align:center;padding:28px 18px"><div style="font-weight:900">Gagal memuat Mode Co-Ass</div><div style="font-size:12.5px;color:#fca5a5;margin-top:6px">${String(err?.message || 'Periksa koneksi').replace(/[<>&]/g, '')}</div></div>`;
+        }
       }
-      const host = document.getElementById('coassHost');
-      if (host && !host.querySelector('.coass-shell')) {
-        host.innerHTML = '<div class="coass-card" style="text-align:center;padding:34px 18px"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="40" height="40" style="margin:0 auto 8px;display:block"><div style="font-weight:900;font-size:17px">Membuka Mode Co-Ass…</div><div style="font-size:13px;color:var(--muted);margin-top:4px">Menyiapkan kalkulator jaga, 80 kasus klinis, &amp; penyimpanan offline.</div></div>';
-      }
-      await load('coass');
-      await window.CLINED_COASS?.open?.(opts);
-    } catch (err) {
-      const host = document.getElementById('coassHost');
-      if (host) {
-        host.innerHTML = `<div class="coass-card-dark" style="text-align:center;padding:28px 18px"><div style="font-weight:900">Gagal memuat Mode Co-Ass</div><div style="font-size:12.5px;color:#fca5a5;margin-top:6px">${String(err?.message || 'Periksa koneksi').replace(/[<>&]/g, '')}</div></div>`;
-      }
+    };
+
+    if (opts.silent) {
+      await doSwitch();
+      return;
     }
+    // Pre-start loading the coass bundle in parallel while the 3D ID card flips
+    load('coass').catch(() => {});
+    await playModeFlipTransition('coass', doSwitch);
   }
 
   function wireCoassModeButton() {
@@ -621,7 +784,7 @@
       const localPref = localStorage.getItem('clined_mode_preference_v1');
       const wantsCoass = Boolean(roomCode || params.get('mode') === 'coass' || localPref === 'coass' || (pref === 'coass' && localPref !== 'preklinik'));
       if (wantsCoass && !document.getElementById('coassPage')?.classList.contains('active')) {
-        openCoassMode({ roomCode });
+        openCoassMode({ roomCode, silent: true });
       }
     } catch {}
   }

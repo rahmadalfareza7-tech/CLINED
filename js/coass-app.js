@@ -3046,22 +3046,47 @@
     store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'coass' } }).catch(() => {});
   }
 
-  function setMode(mode) {
+  function getCardMeta() {
+    const r = activeRoom();
+    const u = window.authCurrentUser?.() || {};
+    return {
+      name: state.me?.name || u.name || u.username || 'Dokter Muda',
+      npm: String(state.me?.npm || '').trim(),
+      angkatan: String(state.me?.angkatan || '').trim(),
+      isVerified: Boolean(state.me?.isCoassVerified),
+      staseLine: r ? `${normDept(r.department)} · ${r.hospital_name || 'RS Jejaring'}` : 'Program Profesi Dokter · CLINED',
+      charSrc: getCharImgSrc() || ''
+    };
+  }
+
+  function setMode(mode, opts = {}) {
     if (mode === 'coass') {
-      open();
+      if (!opts.silent && window.CLINED_MODE_TRANSITION?.play) {
+        window.CLINED_MODE_TRANSITION.play('coass', () => open(opts));
+      } else {
+        open(opts);
+      }
     } else {
-      auscUI()?.stop?.();
-      try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
-      syncModeButton('preklinik');
-      if (typeof window.show === 'function') window.show('home', { force: true });
-      window.CLINED_ONLINE_GUARD?.refreshForMode?.();
-      store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'preklinik' } }).catch(() => {});
+      const doExit = () => {
+        auscUI()?.stop?.();
+        try { localStorage.setItem('clined_mode_preference_v1', 'preklinik'); } catch {}
+        syncModeButton('preklinik');
+        if (typeof window.show === 'function') window.show('home', { force: true });
+        window.CLINED_ONLINE_GUARD?.refreshForMode?.();
+        store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'preklinik' } }).catch(() => {});
+      };
+      if (!opts.silent && window.CLINED_MODE_TRANSITION?.play) {
+        window.CLINED_MODE_TRANSITION.play('preklinik', doExit);
+      } else {
+        doExit();
+      }
     }
   }
 
   window.CLINED_COASS = {
     open,
     setMode,
+    getCardMeta,
     render,
     syncNow: () => store()?.syncAll()
   };

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v390-bottom-gap-fix';
+const SW_VERSION = 'v391-coass-card-flip';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
