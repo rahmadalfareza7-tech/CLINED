@@ -249,20 +249,20 @@
     { id: 'ht-captopril', diagnosis: 'Hipertensi Esensial / Gagal Jantung', dept: 'IPD', drug: 'Kaptopril', form: 'tab', strength: '25 mg', signa: 'S 2-3 dd tab I a.c.', duration: 30, qty: 'LX', maxDaily: '150 mg/hari', fornas: true, contra: 'Kehamilan (teratogenik), riwayat angioedema, hiperkalemia, stenosis arteri renalis bilateral', interaction: 'Spironolakton/KCl (hiperkalemia), NSAID (menurunkan efek & AKI)' },
     { id: 'ht-candesartan', diagnosis: 'Hipertensi + DM / Intoleran ACEi', dept: 'IPD', drug: 'Kandesartan', form: 'tab', strength: '8 mg / 16 mg', signa: 'S 1 dd tab I', duration: 30, qty: 'XXX', maxDaily: '32 mg/hari', fornas: true, contra: 'Kehamilan, hiperkalemia berat', interaction: 'ACEi (hindari dual RAAS blockade), NSAID' },
     { id: 'dm-metformin', diagnosis: 'Diabetes Melitus Tipe 2 (SKDI 4A)', dept: 'IPD', drug: 'Metformin', form: 'tab', strength: '500 mg', signa: 'S 2-3 dd tab I d.c./p.c.', duration: 30, qty: 'LX', maxDaily: '2000-2550 mg/hari', fornas: true, contra: 'eGFR <30 mL/menit, asidosis metabolik, hipoksia berat', interaction: 'Kontras iodinasi (tunda 48 jam bila eGFR rendah)' },
-    { id: 'dm-glimepiride', diagnosis: 'Diabetes Melitus Tipe 2 (Kombinasi)', dept: 'IPD', drug: 'Glimepirid', form: 'tab', strength: '2 mg', signa: 'S 1 dd tab I a.c. (sebelum sarapan)', duration: 30, qty: 'XXX', maxDaily: '6-8 mg/hari', fornas: true, contra: 'DM tipe 1, KAD, hipoglikemia berulang, lansia rentan', interaction: 'Fluoroquinolon & Kotrimoksazol (risiko hipoglikemia berat)' },
+    { id: 'dm-glimepiride', diagnosis: 'Diabetes Melitus Tipe 2 (Kombinasi · PERKENI 2024)', dept: 'IPD', drug: 'Glimepirid', form: 'tab', strength: '2 mg', signa: 'S 1 dd tab I a.c. (sebelum sarapan)', duration: 30, qty: 'XXX', maxDaily: '6-8 mg/hari', fornas: true, contra: 'DM tipe 1, KAD, hipoglikemia berulang, lansia/PGK rentan (bila ada ASCVD/PGK/HF prioritaskan SGLT2i/GLP-1 RA)', interaction: 'Fluoroquinolon & Kotrimoksazol (risiko hipoglikemia berat)' },
     { id: 'gerd-omeprazole', diagnosis: 'GERD / Dispepsia / Ulkus Peptikum (SKDI 4A)', dept: 'IPD', drug: 'Omeprazol', form: 'kaps', strength: '20 mg', signa: 'S 1-2 dd kaps I a.c. (30 mnt sblm makan)', duration: 14, qty: 'XIV', maxDaily: '40 mg/hari', fornas: true, contra: 'Hipersensitivitas PPI', interaction: 'Clopidogrel (hambat CYP2C19; ganti Pantoprazol)' },
     { id: 'dispepsia-antasida', diagnosis: 'Gastritis Akut / Dispepsia Ringan (SKDI 4A)', dept: 'IPD', drug: 'Antasida DOEN', form: 'tab kunyah', strength: 'Al(OH)3 200 mg + Mg(OH)2 200 mg', signa: 'S 3 dd tab I kunyah a.c.', duration: 7, qty: 'XXI', maxDaily: '8 tab/hari', fornas: true, contra: 'Gagal ginjal berat (risiko hipermagnesemia)', interaction: 'Menurunkan absorpsi Ciprofloxacin, Tetrasiklin, Zat Besi (beri jeda 2 jam)' },
     { id: 'isk-cipro', diagnosis: 'ISK Bawah / Sistitis Komplikata Dewasa', dept: 'IPD', drug: 'Siprofloksasin', form: 'tab', strength: '500 mg', signa: 'S 2 dd tab I p.c.', duration: 5, qty: 'X', maxDaily: '1500 mg/hari', fornas: true, contra: 'Kehamilan, anak <18 th, riwayat tendinitis/ruptur tendon', interaction: 'Antasida/Fe/Ca (kelasi), Warfarin (INR naik), perpanjang QT' },
     { id: 'isk-nitrofurantoin', diagnosis: 'Sistitis Akut Non-Komplikata Wanita (SKDI 4A)', dept: 'IPD', drug: 'Kotrimoksazol / Nitrofurantoin (Fornas: Kotrimoksazol 960 mg)', form: 'tab', strength: '960 mg (160/800)', signa: 'S 2 dd tab I p.c.', duration: 3, qty: 'VI', maxDaily: '1920 mg/hari', fornas: true, contra: 'TM 1 & TM 3 akhir kehamilan, defisiensi G6PD, alergi sulfa', interaction: 'Warfarin, Metotreksat, ACEi/ARB (hiperkalemia)' },
     { id: 'tb-oat-kat1', diagnosis: 'TB Paru Kasus Baru Sensitif Obat (SKDI 4A)', dept: 'IPD', drug: 'OAT KDT Fase Intensif (4FDC: R150/H75/Z400/E275)', form: 'tab KDT', strength: 'BB 38-54 kg: 3 tab; 55-70 kg: 4 tab', signa: 'S 1 dd tab III/IV a.c. (pagi perut kosong)', duration: 56, qty: 'CLXVIII', maxDaily: 'Sesuai rentang BB Kemenkes', fornas: true, contra: 'Hepatitis akut berat / DILI aktif (perlu regimen ramah hepar)', interaction: 'Rifampisin menginduksi CYP450 (turunkan KB hormonal, Warfarin, ARV)' },
-    { id: 'asma-salbutamol', diagnosis: 'Asma Bronkial Eksaserbasi Ringan-Sedang (SKDI 4A)', dept: 'IPD', drug: 'Salbutamol Inhaler (MDI)', form: 'inhaler', strength: '100 mcg/puff', signa: 'S p.r.n. 2 puff bila sesak (maks 8 puff/hari)', duration: 30, qty: 'I fls', maxDaily: '800 mcg/hari', fornas: true, contra: 'Takiaritmia berat tak terkontrol', interaction: 'Beta-blocker non-selektif (Propranolol menghambat bronkodilatasi)' },
+    { id: 'asma-salbutamol', diagnosis: 'Asma Bronkial Eksaserbasi Ringan-Sedang (SKDI 4A · GINA 2025)', dept: 'IPD', drug: 'Salbutamol Inhaler (MDI) — Wajib + ICS Controller', form: 'inhaler', strength: '100 mcg/puff', signa: 'S p.r.n. 2 puff bila sesak (GINA 2025: JANGAN SABA tunggal jangka panjang tanpa ICS!)', duration: 30, qty: 'I fls', maxDaily: '800 mcg/hari', fornas: true, contra: 'Takiaritmia berat tak terkontrol; monoterapi SABA tanpa ICS dilarang GINA 2025', interaction: 'Beta-blocker non-selektif (Propranolol menghambat bronkodilatasi)' },
     { id: 'asma-budesonide', diagnosis: 'Asma Persisten (Controller)', dept: 'IPD', drug: 'Budesonid Inhaler', form: 'inhaler', strength: '200 mcg/puff', signa: 'S 2 dd 1 puff (kumur setelah pakai)', duration: 30, qty: 'I fls', maxDaily: '800 mcg/hari', fornas: true, contra: 'TB paru aktif tanpa OAT', interaction: 'Inhibitor CYP3A4 kuat (Ketokonazol, Ritonavir)' },
     { id: 'cap-amox', diagnosis: 'Pneumonia Komunitas (CAP) Rawat Jalan Tanpa Komorbid (SKDI 4A)', dept: 'IPD', drug: 'Amoksisilin', form: 'tab', strength: '500 mg', signa: 'S 3 dd tab I-II p.c.', duration: 5, qty: 'XV', maxDaily: '3000 mg/hari', fornas: true, contra: 'Alergi penisilin (anafilaksis)', interaction: 'Allopurinol (risiko ruam), Metotreksat' },
     { id: 'gout-allopurinol', diagnosis: 'Gout Kronik / Hiperurisemia (Di Luar Serangan Akut)', dept: 'IPD', drug: 'Allopurinol', form: 'tab', strength: '100 mg', signa: 'S 1 dd tab I p.c. (titrasi bertahap)', duration: 30, qty: 'XXX', maxDaily: '300-800 mg/hari', fornas: true, contra: 'Jangan mulai baru saat serangan akut; waspada SJS/TEN (HLA-B*5801)', interaction: 'Azatioprin (toksisitas sumsum tulang fatal)' },
     { id: 'gout-kolkisin', diagnosis: 'Artritis Gout Akut (SKDI 4A)', dept: 'IPD', drug: 'Kolkisin', form: 'tab', strength: '0.5 mg', signa: 'S 1 mg awal lalu 0.5 mg 1 jam kemudian, lanjut 1-2 dd 0.5 mg', duration: 3, qty: 'VI', maxDaily: '1.8-2 mg hari ke-1', fornas: true, contra: 'eGFR <30, gangguan hepar berat', interaction: 'Klaritromisin / inhibitor CYP3A4 kuat (toksisitas fatal)' },
     { id: 'dislip-simvastatin', diagnosis: 'Dislipidemia (SKDI 4A)', dept: 'IPD', drug: 'Simvastatin', form: 'tab', strength: '20 mg', signa: 'S 1 dd tab I o.n. (malam)', duration: 30, qty: 'XXX', maxDaily: '40 mg/hari (maks 20 mg dgn Amlodipin)', fornas: true, contra: 'Kehamilan, penyakit hati aktif, peningkatan transaminase >3x', interaction: 'Amlodipin, Gemfibrozil, Klaritromisin (risiko rabdomiolisis)' },
     { id: 'anemia-fe', diagnosis: 'Anemia Defisiensi Besi (SKDI 4A)', dept: 'IPD', drug: 'Ferrous Fumarat / Sulfat + Asam Folat (TTD)', form: 'tab', strength: '60 mg besi elemental + 0.4 mg folat', signa: 'S 1-2 dd tab I (bersama vit C, jauh dari teh/susu)', duration: 30, qty: 'XXX', maxDaily: '180 mg elemental/hari', fornas: true, contra: 'Hemokromatosis, talasemia mayor tanpa defisiensi besi', interaction: 'Antasida, Levotiroksin, Fluoroquinolon (turunkan absorpsi)' },
-    { id: 'tifoid-kloram', diagnosis: 'Demam Tifoid Rawat Jalan Dewasa (SKDI 4A)', dept: 'IPD', drug: 'Siprofloksasin / Kloramfenikol (Anak: Amoksisilin/Kloramfenikol)', form: 'kaps', strength: '500 mg', signa: 'S 4 dd kaps I (Kloramfenikol 50-100 mg/kg/hr bagi 4)', duration: 10, qty: 'XL', maxDaily: '2000 mg/hari', fornas: true, contra: 'Depresi sumsum tulang, leukopenia <2000, neonatus (gray baby)', interaction: 'Fenitoin, Warfarin, Sulfonilurea' },
+    { id: 'tifoid-kloram', diagnosis: 'Demam Tifoid Rawat Jalan Dewasa (SKDI 4A)', dept: 'IPD', drug: 'Azitromisin / Sefiksim / Siprofloksasin (Fornas: Kloramfenikol bila sensitif)', form: 'tab / kaps', strength: 'Azitromisin 500 mg (atau Sefiksim 200 mg / Kloramfenikol 500 mg)', signa: 'Azitromisin S 1 dd 500 mg (7 hr) atau Sefiksim 2x200 mg; hamil pilih Sefiksim/Amoksisilin', duration: 7, qty: 'VII', maxDaily: 'Azitromisin 1000 mg/hari; Kloramfenikol 2000 mg/hari', fornas: true, contra: 'Kloramfenikol: depresi sumsum tulang, leukopenia <2000, hamil TM3/neonatus (gray baby); Kuinolon: hamil & anak', interaction: 'Azitromisin: perpanjang QTc; Kloramfenikol: Fenitoin & Warfarin' },
     { id: 'diare-oralit', diagnosis: 'Diare Akut Tanpa/Dehidrasi Ringan-Sedang (SKDI 4A)', dept: 'Anak', drug: 'Oralit 200 mL + Zinc 20 mg', form: 'sachet + tab dispersible', strength: 'Oralit low-osmolarity + Zinc 20 mg', signa: 'Oralit tiap BAB cair; Zinc S 1 dd tab I (10 hari penuh)', duration: 10, qty: 'X', maxDaily: 'Zinc 20 mg/hr (>6 bln), 10 mg/hr (<6 bln)', fornas: true, contra: 'Ileus paralitik, syok (butuh cairan IV)', interaction: 'Zinc menurunkan absorpsi besi & tetrasiklin bila bersamaan' },
     { id: 'demam-pct', diagnosis: 'Demam / Nyeri Ringan-Sedang Anak & Dewasa (SKDI 4A)', dept: 'Anak', drug: 'Parasetamol', form: 'tab / syr', strength: '500 mg tab atau 120 mg/5 mL syr', signa: 'Dewasa S 3-4 dd tab I p.r.n.; Anak 10-15 mg/kg/kali q4-6h', duration: 3, qty: 'X', maxDaily: 'Dewasa 4000 mg/hr; Anak 60-75 mg/kg/hr', fornas: true, contra: 'Gagal hati akut berat', interaction: 'Warfarin (dosis tinggi kronik), Alkohol (hepatotoksik)' },
     { id: 'oma-amox-anak', diagnosis: 'Otitis Media Akut (OMA) Anak (SKDI 4A)', dept: 'Anak', drug: 'Amoksisilin Sirup Kering', form: 'syr', strength: '125 mg/5 mL atau 250 mg/5 mL', signa: '40-50 mg/kg/hari bagi 3 dosis (high dose 80-90 mg/kg bila risiko resisten)', duration: 7, qty: 'II fls', maxDaily: '90 mg/kg/hari', fornas: true, contra: 'Alergi penisilin', interaction: 'Metotreksat' },
@@ -275,7 +275,7 @@
     { id: 'impetigo-mupirosin', diagnosis: 'Impetigo / Pioderma Superfisial Terbatas (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Mupirosin Salep 2% / Asam Fusidat Krim 2%', form: 'salep', strength: '2% tube 5-10 g', signa: 'S 3 dd u.e. pada lesi', duration: 7, qty: 'I tube', maxDaily: '3x/hari', fornas: true, contra: 'Hipersensitivitas', interaction: 'Minimal' },
     { id: 'tth-ibuprofen', diagnosis: 'Tension-Type Headache / Nyeri Muskuloskeletal (SKDI 4A)', dept: 'Neurologi', drug: 'Ibuprofen', form: 'tab', strength: '400 mg', signa: 'S 3 dd tab I p.c. p.r.n.', duration: 3, qty: 'X', maxDaily: '1200-2400 mg/hari', fornas: true, contra: 'Ulkus peptikum aktif, AKI/PGK eGFR <30, DBD (risiko perdarahan), hamil TM3', interaction: 'ACEi/ARB + Diuretik (triple whammy AKI), Warfarin, Aspilet' },
     { id: 'vertigo-betahistin', diagnosis: 'Vertigo Perifer / BPPV Simptomatik (SKDI 4A)', dept: 'Neurologi', drug: 'Betahistin Mesilat', form: 'tab', strength: '6 mg', signa: 'S 3 dd tab I-II p.c.', duration: 7, qty: 'XXI', maxDaily: '48 mg/hari', fornas: true, contra: 'Feokromositoma, ulkus peptikum aktif (hati-hati)', interaction: 'Antihistamin H1 menurunkan efek Betahistin' },
-    { id: 'hiperemesis-b6', diagnosis: 'Mual Muntah Kehamilan (Emesis Gravidarum) (SKDI 4A)', dept: 'Obgyn', drug: 'Piridoksin (Vit B6) + Ondansetron/Metoklopramid (bila perlu)', form: 'tab', strength: '10-25 mg (Vit B6)', signa: 'S 3 dd tab I', duration: 7, qty: 'XXI', maxDaily: '100 mg/hari', fornas: true, contra: 'Hipersensitivitas', interaction: 'Levodopa tunggal' },
+    { id: 'hiperemesis-b6', diagnosis: 'Mual Muntah Kehamilan (Emesis Gravidarum) (SKDI 4A)', dept: 'Obgyn', drug: 'Piridoksin (Vit B6) +/- Doksilamin (Lini-2: Metoklopramid / Ondansetron)', form: 'tab', strength: '10-25 mg (Vit B6)', signa: 'S 3 dd tab I (hindari glukosa IV tanpa Tiamin B1 bila dehidrasi berat!)', duration: 7, qty: 'XXI', maxDaily: '100 mg/hari', fornas: true, contra: 'Hipersensitivitas', interaction: 'Levodopa tunggal; Ondansetron pantau QTc' },
     { id: 'anc-folat-fe', diagnosis: 'Suplementasi Kehamilan ANC Normal (SKDI 4A)', dept: 'Obgyn', drug: 'Asam Folat 0.4 mg + Tablet Tambah Darah (Fe 60 mg)', form: 'tab', strength: '0.4 mg folat / 60 mg Fe', signa: 'S 1 dd tab I (minimal 90 hari kehamilan)', duration: 30, qty: 'XXX', maxDaily: 'Fe 60-120 mg/hari', fornas: true, contra: 'Hemokromatosis', interaction: 'Kalsium dosis tinggi (beri jeda 2 jam dari Fe)' }
   ];
 
@@ -315,12 +315,12 @@
       vignette: 'Tn. B (54 th) PGK rutin HD, absen HD 1 minggu, lemas berat, K+ 7.2 mEq/L.',
       question: 'Temuan khas & obat PERTAMA untuk stabilisasi membran miokard?',
       options: [
-        'Peaked T waves / QRS melebar — Kalsium Glukonas 10% 10 mL IV pelan (2-3 mnt)',
         'Gelombang U menonjol — KCl 40 mEq IV bolus',
         'Gelombang Delta — Amiodaron 150 mg IV',
+        'Peaked T waves / QRS melebar — Kalsium Glukonas 10% 10 mL IV pelan (2-3 mnt)',
         'ST depresi difus — Digoksin 0.5 mg IV'
       ],
-      answer: 0,
+      answer: 2,
       explanation: 'Hiperkalemia berat ditandai gelombang T tinggi runcing (tall peaked T), PR memanjang, P mendatar, hingga QRS melebar. Kalsium Glukonas 10% 10 mL IV melindungi membran jantung dalam 1-3 menit sebelum shift K+ (Insulin+D40% / Salbutamol) & HD cito.'
     },
     {
@@ -343,12 +343,12 @@
       vignette: 'Tn. J (60 th) PPOK kontrol rutin, tanpa nyeri dada, hemodinamik stabil.',
       question: 'Pola klasik yang tampak di sadapan V1 dan V6 adalah:',
       options: [
-        'RBBB: QRS >= 120 ms, pola rSR\' (telinga kelinci) di V1 & slurred S di V6',
         'WPW: PR memendek & gelombang Delta',
         'VT Monomorfik: takikardia QRS lebar',
-        'Ventrikel Fibrilasi: gelombang kacau'
+        'Ventrikel Fibrilasi: gelombang kacau',
+        'RBBB: QRS >= 120 ms, pola rSR\' (telinga kelinci) di V1 & slurred S di V6'
       ],
-      answer: 0,
+      answer: 3,
       explanation: 'Right Bundle Branch Block (RBBB): QRS >= 120 ms, morfologi rSR\' (M-shape / rabbit ears) di V1-V2, dan gelombang S lebar dalam (slurred S) di lead lateral I, aVL, V5-V6.'
     },
     {
@@ -357,12 +357,12 @@
       vignette: 'Ny. A (38 th) minum antibiotik makrolida + antipsikotik, mendadak presinkop.',
       question: 'Apa ritme ini & terapi farmakologi lini pertama (bila ada nadi)?',
       options: [
-        'Torsades de Pointes (VT Polimorfik) — Magnesium Sulfat (MgSO4) 2 g IV pelan',
         'SVT — Manuver vagal + Adenosin 6 mg',
         'AFib RVR — Digoksin IV',
+        'Torsades de Pointes (VT Polimorfik) — Magnesium Sulfat (MgSO4) 2 g IV pelan',
         'Sinus Aritmia — Observasi'
       ],
-      answer: 0,
+      answer: 2,
       explanation: 'Torsades de Pointes ("twisting of the points") adalah VT polimorfik berputar di sumbu isoelektrik pada pasien QT panjang. Terapi utama: MgSO4 2 g IV (defibrilasi segera bila tanpa nadi/tidak stabil).'
     },
     {
@@ -385,12 +385,12 @@
       vignette: 'Tn. M (66 th) riwayat infark miokard lama, datang lemas, TD 80/50 mmHg, N 182x/m reguler, masih sadar namun bingung.',
       question: 'Diagnosis & intervensi segera pada pasien tidak stabil ini?',
       options: [
-        'VT Monomorfik dengan nadi tidak stabil — Kardioversi Tersinkronisasi 100 J segera',
         'VT Monomorfik stabil — Observasi 24 jam',
         'SVT — Verapamil IV',
-        'AV Blok derajat 2 Mobitz I — Atropin 1 mg'
+        'AV Blok derajat 2 Mobitz I — Atropin 1 mg',
+        'VT Monomorfik dengan nadi tidak stabil — Kardioversi Tersinkronisasi 100 J segera'
       ],
-      answer: 0,
+      answer: 3,
       explanation: 'Takikardia QRS lebar reguler + riwayat CAD = VT monomorfik. Karena hemodinamik tidak stabil (hipotensi + penurunan kesadaran), terapi pilihan adalah Kardioversi Tersinkronisasi 100 J (sedasi bila memungkinkan tanpa menunda).'
     },
     {
@@ -413,12 +413,12 @@
       vignette: 'Tn. E (55 th) nyeri dada 1 jam SMRS, keringat dingin, TD 140/90, N 96x/m.',
       question: 'Teritori arteri koroner yang paling mungkin mengalami oklusi akut?',
       options: [
-        'LAD (Left Anterior Descending) — Infark Anterior',
         'RCA (Right Coronary Artery) — Infark Inferior',
+        'LAD (Left Anterior Descending) — Infark Anterior',
         'LCx murni — Infark Posterior terisolasi',
         'Perikarditis akut'
       ],
-      answer: 0,
+      answer: 1,
       explanation: 'ST elevasi tombstone konveks lokal di V1-V4 menunjukkan oklusi akut arteri LAD (dinding anterior ventrikel kiri). Target door-to-balloon <= 90 menit.'
     },
     {
@@ -427,12 +427,12 @@
       vignette: 'Tn. G (61 th) nyeri dada menjalar ke ulu hati, TD 88/56, N 54x/m, JVP meningkat, paru bersih.',
       question: 'Pemeriksaan sadapan tambahan & obat yang KONTRAINDIKASI?',
       options: [
-        'Sadapan kanan V3R-V4R (curiga infark RV) — HINDARI Nitrat (ISDN/NTG) & morfin, beri loading cairan hati-hati',
         'Sadapan V7-V9 saja — Beri Furosemid 80 mg IV',
         'Tidak perlu sadapan tambahan — Beri ISDN 10 mg SL segera',
+        'Sadapan kanan V3R-V4R (curiga infark RV) — HINDARI Nitrat (ISDN/NTG) & morfin, beri loading cairan hati-hati',
         'Sadapan aVR — Beri Verapamil IV'
       ],
-      answer: 0,
+      answer: 2,
       explanation: 'Infark inferior (II, III, aVF) + hipotensi + JVP meningkat + paru bersih = trias Infark Ventrikel Kanan (konfirmasi V4R). Preload-dependent! Nitrat akan menyebabkan kolaps hemodinamik hebat.'
     },
     {
@@ -442,12 +442,12 @@
       vignette: 'Ny. P (26 th) DM tipe 1 muntah hebat & napas Kussmaul.',
       question: 'Interpretasi AGD & Anion Gap yang paling tepat (Winter\'s formula)?',
       options: [
-        'Asidosis metabolik HAGMA (AG 26.5) dengan kompensasi respiratorik adekuat (pCO2 ekspektasi 17.3–21.3)',
         'Asidosis respiratorik murni tidak terkompensasi',
         'Alkalosis metabolik dengan kompensasi parsial',
-        'Asidosis metabolik NAGMA (AG normal 10)'
+        'Asidosis metabolik NAGMA (AG normal 10)',
+        'Asidosis metabolik HAGMA (AG 26.5) dengan kompensasi respiratorik adekuat (pCO2 ekspektasi 17.3–21.3)'
       ],
-      answer: 0,
+      answer: 3,
       explanation: 'pH <7.35 & HCO3 turun -> Asidosis metabolik. AG = Na - (Cl + HCO3) = 132 - (98 + 7.5) = 26.5 (>12, HAGMA). Rumus Winter = (1.5 × 7.5) + 8 ± 2 = 19.25 ± 2 (17.3–21.3); pCO2 aktual 22 mendekati rentang kompensasi adekuat.'
     },
     {
@@ -457,12 +457,12 @@
       vignette: 'Tn. Z (69 th) perokok berat 40 tahun, sesak memberat + dahak purulen.',
       question: 'Interpretasi AGD & target SpO2 oksigenasi yang aman?',
       options: [
-        'Asidosis respiratorik akut-di-atas-kronik — Target SpO2 88-92% + bronkodilator + NIV bila perlu',
         'Alkalosis respiratorik akut — Beri O2 NRM 15 Lpm target SpO2 100%',
         'Asidosis metabolik murni — Koreksi Natrium Bikarbonat segera',
+        'Asidosis respiratorik akut-di-atas-kronik — Target SpO2 88-92% + bronkodilator + NIV bila perlu',
         'Normal AGD — Pulangkan'
       ],
-      answer: 0,
+      answer: 2,
       explanation: 'pCO2 sangat tinggi (66) dengan HCO3 naik kronik (30) namun pH turun (7.28) = acute-on-chronic respiratory acidosis. Pada PPOK retensi CO2, target SpO2 ketat 88-92% untuk menghindari hiperkapnia akibat hilangnya hypoxic drive & efek Haldane.'
     },
     {
@@ -472,12 +472,12 @@
       vignette: 'Tn. U (48 th) muntah proyektil 4 hari berturut-turut, dehidrasi sedang.',
       question: 'Gangguan asam-basa & terapi cairan utama?',
       options: [
-        'Alkalosis metabolik hipokloremik-hipokalemik terkompensasi respiratorik — Rehidrasi NaCl 0.9% + suplementasi KCl',
         'Asidosis metabolik NAGMA — NaHCO3 IV',
         'Alkalosis respiratorik — Bernapas dalam kantong kertas',
-        'Asidosis respiratorik — Intubasi segera'
+        'Asidosis respiratorik — Intubasi segera',
+        'Alkalosis metabolik hipokloremik-hipokalemik terkompensasi respiratorik — Rehidrasi NaCl 0.9% + suplementasi KCl'
       ],
-      answer: 0,
+      answer: 3,
       explanation: 'Muntah masif membuang HCl lambung -> Alkalosis metabolik hipokloremik + hipokalemia. Saline-responsive! Koreksi dengan NaCl 0.9% dan KCl sehingga ginjal dapat mengekskresi kelebihan HCO3.'
     },
     {
@@ -583,7 +583,7 @@
         { q: 'Demam naik bertahap sore-malam >5 hari + lidah kotor + gangguan GI?', yes: 'Demam Tifoid', workup: 'DPL, Tubex-TF / kultur darah (gold standard minggu 1)' },
         { q: 'Demam menggigil periodik + riwayat daerah endemis (Papua/NTT/Maluku)?', yes: 'Malaria (Waspada Malaria Berat)', workup: 'Apusan darah tebal-tipis (gold standard) & RDT Malaria' },
         { q: 'Riwayat banjir/kontak tikus + suffusion konjungtiva + nyeri gastroknemius?', yes: 'Leptospirosis', workup: 'DPL, Ureum/Cr, Bilirubin, SGOT/SGPT, MAT/IgM Leptospira' },
-        { q: 'Fokus lokal jelas (batuk purulen, disuria, selulitis, nyeri perut)?', yes: 'Infeksi Bakterial Terlokalisasi (CAP, ISK, Infeksi Intraabdomen)', workup: 'Hitung skor qSOFA/NEWS2, DPL, kultur sebelum antibiotik bila sepsis' }
+        { q: 'Fokus lokal jelas (batuk purulen, disuria, selulitis, nyeri perut)?', yes: 'Infeksi Bakterial Terlokalisasi (CAP, ISK, Infeksi Intraabdomen)', workup: 'Hitung skor NEWS2/SOFA (SSC 2021 tidak merekomendasikan qSOFA sebagai skrining tunggal), DPL, kultur sebelum antibiotik bila sepsis' }
       ]
     },
     {

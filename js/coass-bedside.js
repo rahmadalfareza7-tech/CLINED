@@ -150,11 +150,11 @@
         'Diuretik Loop: Furosemid 40 mg IV bolus (atau 1–2.5× dosis harian bila sudah rutin minum furosemid) + pasang kateter urin pantau diuresis.',
         'Cari pencetus (SKA, krisis hipertensi, aritmia, overload cairan PGK) → cek EKG, Troponin, Foto Toraks.'
       ] },
-    { id: 'cc_hpp', dept: 'Obgyn', title: 'Perdarahan Pasca Persalinan (HPP)', redFlag: 'Perdarahan >500 mL (pervaginam) / >1000 mL (SC) atau tanda syok hipovolemik',
+    { id: 'cc_hpp', dept: 'Obgyn', title: 'Perdarahan Pasca Persalinan (HPP · WHO E-MOTIVE)', redFlag: 'Perdarahan >500 mL (pervaginam) / >1000 mL (SC) atau tanda syok hipovolemik',
       steps: [
-        'Panggil bantuan tim + pasang 2 jalur IV besar (16G–18G) + resusitasi RL/NaCl 0.9% hangat + cek Hb & crossmatch darah!',
+        'Panggil bantuan tim + ukur darah objektif (drape) + pasang 2 jalur IV besar (16G–18G) + resusitasi RL/NaCl 0.9% hangat + cek Hb & crossmatch darah!',
         'Identifikasi 4T secara cepat: Tone (atonia 70%), Trauma (laserasi jalan lahir), Tissue (sisa plasenta), Thrombin (koagulopati).',
-        'ATONIA UTERI: Masase fundus uteri + Oksitosin 10 IU IM/20–40 IU dalam 1 L RL (60 tpm) + Asam Traneksamat 1 g IV pelan (dalam <3 jam!) + Ergometrin 0.2 mg IM (hindari bila HT!) atau Misoprostol 800 mcg SL/rektal.',
+        'Paket E-MOTIVE SERENTAK (WHO 2023–2025): Masase fundus uteri + Oksitosin 10 IU IM / 20–40 IU dalam 1 L RL + Asam Traneksamat 1 g IV pelan (<3 jam!) + IV fluids + Pemeriksaan jalan lahir/plasenta (+ Misoprostol 800 mcg SL/rektal atau Ergometrin 0.2 mg IM bila tak HT).',
         'Bila masih berdarah: Kompresi Bimanual Interna (KBI) → Tampon Balon Kondom Kateter → persiapan rujuk/operasi.'
       ] },
     { id: 'cc_eklampsia', dept: 'Obgyn', title: 'Preeklampsia Berat & Eklampsia (POGI)', redFlag: 'TD ≥160/110 + proteinuria / gejala impending (nyeri kepala hebat, pandangan kabur, nyeri ulu hati) atau KEJANG',
@@ -171,11 +171,11 @@
         'Trankuilasi Cepat IM (bila menolak oral & membahayakan): Haloperidol 5 mg IM + Lorazepam 2 mg IM (atau Diazepam 5–10 mg IM/IV hati-hati depresi napas) — alternatif Olanzapin 10 mg IM (JANGAN gabung Olanzapin IM dengan Benzodiazepin IM!).',
         'Pantau TTV tiap 15–30 menit, cek tanda EPS (distonia akut → Difenhidramin 25–50 mg IM), dan evaluasi pelepasan fiksasi berkala.'
       ] },
-    { id: 'cc_stroke', dept: 'Neurologi', title: 'Stroke Akut (Code Stroke)', redFlag: 'Defisit neurologis fokal mendadak (FAST: Face, Arm, Speech) — CATAT JAM ONSET (Last Known Well)!',
+    { id: 'cc_stroke', dept: 'Neurologi', title: 'Stroke Akut (Code Stroke · AHA/ASA 2026)', redFlag: 'Defisit neurologis fokal mendadak (FAST: Face, Arm, Speech) — CATAT JAM ONSET (Last Known Well)!',
       steps: [
         'Amankan ABC, cek GDS stik SEGERA (singkirkan hipoglikemia sebagai stroke mimic!), elevasi kepala 30°, jangan beri makan/minum dulu (uji telan).',
         'CT-Scan Kepala Non-Kontras CITO (<25 menit) untuk membedakan Iskemik vs Hemoragik!',
-        'Bila ISKEMIK & onset ≤4.5 jam (tanpa kontraindikasi): persiapkan Trombolisis rTPA (Alteplase 0.9 mg/kg, maks 90 mg) dengan syarat TD <185/110 mmHg; tanpa rTPA → permisif HT (turunkan hanya jika ≥220/120).',
+        'Bila ISKEMIK & onset ≤4.5 jam (AHA/ASA 2026): persiapkan Trombolisis IV Alteplase 0.9 mg/kg (maks 90 mg) ATAU Tenecteplase 0.25 mg/kg bolus tunggal (maks 25 mg) dengan syarat TD <185/110 mmHg; tanpa trombolisis → Aspirin + permisif HT (turunkan hanya jika ≥220/120).',
         'Bila HEMORAGIK (ICH): turunkan TD sistolik aman menuju ~140 mmHg (Nikardipin IV), koreksi koagulopati, konsul Bedah Saraf bila indikasi evakuasi.'
       ] },
     { id: 'cc_toksin', dept: 'IGD & IPD', title: 'Intoksikasi Akut & Antidotum Wajib', redFlag: 'Penurunan kesadaran, miosis/midriasis ekstrem, sindrom kolinergik/antikolinergik, riwayat overdosis',
@@ -263,6 +263,8 @@
     atlasTab: 'pf', // 'ausc' | 'pf' | 'cn12' | 'proc'
     atlasDept: 'ALL',
     atlasQuery: '',
+    atlasRecall: false,
+    atlasRevealed: {},
     procChecks: {}
   };
 
@@ -496,16 +498,21 @@
       </div>
 
       <div class="coass-list-item">
-        <div class="coass-card-head" style="margin-bottom:6px">
-          <div><span class="coass-badge coass-badge-red">${esc(cur.dept)}</span> <b>${esc(cur.title)}</b></div>
+        <div class="coass-card-head" style="margin-bottom:8px">
+          <div><span class="coass-badge coass-badge-red">${esc(cur.dept)}</span> <b style="font-size:15px">${esc(cur.title)}</b></div>
         </div>
-        <div class="coass-alert-red" style="margin-bottom:10px;font-size:12.5px"><b>Tanda Bahaya / Kriteria Aktivasi:</b> ${esc(cur.redFlag)}</div>
+        <div class="coass-study-redflag" style="margin-bottom:12px">
+          ${duo('alert-siren', 18, 'coass-ico')}
+          <div><b>Tanda Bahaya / Kriteria Aktivasi</b>${esc(cur.redFlag)}</div>
+        </div>
         <div style="display:grid;gap:8px">
           ${cur.steps.map((st, idx) => {
             const k = `${cur.id}_${idx}`;
-            return `<label style="display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--surface-2,#f8faf9);border:1px solid var(--line,#dfe6e2);cursor:pointer;font-size:13px;line-height:1.48">
-              <input type="checkbox" data-coass-bed-cc="${esc(k)}" ${ui.codeChecks[k] ? 'checked' : ''} style="margin-top:3px">
-              <span style="${ui.codeChecks[k] ? 'text-decoration:line-through;opacity:.65' : ''}"><b>Langkah ${idx + 1}:</b> ${esc(st)}</span>
+            const done = Boolean(ui.codeChecks[k]);
+            return `<label class="coass-code-step ${done ? 'is-done' : ''}">
+              <input type="checkbox" data-coass-bed-cc="${esc(k)}" ${done ? 'checked' : ''} style="margin-top:4px">
+              <span class="coass-code-num">${String(idx + 1).padStart(2, '0')}</span>
+              <span style="${done ? 'text-decoration:line-through;opacity:.68' : ''}">${esc(st)}</span>
             </label>`;
           }).join('')}
         </div>
@@ -543,34 +550,92 @@
       ${ui.atlasTab === 'ausc' ? (window.CLINED_COASS_AUSCULTATION?.renderPanel?.({ compact: true }) || '') : ''}
 
       ${ui.atlasTab === 'pf' ? `
+        <div class="coass-study-bar">
+          <div class="coass-study-bar-top">
+            <div class="coass-study-prog-meta">${duo('study-lab-brain', 16)} <span>Alur Belajar 3 Langkah: Cara → Hasil Positif → Arti Klinis</span></div>
+            <button type="button" class="coass-study-chip ${ui.atlasRecall ? 'is-on' : ''}" data-coass-act="bed-atlas-recall">${ui.atlasRecall ? '✓ Mode Hafalan Aktif' : 'Mode Hafalan (Active Recall)'}</button>
+          </div>
+        </div>
         <div class="coass-field" style="margin-bottom:8px">
           <input class="coass-input" type="search" data-coass-bed-search="atlas" value="${esc(ui.atlasQuery)}" placeholder="Cari Murphy, McBurney, Kernig, Lasègue, Lachman, Allen, CVA, Rinne...">
         </div>
         <div class="coass-subnav" style="margin-bottom:10px">
           ${depts.map(d => `<button type="button" class="coass-pill-btn ${ui.atlasDept === d ? 'active' : ''}" data-coass-act="bed-atlas-dept" data-dept="${esc(d)}">${d === 'ALL' ? 'Semua Stase' : esc(d)}</button>`).join('')}
         </div>
-        ${list.map(m => `<div class="coass-list-item">
-          <div style="margin-bottom:6px"><span class="coass-badge coass-badge-blue">${esc(m.dept)}</span> <b>${esc(m.name)}</b></div>
-          <div class="coass-pf-3pt">
-            <div><b>1. Cara Melakukan:</b> ${esc(m.how)}</div>
-            <div><b>2. Hasil Positif:</b> ${esc(m.pos)}</div>
-            <div class="coass-aplus-tip" style="margin-top:4px">${duo('check-circle', 14, 'coass-ico coass-ico-sm')} <span><b>3. Arti Klinis:</b> ${esc(m.meaning || '')}</span></div>
-          </div>
-        </div>`).join('') || '<div class="coass-list-item">Tidak ada manuver yang cocok dengan pencarian.</div>'}
+        <div class="coass-study-stack">
+          ${list.map((m, idx) => {
+            const rk = `pf_${idx}_${m.name}`;
+            const showAns = !ui.atlasRecall || Boolean(ui.atlasRevealed[rk]);
+            return `<div class="coass-study-card">
+              <div class="coass-study-badges">
+                <span class="coass-badge coass-badge-blue">${esc(m.dept)}</span>
+                <span class="coass-badge coass-badge-slate">Special Test</span>
+              </div>
+              <div class="coass-study-title" style="margin-bottom:9px">${esc(m.name)}</div>
+              <div class="coass-pf-3pt">
+                <div class="coass-study-box is-teal">
+                  <div class="coass-study-lbl"><span>1. Cara Melakukan</span></div>
+                  <div>${esc(m.how)}</div>
+                </div>
+                <div class="coass-study-grid">
+                  <div class="coass-study-box is-amber ${showAns ? '' : 'coass-recall-mask is-hidden'}" ${showAns ? '' : `data-coass-act="bed-atlas-reveal" data-key="${esc(rk)}"`}>
+                    <div class="coass-study-lbl"><span>2. Hasil Positif</span></div>
+                    <div class="coass-recall-text">${esc(m.pos)}</div>
+                    ${!showAns ? '<span class="coass-recall-hint">Klik untuk membuka</span>' : ''}
+                  </div>
+                  <div class="coass-study-box is-green ${showAns ? '' : 'coass-recall-mask is-hidden'}" ${showAns ? '' : `data-coass-act="bed-atlas-reveal" data-key="${esc(rk)}"`}>
+                    <div class="coass-study-lbl"><span>3. Arti Klinis</span></div>
+                    <div class="coass-recall-text">${esc(m.meaning || '')}</div>
+                    ${!showAns ? '<span class="coass-recall-hint">Klik untuk membuka</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join('') || '<div class="coass-list-item">Tidak ada manuver yang cocok dengan pencarian.</div>'}
+        </div>
       ` : ''}
 
       ${ui.atlasTab === 'cn12' ? `
+        <div class="coass-study-bar">
+          <div class="coass-study-bar-top">
+            <div class="coass-study-prog-meta">${duo('study-lab-brain', 16)} <span>12 Saraf Kranial — Cara Uji, Temuan Abnormal &amp; Lokalisasi Lesi</span></div>
+            <button type="button" class="coass-study-chip ${ui.atlasRecall ? 'is-on' : ''}" data-coass-act="bed-atlas-recall">${ui.atlasRecall ? '✓ Mode Hafalan Aktif' : 'Mode Hafalan (Active Recall)'}</button>
+          </div>
+        </div>
         <div class="coass-field" style="margin-bottom:10px">
           <input class="coass-input" type="search" data-coass-bed-search="atlas" value="${esc(ui.atlasQuery)}" placeholder="Cari saraf kranial (mis. CN VII, Bell palsy, pupil, ptosis, uvula, lidah)...">
         </div>
-        ${cnList.map(c => `<div class="coass-list-item">
-          <div style="margin-bottom:6px"><span class="coass-badge coass-badge-blue">${esc(c.num)}</span> <b>N. ${esc(c.name)}</b> <span class="coass-badge coass-badge-slate">${esc(c.fn)}</span></div>
-          <div class="coass-pf-3pt">
-            <div><b>1. Cara Melakukan:</b> ${esc(c.how)}</div>
-            <div><b>2. Hasil Positif / Abnormal:</b> ${esc(c.pos)}</div>
-            <div class="coass-aplus-tip" style="margin-top:4px">${duo('study-lab-brain', 14, 'coass-ico coass-ico-sm')} <span><b>3. Arti Klinis:</b> ${esc(c.meaning)}</span></div>
-          </div>
-        </div>`).join('') || '<div class="coass-list-item">Tidak ada saraf kranial yang cocok.</div>'}
+        <div class="coass-study-stack">
+          ${cnList.map(c => {
+            const rk = `cn_${c.num}`;
+            const showAns = !ui.atlasRecall || Boolean(ui.atlasRevealed[rk]);
+            return `<div class="coass-study-card">
+              <div class="coass-study-badges">
+                <span class="coass-badge coass-badge-blue">${esc(c.num)}</span>
+                <span class="coass-badge coass-badge-slate">${esc(c.fn)}</span>
+              </div>
+              <div class="coass-study-title" style="margin-bottom:9px">N. ${esc(c.name)}</div>
+              <div class="coass-pf-3pt">
+                <div class="coass-study-box is-teal">
+                  <div class="coass-study-lbl"><span>1. Cara Pemeriksaan</span></div>
+                  <div>${esc(c.how)}</div>
+                </div>
+                <div class="coass-study-grid">
+                  <div class="coass-study-box is-amber ${showAns ? '' : 'coass-recall-mask is-hidden'}" ${showAns ? '' : `data-coass-act="bed-atlas-reveal" data-key="${esc(rk)}"`}>
+                    <div class="coass-study-lbl"><span>2. Hasil Abnormal / Positif</span></div>
+                    <div class="coass-recall-text">${esc(c.pos)}</div>
+                    ${!showAns ? '<span class="coass-recall-hint">Klik untuk membuka</span>' : ''}
+                  </div>
+                  <div class="coass-study-box is-green ${showAns ? '' : 'coass-recall-mask is-hidden'}" ${showAns ? '' : `data-coass-act="bed-atlas-reveal" data-key="${esc(rk)}"`}>
+                    <div class="coass-study-lbl"><span>3. Arti Klinis &amp; Lokalisasi</span></div>
+                    <div class="coass-recall-text">${esc(c.meaning)}</div>
+                    ${!showAns ? '<span class="coass-recall-hint">Klik untuk membuka</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join('') || '<div class="coass-list-item">Tidak ada saraf kranial yang cocok.</div>'}
+        </div>
       ` : ''}
 
       ${ui.atlasTab === 'proc' ? `
@@ -639,6 +704,13 @@
       return true;
     }
     if (act === 'bed-atlas-dept') { ui.atlasDept = btn.dataset.dept || 'ALL'; rerender(); return true; }
+    if (act === 'bed-atlas-recall') { ui.atlasRecall = !ui.atlasRecall; ui.atlasRevealed = {}; rerender(); return true; }
+    if (act === 'bed-atlas-reveal') {
+      const k = btn.dataset.key;
+      if (k) ui.atlasRevealed[k] = true;
+      rerender();
+      return true;
+    }
     return false;
   }
 

@@ -32,11 +32,16 @@
 
     khDept: 'ALL',
     khQuery: '',
-    khTab: 'cases', // 'cases' | 'guidelines' | 'protap' | 'kie'
+    khTab: 'cases', // 'cases' | 'ausc' | 'guidelines' | 'protap' | 'kie'
+    khRecallMode: false,
+    khOnlyUnmastered: false,
+    khExpandAll: false,
+    khRevealed: {},
     khShowArchivedProtap: false,
     glDept: 'ALL',
     glScope: 'all', // 'all' | 'nasional' | 'internasional'
     glQuery: '',
+    glOnlyUnread: false,
     showProtapForm: false,
     appraiseTab: 'pico', // 'pico' | 'examiner'
     showAppraiseForm: false,
@@ -373,6 +378,37 @@
     </div>`;
   }
 
+  const STUDY_MASTERY_KEY = 'clined_coass_study_mastery_v1';
+  function readStudyMastery() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STUDY_MASTERY_KEY) || '{}');
+      return {
+        cases: raw && typeof raw.cases === 'object' && raw.cases ? raw.cases : {},
+        gl: raw && typeof raw.gl === 'object' && raw.gl ? raw.gl : {}
+      };
+    } catch {
+      return { cases: {}, gl: {} };
+    }
+  }
+  function toggleStudyMastery(bucket, id) {
+    const cur = readStudyMastery();
+    if (cur[bucket][id]) delete cur[bucket][id];
+    else cur[bucket][id] = 1;
+    try { localStorage.setItem(STUDY_MASTERY_KEY, JSON.stringify(cur)); } catch {}
+    return cur;
+  }
+
+  function formatStudyText(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return '<span>-</span>';
+    const parts = raw.split(/\s*;\s*/).map(s => s.trim()).filter(Boolean);
+    if (parts.length <= 1) return `<div>${esc(raw)}</div>`;
+    return `<ul class="coass-study-list">${parts.map(p => {
+      const cap = /^[a-z]/.test(p) ? p.charAt(0).toUpperCase() + p.slice(1) : p;
+      return `<li>${esc(cap)}</li>`;
+    }).join('')}</ul>`;
+  }
+
   /* ── Guideline & Konsensus Resmi per Stase (13 Stase, 2023–2026) ─────── */
   function renderGuidelinesBody(ctx) {
     const gl = window.CLINED_COASS_GUIDELINES;
@@ -386,10 +422,15 @@
     const curDept = uiState.glDept || 'ALL';
     const curScope = uiState.glScope || 'all';
     const q = String(uiState.glQuery || '').trim().toLowerCase();
+    const mastery = readStudyMastery();
+    const readMap = mastery.gl || {};
+    const readCount = allItems.filter(i => readMap[i.id]).length;
+    const readPct = allItems.length ? Math.round((readCount / allItems.length) * 100) : 0;
 
     const filtered = allItems.filter(item => {
       if (curDept !== 'ALL' && item.dept !== curDept) return false;
       if (curScope !== 'all' && item.scope !== curScope) return false;
+      if (uiState.glOnlyUnread && readMap[item.id]) return false;
       if (!q) return true;
       const hay = `${item.title} ${item.org} ${item.dept} ${item.topic} ${item.year} ${(item.keyUpdates || []).join(' ')} ${item.redFlags || ''}`.toLowerCase();
       return hay.includes(q);
@@ -402,6 +443,18 @@
     const pocketHref = curDrive?.pocketPdfUrl || '';
 
     return `
+      <div class="coass-study-bar">
+        <div class="coass-study-bar-top">
+          <div class="coass-study-prog-meta">
+            ${duoIco('check-circle', 16)} <span>Progres Baca Guideline: <b>${readCount}/${allItems.length}</b> (${readPct}%)</span>
+          </div>
+          <div class="coass-study-toggles">
+            <button type="button" class="coass-study-chip ${uiState.glOnlyUnread ? 'is-on' : ''}" data-coass-act="gl-toggle-unread">${uiState.glOnlyUnread ? '✓ Belum Dibaca Saja' : 'Filter Belum Dibaca'}</button>
+          </div>
+        </div>
+        <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${readPct}%"></div></div>
+      </div>
+
       <div class="coass-subnav" style="margin-bottom:8px">
         <button type="button" class="coass-pill-btn ${curDept === 'ALL' ? 'active' : ''}" data-coass-act="gl-dept" data-dept="ALL">Semua (${counts.ALL || allItems.length})</button>
         ${orderedDepts.map(d => `<button type="button" class="coass-pill-btn ${curDept === d ? 'active' : ''}" data-coass-act="gl-dept" data-dept="${esc(d)}">${d === activeStase ? '★ ' : ''}${esc(d)} (${counts[d] || 0})</button>`).join('')}
@@ -428,33 +481,49 @@
         <input type="search" class="coass-input" data-coass-input="gl-search" value="${esc(uiState.glQuery)}" placeholder="Cari guideline, organisasi, atau tahun (PERKENI, KDIGO, NICE, ATLS, 2026)...">
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:8px">
-        ${filtered.map(item => `<details class="coass-list-item" style="margin:0" ${q.length >= 2 ? 'open' : ''}>
+      <div class="coass-study-stack">
+        ${filtered.map(item => {
+          const isRead = Boolean(readMap[item.id]);
+          const scopeCls = item.scope === 'nasional' ? 'is-nat' : 'is-int';
+          return `<details class="coass-study-card ${scopeCls} ${isRead ? 'is-mastered' : ''}" ${q.length >= 2 ? 'open' : ''}>
           <summary>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:4px">
-              <span class="coass-badge">${esc(item.dept)}</span>
-              <span class="coass-badge ${item.scope === 'nasional' ? 'coass-badge-green' : 'coass-badge-slate'}">${item.scope === 'nasional' ? 'Nasional' : 'Internasional'}</span>
-              <span class="coass-badge coass-badge-amber">${esc(item.year)}</span>
-              <span class="coass-badge coass-badge-slate">${esc(item.topic)}</span>
-              ${item.isOfficialPdf ? '<span class="coass-badge coass-badge-green">PDF Resmi</span>' : ''}
+            <div class="coass-study-sum-main">
+              <div class="coass-study-badges">
+                <span class="coass-badge coass-badge-blue">${esc(item.dept)}</span>
+                <span class="coass-badge ${item.scope === 'nasional' ? 'coass-badge-green' : 'coass-badge-slate'}">${item.scope === 'nasional' ? 'Nasional / PNPK' : 'Internasional'}</span>
+                <span class="coass-badge coass-badge-amber">${esc(item.year)}</span>
+                <span class="coass-badge coass-badge-slate">${esc(item.topic)}</span>
+                ${item.isOfficialPdf ? '<span class="coass-badge coass-badge-green">PDF Resmi</span>' : ''}
+                ${isRead ? '<span class="coass-badge coass-badge-green">✓ Sudah Dibaca</span>' : ''}
+              </div>
+              <div class="coass-study-title">${esc(item.title)}</div>
+              <div class="coass-study-sub">${esc(item.org)}</div>
             </div>
-            <div style="font-weight:800;font-size:13.5px;line-height:1.35">${esc(item.title)}</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(item.org)}</div>
+            <span class="coass-study-chev" aria-hidden="true">›</span>
           </summary>
-          <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55">
-            <div style="font-weight:800;margin-bottom:4px">Poin Klinis &amp; Update Utama</div>
-            <ul style="margin:0 0 8px 18px;padding:0">
-              ${(item.keyUpdates || []).map(u => `<li style="margin-bottom:4px">${esc(u)}</li>`).join('')}
-            </ul>
-            ${item.redFlags ? `<div style="margin:6px 0 10px;color:#b91c1c"><b>Red Flags / Eskalasi:</b> ${esc(item.redFlags)}</div>` : ''}
-            <div class="coass-row-actions">
-              ${item.pdfUrl ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">Baca ${esc(item.pdfLabel || 'PDF')} ↗</a>` : ''}
-              ${item.pdfUrl2 ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl2)}" target="_blank" rel="noopener noreferrer">Baca ${esc(item.pdfLabel2 || 'PDF 2')} ↗</a>` : ''}
-              ${item.sourceUrl ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.sourceLabel || 'Portal Resmi')} ↗</a>` : ''}
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">Salin</button>
+          <div class="coass-study-body">
+            <div class="coass-study-box ${item.scope === 'nasional' ? 'is-green' : 'is-sky'}">
+              <div class="coass-study-lbl"><span>Poin Klinis &amp; Update Terbaru (${esc(item.year)})</span></div>
+              <ul class="coass-study-list">
+                ${(item.keyUpdates || []).map(u => `<li>${esc(u)}</li>`).join('')}
+              </ul>
+            </div>
+            ${item.redFlags ? `<div class="coass-study-redflag">
+              ${duoIco('alert-siren', 18, 'coass-ico')}
+              <div><b>Red Flags &amp; Kriteria Eskalasi</b>${esc(item.redFlags)}</div>
+            </div>` : ''}
+            <div class="coass-study-foot">
+              <div class="coass-row-actions">
+                ${item.pdfUrl ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">Baca ${esc(item.pdfLabel || 'PDF')} ↗</a>` : ''}
+                ${item.pdfUrl2 ? `<a class="coass-btn coass-btn-sm" href="${esc(item.pdfUrl2)}" target="_blank" rel="noopener noreferrer">Baca ${esc(item.pdfLabel2 || 'PDF 2')} ↗</a>` : ''}
+                ${item.sourceUrl ? `<a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.sourceLabel || 'Portal Resmi')} ↗</a>` : ''}
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="gl-copy" data-id="${esc(item.id)}">Salin</button>
+              </div>
+              <button type="button" class="coass-study-chip ${isRead ? 'is-on-green' : ''}" data-coass-act="gl-master" data-id="${esc(item.id)}">${isRead ? '✓ Sudah Dibaca' : 'Tandai Dibaca'}</button>
             </div>
           </div>
-        </details>`).join('') || '<div class="coass-list-item">Tidak ada guideline yang cocok dengan filter atau kata kunci.</div>'}
+        </details>`;
+        }).join('') || '<div class="coass-list-item">Tidak ada guideline yang cocok dengan filter atau kata kunci.</div>'}
       </div>
 
       ${gl?.META?.disclaimer ? `<div style="font-size:11.5px;color:var(--muted);margin-top:10px">${esc(gl.META.disclaimer)}</div>` : ''}
@@ -474,15 +543,30 @@
     </div>`;
   }
 
-  /* ── MOD-09: Panduan Klinis (4 Clean Tabs: 80 Kasus | Guideline | Protap RS | KIE) ─ */
+  /* ── MOD-09: Panduan Klinis (5 Clean Tabs: 125 Kasus 13 Stase | Auskultasi | Guideline | Protap RS | KIE) ─ */
   function renderMod09(ctx) {
     const tab = uiState.khTab || 'cases';
     const topics = window.CLINED_COASS_CLINICAL?.TOPICS || [];
+    const gl = window.CLINED_COASS_GUIDELINES;
+    const allDepts = window.CLINED_COASS_DATA?.DEPARTMENTS || ['IPD', 'Bedah', 'Anak', 'Obgyn'];
+    const activeStase = ctx?.activeRoom?.department
+      ? (gl?.normalizeDept ? gl.normalizeDept(ctx.activeRoom.department) : ctx.activeRoom.department)
+      : '';
+    const orderedDepts = [...allDepts].sort((a, b) => (a === activeStase ? -1 : (b === activeStase ? 1 : 0)));
+    const deptCounts = {};
+    topics.forEach(t => { deptCounts[t.department] = (deptCounts[t.department] || 0) + 1; });
+
+    const mastery = readStudyMastery();
+    const doneMap = mastery.cases || {};
+    const doneCount = topics.filter(t => doneMap[t.slug]).length;
+    const donePct = topics.length ? Math.round((doneCount / topics.length) * 100) : 0;
+
     const q = uiState.khQuery.trim().toLowerCase();
     const filtered = topics.filter(t => {
       if (uiState.khDept !== 'ALL' && t.department !== uiState.khDept) return false;
+      if (uiState.khOnlyUnmastered && doneMap[t.slug]) return false;
       if (!q) return true;
-      return `${t.title} ${t.department} ${t.approach} ${t.management} ${t.redFlags}`.toLowerCase().includes(q);
+      return `${t.title} ${t.department} ${t.skdi} ${t.approach} ${t.workup} ${t.interpretation} ${t.management} ${t.redFlags} ${t.refEdition}`.toLowerCase().includes(q);
     });
     const protaps = (ctx.protaps || []).filter(p => uiState.khShowArchivedProtap ? p.status === 'archived' : p.status !== 'archived');
     const canManageProtap = ctx.activeRoom && ['chief', 'co_chief'].includes(ctx.activeRoom.role);
@@ -491,11 +575,11 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Panduan Klinis</h3>
-          <small>80 kasus klinis, guideline 13 stase, protap lokal RS, &amp; lembar KIE pasien.</small>
+          <small>${topics.length} kasus klinis terverifikasi lintas 13 stase, auskultasi &amp; PF, guideline 2024–2026, protap RS, &amp; KIE.</small>
         </div>
       </div>
       <div class="coass-seg-tabs" role="tablist">
-        <button type="button" class="coass-seg-btn ${tab === 'cases' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="cases">80 Kasus</button>
+        <button type="button" class="coass-seg-btn ${tab === 'cases' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="cases">${topics.length} Kasus</button>
         <button type="button" class="coass-seg-btn ${tab === 'ausc' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="ausc">Auskultasi &amp; PF</button>
         <button type="button" class="coass-seg-btn ${tab === 'guidelines' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="guidelines">Guideline</button>
         <button type="button" class="coass-seg-btn ${tab === 'protap' ? 'active' : ''}" data-coass-act="kh-tab" data-tab="protap">Protap RS</button>
@@ -506,28 +590,80 @@
       ${tab === 'guidelines' ? renderGuidelinesBody(ctx) : ''}
 
       ${tab === 'cases' ? `
+        <div class="coass-study-bar">
+          <div class="coass-study-bar-top">
+            <div class="coass-study-prog-meta">
+              ${duoIco('medal-badge', 16)} <span>Progres Belajar: <b>${doneCount}/${topics.length}</b> Kasus Dikuasai (${donePct}%)</span>
+            </div>
+            <div class="coass-study-toggles">
+              <button type="button" class="coass-study-chip ${uiState.khRecallMode ? 'is-on' : ''}" data-coass-act="kh-toggle-recall" title="Sembunyikan Interpretasi &amp; Tatalaksana untuk latihan active recall">${uiState.khRecallMode ? '✓ Mode Hafalan Aktif' : 'Mode Hafalan (Active Recall)'}</button>
+              <button type="button" class="coass-study-chip ${uiState.khOnlyUnmastered ? 'is-on-green' : ''}" data-coass-act="kh-toggle-unmastered">${uiState.khOnlyUnmastered ? '✓ Belum Paham Saja' : 'Belum Paham'}</button>
+              <button type="button" class="coass-study-chip ${uiState.khExpandAll ? 'is-on' : ''}" data-coass-act="kh-toggle-expand">${uiState.khExpandAll ? 'Tutup Semua' : 'Buka Semua'}</button>
+            </div>
+          </div>
+          <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${donePct}%"></div></div>
+        </div>
+
         <div class="coass-subnav">
-          ${['ALL', 'IPD', 'Bedah', 'Anak', 'Obgyn'].map(d => `<button type="button" class="coass-pill-btn ${uiState.khDept === d ? 'active' : ''}" data-coass-act="kh-dept" data-dept="${d}">${d === 'ALL' ? 'Semua (80)' : d + ' (20)'}</button>`).join('')}
+          <button type="button" class="coass-pill-btn ${uiState.khDept === 'ALL' ? 'active' : ''}" data-coass-act="kh-dept" data-dept="ALL">Semua (${topics.length})</button>
+          ${orderedDepts.map(d => `<button type="button" class="coass-pill-btn ${uiState.khDept === d ? 'active' : ''}" data-coass-act="kh-dept" data-dept="${esc(d)}">${d === activeStase ? '★ ' : ''}${esc(d)} (${deptCounts[d] || 0})</button>`).join('')}
         </div>
         <div class="coass-field">
-          <input type="search" class="coass-input" data-coass-input="kh-search" value="${esc(uiState.khQuery)}" placeholder="Cari penyakit, skor, obat, atau tanda bahaya (STEMI, Parkland, PEB, DSS)...">
+          <input type="search" class="coass-input" data-coass-input="kh-search" value="${esc(uiState.khQuery)}" placeholder="Cari penyakit, skor, obat, atau tanda bahaya (STEMI, KAD, Parkland, PEB, Stroke, Glaukoma)...">
         </div>
-        <div>
-          ${filtered.map(t => `<details class="coass-list-item">
-            <summary style="font-weight:800;font-size:13.5px">
-              <span class="coass-badge">${esc(t.department)}</span>
-              <span class="coass-badge coass-badge-slate">SKDI ${esc(t.skdi)}</span>
-              ${esc(t.title)}
-            </summary>
-            <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55">
-              <div><b>Pendekatan Klinis:</b> ${esc(t.approach)}</div>
-              <div style="margin-top:4px"><b>Pemeriksaan Penunjang:</b> ${esc(t.workup)}</div>
-              <div style="margin-top:4px"><b>Interpretasi Kunci:</b> ${esc(t.interpretation)}</div>
-              <div style="margin-top:4px"><b>Tatalaksana Awal:</b> ${esc(t.management)}</div>
-              <div style="margin-top:4px;color:#b91c1c"><b>Red Flags:</b> ${esc(t.redFlags)}</div>
-              <div style="margin-top:4px;opacity:.72"><i>Acuan: ${esc(t.refEdition)} · Ikuti instruksi DPJP &amp; Protap RS setempat.</i></div>
-            </div>
-          </details>`).join('') || '<div class="coass-list-item">Tidak ada topik yang cocok dengan kata kunci.</div>'}
+        <div class="coass-study-stack">
+          ${filtered.map(t => {
+            const isMastered = Boolean(doneMap[t.slug]);
+            const isRevealed = !uiState.khRecallMode || Boolean(uiState.khRevealed[t.slug]);
+            const shouldOpen = uiState.khExpandAll || q.length >= 2;
+            return `<details class="coass-study-card ${isMastered ? 'is-mastered' : ''}" ${shouldOpen ? 'open' : ''}>
+              <summary>
+                <div class="coass-study-sum-main">
+                  <div class="coass-study-badges">
+                    <span class="coass-badge coass-badge-blue">${esc(t.department)}</span>
+                    <span class="coass-badge coass-badge-slate">SKDI ${esc(t.skdi)}</span>
+                    <span class="coass-badge coass-badge-amber">${esc(t.refEdition)}</span>
+                    ${isMastered ? '<span class="coass-badge coass-badge-green">✓ Paham</span>' : ''}
+                  </div>
+                  <div class="coass-study-title">${esc(t.title)}</div>
+                </div>
+                <span class="coass-study-chev" aria-hidden="true">›</span>
+              </summary>
+              <div class="coass-study-body">
+                <div class="coass-study-grid">
+                  <div class="coass-study-box is-teal">
+                    <div class="coass-study-lbl"><span>1. Pendekatan &amp; Gejala Kunci</span></div>
+                    ${formatStudyText(t.approach)}
+                  </div>
+                  <div class="coass-study-box is-sky">
+                    <div class="coass-study-lbl"><span>2. Pemeriksaan Penunjang</span></div>
+                    ${formatStudyText(t.workup)}
+                  </div>
+                  <div class="coass-study-box is-indigo ${isRevealed ? '' : 'coass-recall-mask is-hidden'}" ${isRevealed ? '' : `data-coass-act="kh-reveal" data-slug="${esc(t.slug)}"`}>
+                    <div class="coass-study-lbl"><span>3. Interpretasi &amp; Kriteria</span>${!isRevealed ? '<span>Uji Ingatan</span>' : ''}</div>
+                    <div class="coass-recall-text">${formatStudyText(t.interpretation)}</div>
+                    ${!isRevealed ? '<span class="coass-recall-hint">Klik untuk membuka jawaban</span>' : ''}
+                  </div>
+                  <div class="coass-study-box is-green ${isRevealed ? '' : 'coass-recall-mask is-hidden'}" ${isRevealed ? '' : `data-coass-act="kh-reveal" data-slug="${esc(t.slug)}"`}>
+                    <div class="coass-study-lbl"><span>4. Tatalaksana Lini-1</span>${!isRevealed ? '<span>Uji Ingatan</span>' : ''}</div>
+                    <div class="coass-recall-text">${formatStudyText(t.management)}</div>
+                    ${!isRevealed ? '<span class="coass-recall-hint">Klik untuk membuka jawaban</span>' : ''}
+                  </div>
+                </div>
+                <div class="coass-study-redflag">
+                  ${duoIco('alert-siren', 18, 'coass-ico')}
+                  <div><b>Red Flags &amp; Tanda Bahaya</b>${esc(t.redFlags)}</div>
+                </div>
+                <div class="coass-study-foot">
+                  <span class="coass-study-ref">${duoIco('check-circle', 14, 'coass-ico coass-ico-sm')} Terverifikasi: <b>${esc(t.refEdition)}</b> · Ikuti instruksi DPJP &amp; Protap RS.</span>
+                  <div class="coass-row-actions">
+                    <button type="button" class="coass-study-chip" data-coass-act="kh-copy" data-slug="${esc(t.slug)}">Salin Ringkasan</button>
+                    <button type="button" class="coass-study-chip ${isMastered ? 'is-on-green' : ''}" data-coass-act="kh-master" data-slug="${esc(t.slug)}">${isMastered ? '✓ Sudah Paham' : 'Tandai Paham'}</button>
+                  </div>
+                </div>
+              </div>
+            </details>`;
+          }).join('') || '<div class="coass-list-item">Tidak ada topik yang cocok dengan filter atau kata kunci.</div>'}
         </div>
       ` : ''}
 
@@ -1276,6 +1412,43 @@
       rerender();
       return true;
     }
+    if (act === 'kh-toggle-recall') {
+      uiState.khRecallMode = !uiState.khRecallMode;
+      uiState.khRevealed = {};
+      rerender();
+      return true;
+    }
+    if (act === 'kh-toggle-unmastered') {
+      uiState.khOnlyUnmastered = !uiState.khOnlyUnmastered;
+      rerender();
+      return true;
+    }
+    if (act === 'kh-toggle-expand') {
+      uiState.khExpandAll = !uiState.khExpandAll;
+      rerender();
+      return true;
+    }
+    if (act === 'kh-reveal') {
+      const sl = el.dataset.slug;
+      if (sl) uiState.khRevealed[sl] = true;
+      rerender();
+      return true;
+    }
+    if (act === 'kh-master') {
+      const sl = el.dataset.slug;
+      if (sl) toggleStudyMastery('cases', sl);
+      rerender();
+      return true;
+    }
+    if (act === 'kh-copy') {
+      const found = (window.CLINED_COASS_CLINICAL?.TOPICS || []).find(t => t.slug === el.dataset.slug);
+      if (found) {
+        const txt = `[${found.department} · SKDI ${found.skdi}] ${found.title}\n1. Pendekatan: ${found.approach}\n2. Penunjang: ${found.workup}\n3. Interpretasi: ${found.interpretation}\n4. Tatalaksana: ${found.management}\nRed Flags: ${found.redFlags}\nAcuan: ${found.refEdition}`;
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        window.showToast?.('Ringkasan kasus klinis disalin.');
+      }
+      return true;
+    }
     if (act === 'gl-dept') {
       uiState.glDept = el.dataset.dept || 'ALL';
       rerender();
@@ -1283,6 +1456,17 @@
     }
     if (act === 'gl-scope') {
       uiState.glScope = el.dataset.scope || 'all';
+      rerender();
+      return true;
+    }
+    if (act === 'gl-toggle-unread') {
+      uiState.glOnlyUnread = !uiState.glOnlyUnread;
+      rerender();
+      return true;
+    }
+    if (act === 'gl-master') {
+      const id = el.dataset.id;
+      if (id) toggleStudyMastery('gl', id);
       rerender();
       return true;
     }

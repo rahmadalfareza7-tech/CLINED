@@ -237,15 +237,31 @@ test('Backend /api/coass enforces verification, Last-Chief-Standing, Zero-Patien
   }
 });
 
-test('Frontend datasets completeness (80 Knowledge Hub cases, 10 DDx, 12 SBAR, 30+ Fornas, 16 Drills, 8 KIE, 8 OSCE) & CSS/CSP hygiene', () => {
+test('Frontend datasets completeness (125 Knowledge Hub cases across 13 stases, balanced drills/UKMPPD, 32 Flash-Drills) & CSS/CSP hygiene', () => {
   const wData = loadBrowserScript('js/coass-data.js');
   const wClin = loadBrowserScript('js/coass-data-clinical.js');
+  const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
+  const wRot = loadBrowserScript('js/coass-rotation.js');
 
-  assert.equal(wClin.CLINED_COASS_CLINICAL.TOPICS.length, 80);
+  assert.equal(wClin.CLINED_COASS_CLINICAL.TOPICS.length, 125);
   for (const dept of ['IPD', 'Bedah', 'Anak', 'Obgyn']) {
     const n = wClin.CLINED_COASS_CLINICAL.TOPICS.filter(t => t.department === dept).length;
-    assert.equal(n, 20, `Expected 20 topics for ${dept}, got ${n}`);
+    assert.equal(n, 20, `Expected 20 topics for major stase ${dept}, got ${n}`);
   }
+  for (const dept of ['Neurologi', 'Psikiatri', 'Mata', 'THT-KL', 'Kulit & Kelamin', 'IGD & Anestesi', 'Forensik', 'IKM', 'Radiologi']) {
+    const n = wClin.CLINED_COASS_CLINICAL.TOPICS.filter(t => t.department === dept).length;
+    assert.equal(n, 5, `Expected 5 topics for minor stase ${dept}, got ${n}`);
+  }
+  // Verify balanced A/B/C/D answer distribution on Penunjang Drills & UKMPPD Vignettes
+  const drillAnswers = new Set(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.map(d => d.answer));
+  assert.equal(drillAnswers.size, 4, 'Penunjang drills must distribute answers across all 4 options A/B/C/D');
+  assert.equal(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.length, 26);
+  const ukAnswers = new Set(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.map(v => v.ans));
+  assert.equal(ukAnswers.size, 4, 'UKMPPD vignettes must distribute answers across all 4 options A/B/C/D');
+  const ukDepts = new Set(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.map(v => v.dept));
+  assert.equal(ukDepts.size, 13, 'UKMPPD vignettes must cover all 13 clinical stases');
+  assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length >= 32, 'Flash-Drills must cover all 13 stases (>=32 cards)');
+
   assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 10);
   assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 12);
   assert.ok(wData.CLINED_COASS_DATA.FORNAS_DRUGS.length >= 30);

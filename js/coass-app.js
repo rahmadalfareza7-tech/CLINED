@@ -1273,7 +1273,7 @@
             <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24"></span>
             <div>
               <b>Panduan Kasus</b>
-              <small>80 kasus, protap &amp; KIE</small>
+              <small>125 kasus 13 stase, protap &amp; KIE</small>
             </div>
           </button>
         </div>
