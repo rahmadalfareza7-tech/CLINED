@@ -1126,10 +1126,13 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   assert.match(appSrc, /coass-dl-card/);
   assert.match(appSrc, /coass-dl-ghost/);
   assert.match(appSrc, /coassSigCanvas/);
-  assert.match(appSrc, /4a JOIN/);
-  assert.match(appSrc, /15 SEX/);
+  assert.match(appSrc, />JOIN</);
+  assert.match(appSrc, />GENDER</);
+  assert.doesNotMatch(appSrc, /4d NPM|4a JOIN|15 SEX/, 'Clean card labels must not show confusing US DMV numeric codes');
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets/coass/dl-card-bg.jpg')), 'Classic archival card background asset must exist');
   assert.match(appSrc, /processPasFotoFile/);
   assert.match(appSrc, /data-coass-file="id-photo"/);
+  assert.match(cssSrc, /dl-card-bg\.jpg/);
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-dmv/);
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-retro/);
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-realid/);
@@ -1138,8 +1141,8 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   assert.equal((cssSrc.match(/!important/g) || []).length, 0, 'css/coass.css must contain zero !important rules');
   assert.match(lazySrc, /cmf-dl-face/);
   assert.match(lazySrc, /cmf-dl-ghost/);
-  assert.match(lazySrc, /4a JOIN/);
-  assert.match(lazySrc, /15 SEX/);
+  assert.match(lazySrc, /<em>JOIN<\/em>/);
+  assert.match(lazySrc, /<em>GENDER<\/em>/);
 
   // Backend /api/coass/profile PATCH validation: accepts clean JPEG data URL, First/Last Name, Gender, Join Date & drawn signature
   const { createCoass } = await import('../lib/coass.mjs');

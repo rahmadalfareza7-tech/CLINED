@@ -374,7 +374,7 @@
   const ICO_CREST = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>';
   const ICO_SEAL = '<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3.2 2.2"/><circle cx="50" cy="50" r="37" stroke="currentColor" stroke-width="1.6"/><circle cx="50" cy="50" r="24" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/><path d="M50 32V68M32 50H68" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="50" r="8" fill="currentColor" fill-opacity="0.22"/></svg>';
   const ICO_DL_BEAR = '<svg class="coass-dl-bear-svg" viewBox="0 0 92 52" fill="none" aria-hidden="true"><path d="M14 44C12 44 10 42 10.5 38.5L13 27C10.5 26 8.5 23.5 9.5 20.5C10.5 17.5 14 15.5 18 14.5C22 10.5 29 7.5 37.5 7.5C45 7.5 51.5 9.5 57.5 12.2C61.5 11.5 66 12 69.5 14C72 12 75.5 12.5 76.5 15.2C79 16 82 17.8 83 20.5C84 22.8 82.8 25.2 80.5 26.2L77.5 27.2C76.2 29.8 74.2 31.8 71.5 33L73.5 42.5C73.8 44 72.5 45.2 70.8 45.2H65.5C63.8 45.2 62.6 44 62.2 42.2L60.2 34.5C56.8 35.5 52.8 36 48.5 35.8L47 42.5C46.6 44 45.4 45.2 43.8 45.2H38.5C36.8 45.2 35.6 43.8 36 42L37.4 34.2C34 33.8 31 32.8 28.5 31.4L26.2 42.5C25.8 44 24.6 45.2 23 45.2H17.5C16 45.2 14.8 44.5 14 44Z" fill="url(#clnBearGold)"/><path d="M51 14.8L53.4 20.1L59.2 20.8L54.8 24.7L56 30.4L51 27.5L46 30.4L47.2 24.7L42.8 20.8L48.6 20.1L51 14.8Z" fill="#FFFDF7" fill-opacity="0.92"/><defs><linearGradient id="clnBearGold" x1="10" y1="8" x2="82" y2="45" gradientUnits="userSpaceOnUse"><stop stop-color="#C9962F"/><stop offset="0.52" stop-color="#B07A1C"/><stop offset="1" stop-color="#D7A947"/></linearGradient></defs></svg>';
-  const ICO_DL_SCENIC = '<svg class="coass-dl-scenic-svg" viewBox="0 0 640 340" preserveAspectRatio="none" fill="none" aria-hidden="true"><g opacity="0.22" stroke="#3E7C99" stroke-width="0.9"><path d="M-10 66C95 34 205 104 325 66C445 28 545 86 650 48"/><path d="M-10 76C98 44 208 114 328 76C448 38 548 96 650 58"/><path d="M-10 86C101 54 211 124 331 86C451 48 551 106 650 68"/><path d="M-10 96C104 64 214 134 334 96C454 58 554 116 650 78"/></g><g opacity="0.16" stroke="#A6824B" stroke-width="0.9"><path d="M-10 238C125 200 245 280 375 236C495 196 575 252 650 222"/><path d="M-10 250C128 212 248 292 378 248C498 208 578 264 650 234"/><path d="M-10 262C131 224 251 304 381 260C501 220 581 276 650 246"/></g><g opacity="0.12" fill="#376C58"><path d="M318 286L330 62L335 62L343 286Z"/><path d="M362 286L373 36L379 36L388 286Z"/><path d="M408 286L417 72L422 72L431 286Z"/><path d="M454 286L464 24L471 24L480 286Z"/><path d="M300 94L332 42L364 94L345 94L368 128L340 128L358 160L306 160L324 128L296 128L319 94Z"/><path d="M342 74L376 18L410 74L390 74L414 112L386 112L404 148L348 148L366 112L338 112L362 74Z"/><path d="M428 66L467 8L506 66L484 66L510 106L480 106L500 144L434 144L454 106L424 106L450 66Z"/></g><path d="M518 0H640V340H496C504 242 512 126 518 0Z" fill="#9A7858" fill-opacity="0.11"/></svg>';
+  const ICO_DL_SCENIC = '<svg class="coass-dl-scenic-svg" viewBox="0 0 640 340" preserveAspectRatio="none" fill="none" aria-hidden="true"><g opacity="0.22" stroke="#2D6A8A" stroke-width="0.75"><path d="M-10 60C95 28 205 98 325 60C445 22 545 80 650 42"/><path d="M-10 68C97 36 207 106 327 68C447 30 547 88 650 50"/><path d="M-10 76C99 44 209 114 329 76C449 38 549 96 650 58"/><path d="M-10 84C101 52 211 122 331 84C451 46 551 104 650 66"/><path d="M-10 92C103 60 213 130 333 92C453 54 553 112 650 74"/></g><g opacity="0.16" stroke="#9B7542" stroke-width="0.75"><path d="M-10 236C125 198 245 278 375 234C495 194 575 250 650 220"/><path d="M-10 245C127 207 247 287 377 243C497 203 577 259 650 229"/><path d="M-10 254C129 216 249 296 379 252C499 212 579 268 650 238"/><path d="M-10 263C131 225 251 305 381 261C501 221 581 277 650 247"/></g><g opacity="0.11" stroke="#1E4E73" stroke-width="0.65"><circle cx="176" cy="112" r="54" stroke-dasharray="2.5 2"/><circle cx="176" cy="112" r="46"/><circle cx="176" cy="112" r="38" stroke-dasharray="1.5 2.5"/></g></svg>';
   const ICO_BARCODE = '<svg class="coass-id-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
   const ICO_USER = duoIco('doctor-mascot', 18, 'coass-ico');
 
@@ -1663,27 +1663,27 @@
           <div class="coass-dl-fields">
             <div class="coass-dl-red-row">
               <div class="coass-dl-kv is-red-lg">
-                <span class="coass-dl-k">4d NPM</span>
+                <span class="coass-dl-k">NPM</span>
                 <b class="coass-dl-v-red">${esc(dlnDisplay)}</b>
               </div>
               <div class="coass-dl-kv is-red-sm">
-                <span class="coass-dl-k">4b EXP</span>
+                <span class="coass-dl-k">EXP</span>
                 <b class="coass-dl-v-red">${esc(expYear)}</b>
               </div>
             </div>
 
             <div class="coass-dl-red-sub">
-              <span class="coass-dl-k">3 ANGK</span>
+              <span class="coass-dl-k">ANGK</span>
               <b class="coass-dl-v-red-sm">${esc(angkatanVal || '2026')}</b>
-              <span class="coass-dl-k" style="margin-left:8px">4a JOIN</span>
+              <span class="coass-dl-k" style="margin-left:8px">JOIN</span>
               <b class="coass-dl-v-join">${esc(joinFormatted)}</b>
             </div>
 
             <div class="coass-dl-name-block">
-              <div class="coass-dl-line"><span class="coass-dl-num">1 LN</span><b class="coass-dl-name-val">${esc(nameFL.last.toUpperCase())}</b></div>
-              <div class="coass-dl-line"><span class="coass-dl-num">2 FN</span><b class="coass-dl-name-val">${esc(nameFL.first.toUpperCase())}</b></div>
+              <div class="coass-dl-line"><span class="coass-dl-num">LAST</span><b class="coass-dl-name-val">${esc(nameFL.last.toUpperCase())}</b></div>
+              <div class="coass-dl-line"><span class="coass-dl-num">FIRST</span><b class="coass-dl-name-val">${esc(nameFL.first.toUpperCase())}</b></div>
               <div class="coass-dl-line is-addr">
-                <span class="coass-dl-num">8</span>
+                <span class="coass-dl-num">STASE</span>
                 <span class="coass-dl-addr-txt">
                   <span>${esc(staseUpper)}</span>
                   <span>${esc(hospUpper)}</span>
@@ -1692,24 +1692,24 @@
             </div>
 
             <div class="coass-dl-class-grid">
-              <span><em>9 CLASS</em><b>DM</b></span>
-              <span><em>9a STATUS</em><b>${state.me?.isCoassVerified ? 'AKTIF' : 'VERIFY'}</b></span>
-              <span><em>12 ROOM</em><b>${esc(roomBadgeTxt)}</b></span>
+              <span><em>CLASS</em><b>DM</b></span>
+              <span><em>STATUS</em><b>${state.me?.isCoassVerified ? 'AKTIF' : 'VERIFY'}</b></span>
+              <span><em>ROOM</em><b>${esc(roomBadgeTxt)}</b></span>
             </div>
 
             <button type="button" class="coass-dl-skdi-strip" data-coass-act="go" data-view="mod08" title="Buka Logbook SKDI 2026">
               <div class="coass-dl-skdi-row">
-                <span><em>5 SKDI</em> <b>${uniqueSkills}/${catalog.length} (${skdiPct}%)</b></span>
-                <span><em>HO</em> <b>${handsOnTotal}</b></span>
+                <span><em>SKDI</em> <b>${uniqueSkills}/${catalog.length} (${skdiPct}%)</b></span>
+                <span><em>HANDS-ON</em> <b>${handsOnTotal}</b></span>
               </div>
               <div class="coass-dl-prog-track"><div class="coass-dl-prog-fill" style="width:${skdiPct}%"></div></div>
             </button>
 
             <div class="coass-dl-specs">
-              <span><em>15 SEX</em><b>${esc(genderCode)}</b></span>
-              <span><em>16 ROLE</em><b>CO-ASS</b></span>
-              <span><em>17 STASE</em><b>19</b></span>
-              <span><em>18 SKS</em><b>48</b></span>
+              <span><em>GENDER</em><b>${esc(genderCode)}</b></span>
+              <span><em>ROLE</em><b>CO-ASS</b></span>
+              <span><em>STASE</em><b>19</b></span>
+              <span><em>SKS</em><b>48</b></span>
             </div>
           </div>
 

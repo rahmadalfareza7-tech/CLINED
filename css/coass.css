@@ -174,16 +174,14 @@
   max-width: 100%;
   container-type: inline-size;
   border-radius: 17px;
-  border: 1.5px solid #c5d3de;
+  border: 1.5px solid #c2cfd9;
   background:
-    radial-gradient(ellipse 68% 72% at 14% 24%, rgba(164, 212, 238, 0.32), transparent 64%),
-    radial-gradient(ellipse 62% 66% at 88% 18%, rgba(212, 184, 146, 0.26), transparent 60%),
-    radial-gradient(ellipse 58% 58% at 62% 88%, rgba(162, 206, 178, 0.24), transparent 62%),
+    url("../assets/coass/dl-card-bg.jpg") center / cover no-repeat,
     linear-gradient(112deg, #f1f6fa 0%, #f8faf6 38%, #eef4f1 66%, #f4ede3 100%);
   box-shadow:
-    0 12px 30px rgba(15, 36, 56, 0.11),
+    0 12px 30px rgba(15, 36, 56, 0.12),
     0 2px 5px rgba(15, 36, 56, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
   color: #141c24;
   overflow: hidden;
   margin-bottom: 14px;
@@ -700,9 +698,10 @@
 
 .coass-dl-num {
   flex: none;
-  min-width: 24px;
-  font-size: 8.4px;
+  min-width: 34px;
+  font-size: 8.2px;
   font-weight: 800;
+  letter-spacing: 0.03em;
   color: #255685;
   text-align: left;
   white-space: nowrap;

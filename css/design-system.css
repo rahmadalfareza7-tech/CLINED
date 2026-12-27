@@ -2268,11 +2268,9 @@ body.dark .admin-lb-switch {
 
 .cmf-face-coass {
   background:
-    radial-gradient(ellipse 68% 72% at 14% 24%, rgba(164, 212, 238, 0.34), transparent 64%),
-    radial-gradient(ellipse 62% 66% at 88% 18%, rgba(212, 184, 146, 0.28), transparent 60%),
-    radial-gradient(ellipse 58% 58% at 62% 88%, rgba(162, 206, 178, 0.24), transparent 62%),
+    url("../assets/coass/dl-card-bg.jpg") center / cover no-repeat,
     linear-gradient(112deg, #f1f6fa 0%, #f8faf6 38%, #eef4f1 66%, #f4ede3 100%);
-  border: 1.5px solid #c5d3de;
+  border: 1.5px solid #c2cfd9;
   color: #141c24;
   transform: rotateY(180deg) translateZ(2px);
 }

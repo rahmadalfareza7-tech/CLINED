@@ -702,15 +702,15 @@
                 </div>
                 <div class="cmf-dl-info">
                   <div class="cmf-dl-reds">
-                    <span><em>4d NPM</em><b>${escHtml(d.dlnDisplay)}</b></span>
-                    <span><em>4b EXP</em><b>${escHtml(d.expYear)}</b></span>
+                    <span><em>NPM</em><b>${escHtml(d.dlnDisplay)}</b></span>
+                    <span><em>EXP</em><b>${escHtml(d.expYear)}</b></span>
                   </div>
-                  <div class="cmf-dl-line"><em>1 LN</em><b>${escHtml(d.nameLast)}</b></div>
-                  <div class="cmf-dl-line"><em>2 FN</em><b>${escHtml(d.nameFirst)}</b></div>
-                  <div class="cmf-dl-addr"><em>8</em><span>${escHtml(d.staseName)}<br>${escHtml(d.hospitalName)}</span></div>
+                  <div class="cmf-dl-line"><em>LAST</em><b>${escHtml(d.nameLast)}</b></div>
+                  <div class="cmf-dl-line"><em>FIRST</em><b>${escHtml(d.nameFirst)}</b></div>
+                  <div class="cmf-dl-addr"><em>STASE</em><span>${escHtml(d.staseName)}<br>${escHtml(d.hospitalName)}</span></div>
                   <div class="cmf-dl-tags">
-                    <span><em>4a JOIN</em><b>${escHtml(d.joinDate)}</b></span>
-                    <span><em>15 SEX</em><b>${escHtml(d.genderCode)}</b></span>
+                    <span><em>JOIN</em><b>${escHtml(d.joinDate)}</b></span>
+                    <span><em>GENDER</em><b>${escHtml(d.genderCode)}</b></span>
                   </div>
                 </div>
                 <div class="cmf-dl-right" aria-hidden="true">
