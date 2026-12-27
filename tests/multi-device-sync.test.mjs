@@ -979,3 +979,120 @@ test('Multi-device Latihan Materi convergence: unqueued local progress on Phone 
     laptop.cleanup();
   }
 });
+
+test('v379: concurrent sync({ force: true, full: true }) awaits in-flight sync and follow-up full pull instead of returning undefined early', async () => {
+  const server = createMockServer();
+  const phone = createDeviceEnv(server, { clined_active_user_id_v3: 'user-conc-1' });
+  const laptop = createDeviceEnv(server, { clined_active_user_id_v3: 'user-conc-1' });
+  try {
+    // Initial sync on both
+    await phone.syncApi.sync({ force: true, full: true, bypassFullThrottle: true });
+    await laptop.syncApi.sync({ force: true, full: true, bypassFullThrottle: true });
+
+    // Start a slow delta sync on laptop while phone pushes a new finished materi
+    let releaseFirstFetch = null;
+    const origFetch = laptop.window.fetch;
+    let slowedOnce = false;
+    laptop.window.fetch = async (url, opts) => {
+      if (!slowedOnce && (!opts?.method || opts.method === 'GET')) {
+        slowedOnce = true;
+        await new Promise(res => { releaseFirstFetch = res; });
+      }
+      return origFetch(url, opts);
+    };
+
+    const firstSync = laptop.syncApi.sync({ force: true });
+    // Phone finishes materi p99 and pushes to server while laptop's first sync is paused
+    phone.localStorage.setItem('clined_materi_best_v1', JSON.stringify({
+      'MULSIS|p99': { pct: 100, score: 15, total: 15, at: 1700009999000 }
+    }));
+    await phone.syncApi.sync({ force: true });
+
+    // Laptop opens Latihan Materi and awaits full sync WHILE firstSync is still in-flight!
+    let secondResolved = false;
+    const secondSync = laptop.syncApi.sync({ force: true, full: true, bypassFullThrottle: true }).then(() => {
+      secondResolved = true;
+    });
+    await new Promise(res => setTimeout(res, 15));
+    assert.equal(secondResolved, false, 'Concurrent sync() must NOT resolve early while in-flight sync is running');
+
+    releaseFirstFetch();
+    await Promise.all([firstSync, secondSync]);
+
+    const laptopBest = JSON.parse(laptop.localStorage.getItem('clined_materi_best_v1') || '{}');
+    assert.equal(laptopBest['MULSIS|p99']?.pct, 100, 'Chained full pull after concurrent sync must converge Phone progress immediately');
+  } finally {
+    phone.cleanup();
+    laptop.cleanup();
+  }
+});
+
+test('v379: multi-chunk flushBeacon delivers >58KB combined materi best/resume/last across sequential beacons without dropping keys', async () => {
+  const server = createMockServer();
+  const phone = createDeviceEnv(server, { clined_active_user_id_v3: 'user-beacon-1' });
+  try {
+    const bigResume = JSON.stringify({ 'MULSIS|p2': { sessionId: 's2', pad: 'R'.repeat(30_000), updated: 1000 } });
+    const bigLast = JSON.stringify({ 'MULSIS|p1': { pct: 100, pad: 'L'.repeat(40_000), at: 2000 } });
+    const best = JSON.stringify({ 'MULSIS|p1': { pct: 100, score: 15, total: 15, at: 2000 } });
+    phone.localStorage.setItem('clined_materi_best_v1', best);
+    phone.localStorage.setItem('clined_materi_resume_v2', bigResume);
+    phone.localStorage.setItem('clined_materi_last_v1', bigLast);
+
+    phone.syncApi.flushBeacon();
+    assert.ok(phone.beacons.length >= 2, `Expected >=2 beacon chunks for >72KB total queue, got ${phone.beacons.length}`);
+    const sentKeys = new Set();
+    for (const b of phone.beacons) {
+      const txt = await b.blob.text();
+      assert.ok(Buffer.byteLength(txt, 'utf8') <= 56_000, 'Each beacon chunk must fit <= 56KB');
+      const parsed = JSON.parse(txt);
+      for (const op of parsed.operations || []) sentKeys.add(op.key);
+    }
+    assert.ok(sentKeys.has('clined_materi_best_v1'), 'best must be sent');
+    assert.ok(sentKeys.has('clined_materi_resume_v2'), 'resume must be sent');
+    assert.ok(sentKeys.has('clined_materi_last_v1'), 'last (40KB) must NOT be dropped');
+  } finally {
+    phone.cleanup();
+  }
+});
+
+test('v379: scanUnsyncedLocalKeys detects brand-new keys after initial full pull and syncs Co-Ass mastery + compacted 600KB wrong_stats across devices', async () => {
+  const server = createMockServer();
+  const phone = createDeviceEnv(server, { clined_active_user_id_v3: 'user-scan-1' });
+  const laptop = createDeviceEnv(server, { clined_active_user_id_v3: 'user-scan-1' });
+  try {
+    await phone.syncApi.sync({ force: true, full: true, bypassFullThrottle: true });
+    await laptop.syncApi.sync({ force: true, full: true, bypassFullThrottle: true });
+
+    // Simulate a brand-new key written directly to backing store bypassing Storage hook (Safari edge case)
+    phone.store.set('clined_coass_study_mastery_v1', JSON.stringify({ cases: { kad: 1 }, gl: { kdigo: 1 }, at: { cases: { kad: 1000 }, gl: { kdigo: 1000 } } }));
+    const bloatedWrong = Array.from({ length: 420 }, (_, i) => ({
+      id: `w-${i}`,
+      bank: 'mulsis',
+      wrong: 2,
+      lastWrong: new Date(1700000000000 + i * 1000).toISOString(),
+      soal: 'S'.repeat(300),
+      opsi: ['A', 'B', 'C', 'D', 'E'],
+      jawabanBenar: 0,
+      pembahasan: 'P'.repeat(700),
+      pembahasanPilihan: ['1'.repeat(220), '2'.repeat(220), '3'.repeat(220), '4'.repeat(220), '5'.repeat(220)]
+    }));
+    phone.localStorage.setItem('gaster_v8_wrong_stats', JSON.stringify(bloatedWrong));
+    phone.localStorage.setItem('clined_coass_ukmppd_daily_v1', JSON.stringify({ date: '2026-12-27', doneIds: ['uk1'], correctIds: ['uk1'] }));
+
+    await phone.syncApi.sync({ force: true });
+    await laptop.syncApi.sync({ force: true, full: true, bypassFullThrottle: true });
+
+    const lapWrongRaw = laptop.localStorage.getItem('gaster_v8_wrong_stats') || '[]';
+    assert.ok(Buffer.byteLength(lapWrongRaw, 'utf8') <= 380_000, 'Synced wrong_stats must stay compacted <= 380KB');
+    const lapWrong = JSON.parse(lapWrongRaw);
+    assert.equal(lapWrong.length, 400, 'All 400 recent wrong_stats items must arrive on Laptop instead of being dropped');
+    const lapMastery = JSON.parse(laptop.localStorage.getItem('clined_coass_study_mastery_v1') || '{}');
+    assert.equal(lapMastery.cases?.kad, 1, 'Unqueued brand-new key after initial full pull must be detected by scanUnsyncedLocalKeys and synced to Laptop');
+    assert.equal(lapMastery.gl?.kdigo, 1);
+    const lapUk = JSON.parse(laptop.localStorage.getItem('clined_coass_ukmppd_daily_v1') || '{}');
+    assert.deepEqual(lapUk.doneIds, ['uk1']);
+  } finally {
+    phone.cleanup();
+    laptop.cleanup();
+  }
+});

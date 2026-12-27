@@ -384,16 +384,22 @@
       const raw = JSON.parse(localStorage.getItem(STUDY_MASTERY_KEY) || '{}');
       return {
         cases: raw && typeof raw.cases === 'object' && raw.cases ? raw.cases : {},
-        gl: raw && typeof raw.gl === 'object' && raw.gl ? raw.gl : {}
+        gl: raw && typeof raw.gl === 'object' && raw.gl ? raw.gl : {},
+        at: {
+          cases: raw?.at && typeof raw.at.cases === 'object' && raw.at.cases ? raw.at.cases : {},
+          gl: raw?.at && typeof raw.at.gl === 'object' && raw.at.gl ? raw.at.gl : {}
+        }
       };
     } catch {
-      return { cases: {}, gl: {} };
+      return { cases: {}, gl: {}, at: { cases: {}, gl: {} } };
     }
   }
   function toggleStudyMastery(bucket, id) {
     const cur = readStudyMastery();
-    if (cur[bucket][id]) delete cur[bucket][id];
+    const now = Date.now();
+    if (cur[bucket][id]) cur[bucket][id] = 0;
     else cur[bucket][id] = 1;
+    cur.at[bucket][id] = now;
     try { localStorage.setItem(STUDY_MASTERY_KEY, JSON.stringify(cur)); } catch {}
     return cur;
   }

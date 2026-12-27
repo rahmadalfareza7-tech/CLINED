@@ -1,4 +1,4 @@
-const SW_VERSION = 'v378-coass-study-upgrade';
+const SW_VERSION = 'v379-sync-overhaul';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;

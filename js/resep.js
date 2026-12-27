@@ -1350,6 +1350,13 @@ sr.addEventListener('keydown',e=>{
 
 }
 function open(){ensure();if(!gid('resepPage'))return;window.show('resepPage');init();updateHeaderXP();scrollTo({top:0})}
+window.addEventListener('clined:sync-applied',ev=>{
+  const keys=Array.isArray(ev?.detail?.keys)?ev.detail.keys:[];
+  const relevant=Boolean(ev?.detail?.full)||keys.includes(BEST_KEY)||keys.includes(LP_BEST_KEY)||keys.includes('gaster_v11_xp');
+  if(!relevant||!inited||!gid('resepPage')?.classList.contains('active'))return;
+  if(!S.case&&!S.quiz)render();
+  else updateHeaderXP();
+});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;if(t.id==='openResepKedkel')return open();if(t.dataset.openMedcalc!=null)return window.CLINED_MEDCALC&&window.CLINED_MEDCALC.open(t.dataset.openMedcalc||'peds');if(t.matches('#resepPage [data-back-kedkel],#resepPage [data-home]')){stopTimer();return window.show(gid('blokKedkelPage')?'blokKedkelPage':'home')}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
 window.CLINED_RESEP={open};

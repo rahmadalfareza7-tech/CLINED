@@ -259,7 +259,7 @@
     if (t.matches('[data-sp-save]')) {
       const date = $('spExamDate').value, name = $('spExamName').value.trim();
       if (!date) return toast('Pilih tanggal ujian dulu.', true);
-      wr(K_PLAN, { date, name }); toast('Rencana disimpan ✅'); renderPage(); renderTodayCard(); return;
+      wr(K_PLAN, { date, name, updatedAt: Date.now() }); toast('Rencana disimpan ✅'); renderPage(); renderTodayCard(); return;
     }
     if (t.matches('[data-sp-clear]')) { localStorage.removeItem(K_PLAN); renderPage(); renderTodayCard(); return; }
     if (t.matches('[data-sp-export]')) return exportBackup();

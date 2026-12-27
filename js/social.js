@@ -2282,6 +2282,7 @@
       try { window.CLINED_ONLINE_SYNC?.sync?.({ force: true }); } catch {}
       try { window.CLINED_XP?.flush?.(); } catch {}
       try { window.CLINED_CARDS?.onRemoteUpdate?.({}); } catch {}
+      try { window.ClinedCharacterStudio?.refresh?.(); } catch {}
       try { window.dispatchEvent(new Event('clined:stream-open')); } catch {}
     };
     es.addEventListener('ready', onStreamHello);
@@ -2294,6 +2295,11 @@
     es.addEventListener('chat', ev => { lastBeatAt = Date.now(); window.CLINED_CHAT?.onPush(JSON.parse(ev.data || '{}')); });
     es.addEventListener('sync_updated', ev => { lastBeatAt = Date.now(); try { window.CLINED_ONLINE_SYNC?.onRemoteUpdate?.(JSON.parse(ev.data || '{}')); } catch {} });
     es.addEventListener('cards_updated', ev => { lastBeatAt = Date.now(); try { window.CLINED_CARDS?.onRemoteUpdate?.(JSON.parse(ev.data || '{}')); } catch {} });
+    es.addEventListener('character_updated', () => {
+      lastBeatAt = Date.now();
+      try { window.ClinedCharacterStudio?.refresh?.(); } catch {}
+      try { window.CLINED_UAB_RIVER?.refreshWalkers?.(); } catch {}
+    });
     es.addEventListener('announcement', ev => { lastBeatAt = Date.now(); window.CLINED_ANNOUNCEMENT?.onPush?.(JSON.parse(ev.data || '{}')); });
     es.addEventListener('diamonds_grant', ev => { lastBeatAt = Date.now(); window.CLINED_CARDS?.onAdminGrant?.(JSON.parse(ev.data || '{}')); });
     es.addEventListener('xp_100k_unlock', ev => { lastBeatAt = Date.now(); window.CLINED_XP_100K?.onUnlock?.(JSON.parse(ev.data || '{}')); });

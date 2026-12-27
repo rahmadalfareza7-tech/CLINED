@@ -5806,6 +5806,16 @@
     });
   });
 
+  window.addEventListener('clined:sync-applied', ev => {
+    const keys = Array.isArray(ev?.detail?.keys) ? ev.detail.keys : [];
+    const relevant = Boolean(ev?.detail?.full) || keys.includes(READER_STATE_KEY) || keys.includes(FC_PROGRESS_KEY);
+    if (!relevant) return;
+    try { refreshActiveBlockBanner(); } catch {}
+    if (typeof S.refreshModalView === 'function' && S.modalEl) {
+      try { S.refreshModalView(); } catch {}
+    }
+  });
+
   window.addEventListener('clined:auth-logout', () => {
     closeReader();
     closeModal();

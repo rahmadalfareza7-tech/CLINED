@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   isValidSyncKey,
   mergeJsonKey,
+  compactWrongStats,
+  compactWrongStatsRaw,
   reconcileMateriResumeWithHistory,
   reconcileBankSessionsWithHistory,
   reconcileBookmarksWithMeta,
@@ -416,4 +418,141 @@ test('mergeJsonKey and reconcilers handle UAB bank sessions, gaster_v8_quiz_sess
   );
   assert.equal(bookRec.changed, true);
   assert.deepEqual(JSON.parse(bookRec.value).sort(), ['endo-2', 'ginjal-3']);
+});
+
+test('v379: isValidSyncKey excludes server-authoritative card/character caches and device-local UI keys', () => {
+  for (const blocked of [
+    'clined_card_diamonds_v1',
+    'clined_collection_v1',
+    'clined_card_stars_v1',
+    'clined_owned_banners_v1',
+    'clined_owned_decos_v1',
+    'clined_equipped_card_v1',
+    'clined_equipped_banner_v1',
+    'clined_equipped_deco_v1',
+    'clined_free_banner_claimed_v1',
+    'clined_free_deco_claimed_v1',
+    'clined_cosmetic_tutorial_v1',
+    'clined_character_studio_v4',
+    'clined_upd_tries',
+    'clined_upd_ver',
+    'clined_home_ad_dismissed_v1',
+    'clined_quiz_return_view_v1',
+    'clined_coass_idb_v1',
+    'clined_coass_ls_v1_logs',
+    'medicalRpgNavPos_v21',
+    'medical_rpg_nav_visible_v21',
+  ]) {
+    assert.equal(isValidSyncKey(blocked), false, `${blocked} must be excluded from /api/sync`);
+  }
+  for (const allowed of [
+    'clined_coass_study_mastery_v1',
+    'clined_coass_ukmppd_daily_v1',
+    'clined_exam_plan_v1',
+    'clined_onboarding_v2',
+    'clined_coass_guide_done_v1',
+    'clined_xp100k_notif_seen_v1',
+    'alpha5_block_stat_reset_v1',
+  ]) {
+    assert.equal(isValidSyncKey(allowed), true, `${allowed} must be synced`);
+  }
+});
+
+test('v379: compactWrongStats shrinks 600KB+ bloated gaster_v8_wrong_stats cleanly while keeping recent review text & counts', () => {
+  const hugeList = Array.from({ length: 460 }, (_, i) => ({
+    id: `q-${i}`,
+    bank: 'mulsis-2023',
+    wrong: (i % 5) + 1,
+    ok: i < 20 ? 2 : 0,
+    mastered: i < 20,
+    lastWrong: new Date(1700000000000 + i * 1000).toISOString(),
+    soal: `Soal klinis ke-${i} ` + 'A'.repeat(300),
+    opsi: ['Opsi A panjang', 'Opsi B panjang', 'Opsi C panjang', 'Opsi D panjang', 'Opsi E panjang'],
+    jawabanBenar: 1,
+    pembahasan: 'Pembahasan lengkap '.repeat(35),
+    pembahasanPilihan: Array.from({ length: 5 }, (_, j) => `Penjelasan pilihan ${j}: ` + 'x'.repeat(240)),
+    catatanKlinis: 'Catatan klinis '.repeat(20),
+  }));
+  const raw = JSON.stringify(hugeList);
+  assert.ok(Buffer.byteLength(raw, 'utf8') > 600_000, 'Fixture must exceed 600KB');
+  const comp = compactWrongStatsRaw(raw);
+  assert.equal(comp.changed, true);
+  assert.ok(Buffer.byteLength(comp.value, 'utf8') <= 380_000, `Compacted wrong_stats must fit <=380KB, got ${Buffer.byteLength(comp.value, 'utf8')}`);
+  const parsed = JSON.parse(comp.value);
+  assert.equal(parsed.length, 400);
+  // Newest unmastered item retains full options & pembahasan
+  assert.equal(parsed[0].id, 'q-459');
+  assert.ok(Array.isArray(parsed[0].opsi) && parsed[0].opsi.length === 5);
+  assert.ok(typeof parsed[0].pembahasan === 'string' && parsed[0].pembahasan.length > 0);
+  // Mastered items are slimmed down without heavy pembahasanPilihan
+  const masteredItem = parsed.find(x => x.id === 'q-19');
+  if (masteredItem) {
+    assert.equal(masteredItem.mastered, true);
+    assert.equal(masteredItem.pembahasanPilihan, undefined);
+  }
+});
+
+test('v379: CRDT merges for Co-Ass study mastery, UKMPPD daily, exam plan, onboarding, block reset, wrong_stats ok/mastered & server/client rawPos parity', () => {
+  // Co-Ass study mastery: union + newer uncheck tombstone wins
+  const coassMerged = mergeJsonKey(
+    'clined_coass_study_mastery_v1',
+    JSON.stringify({ cases: { kad: 1, stroke: 0 }, gl: { kdigo: 1 }, at: { cases: { kad: 2000, stroke: 5000 }, gl: { kdigo: 3000 } } }),
+    JSON.stringify({ cases: { stroke: 1, sepsis: 1 }, gl: { gina: 1 }, at: { cases: { stroke: 1000, sepsis: 1500 }, gl: { gina: 1200 } } })
+  );
+  assert.equal(coassMerged.dirty, true);
+  const cm = JSON.parse(coassMerged.value);
+  assert.equal(cm.cases.kad, 1);
+  assert.equal(cm.cases.sepsis, 1);
+  assert.equal(cm.cases.stroke, 0);
+  assert.equal(cm.gl.kdigo, 1);
+  assert.equal(cm.gl.gina, 1);
+
+  // Co-Ass UKMPPD daily same-day union + newer day wins
+  const ukSame = mergeJsonKey(
+    'clined_coass_ukmppd_daily_v1',
+    JSON.stringify({ date: '2026-12-27', doneIds: ['u1', 'u3'], correctIds: ['u1'] }),
+    JSON.stringify({ date: '2026-12-27', doneIds: ['u1', 'u2'], correctIds: ['u2'] })
+  );
+  assert.equal(ukSame.dirty, true);
+  assert.deepEqual(JSON.parse(ukSame.value).doneIds.sort(), ['u1', 'u2', 'u3']);
+  assert.deepEqual(JSON.parse(ukSame.value).correctIds.sort(), ['u1', 'u2']);
+
+  // Exam plan newest updatedAt wins
+  const ep = mergeJsonKey(
+    'clined_exam_plan_v1',
+    JSON.stringify({ date: '2027-02-15', name: 'UAB Mulsis', updatedAt: 9000 }),
+    JSON.stringify({ date: '2027-01-10', name: 'UAB Lama', updatedAt: 4000 })
+  );
+  assert.equal(ep.dirty, true);
+  assert.equal(JSON.parse(ep.value).name, 'UAB Mulsis');
+
+  // Block stat reset takes max per block
+  const rst = mergeJsonKey(
+    'alpha5_block_stat_reset_v1',
+    JSON.stringify({ MULSIS: 5000, GINJAL: 2000 }),
+    JSON.stringify({ MULSIS: 3000, ENDOKRIN: 4000 })
+  );
+  assert.equal(rst.dirty, true);
+  assert.deepEqual(JSON.parse(rst.value), { MULSIS: 5000, GINJAL: 2000, ENDOKRIN: 4000 });
+
+  // Wrong stats preserves newer mastered flag
+  const wm = mergeJsonKey(
+    'gaster_v8_wrong_stats',
+    JSON.stringify([{ id: 'q1', bank: 'm', wrong: 2, ok: 2, mastered: true, lastWrong: '2026-12-20T00:00:00Z', lastOk: '2026-12-27T08:00:00Z', updatedAt: 9000 }]),
+    JSON.stringify([{ id: 'q1', bank: 'm', wrong: 2, ok: 0, lastWrong: '2026-12-20T00:00:00Z', updatedAt: 2000, opsi: ['a', 'b'] }])
+  );
+  assert.equal(wm.dirty, true);
+  const wmp = JSON.parse(wm.value);
+  assert.equal(wmp[0].mastered, true);
+  assert.equal(wmp[0].ok, 2);
+  assert.deepEqual(wmp[0].opsi, ['a', 'b']);
+
+  // Server/client rawPos parity: navigating back to pos=1 on newer timestamp (same answered count) stays at pos=1
+  const mr = mergeJsonKey(
+    'clined_materi_resume_v2',
+    JSON.stringify({ 'MULSIS|p1': { sessionId: 's1', pos: 1, ans: [0, 1, 2, null], seq: [1, 2, 3, 4], updated: 5000 } }),
+    JSON.stringify({ 'MULSIS|p1': { sessionId: 's1', pos: 3, ans: [0, 1, 2, null], seq: [1, 2, 3, 4], updated: 2000 } })
+  );
+  assert.equal(mr.dirty, true);
+  assert.equal(JSON.parse(mr.value)['MULSIS|p1'].pos, 1);
 });

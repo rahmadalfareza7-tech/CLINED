@@ -210,10 +210,10 @@
     setHead('UAB • BLOK ' + S.label, 'Latihan Materi', '‹ BLOK ' + S.label);
     window.show?.('materiLatihanPage');
     body().innerHTML = '<div class="ml-skeleton"></div><div class="ml-skeleton"></div><div class="ml-skeleton"></div>';
-    const syncPromise = Promise.resolve(window.CLINED_ONLINE_SYNC?.sync?.({ force: true, full: true })).catch(() => {});
+    const syncPromise = Promise.resolve(window.CLINED_ONLINE_SYNC?.sync?.({ force: true, full: true, bypassFullThrottle: true })).catch(() => {});
     try {
       const packs = (await fetchPacks(S.block)).filter(p => norm(p.block) === S.block);
-      await Promise.race([syncPromise, new Promise(res => setTimeout(res, 1200))]);
+      await Promise.race([syncPromise, new Promise(res => setTimeout(res, 2800))]);
       if (token !== S.token) return;
       reconcileLocalMateri();
       S.packs = packs;
@@ -707,12 +707,21 @@
     const h = readJSON(KEY_HIST, []);
     if (Array.isArray(h)) {
       h.unshift({ date: new Date(finishedAt).toISOString(), score, correct: score, total, pct, validTotal: total, block: S.block, bank: 'MAT', bankName: `Latihan Materi • ${R.title}`, mode: 'study', duration: null, reason: 'complete' });
-      writeJSON(KEY_HIST, h.slice(0, 50));
+      writeJSON(KEY_HIST, h.slice(0, 250));
       try { window.renderCounts?.(); } catch {}
     }
     renderResult();
     try {
-      window.CLINED_ONLINE_SYNC?.ensureQueued?.([KEY_RESUME, KEY_BEST, KEY_LAST, KEY_HIST]);
+      window.CLINED_ONLINE_SYNC?.ensureQueued?.([
+        KEY_RESUME,
+        KEY_BEST,
+        KEY_LAST,
+        KEY_HIST,
+        'clined_qtime_v1',
+        'gaster_v11_xp',
+        'gaster_daily_streak_v1',
+        'clined_study_log_v1'
+      ]);
       window.CLINED_ONLINE_SYNC?.sync?.({ force: true });
     } catch {}
   }

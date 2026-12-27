@@ -47,7 +47,7 @@
     },
     resep: {
       styles: [],
-      scripts: ['js/resep-data.js?v=7', 'js/resep-core.js?v=9', 'js/resep-editor.js?v=1', 'js/resep.js?v=17']
+      scripts: ['js/resep-data.js?v=7', 'js/resep-core.js?v=9', 'js/resep-editor.js?v=1', 'js/resep.js?v=18']
     },
     ringkasanKedkel: {
       styles: ['css/kedkel-summary.css?v=5'],
@@ -61,7 +61,7 @@
     rujukLangka: {
       appendEnd: true,
       styles: ['css/rujuk-langka.css?v=3'],
-      scripts: ['js/rujuk-langka-data.js?v=2', 'js/rujuk-langka.js?v=5']
+      scripts: ['js/rujuk-langka-data.js?v=2', 'js/rujuk-langka.js?v=6']
     },
     blokLysis: {
       appendEnd: true,
@@ -71,7 +71,7 @@
     cbtTryout: {
       appendEnd: true,
       styles: ['css/cbt-tryout.css?v=1'],
-      scripts: ['js/cbt-tryout.js?v=1']
+      scripts: ['js/cbt-tryout.js?v=2']
     },
     coass: {
       appendEnd: true,
@@ -86,8 +86,8 @@
         'js/coass-auscultation.js?v=4',
         'js/coass-bedside.js?v=3',
         'js/coass-learning.js?v=2',
-        'js/coass-clinical.js?v=15',
-        'js/coass-app.js?v=25'
+        'js/coass-clinical.js?v=16',
+        'js/coass-app.js?v=26'
       ]
     },
     admin: {

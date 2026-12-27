@@ -917,6 +917,18 @@
       }
     });
 
+    window.addEventListener('clined:auth-ready', () => {
+      fetchCharacterState();
+    });
+
+    window.addEventListener('clined:sync-applied', () => {
+      const p = readLocalProgress();
+      state.xp = Math.max(state.xp, p.xp);
+      state.streak = Math.max(state.streak, p.streak);
+      renderCards();
+      if (modalLayer) renderStudioContent();
+    });
+
     window.addEventListener('clined:view-change', e => {
       if (e.detail === 'home' || e.detail === 'accountPage') {
         const p = readLocalProgress();

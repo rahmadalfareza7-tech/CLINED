@@ -1288,5 +1288,14 @@
     if (e.detail === 'rujukLangkaPage') game.onEnter();
     else game.onLeave();
   });
+  window.addEventListener('clined:sync-applied', ev => {
+    if (!game) return;
+    const keys = Array.isArray(ev?.detail?.keys) ? ev.detail.keys : [];
+    const relevant = Boolean(ev?.detail?.full) || keys.includes(STORAGE_KEY);
+    if (!relevant) return;
+    if (document.getElementById('rujukLangkaPage')?.classList.contains('active') && !game.isPlaying()) {
+      game.onEnter();
+    }
+  });
   window.CLINED_RUJUK_LANGKA = { open, Engine, Progress, RoundGen, isPlaying: () => !!game?.isPlaying() };
 })();

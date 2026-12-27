@@ -271,8 +271,8 @@
       if (t.matches('[data-ins-mastered]')) { W.mastered = !W.mastered; W.block = 'all'; W.limit = 30; return renderWrongNew(); }
       if (t.matches('[data-ins-more]')) { W.limit += 30; return renderWrongNew(); }
       if (t.matches('[data-ins-toggle]')) { const id = item.dataset.id; W.open.has(id) ? W.open.delete(id) : W.open.add(id); return renderWrongNew(); }
-      if (t.matches('[data-ins-master]')) { patchWrong(item.dataset.id, q => { q.mastered = true; q.ok = Math.max(2, Number(q.ok) || 0); }); window.showToast?.('Ditandai sudah paham ✓'); return renderWrongNew(); }
-      if (t.matches('[data-ins-unmaster]')) { patchWrong(item.dataset.id, q => { delete q.mastered; q.ok = 0; }); return renderWrongNew(); }
+      if (t.matches('[data-ins-master]')) { patchWrong(item.dataset.id, q => { q.mastered = true; q.ok = Math.max(2, Number(q.ok) || 0); q.lastOk = new Date().toISOString(); q.updatedAt = Date.now(); }); window.showToast?.('Ditandai sudah paham ✓'); return renderWrongNew(); }
+      if (t.matches('[data-ins-unmaster]')) { patchWrong(item.dataset.id, q => { delete q.mastered; q.ok = 0; q.updatedAt = Date.now(); }); return renderWrongNew(); }
       if (t.matches('[data-ins-one]')) return window.CLINED_practiceWrong([item.dataset.id]);
       if (t.matches('[data-ins-practice]')) return window.CLINED_practiceWrong($('wrongDock')._ids || []);
     }
@@ -296,6 +296,11 @@
     if (ev.detail === 'wrong') renderWrongNew();
     if (ev.detail === 'smartReview') renderSmartReviewNew();
     if (ev.detail === 'clinicalDashboard') renderDashboardNew();
+  });
+  window.addEventListener('clined:sync-applied', () => {
+    if ($('wrong')?.classList.contains('active')) renderWrongNew();
+    if ($('smartReview')?.classList.contains('active')) renderSmartReviewNew();
+    if ($('clinicalDashboard')?.classList.contains('active')) renderDashboardNew();
   });
   window.CLINED_INSIGHTS = { overall, blockStats, smartRows, dailyTrend };
 })();

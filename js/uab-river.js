@@ -893,6 +893,9 @@
     window.addEventListener('clined:character-updated', () => {
       if (page.classList.contains('active')) fetchOnlineWalkers();
     });
+    window.addEventListener('clined:sync-applied', () => {
+      if (page.classList.contains('active')) scheduleSync();
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) stopWalkerLoop();
       else if (page.classList.contains('active')) {
@@ -926,6 +929,10 @@
     setWalkers: list => {
       walkersData = Array.isArray(list) ? list : [];
       renderWalkers();
+    },
+    refreshWalkers: () => {
+      const p = typeof document !== 'undefined' ? document.getElementById('uabPage') : null;
+      if (p?.classList.contains('active')) fetchOnlineWalkers();
     },
     applyTheme,
     syncRiverLayout,

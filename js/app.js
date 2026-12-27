@@ -2051,12 +2051,24 @@ function finish(reason="complete"){
     bank:selectedBank,bankName:bankName(),mode:quizMode,
     duration:timerDuration?timerDuration-timerSeconds:null,reason
   });
-  set(KEY.hist,h.slice(0,50));
+  set(KEY.hist,h.slice(0,250));
   if(!window.__clinedCustomQuiz && selectedBank){
     clearBankSession(selectedBank,finishedMs,finishedSessionId);
     recordBankBest(selectedBank,pct,score,validTotal,finishedIso);
   }
   clearSession(finishedMs,finishedSessionId);
+  try{
+    window.CLINED_ONLINE_SYNC?.ensureQueued?.([
+      'clined_bank_sessions_v1',
+      'clined_bank_best_v1',
+      'gaster_v8_quiz_session',
+      'gaster_v8_history',
+      'gaster_v11_xp',
+      'gaster_daily_streak_v1',
+      'clined_study_log_v1'
+    ]);
+    window.CLINED_ONLINE_SYNC?.sync?.({force:true});
+  }catch{}
   $("resultScore").textContent=pct+"%";
   if($("resultXP"))$("resultXP").textContent=`+${sessionXP} XP`;
   if($("resultLevel"))$("resultLevel").textContent=`Lv. ${xpLevel(Number(get(KEY.xp,0))||0)}`;
@@ -2102,21 +2114,50 @@ function startTimer(){
   timerId=requestAnimationFrame(tick);
 }
 function stopTimer(){if(timerId){cancelAnimationFrame(timerId);timerId=null}}
+function compactLocalWrongList(list){
+  if(!Array.isArray(list)||list.length<=130)return list;
+  const tsOf=x=>Math.max(Number(x?.updatedAt)||0,Date.parse(x?.lastWrong||'')||0,Date.parse(x?.lastOk||'')||0);
+  const sorted=list.filter(x=>x&&x.id!=null).slice().sort((a,b)=>{
+    const am=a.mastered?1:0,bm=b.mastered?1:0;
+    if(am!==bm)return am-bm;
+    return tsOf(b)-tsOf(a);
+  }).slice(0,400);
+  let fullCount=0;
+  return sorted.map(item=>{
+    const keepFull=!item.mastered&&fullCount<120;
+    if(keepFull){fullCount++;return item;}
+    const slim={id:item.id,bank:item.bank,wrong:Math.max(1,Number(item.wrong)||1),lastWrong:item.lastWrong||''};
+    if(item.no!=null)slim.no=item.no;
+    if(item.source_id!=null)slim.source_id=item.source_id;
+    if(item.block!=null)slim.block=item.block;
+    if(item.materi!=null)slim.materi=item.materi;
+    if(item.materiNo!=null)slim.materiNo=item.materiNo;
+    if(item.jawabanBenar!==undefined)slim.jawabanBenar=item.jawabanBenar;
+    if(Number(item.ok)>0)slim.ok=Number(item.ok);
+    if(item.lastOk)slim.lastOk=item.lastOk;
+    if(Number(item.updatedAt)>0)slim.updatedAt=Number(item.updatedAt);
+    if(item.mastered)slim.mastered=true;
+    if(typeof item.soal==='string')slim.soal=item.soal.length>260?item.soal.slice(0,260):item.soal;
+    return slim;
+  });
+}
 function recordWrong(q){
   const w=get(KEY.wrong,[]);
+  const nowMs=Date.now(),nowIso=new Date(nowMs).toISOString();
   const idx=w.findIndex(x=>x.id===q.id);
-  if(idx>=0){w[idx].wrong++;w[idx].lastWrong=new Date().toISOString();w[idx].ok=0;delete w[idx].mastered;}
-  else w.push(attachQuestionMateriMeta({id:q.id,bank:q.bank||selectedBank,no:q.no,source_id:q.source_id,wrong:1,lastWrong:new Date().toISOString(),soal:q.soal,opsi:q.opsi,jawabanBenar:q.jawabanBenar,pembahasan:q.pembahasan,pembahasanPilihan:q.pembahasanPilihan,catatanKlinis:q.catatanKlinis}, q, q.bank||selectedBank));
-  set(KEY.wrong,w);
+  if(idx>=0){w[idx].wrong++;w[idx].lastWrong=nowIso;w[idx].updatedAt=nowMs;w[idx].ok=0;delete w[idx].mastered;}
+  else w.push(attachQuestionMateriMeta({id:q.id,bank:q.bank||selectedBank,no:q.no,source_id:q.source_id,wrong:1,lastWrong:nowIso,updatedAt:nowMs,soal:q.soal,opsi:q.opsi,jawabanBenar:q.jawabanBenar,pembahasan:q.pembahasan,pembahasanPilihan:q.pembahasanPilihan,catatanKlinis:q.catatanKlinis}, q, q.bank||selectedBank));
+  set(KEY.wrong,compactLocalWrongList(w));
 }
 /* Jawaban benar pada soal yang pernah salah: 2 benar berturut-turut = dianggap dikuasai (tetap tersimpan, tidak ikut Smart Review). */
 function recordRight(q){
   if(!q||q.id==null)return;
   const w=get(KEY.wrong,[]),idx=w.findIndex(x=>x.id===q.id);
   if(idx<0)return;
-  w[idx].ok=(Number(w[idx].ok)||0)+1;w[idx].lastOk=new Date().toISOString();
+  const nowMs=Date.now();
+  w[idx].ok=(Number(w[idx].ok)||0)+1;w[idx].lastOk=new Date(nowMs).toISOString();w[idx].updatedAt=nowMs;
   if(w[idx].ok>=2)w[idx].mastered=true;
-  set(KEY.wrong,w);
+  set(KEY.wrong,compactLocalWrongList(w));
 }
 function renderWrong(){
   const w=get(KEY.wrong,[]).sort((a,b)=>b.wrong-a.wrong),box=$("wrongList");
@@ -3818,6 +3859,13 @@ function authSyncProfile(user){
 async function authRestoreMissingLearningState(){
   try{
     if(!authServerUser)return;
+    if(typeof window.CLINED_ONLINE_SYNC?.sync==='function'){
+      const p=Promise.resolve(window.CLINED_ONLINE_SYNC.sync({force:true,full:true,bypassFullThrottle:true})).catch(()=>{});
+      await Promise.race([p,new Promise(res=>setTimeout(res,3000))]);
+      try{renderXP();}catch{}
+      try{if(typeof checkNewAchievements==='function')checkNewAchievements({silent:true});}catch{}
+      return;
+    }
 
     const r=await fetch('/api/sync',{
       method:'GET',
@@ -3838,28 +3886,16 @@ async function authRestoreMissingLearningState(){
       else fallbackSet.call(localStorage,k,v);
     };
 
-    const metaRaw=localStorage.getItem('clined_sync_meta_v1');
-    let meta={};
-    try{meta=JSON.parse(metaRaw||'{}')||{};}catch{}
-
     let restored=0;
-
     for(const [key,item] of Object.entries(state)){
       if(!item||item.deleted||typeof item.value!=='string')continue;
       if(window.CLINED_ONLINE_SYNC?.isSafeKey&&!window.CLINED_ONLINE_SYNC.isSafeKey(key))continue;
       if(localStorage.getItem(key)!==null)continue;
-
       writeQuiet(key,item.value);
-
-      if(item.updatedAt){
-        meta[key]=item.updatedAt;
-      }
-
       restored++;
     }
 
     if(restored){
-      writeQuiet('clined_sync_meta_v1',JSON.stringify(meta));
       try{window.CLINED_ONLINE_SYNC?.reconcileLocal?.(false);}catch{}
       try{renderXP();}catch{}
       try{if(typeof checkNewAchievements==='function')checkNewAchievements({silent:true});}catch{}
@@ -4029,7 +4065,7 @@ window.addEventListener('clined:sync-applied',()=>{
   try{if(typeof renderHomeProfileCard==='function')renderHomeProfileCard();}catch{}
   try{if(typeof renderHomeClinicalDashboard==='function'&&$('home')?.classList.contains('active'))renderHomeClinicalDashboard();}catch{}
   try{if(typeof renderClinicalDashboard==='function'&&$('clinicalDashboard')?.classList.contains('active'))renderClinicalDashboard({preserveScope:true});}catch{}
-  try{if(typeof renderSmartReview==='function'&&$('smartReviewPage')?.classList.contains('active'))renderSmartReview();}catch{}
+  try{if(typeof renderSmartReview==='function'&&($('smartReview')?.classList.contains('active')||$('smartReviewPage')?.classList.contains('active')))renderSmartReview();}catch{}
   try{if(typeof renderBookmarks==='function'&&$('bookmarks')?.classList.contains('active'))renderBookmarks();}catch{}
   try{if(typeof renderHistory==='function'&&$('history')?.classList.contains('active'))renderHistory();}catch{}
   try{if(typeof renderAnalytics==='function'&&$('analytics')?.classList.contains('active'))renderAnalytics();}catch{}

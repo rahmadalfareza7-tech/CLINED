@@ -806,6 +806,15 @@
     }
   });
 
+  window.addEventListener('clined:sync-applied', ev => {
+    const keys = Array.isArray(ev?.detail?.keys) ? ev.detail.keys : [];
+    const relevant = Boolean(ev?.detail?.full) || keys.includes(STORAGE_KEY);
+    if (!relevant) return;
+    if (document.getElementById('cbtTryoutPage')?.classList.contains('active') && state.mode === 'setup') {
+      render();
+    }
+  });
+
   // Keyboard shortcuts: 1-5 / A-E to pick answer, ArrowLeft/Right to navigate, Enter for next.
   document.addEventListener('keydown', e => {
     if (state.mode !== 'exam' || e.metaKey || e.ctrlKey || e.altKey) return;

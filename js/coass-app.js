@@ -2719,6 +2719,17 @@
       window.addEventListener('clined:character-updated', () => {
         if (document.getElementById('coassPage')?.classList.contains('active')) render();
       });
+      window.addEventListener('clined:sync-applied', ev => {
+        const keys = Array.isArray(ev?.detail?.keys) ? ev.detail.keys : [];
+        const relevant = Boolean(ev?.detail?.full) || keys.some(k => k === 'clined_coass_study_mastery_v1' || k === 'clined_coass_ukmppd_daily_v1' || k === 'clined_coass_guide_done_v1');
+        if (!relevant) return;
+        try { state.guideDismissed = localStorage.getItem('clined_coass_guide_done_v1') === '1'; } catch {}
+        const page = document.getElementById('coassPage');
+        if (!page?.classList.contains('active')) return;
+        const ae = document.activeElement;
+        if (ae && page.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName)) return;
+        render();
+      });
       window.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
         if (state.showVerifyModal || state.roomModal || state.swapDraft) {

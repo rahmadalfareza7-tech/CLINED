@@ -4,12 +4,12 @@
   const QUEUE = 'clined_online_sync_queue_v3';
   const ACTIVE_USER = 'clined_active_user_id_v3';
   const CURSOR = 'clined_sync_cursor_v4';
-  const RECONCILE_MARKER = 'clined_sync_meta_reconcile_v346';
+  const RECONCILE_MARKER = 'clined_sync_meta_reconcile_v379';
   const LEGACY_QUEUE = 'clined_online_sync_queue_v2';
   const LEGACY_CURSORS = ['clined_sync_cursor_v1', 'clined_sync_cursor_v2', 'clined_sync_cursor_v3'];
 
   const ALLOWED_PREFIX_RE = /^(gaster_|clined_|medicalRpg|medical_rpg|current_block|last_worked|dashboard_block|alpha5_)/;
-  const EXCLUDED_KEY_RE = /^(?:clined_(?:account_profile|google_form_url|schema_version|migrated_at|menu|member_sidebar|active_user_id|sync_cursor|sync_meta|online_sync_queue|xp_queue|xp_daily_flushed|glossary_v1|resep_overrides_v1|materi_packs_cache|materi_resume$|last_view|upd_at|sw_version|push_dismiss|active_duel_id|usage_off|diamonds_v1$)|gaster_v22_question_ability_map$)/;
+  const EXCLUDED_KEY_RE = /^(?:clined_(?:account_profile|google_form_url|schema_version|migrated_at|menu|member_sidebar|active_user_id|sync_cursor|sync_meta|online_sync_queue|xp_queue|xp_daily_flushed|glossary_v1|resep_overrides_v1|materi_packs_cache|materi_resume$|last_view|upd_at|upd_tries|upd_ver|sw_version|push_dismiss|active_duel_id|usage_off|diamonds_v1$|card_diamonds_v1$|collection_v1$|card_stars_v1$|owned_banners_v1$|owned_decos_v1$|equipped_card_v1$|equipped_banner_v1$|equipped_deco_v1$|free_banner_claimed_v1$|free_deco_claimed_v1$|cosmetic_tutorial_v1$|character_studio_v[1-4]$|home_ad_dismissed_v1$|quiz_return_view_v1$|coass_idb_v1$|coass_ls_v1_)|gaster_v22_question_ability_map$|medicalRpgNavPos_v21$|medical_rpg_nav_visible_v21$)/;
   const EXCLUDED_CACHE_RE = /(?:_ability_map|_packs_cache)$/i;
   const BLOCKED_AUTH_RE = /(?:^|[_-])(?:auth|password|passwd|secret|cookie|credential|jwt|bearer|apikey|api_key)(?:$|[_-])|(?:auth|login|user|account)[_-]?session|session[_-]?(?:token|id|key|secret|cookie)|(?:auth|access|refresh|csrf|id|api|reset|session)[_-]?token|^token$|sync_queue|sync_cursor|last_activity|xp_queue/i;
 
@@ -61,6 +61,10 @@
     'clined_notes_v1',
     'clined_tb_reader_v1',
     'clined_tb_fc_v1',
+    'clined_coass_study_mastery_v1',
+    'clined_coass_ukmppd_daily_v1',
+    'clined_exam_plan_v1',
+    'alpha5_block_stat_reset_v1',
   ]);
 
   function keyPriority(key) {
@@ -80,10 +84,12 @@
     try { return new Blob([s]).size; } catch { return s.length * 2; }
   };
 
-  const MAX_VALUE_BYTES = 500_000;
-  const MAX_BATCH_BYTES = 420_000;
+  const MAX_VALUE_BYTES = 1_000_000;
+  const MAX_BATCH_BYTES = 750_000;
   const MAX_BATCH_OPS = 50;
-  const MAX_BEACON_BYTES = 58_000;
+  const MAX_BEACON_BYTES = 56_000;
+  const MAX_BEACON_CHUNKS = 4;
+  const WRONG_STATS_COMPACT_BYTES = 380_000;
   const PERIODIC_PULL_MS = 120_000;
   const FULL_RECONCILE_MS = 1_800_000;
 
@@ -110,6 +116,7 @@
   let activeSyncPromise = null;
   let lastSyncError = null;
   let needsUpgradeReconcile = false;
+  let hasInitialFullPull = false;
   const lastSyncedValues = new Map();
   try {
     if (!localStorage.getItem(RECONCILE_MARKER)) needsUpgradeReconcile = true;
@@ -199,6 +206,7 @@
       }
       memQueue = [];
       lastSyncedValues.clear();
+      hasInitialFullPull = false;
       clearTimeout(queueFlushTimer);
       nativeRemove(QUEUE);
       nativeRemove(LEGACY_QUEUE);
@@ -945,19 +953,46 @@
         return { value: mergedStr, dirty: mergedStr !== JSON.stringify(srv) };
       }
       if (key === 'gaster_v8_wrong_stats' && Array.isArray(loc) && Array.isArray(srv)) {
-        const byId = new Map(); let changed = false;
+        const byId = new Map();
         for (const item of srv) if (item && item.id != null) byId.set(String(item.id), item);
         for (const item of loc) {
           if (!item || item.id == null) continue;
           const k = String(item.id), prev = byId.get(k);
-          if (!prev) { byId.set(k, item); changed = true; }
-          else {
+          if (!prev) {
+            byId.set(k, item);
+          } else {
             const lw = Number(item.wrong) || 0, pw = Number(prev.wrong) || 0;
-            const lt = Date.parse(item.lastWrong || item.lastSeen || 0) || 0, pt = Date.parse(prev.lastWrong || prev.lastSeen || 0) || 0;
-            if (lw > pw || lt > pt) { byId.set(k, { ...prev, ...item, wrong: Math.max(lw, pw), lastWrong: lt >= pt ? (item.lastWrong || prev.lastWrong) : prev.lastWrong }); changed = true; }
+            const lwt = Date.parse(item.lastWrong || item.lastSeen || 0) || 0;
+            const pwt = Date.parse(prev.lastWrong || prev.lastSeen || 0) || 0;
+            const lok = Number(item.ok) || 0, pok = Number(prev.ok) || 0;
+            const lot = Date.parse(item.lastOk || 0) || 0;
+            const pot = Date.parse(prev.lastOk || 0) || 0;
+            const lt = wrongStatTs(item), pt = wrongStatTs(prev);
+            const pickNewer = lt >= pt;
+            const base = pickNewer ? { ...prev, ...item } : { ...item, ...prev };
+            if (!base.opsi && (item.opsi || prev.opsi)) base.opsi = item.opsi || prev.opsi;
+            if (!base.pembahasan && (item.pembahasan || prev.pembahasan)) base.pembahasan = item.pembahasan || prev.pembahasan;
+            if (!base.pembahasanPilihan && (item.pembahasanPilihan || prev.pembahasanPilihan)) base.pembahasanPilihan = item.pembahasanPilihan || prev.pembahasanPilihan;
+            if (!base.catatanKlinis && (item.catatanKlinis || prev.catatanKlinis)) base.catatanKlinis = item.catatanKlinis || prev.catatanKlinis;
+            base.wrong = Math.max(lw, pw);
+            if (lwt || pwt) base.lastWrong = lwt >= pwt ? (item.lastWrong || prev.lastWrong) : (prev.lastWrong || item.lastWrong);
+            if (lot || pot) base.lastOk = lot >= pot ? (item.lastOk || prev.lastOk) : (prev.lastOk || item.lastOk);
+            const maxUpd = Math.max(Number(item.updatedAt) || 0, Number(prev.updatedAt) || 0);
+            if (maxUpd > 0) base.updatedAt = maxUpd;
+            if (lt !== pt) {
+              base.ok = pickNewer ? lok : pok;
+              if (pickNewer ? item.mastered : prev.mastered) base.mastered = true;
+              else delete base.mastered;
+            } else {
+              base.ok = Math.max(lok, pok);
+              if (item.mastered || prev.mastered) base.mastered = true;
+              else delete base.mastered;
+            }
+            byId.set(k, base);
           }
         }
-        return { value: JSON.stringify([...byId.values()]), dirty: changed };
+        const compacted = compactWrongStats([...byId.values()]);
+        return { value: JSON.stringify(compacted), dirty: !jsonDeepEqual(compacted, srv) };
       }
       if (key === 'gaster_daily_streak_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object') {
         const hasCounts = (loc.counts && typeof loc.counts === 'object' && !Array.isArray(loc.counts)) || (srv.counts && typeof srv.counts === 'object' && !Array.isArray(srv.counts));
@@ -1320,12 +1355,155 @@
         }
         return { value: JSON.stringify(String(loc.day || '') > String(srv.day || '') ? loc : srv), dirty: String(loc.day || '') > String(srv.day || '') };
       }
+      if (key === 'clined_coass_study_mastery_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const merged = { cases: {}, gl: {}, at: { cases: {}, gl: {} } };
+        for (const bucket of ['cases', 'gl']) {
+          const lb = (loc[bucket] && typeof loc[bucket] === 'object' && !Array.isArray(loc[bucket])) ? loc[bucket] : {};
+          const sb = (srv[bucket] && typeof srv[bucket] === 'object' && !Array.isArray(srv[bucket])) ? srv[bucket] : {};
+          const lat = (loc.at?.[bucket] && typeof loc.at[bucket] === 'object') ? loc.at[bucket] : {};
+          const sat = (srv.at?.[bucket] && typeof srv.at[bucket] === 'object') ? srv.at[bucket] : {};
+          const ids = new Set([...Object.keys(sb), ...Object.keys(lb), ...Object.keys(sat), ...Object.keys(lat)]);
+          for (const id of ids) {
+            const lt = Number(lat[id]) || (lb[id] ? 1 : 0);
+            const st = Number(sat[id]) || (sb[id] ? 1 : 0);
+            let val = 0;
+            const winT = Math.max(lt, st);
+            if (lt > st) val = lb[id] ? 1 : 0;
+            else if (st > lt) val = sb[id] ? 1 : 0;
+            else val = (lb[id] || sb[id]) ? 1 : 0;
+            if (val) merged[bucket][id] = 1;
+            else if (winT > 1) merged[bucket][id] = 0;
+            if (winT > 1) merged.at[bucket][id] = winT;
+          }
+        }
+        if (!Object.keys(merged.at.cases).length && !Object.keys(merged.at.gl).length) delete merged.at;
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'clined_coass_ukmppd_daily_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const ld = String(loc.date || ''), sd = String(srv.date || '');
+        if (ld && ld === sd) {
+          const doneIds = [...new Set([...(Array.isArray(srv.doneIds) ? srv.doneIds : []), ...(Array.isArray(loc.doneIds) ? loc.doneIds : [])])];
+          const correctIds = [...new Set([...(Array.isArray(srv.correctIds) ? srv.correctIds : []), ...(Array.isArray(loc.correctIds) ? loc.correctIds : [])])];
+          const merged = { date: sd, doneIds, correctIds };
+          return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+        }
+        if (ld > sd) return { value: JSON.stringify(loc), dirty: true };
+        return { value: JSON.stringify(srv), dirty: false };
+      }
+      if (key === 'clined_exam_plan_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const lt = Number(loc.updatedAt) || 0, st = Number(srv.updatedAt) || 0;
+        if (lt > st) return { value: JSON.stringify(loc), dirty: !jsonDeepEqual(loc, srv) };
+        if (st > lt) return { value: JSON.stringify(srv), dirty: false };
+        const lValid = Boolean(loc.date && Number.isFinite(Date.parse(loc.date)));
+        const sValid = Boolean(srv.date && Number.isFinite(Date.parse(srv.date)));
+        if (lValid && !sValid) return { value: JSON.stringify(loc), dirty: true };
+        return { value: JSON.stringify(srv), dirty: false };
+      }
+      if (key === 'clined_onboarding_v2' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const merged = { ...srv, ...loc, at: Math.min(Number(loc.at) || Number(srv.at) || Date.now(), Number(srv.at) || Number(loc.at) || Date.now()) };
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'clined_coass_guide_done_v1') {
+        const done = String(loc) === '1' || String(srv) === '1';
+        return { value: done ? '1' : String(srv), dirty: done && String(srv) !== '1' };
+      }
+      if (key === 'clined_xp100k_notif_seen_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const merged = { ...srv, ...loc };
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'alpha5_block_stat_reset_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const merged = { ...srv }; let changed = false;
+        for (const [k, lv] of Object.entries(loc)) {
+          const ln = Number(lv) || Date.parse(String(lv || '')) || 0;
+          const sn = Number(srv[k]) || Date.parse(String(srv[k] || '')) || 0;
+          if (ln > sn) { merged[k] = lv; changed = true; }
+        }
+        return { value: JSON.stringify(merged), dirty: changed };
+      }
       if (key.startsWith('clined_timer_sessions_')) {
         const mx = Math.max(Number(loc) || 0, Number(srv) || 0);
         return { value: String(mx), dirty: mx > (Number(srv) || 0) };
       }
     } catch {}
     return null;
+  }
+
+  function wrongStatTs(item) {
+    return Math.max(
+      Number(item?.updatedAt) || 0,
+      Date.parse(item?.lastWrong || '') || 0,
+      Date.parse(item?.lastOk || '') || 0,
+      Date.parse(item?.lastSeen || '') || 0
+    );
+  }
+
+  function slimWrongEntry(item, keepFull) {
+    if (!item || typeof item !== 'object') return item;
+    const base = {
+      id: item.id,
+      bank: item.bank,
+      wrong: Math.max(1, Number(item.wrong) || 1),
+      lastWrong: item.lastWrong || item.lastSeen || '',
+    };
+    if (item.no != null) base.no = item.no;
+    if (item.source_id != null) base.source_id = item.source_id;
+    if (item.block != null) base.block = item.block;
+    if (item.materi != null) base.materi = item.materi;
+    if (item.materiNo != null) base.materiNo = item.materiNo;
+    if (item.jawabanBenar !== undefined) base.jawabanBenar = item.jawabanBenar;
+    if (Number(item.ok) > 0) base.ok = Number(item.ok);
+    if (item.lastOk) base.lastOk = item.lastOk;
+    if (Number(item.updatedAt) > 0) base.updatedAt = Number(item.updatedAt);
+    if (item.mastered) base.mastered = true;
+    if (keepFull) {
+      if (typeof item.soal === 'string') base.soal = item.soal.length > 1200 ? item.soal.slice(0, 1200) : item.soal;
+      if (Array.isArray(item.opsi)) base.opsi = item.opsi;
+      if (typeof item.pembahasan === 'string' && item.pembahasan) base.pembahasan = item.pembahasan.length > 1200 ? item.pembahasan.slice(0, 1200) : item.pembahasan;
+      if (Array.isArray(item.pembahasanPilihan) && item.pembahasanPilihan.length) {
+        base.pembahasanPilihan = item.pembahasanPilihan.map(s => (typeof s === 'string' && s.length > 320 ? s.slice(0, 320) : s));
+      }
+      if (typeof item.catatanKlinis === 'string' && item.catatanKlinis) base.catatanKlinis = item.catatanKlinis.length > 500 ? item.catatanKlinis.slice(0, 500) : item.catatanKlinis;
+    } else {
+      if (typeof item.soal === 'string') base.soal = item.soal.length > 260 ? item.soal.slice(0, 260) : item.soal;
+    }
+    return base;
+  }
+
+  function compactWrongStats(arr, { maxItems = 400, maxFull = 120, maxBytes = WRONG_STATS_COMPACT_BYTES } = {}) {
+    if (!Array.isArray(arr)) return [];
+    const byId = new Map();
+    for (const item of arr) {
+      if (!item || item.id == null) continue;
+      const k = String(item.id);
+      const prev = byId.get(k);
+      if (!prev || wrongStatTs(item) >= wrongStatTs(prev)) byId.set(k, item);
+    }
+    const sorted = [...byId.values()].sort((a, b) => {
+      const aM = a.mastered ? 1 : 0, bM = b.mastered ? 1 : 0;
+      if (aM !== bM) return aM - bM;
+      const dt = wrongStatTs(b) - wrongStatTs(a);
+      if (dt !== 0) return dt;
+      return (Number(b.wrong) || 0) - (Number(a.wrong) || 0);
+    }).slice(0, maxItems);
+    if (utf8Bytes(JSON.stringify(sorted)) <= maxBytes) return sorted;
+    for (const fullLimit of [maxFull, 70, 35, 10, 0]) {
+      let fullCount = 0;
+      const candidate = sorted.map(item => {
+        const keepFull = !item.mastered && fullCount < fullLimit;
+        if (keepFull) fullCount++;
+        return slimWrongEntry(item, keepFull);
+      });
+      if (utf8Bytes(JSON.stringify(candidate)) <= maxBytes || fullLimit === 0) return candidate;
+    }
+    return sorted;
+  }
+
+  function compactWrongStatsRaw(raw, maxBytes = WRONG_STATS_COMPACT_BYTES) {
+    if (typeof raw !== 'string' || !raw || utf8Bytes(raw) <= maxBytes) return { value: raw, changed: false };
+    const arr = parseArr(raw);
+    if (!arr) return { value: raw, changed: false };
+    const next = JSON.stringify(compactWrongStats(arr, { maxBytes }));
+    return { value: next, changed: next !== raw };
   }
 
   function parseXpNum(raw) {
@@ -1412,6 +1590,17 @@
           }
         }
       } catch {}
+
+      try {
+        const wrongRaw = localStorage.getItem('gaster_v8_wrong_stats');
+        if (wrongRaw && utf8Bytes(wrongRaw) > WRONG_STATS_COMPACT_BYTES) {
+          const comp = compactWrongStatsRaw(wrongRaw);
+          if (comp.changed && typeof comp.value === 'string') {
+            nativeSet('gaster_v8_wrong_stats', comp.value);
+            healed.push(['gaster_v8_wrong_stats', comp.value]);
+          }
+        }
+      } catch {}
     } finally {
       suppress = false;
     }
@@ -1450,6 +1639,7 @@
             const sVal = String(serverXP);
             if (localRaw !== sVal) { nativeSet(xpKey, sVal); changed = true; changedKeys.push(xpKey); }
             cleanQueued.push(xpKey);
+            lastSyncedValues.set(xpKey, sVal);
           }
           continue;
         }
@@ -1462,6 +1652,7 @@
           }
           if (localStorage.getItem(key) !== null) { nativeRemove(key); changed = true; changedKeys.push(key); }
           cleanQueued.push(key);
+          lastSyncedValues.delete(key);
           continue;
         }
         if (typeof item.value === 'string') {
@@ -1589,6 +1780,7 @@
       if (d.mode === 'full') {
         apply(d.state || {}, { forceNotify: true });
         reconcileFullWithServer(d.state || {});
+        hasInitialFullPull = true;
         lastFullPullAt = Date.now();
         if (needsUpgradeReconcile) {
           needsUpgradeReconcile = false;
@@ -1608,6 +1800,10 @@
 
   function compactOpIfNeeded(op) {
     if (!op || op.type !== 'set' || typeof op.value !== 'string') return op;
+    if (op.key === 'gaster_v8_wrong_stats' && utf8Bytes(op.value) > WRONG_STATS_COMPACT_BYTES) {
+      const comp = compactWrongStatsRaw(op.value);
+      if (comp.changed && typeof comp.value === 'string') return { ...op, value: comp.value };
+    }
     if (utf8Bytes(op.value) <= MAX_VALUE_BYTES) return op;
     try {
       const compacted = JSON.stringify(JSON.parse(op.value));
@@ -1629,7 +1825,7 @@
   }
 
   function scanUnsyncedLocalKeys() {
-    if (!lastSyncedValues.size) return 0;
+    if (!hasInitialFullPull && !lastSyncedValues.size) return 0;
     const queuedByKey = new Map();
     for (const op of getQueue()) {
       if (op?.key) queuedByKey.set(op.key, op);
@@ -1638,9 +1834,9 @@
     for (const key of learningKeys()) {
       const cur = localStorage.getItem(key);
       if (cur === null) continue;
-      if (!lastSyncedValues.has(key)) continue;
+      if (!hasInitialFullPull && !lastSyncedValues.has(key)) continue;
       const synced = lastSyncedValues.get(key);
-      if (cur === synced) continue;
+      if (lastSyncedValues.has(key) && cur === synced) continue;
       const qOp = queuedByKey.get(key);
       if (qOp && qOp.type === 'set' && qOp.value === cur) continue;
       markSet(key, cur, false);
@@ -1674,43 +1870,66 @@
     try {
       try { window.dispatchEvent(new Event('clined:before-sync-flush')); } catch {}
       reconcileLocalCrossState(false);
+      scanUnsyncedLocalKeys();
       flushQueueNow();
       if (!navigator.onLine || !localStorage.getItem(ACTIVE_USER)) return;
       const ops = getQueue();
       if (!ops.length) return;
 
       const ordered = prioritizeOps(ops);
-      const selected = [];
+      const chunks = [];
+      let currentOps = [];
       let currentPayload = '';
-      for (const rawOp of ordered) {
-        if (selected.length >= MAX_BATCH_OPS) break;
-        const op = compactOpIfNeeded(rawOp);
-        if (op.type === 'set' && utf8Bytes(op.value) > MAX_VALUE_BYTES) continue;
-        const candidate = [...selected, op];
-        const candidateStr = JSON.stringify({ clientId: CLIENT_ID, operations: candidate });
-        if (utf8Bytes(candidateStr) <= MAX_BEACON_BYTES) {
-          selected.push(op);
-          currentPayload = candidateStr;
-        }
-      }
-      if (!selected.length || !currentPayload) return;
 
-      let sent = false;
-      if (typeof navigator.sendBeacon === 'function') {
-        try {
-          sent = navigator.sendBeacon('/api/sync', new Blob([currentPayload], { type: 'application/json' }));
-        } catch {
-          sent = false;
+      for (const rawOp of ordered) {
+        if (chunks.length >= MAX_BEACON_CHUNKS) break;
+        const op = compactOpIfNeeded(rawOp);
+        if (op.type === 'set' && utf8Bytes(op.value) > MAX_BEACON_BYTES) continue;
+        const candidate = [...currentOps, op];
+        const candidateStr = JSON.stringify({ clientId: CLIENT_ID, operations: candidate });
+        if (candidate.length <= MAX_BATCH_OPS && utf8Bytes(candidateStr) <= MAX_BEACON_BYTES) {
+          currentOps = candidate;
+          currentPayload = candidateStr;
+        } else {
+          if (currentPayload) {
+            chunks.push(currentPayload);
+            if (chunks.length >= MAX_BEACON_CHUNKS) {
+              currentOps = [];
+              currentPayload = '';
+              break;
+            }
+          }
+          const singleStr = JSON.stringify({ clientId: CLIENT_ID, operations: [op] });
+          if (utf8Bytes(singleStr) <= MAX_BEACON_BYTES) {
+            currentOps = [op];
+            currentPayload = singleStr;
+          } else {
+            currentOps = [];
+            currentPayload = '';
+          }
         }
       }
-      if (!sent) {
-        fetch('/api/sync', {
-          method: 'POST',
-          credentials: 'same-origin',
-          keepalive: true,
-          headers: { 'Content-Type': 'application/json' },
-          body: currentPayload
-        }).catch(() => {});
+      if (currentPayload && chunks.length < MAX_BEACON_CHUNKS) chunks.push(currentPayload);
+      if (!chunks.length) return;
+
+      for (const payload of chunks) {
+        let sent = false;
+        if (typeof navigator.sendBeacon === 'function') {
+          try {
+            sent = navigator.sendBeacon('/api/sync', new Blob([payload], { type: 'application/json' }));
+          } catch {
+            sent = false;
+          }
+        }
+        if (!sent) {
+          fetch('/api/sync', {
+            method: 'POST',
+            credentials: 'same-origin',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: payload
+          }).catch(() => {});
+        }
       }
     } catch {}
   }
@@ -1743,7 +1962,7 @@
       }
       const op = compactOpIfNeeded(rawOp);
       if (op.type === 'set' && utf8Bytes(op.value) > MAX_VALUE_BYTES) {
-        console.warn('[CLINED sync] Skipping oversized key >500KB:', op.key);
+        console.warn('[CLINED sync] Skipping oversized key >1MB:', op.key);
         setQueue(getQueue().filter(x => x.id !== op.id), true);
         continue;
       }
@@ -1752,7 +1971,7 @@
     if (!cleaned.length) return;
 
     const batchBody = JSON.stringify({ clientId: CLIENT_ID, operations: cleaned });
-    const batchTooLarge = cleaned.length > 1 && utf8Bytes(batchBody) > 500_000;
+    const batchTooLarge = cleaned.length > 1 && utf8Bytes(batchBody) > 900_000;
 
     if (!batchTooLarge) {
       try {
@@ -1778,16 +1997,32 @@
     if (firstErr) throw firstErr;
   }
 
-  async function sync({ force = false, full = false, bypassFullThrottle = false } = {}) {
+  async function sync({ force = false, full = false, bypassFullThrottle = false, _chained = false } = {}) {
     const now0 = Date.now();
     if (needsUpgradeReconcile) pendingFullPull = true;
     if (full && (bypassFullThrottle || !lastFullPullAt || now0 - lastFullPullAt >= 10_000)) pendingFullPull = true;
     if (!navigator.onLine) return;
-    const id = localStorage.getItem(ACTIVE_USER);
+    let id = localStorage.getItem(ACTIVE_USER);
+    if (!id) {
+      try {
+        const me = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+        if (me?.id) {
+          switchUser(me.id);
+          id = localStorage.getItem(ACTIVE_USER);
+        }
+      } catch {}
+    }
     if (!id) return;
-    if (sending) {
+    if (sending && activeSyncPromise) {
       if (force || full || dirty || getQueue().length) pendingResync = true;
-      return;
+      const waitFollowUp = !_chained && Boolean(force || full);
+      return activeSyncPromise.then(() => {
+        if (waitFollowUp && !lastSyncError && navigator.onLine && localStorage.getItem(ACTIVE_USER) && (retryTimer || pendingResync || pendingFullPull || getQueue().length > 0)) {
+          clearTimeout(retryTimer);
+          retryTimer = 0;
+          return sync({ force: true, full: Boolean(full), bypassFullThrottle: Boolean(bypassFullThrottle), _chained: true });
+        }
+      });
     }
 
     const now = Date.now();
@@ -1941,6 +2176,7 @@
     }
     try { window.CLINED_XP?.flush?.(); } catch {}
     try { window.CLINED_CARDS?.onRemoteUpdate?.({}); } catch {}
+    try { window.ClinedCharacterStudio?.refresh?.(); } catch {}
     try {
       window.dispatchEvent(new CustomEvent('clined:sync-applied', {
         detail: { keys: learningKeys(), full: true }
@@ -1999,7 +2235,8 @@
   }
 
   function onStreamOpen() {
-    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 30_000);
+    const sleptLong = hiddenAt > 0 && (Date.now() - hiddenAt >= 15_000);
+    try { window.ClinedCharacterStudio?.refresh?.(); } catch {}
     return sync({ force: true, full: sleptLong });
   }
 
@@ -2025,12 +2262,13 @@
     } else {
       const sleptMs = hiddenAt > 0 ? (Date.now() - hiddenAt) : 0;
       hiddenAt = 0;
-      sync({ force: true, full: sleptMs >= 30_000 });
+      sync({ force: true, full: sleptMs >= 15_000 });
     }
   });
   window.addEventListener('focus', () => {
-    if (Date.now() - lastPullAt >= 15_000 || dirty || getQueue().length) {
-      sync({ force: true });
+    const now = Date.now();
+    if (now - lastPullAt >= 15_000 || dirty || getQueue().length) {
+      sync({ force: true, full: !lastFullPullAt || (now - lastFullPullAt >= 30_000) });
     }
   });
   window.addEventListener('clined:auth-ready', () => sync({ force: true, full: true, bypassFullThrottle: true }));
