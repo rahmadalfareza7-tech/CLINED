@@ -8,6 +8,40 @@
 (function initClinedExamToolkit() {
   'use strict';
 
+  const LAB_POPULATIONS = [
+    { id: 'all', label: 'Semua' },
+    { id: 'dewasa', label: 'Dewasa' },
+    { id: 'anak', label: 'Anak' },
+    { id: 'bumil', label: 'Ibu Hamil' },
+  ];
+
+  const LAB_CONVERTERS = [
+    { id: 'glu', name: 'Glukosa (GDS/GDP)', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 1 / 18.0182, decSi: 2, decConv: 0 },
+    { id: 'cr', name: 'Kreatinin Serum', convUnit: 'mg/dL', siUnit: 'µmol/L', factor: 88.4, decSi: 1, decConv: 2 },
+    { id: 'chol', name: 'Kolesterol (Total/LDL/HDL)', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 1 / 38.67, decSi: 2, decConv: 0 },
+    { id: 'tg', name: 'Trigliserida (TG)', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 1 / 88.57, decSi: 2, decConv: 0 },
+    { id: 'urea', name: 'Ureum', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 1 / 6.006, decSi: 2, decConv: 1 },
+    { id: 'bun', name: 'BUN (Urea Nitrogen)', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 1 / 2.801, decSi: 2, decConv: 1 },
+    { id: 'bili', name: 'Bilirubin (Total/Direk)', convUnit: 'mg/dL', siUnit: 'µmol/L', factor: 17.1, decSi: 1, decConv: 2 },
+    { id: 'ca', name: 'Kalsium Total (Ca²⁺)', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 0.2495, decSi: 2, decConv: 2 },
+    { id: 'mg', name: 'Magnesium (Mg²⁺)', convUnit: 'mg/dL', siUnit: 'mmol/L', factor: 0.4114, decSi: 2, decConv: 2 },
+    { id: 'ua', name: 'Asam Urat', convUnit: 'mg/dL', siUnit: 'µmol/L', factor: 59.48, decSi: 0, decConv: 2 },
+    { id: 'alb', name: 'Albumin Serum', convUnit: 'g/dL', siUnit: 'g/L', factor: 10, decSi: 1, decConv: 2 },
+    { id: 'hb', name: 'Hemoglobin (Hb)', convUnit: 'g/dL', siUnit: 'g/L', factor: 10, decSi: 0, decConv: 1 },
+  ];
+
+  function convertLabUnit(convId, rawVal, dir = 'toSi') {
+    const item = LAB_CONVERTERS.find(x => x.id === convId);
+    const n = Number(rawVal);
+    if (!item || !Number.isFinite(n)) return null;
+    if (dir === 'toConv') {
+      const out = n / item.factor;
+      return { value: +out.toFixed(item.decConv), unit: item.convUnit, fromUnit: item.siUnit, item };
+    }
+    const out = n * item.factor;
+    return { value: +out.toFixed(item.decSi), unit: item.siUnit, fromUnit: item.convUnit, item };
+  }
+
   const LAB_CATEGORIES = [
     { id: 'all', label: 'Semua' },
     { id: 'hemato', label: 'Hematologi' },
@@ -88,6 +122,24 @@
     { cat: 'jantung', name: 'LCS Normal (Lumbal Pungsi)', alias: 'meningitis csf cairan serebrospinal', conv: 'Sel <5/µL · Prot 15–45 · Glukosa >2/3 GDS', si: 'Tekanan buka 8–20 cmH₂O', note: 'Bakterial: PMN↑↑, glukosa↓↓, protein↑↑ · TB: limfosit, pelikel' },
     { cat: 'jantung', name: 'SAAG (Cairan Asites)', alias: 'sirosis hipertensi portal sbp', conv: '≥1,1 g/dL = Hipertensi Portal', si: '<1,1 = Non-portal (TB/Ca/SN)', note: 'SBP (Peritonitis Bakterial Spontan): PMN asites ≥250 sel/µL' },
     { cat: 'jantung', name: 'Urinalisis Normal', alias: 'isk proteinuria hematuria bj', conv: 'BJ 1,005–1,030 · pH 4,5–8 · Prot (−) · Leuk <5/LPB', si: 'Eritrosit <3/LPB · Nitrit (−)', note: 'Nitrit (+) & leukosit esterase (+) sugestif ISK bakteri Gram (−)' },
+
+    // Rujukan Khusus Anak / Pediatri (IDAI / Nelson)
+    { cat: 'hemato', pop: 'anak', name: 'Hemoglobin (Hb) Anak & Neonatus', alias: 'hb anak bayi neonatus anemia idai', conv: 'Neonatus: 14–20 · 2–6 bln: 9,5–13,5 · 1–6 th: 11–14 · 6–12 th: 11,5–15,5 g/dL', si: '140–200 / 110–155 g/L', note: 'Anemia WHO anak: <11 g/dL (6–59 bln), <11,5 g/dL (5–11 th), <12 g/dL (12–14 th)' },
+    { cat: 'hemato', pop: 'anak', name: 'Leukosit (WBC) Anak & Neonatus', alias: 'wbc leukosit anak bayi neonatus infeksi', conv: 'Neonatus: 9.000–30.000 · 1–2 th: 6.000–17.500 · 4–12 th: 5.000–14.500 /µL', si: '9–30 / 5–14,5 × 10⁹/L', note: 'Limfositosis fisiologis dominan pada usia 4 bulan – 4 tahun' },
+    { cat: 'hati', pop: 'anak', name: 'Bilirubin Total Neonatus (Ikterus)', alias: 'bilirubin kuning bayi neonatus fototerapi kramer', conv: 'H1: <6 · H2: <8 · H3–5: <12 mg/dL (fisiologis; patologis bila muncul <24 jam!)', si: '<103 / <137 / <205 µmol/L', note: 'Plot selalu pada Kurva Bhutani / AAP sesuai usia jam & usia gestasi untuk indikasi fototerapi' },
+    { cat: 'elektrolit', pop: 'anak', name: 'Kreatinin Serum Anak (Pediatri)', alias: 'creatinine cr anak ginjal schwartz', conv: 'Bayi: 0,2–0,4 · 1–5 th: 0,3–0,5 · 6–12 th: 0,5–0,8 · Remaja: 0,6–1,0 mg/dL', si: '18–35 / 44–71 µmol/L', note: 'Hitung eGFR anak dengan Rumus Bedside Schwartz: 0,413 × TB(cm) / Cr' },
+    { cat: 'metabolik', pop: 'anak', name: 'Gula Darah Neonatus & Anak', alias: 'gds hipoglikemia bayi neonatus anak', conv: 'Neonatus: ≥45–50 mg/dL · Bayi/Anak: 60–100 mg/dL', si: '≥2,5 / 3,3–5,5 mmol/L', note: 'Hipoglikemia neonatus (<45 mg/dL simtomatik): bolus D10% 2 mL/kg IV + infus GIR 6–8 mg/kg/mnt' },
+    { cat: 'hati', pop: 'anak', name: 'ALP (Alkaline Phosphatase) Anak', alias: 'alp tulang pertumbuhan anak', conv: '100–390 U/L (remaja pubertas dapat hingga 500 U/L)', si: '1,7–6,5 µkat/L', note: 'Secara fisiologis 2–3× lebih tinggi dari dewasa karena pertumbuhan tulang aktif' },
+    { cat: 'jantung', pop: 'anak', name: 'LCS Neonatus (Lumbal Pungsi Bayi <28 hr)', alias: 'lcs csf meningitis neonatus bayi', conv: 'Sel <20/µL · Protein 40–120 mg/dL · Glukosa ≥60% GDS', si: 'Lebih tinggi dari dewasa', note: 'Protein & sel LCS neonatus normalnya lebih tinggi dibanding anak besar/dewasa' },
+
+    // Rujukan Khusus Ibu Hamil (POGI / ACOG)
+    { cat: 'hemato', pop: 'bumil', name: 'Hemoglobin (Hb) Ibu Hamil (TM1–TM3)', alias: 'hb bumil ibu hamil anemia trimester hemodilusi', conv: 'TM1 & TM3: ≥11,0 g/dL · TM2: ≥10,5 g/dL', si: '≥110 / ≥105 g/L', note: 'Hemodilusi fisiologis mencapai puncak di TM2; anemia bumil <11 g/dL (TM1/3) atau <10,5 g/dL (TM2)' },
+    { cat: 'hemato', pop: 'bumil', name: 'Leukosit & Trombosit Ibu Hamil', alias: 'wbc plt trombosit bumil hamil hellp', conv: 'WBC: 6.000–16.000 /µL (persalinan hingga 25.000) · PLT: ≥150.000 /µL', si: 'Trombositopenia gestasional ringan 100–150rb', note: 'Waspada Sindrom HELLP bila PLT <100.000 + AST/ALT ≥2× + hemolisis!' },
+    { cat: 'elektrolit', pop: 'bumil', name: 'Kreatinin Serum Ibu Hamil', alias: 'creatinine cr bumil hamil preeklampsia peb', conv: '0,4–0,8 mg/dL (turun karena hiperfiltrasi GFR +40–50%!)', si: '35–71 µmol/L', note: 'Kreatinin >1,1 mg/dL pada ibu hamil sudah menandakan GANGGUAN GINJAL / kriteria PEB!' },
+    { cat: 'metabolik', pop: 'bumil', name: 'TSH Ibu Hamil (Trimester-Spesifik)', alias: 'tsh tiroid bumil hamil hipotiroid', conv: 'TM1: 0,1–2,5 (ATA: <4,0) · TM2: 0,2–3,0 · TM3: 0,3–3,0 mIU/L', si: 'mIU/L', note: 'hCG tinggi di TM1 menekan TSH secara fisiologis; cek FT4 bila TSH abnormal' },
+    { cat: 'metabolik', pop: 'bumil', name: 'Skrining Diabetes Gestasional (TTGO 75 g · IADPSG)', alias: 'dmg gula darah bumil hamil ttgo ogtt', conv: 'Puasa <92 · 1 jam <180 · 2 jam <153 mg/dL', si: '<5,1 / <10,0 / <8,5 mmol/L', note: '1 nilai saja mencapai/melebihi ambang sudah menegakkan diagnosis Diabetes Melitus Gestasional (DMG)' },
+    { cat: 'jantung', pop: 'bumil', name: 'Proteinuria Ibu Hamil (Preeklampsia)', alias: 'protein urin dipstick bumil hamil peb preeklampsia', conv: 'Normal: <300 mg/24 jam · Rasio Protein/Cr <0,3 · Dipstick (−)', si: 'PEB bila ≥300 mg/24 jam atau ≥+1/+2', note: 'Preeklampsia tetap dapat ditegakkan TANPA proteinuria bila ada fitur berat (trombosit <100rb, Cr >1,1, AST/ALT 2×, edema paru)' },
+    { cat: 'hati', pop: 'bumil', name: 'ALP & D-Dimer Ibu Hamil', alias: 'alp d-dimer bumil hamil plasenta', conv: 'ALP: naik 2–4× normal (isoenzim plasenta) · D-Dimer: naik fisiologis tiap trimester', si: 'AST/ALT tetap normal!', note: 'Kenaikan ALP sendirian di TM3 adalah fisiologis; bila AST/ALT naik + gatal telapak → curiga ICP/HELLP!' },
   ];
 
   // ── Session State (per question key) ────────────────────────────────────
@@ -101,8 +153,13 @@
     strikes: new Map(),
     // Normal values UI
     nvCat: 'all',
+    nvPop: 'all',
     nvQuery: '',
     nvClassic: false,
+    nvShowConv: false,
+    nvConvId: 'glu',
+    nvConvDir: 'toSi',
+    nvConvVal: '126',
   };
 
   function escHtml(s) {
@@ -113,13 +170,15 @@
     return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   }
 
-  function filterLabItems(query = '', cat = 'all') {
+  function filterLabItems(query = '', cat = 'all', pop = 'all') {
     const q = normalizeText(query).trim();
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     return LAB_DATA.filter(item => {
       if (cat && cat !== 'all' && item.cat !== cat) return false;
+      const itemPop = item.pop || 'dewasa';
+      if (pop && pop !== 'all' && itemPop !== pop) return false;
       if (!tokens.length) return true;
-      const hay = normalizeText(`${item.name} ${item.alias} ${item.conv} ${item.si} ${item.note}`);
+      const hay = normalizeText(`${item.name} ${item.alias} ${item.conv} ${item.si} ${item.note} ${itemPop}`);
       return tokens.every(tok => hay.includes(tok));
     });
   }
@@ -128,19 +187,41 @@
     return LAB_CATEGORIES.find(c => c.id === catId)?.label || catId;
   }
 
-  // ── 1. Interactive Searchable Normal Values Lab ─────────────────────────
+  function getPopLabel(popId) {
+    return LAB_POPULATIONS.find(p => p.id === popId)?.label || 'Dewasa';
+  }
+
+  // ── 1. Interactive Searchable Normal Values Lab + Unit Converter ────────
+  function renderConverterBox(host) {
+    const box = host.querySelector('#nvConvPanel');
+    if (!box) return;
+    box.hidden = !state.nvShowConv || state.nvClassic;
+    if (box.hidden) return;
+    const item = LAB_CONVERTERS.find(x => x.id === state.nvConvId) || LAB_CONVERTERS[0];
+    const res = convertLabUnit(item.id, state.nvConvVal, state.nvConvDir);
+    const outEl = box.querySelector('#nvConvOut');
+    const unitLbl = box.querySelector('#nvConvFromUnit');
+    if (unitLbl) unitLbl.textContent = state.nvConvDir === 'toSi' ? item.convUnit : item.siUnit;
+    if (outEl) {
+      outEl.innerHTML = res
+        ? `<b>${escHtml(res.value)} ${escHtml(res.unit)}</b> <small>(${escHtml(state.nvConvVal)} ${escHtml(res.fromUnit)})</small>`
+        : '<small>Masukkan angka valid</small>';
+    }
+  }
+
   function renderNormalValuesRows(host) {
     const scroll = host.querySelector('#nvResultsScroll');
     const meta = host.querySelector('#nvMetaText');
     if (!scroll) return;
-    const rows = filterLabItems(state.nvQuery, state.nvCat);
+    const rows = filterLabItems(state.nvQuery, state.nvCat, state.nvPop);
     if (meta) {
+      const popSuffix = state.nvPop !== 'all' ? ` · ${getPopLabel(state.nvPop)}` : '';
       meta.textContent = state.nvQuery.trim()
-        ? `Menampilkan ${rows.length} hasil untuk "${state.nvQuery.trim()}"`
-        : `${rows.length} parameter lab · ${getCategoryLabel(state.nvCat)}`;
+        ? `Menampilkan ${rows.length} hasil untuk "${state.nvQuery.trim()}"${popSuffix}`
+        : `${rows.length} parameter lab · ${getCategoryLabel(state.nvCat)}${popSuffix}`;
     }
     if (!rows.length) {
-      scroll.innerHTML = `<div class="nv-empty">Tidak ditemukan parameter lab untuk "${escHtml(state.nvQuery)}".<br><small>Coba kata kunci lain seperti kalium, Hb, pH, kreatinin, atau troponin.</small></div>`;
+      scroll.innerHTML = `<div class="nv-empty">Tidak ditemukan parameter lab untuk "${escHtml(state.nvQuery)}".<br><small>Coba kata kunci lain seperti kalium, hb anak, bumil, pH, kreatinin, atau troponin.</small></div>`;
       return;
     }
     scroll.innerHTML = `
@@ -153,11 +234,13 @@
           </tr>
         </thead>
         <tbody>
-          ${rows.map(r => `
+          ${rows.map(r => {
+            const pTag = r.pop === 'anak' ? '<span class="nv-pop-tag is-anak">Anak</span>' : (r.pop === 'bumil' ? '<span class="nv-pop-tag is-bumil">Ibu Hamil</span>' : '');
+            return `
             <tr>
               <td>
                 <span class="nv-name">${escHtml(r.name)}</span>
-                <span class="nv-cat-tag">${escHtml(getCategoryLabel(r.cat))}</span>
+                <span class="nv-cat-tag">${escHtml(getCategoryLabel(r.cat))}</span>${pTag}
               </td>
               <td>
                 <span class="nv-val">${escHtml(r.conv)}</span>
@@ -166,7 +249,8 @@
               </td>
               <td class="nv-note">${escHtml(r.note)}</td>
             </tr>
-          `).join('')}
+          `;
+          }).join('')}
         </tbody>
       </table>
     `;
@@ -182,10 +266,27 @@
         <div class="nv-controls">
           <div class="nv-search-wrap">
             <span class="nv-search-ico" aria-hidden="true">⌕</span>
-            <input id="nvSearchInput" class="nv-search-input" type="search" placeholder="Cari parameter: kalium, Hb, pH, kreatinin, troponin…" autocomplete="off" aria-label="Cari nilai normal lab">
+            <input id="nvSearchInput" class="nv-search-input" type="search" placeholder="Cari: kalium, hb anak, bumil, kreatinin, pH, troponin…" autocomplete="off" aria-label="Cari nilai normal lab">
             <button type="button" id="nvSearchClear" class="nv-search-clear" aria-label="Bersihkan pencarian" hidden>×</button>
           </div>
-          <button type="button" id="nvClassicToggle" class="nv-view-toggle">Gambar Klasik</button>
+          <button type="button" id="nvConvToggle" class="nv-view-toggle">Konverter SI</button>
+          <button type="button" id="nvClassicToggle" class="nv-view-toggle">Gambar Asli</button>
+        </div>
+        <div class="nv-conv-panel" id="nvConvPanel" hidden>
+          <div class="nv-conv-row">
+            <select id="nvConvSelect" class="nv-conv-select" aria-label="Pilih parameter konversi">
+              ${LAB_CONVERTERS.map(c => `<option value="${c.id}"${c.id === state.nvConvId ? ' selected' : ''}>${escHtml(c.name)} (${escHtml(c.convUnit)} ↔ ${escHtml(c.siUnit)})</option>`).join('')}
+            </select>
+            <div class="nv-conv-inp-group">
+              <input id="nvConvInput" class="nv-conv-input" type="number" step="any" value="${escHtml(state.nvConvVal)}" aria-label="Nilai yang dikonversi">
+              <span id="nvConvFromUnit" class="nv-conv-unit">mg/dL</span>
+            </div>
+            <button type="button" id="nvConvSwap" class="nv-conv-swap" title="Tukar arah konversi">⇄ Tukar</button>
+            <div id="nvConvOut" class="nv-conv-out"></div>
+          </div>
+        </div>
+        <div class="nv-pop-bar" id="nvPopTabs" role="tablist" aria-label="Filter populasi pasien">
+          ${LAB_POPULATIONS.map(p => `<button type="button" class="nv-pop-btn${p.id === state.nvPop ? ' active' : ''}" data-nv-pop="${p.id}" role="tab" aria-selected="${p.id === state.nvPop ? 'true' : 'false'}">${escHtml(p.label)}</button>`).join('')}
         </div>
         <div class="nv-tabs" id="nvTabs" role="tablist" aria-label="Kategori nilai lab">
           ${LAB_CATEGORIES.map(c => `<button type="button" class="nv-tab${c.id === state.nvCat ? ' active' : ''}" data-nv-cat="${c.id}" role="tab" aria-selected="${c.id === state.nvCat ? 'true' : 'false'}">${escHtml(c.label)}</button>`).join('')}
@@ -196,7 +297,12 @@
 
       const input = host.querySelector('#nvSearchInput');
       const clearBtn = host.querySelector('#nvSearchClear');
+      const popEl = host.querySelector('#nvPopTabs');
       const tabsEl = host.querySelector('#nvTabs');
+      const convBtn = host.querySelector('#nvConvToggle');
+      const convSel = host.querySelector('#nvConvSelect');
+      const convInp = host.querySelector('#nvConvInput');
+      const convSwap = host.querySelector('#nvConvSwap');
       const classicBtn = host.querySelector('#nvClassicToggle');
       const scrollEl = host.querySelector('#nvResultsScroll');
       const metaWrap = host.querySelector('.nv-meta');
@@ -205,11 +311,16 @@
         if (classicWrap) classicWrap.hidden = !state.nvClassic;
         if (scrollEl) scrollEl.hidden = state.nvClassic;
         if (tabsEl) tabsEl.hidden = state.nvClassic;
+        if (popEl) popEl.hidden = state.nvClassic;
         if (metaWrap) metaWrap.hidden = state.nvClassic;
         if (classicBtn) {
           classicBtn.classList.toggle('is-classic', state.nvClassic);
-          classicBtn.textContent = state.nvClassic ? 'Tabel Interaktif' : 'Gambar Klasik';
+          classicBtn.textContent = state.nvClassic ? 'Tabel Interaktif' : 'Gambar Asli';
         }
+        if (convBtn) {
+          convBtn.classList.toggle('is-classic', state.nvShowConv && !state.nvClassic);
+        }
+        renderConverterBox(host);
       };
 
       input.addEventListener('input', () => {
@@ -225,6 +336,17 @@
         renderNormalValuesRows(host);
         input.focus();
       });
+      popEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-nv-pop]');
+        if (!btn) return;
+        state.nvPop = btn.dataset.nvPop;
+        popEl.querySelectorAll('[data-nv-pop]').forEach(t => {
+          const active = t.dataset.nvPop === state.nvPop;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        renderNormalValuesRows(host);
+      });
       tabsEl.addEventListener('click', e => {
         const btn = e.target.closest('[data-nv-cat]');
         if (!btn) return;
@@ -235,6 +357,23 @@
           t.setAttribute('aria-selected', active ? 'true' : 'false');
         });
         renderNormalValuesRows(host);
+      });
+      convBtn.addEventListener('click', () => {
+        state.nvShowConv = !state.nvShowConv;
+        if (state.nvShowConv && state.nvClassic) state.nvClassic = false;
+        syncView();
+      });
+      convSel.addEventListener('change', () => {
+        state.nvConvId = convSel.value;
+        renderConverterBox(host);
+      });
+      convInp.addEventListener('input', () => {
+        state.nvConvVal = convInp.value;
+        renderConverterBox(host);
+      });
+      convSwap.addEventListener('click', () => {
+        state.nvConvDir = state.nvConvDir === 'toSi' ? 'toConv' : 'toSi';
+        renderConverterBox(host);
       });
       classicBtn.addEventListener('click', () => {
         state.nvClassic = !state.nvClassic;
@@ -720,7 +859,10 @@
   // Public API (for app.js hooks & unit testing)
   const api = {
     LAB_CATEGORIES,
+    LAB_POPULATIONS,
+    LAB_CONVERTERS,
     LAB_DATA,
+    convertLabUnit,
     filterLabItems,
     onNormalValuesOpen,
     hydrateQuiz,

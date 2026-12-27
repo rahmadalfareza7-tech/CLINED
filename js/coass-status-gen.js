@@ -209,6 +209,7 @@
     tpl: 'ipd_bedah',
     copies: 2, // 1 or 2 rangkap for exam print
     form: createEmptyForm(),
+    activeDraftId: null,
     showDrafts: false
   };
 
@@ -687,17 +688,29 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
     setTimeout(() => { try { w.focus(); w.print(); } catch {} }, 350);
   }
 
-  /* ── LOCAL DRAFTS ───────────────────────────────────────────────────── */
+  /* ── SYNCED DRAFTS (HP ↔ Laptop via online-sync CRDT) ──────────────── */
 
-  function readDrafts() {
+  function readRawDrafts() {
     try {
       const raw = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]');
       return Array.isArray(raw) ? raw : [];
     } catch { return []; }
   }
 
-  function writeDrafts(list) {
-    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((list || []).slice(0, 20))); } catch {}
+  function readDrafts() {
+    return readRawDrafts()
+      .filter(d => d && typeof d === 'object' && d.id && !d.deleted)
+      .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+  }
+
+  function writeRawDrafts(list) {
+    try {
+      const arr = Array.isArray(list) ? list : [];
+      const alive = arr.filter(d => d && !d.deleted).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)).slice(0, 30);
+      const tombs = arr.filter(d => d && d.deleted).sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)).slice(0, 30);
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify([...alive, ...tombs]));
+      window.CLINED_ONLINE_SYNC?.sync?.();
+    } catch {}
   }
 
   /* ── TEMPLATE SAMPLE PRESETS (1-Klik Contoh Kasus Ujian) ────────────── */
@@ -1215,17 +1228,20 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
       </div>
 
       ${ui.showDrafts ? `<div class="coass-list-item" style="margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <b>Draf Status Ujian Tersimpan di Perangkat (${drafts.length})</b>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-toggle-drafts">Tutup</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+          <b>Draf Status Ujian Tersinkron HP ↔ Laptop (${drafts.length})</b>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-sync-now">↻ Sync</button>
+            <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-toggle-drafts">Tutup</button>
+          </div>
         </div>
         ${drafts.length ? drafts.map(d => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)">
-          <span style="font-size:12.5px"><b>${esc(d.title)}</b> · <small style="color:var(--muted)">${esc(d.savedAt)}</small></span>
+          <span style="font-size:12.5px"><b>${esc(d.title)}</b>${ui.activeDraftId === d.id ? ' <span class="coass-badge coass-badge-green">Aktif</span>' : ''} · <small style="color:var(--muted)">${esc(d.savedAt)}</small></span>
           <div class="coass-row-actions">
             <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="sg-load-draft" data-id="${esc(d.id)}">Muat</button>
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-del-draft" data-id="${esc(d.id)}">Hapus</button>
           </div>
-        </div>`).join('') : '<div style="font-size:12px;color:var(--muted)">Belum ada draf tersimpan. Klik "Simpan Draf" di panel kanan untuk menyimpan progres.</div>'}
+        </div>`).join('') : '<div style="font-size:12px;color:var(--muted)">Belum ada draf tersimpan. Catat di HP saat jaga lalu klik "Simpan &amp; Sync Draf" agar otomatis muncul di Laptop saat malam ujian!</div>'}
       </div>` : ''}
 
       <div class="coass-dx-grid">
@@ -1263,7 +1279,7 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
               <button type="button" class="coass-btn" data-coass-act="sg-print" ${piiWarn ? 'disabled' : ''}>Cetak / Simpan PDF (${ui.copies} Rangkap)</button>
               <button type="button" class="coass-btn coass-btn-blue" data-coass-act="sg-word" ${piiWarn ? 'disabled' : ''}>Unduh Word (.doc)</button>
               <button type="button" class="coass-btn coass-btn-wa" data-coass-act="sg-copy" ${piiWarn ? 'disabled' : ''}>Salin Teks Resmi</button>
-              <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Simpan Draf Lokal</button>
+              <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Simpan &amp; Sync Draf (HP ↔ Laptop)</button>
             </div>
           </div>
 
@@ -1312,8 +1328,14 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
     }
     if (act === 'sg-reset') {
       ui.form = createEmptyForm();
+      ui.activeDraftId = null;
       window.showToast?.('Form status direset.');
       rerender();
+      return true;
+    }
+    if (act === 'sg-sync-now') {
+      window.CLINED_ONLINE_SYNC?.sync?.({ force: true });
+      window.showToast?.('Menyinkronkan draf status antar perangkat…');
       return true;
     }
     if (act === 'sg-copy') {
@@ -1334,18 +1356,24 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
     }
     if (act === 'sg-save-draft') {
       if (detectPiiInForm(ui.form)) { window.showToast?.('Hapus identitas pasien sebelum menyimpan draf!'); return true; }
-      const list = readDrafts();
+      const rawList = readRawDrafts();
       const tplObj = TEMPLATES.find(t => t.id === ui.tpl);
-      const id = 'sg_' + Date.now().toString(36);
-      list.unshift({
+      const now = Date.now();
+      const id = ui.activeDraftId || ('sg_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+      ui.activeDraftId = id;
+      const rec = {
         id,
         tpl: ui.tpl,
         title: `${tplObj ? tplObj.short : ui.tpl} · ${ui.form.initial || 'Pasien'} (${(ui.form.dxKerja || ui.form.chiefComplaint || 'Draf').slice(0, 32)})`,
-        savedAt: new Date().toLocaleString('id-ID'),
+        savedAt: new Date(now).toLocaleString('id-ID'),
+        updatedAt: now,
+        deleted: false,
         form: JSON.parse(JSON.stringify(ui.form))
-      });
-      writeDrafts(list);
-      window.showToast?.('Draf status ujian disimpan di perangkat!');
+      };
+      const filtered = rawList.filter(d => d && d.id !== id);
+      filtered.unshift(rec);
+      writeRawDrafts(filtered);
+      window.showToast?.('Draf disimpan & disinkronkan ke akun (HP ↔ Laptop)!');
       rerender();
       return true;
     }
@@ -1358,6 +1386,7 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
       const found = readDrafts().find(d => d.id === btn.dataset.id);
       if (found) {
         ui.tpl = found.tpl || 'ipd_bedah';
+        ui.activeDraftId = found.id;
         ui.form = Object.assign(createEmptyForm(), found.form || {});
         ui.showDrafts = false;
         window.showToast?.('Draf status dimuat!');
@@ -1366,8 +1395,13 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
       return true;
     }
     if (act === 'sg-del-draft') {
-      writeDrafts(readDrafts().filter(d => d.id !== btn.dataset.id));
-      window.showToast?.('Draf dihapus.');
+      const id = btn.dataset.id;
+      const now = Date.now();
+      const next = readRawDrafts().filter(d => d && d.id !== id);
+      next.unshift({ id, deleted: true, updatedAt: now });
+      if (ui.activeDraftId === id) ui.activeDraftId = null;
+      writeRawDrafts(next);
+      window.showToast?.('Draf dihapus & disinkronkan.');
       rerender();
       return true;
     }

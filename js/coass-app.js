@@ -234,6 +234,7 @@
   function calcUI() { return window.CLINED_COASS_CALCS; }
   function dxUI() { return window.CLINED_COASS_DIAGNOSTICS; }
   function sgUI() { return window.CLINED_COASS_STATUS_GEN; }
+  function rxUI() { return window.CLINED_COASS_RESEP_BUKU; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -1474,13 +1475,15 @@
 
   function getHomeMenuItems(totalGuidelines, totalTopics) {
     return [
-      // Tab 1: Jaga IGD (6 cards — 2x3 symmetrical)
+      // Tab 1: Jaga IGD (8 cards — 2x4 symmetrical, 100% Offline-Safe saat sinyal RS hilang)
+      { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit: resep R/, auto-dosis anak, bumil & CKD', icon: 'pill-capsule', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
       { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: 'EKG 8-Langkah, Foto Toraks/CTR, CT Kepala & Cairan Tubuh', icon: 'xp-bolt', tint: 'violet', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich midline shift light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
-      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 6 stase siap cetak 2 rangkap & Word (.doc)', icon: 'pen-write', tint: 'green', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri status mental multiaksial cetak pdf word' },
+      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 6 stase · Cetak 2 rangkap & Sync HP↔Laptop', icon: 'pen-write', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri status mental multiaksial cetak pdf word sync' },
       { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '17 alat: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump mdcalc cairan elektrolit dosis anak' },
       { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'warning-triangle', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
       { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
       { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '18 suara stetoskop jantung/paru asli & kuis', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor' },
+      { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
       // Tab 2: Belajar & Soal (1 Hero + 4 cards — 2x2 symmetrical)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
@@ -1852,6 +1855,8 @@
       ? Array.from(host.querySelectorAll(HSCROLL_SEL)).map(el => el.scrollLeft)
       : [];
     lastRenderedView = state.view;
+    window.CLINED_COASS_ACTIVE_VIEW = state.view;
+    window.CLINED_ONLINE_GUARD?.refreshForMode?.();
     const ui = clinicalUI();
     const room = activeRoom();
     const ctx = {
@@ -1907,6 +1912,7 @@
       else if (state.view === 'lab-interp') modHtml = bedUI()?.renderLabInterpreterView?.() || '';
       else if (state.view === 'dx-reader') modHtml = dxUI()?.renderView?.() || '';
       else if (state.view === 'status-gen') modHtml = sgUI()?.renderView?.(ctx) || '';
+      else if (state.view === 'resep-buku') modHtml = rxUI()?.renderView?.() || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
@@ -2055,6 +2061,7 @@
       if (calcUI()?.handleAction?.(act, btn, render)) return;
       if (dxUI()?.handleAction?.(act, btn, render)) return;
       if (sgUI()?.handleAction?.(act, btn, render, { me: state.me, activeHospital: activeHospital(), activeRoom: activeRoom() })) return;
+      if (rxUI()?.handleAction?.(act, btn, render)) return;
 
       if (act === 'lrn-lapjag-doc') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
@@ -2134,6 +2141,14 @@
         return;
       }
       if (act === 'go') {
+        if (btn.dataset.view === 'normal-values') {
+          if (typeof window.openNormalValues === 'function') window.openNormalValues();
+          else {
+            const m = document.getElementById('normalValuesModal');
+            if (m) { m.hidden = false; window.CLINED_EXAM_TOOLKIT?.onNormalValuesOpen?.(); }
+          }
+          return;
+        }
         auscUI()?.stop?.();
         lrnUI()?.stopTimers?.();
         state.view = btn.dataset.view || 'home';
@@ -2804,6 +2819,7 @@
       calcUI()?.handleInput?.(el, render);
       dxUI()?.handleInput?.(el, render);
       sgUI()?.handleInput?.(el, render);
+      rxUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -2898,6 +2914,7 @@
       calcUI()?.handleInput?.(el, render);
       dxUI()?.handleInput?.(el, render);
       sgUI()?.handleInput?.(el, render);
+      rxUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;
@@ -3668,6 +3685,7 @@
           k === 'clined_coass_drill_prog_v1' ||
           k === 'clined_coass_penunjang_prog_v1' ||
           k === 'clined_coass_osce_hist_v1' ||
+          k === 'clined_coass_status_drafts_v1' ||
           k === 'clined_coass_guide_done_v1'
         );
         if (!relevant) return;

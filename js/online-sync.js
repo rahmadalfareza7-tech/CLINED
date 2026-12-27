@@ -67,6 +67,7 @@
     'clined_coass_drill_prog_v1',
     'clined_coass_penunjang_prog_v1',
     'clined_coass_osce_hist_v1',
+    'clined_coass_status_drafts_v1',
     'clined_exam_plan_v1',
     'alpha5_block_stat_reset_v1',
   ]);
@@ -1457,6 +1458,22 @@
         const merged = [...byId.values()]
           .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
           .slice(0, 40);
+        return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (key === 'clined_coass_status_drafts_v1' && Array.isArray(loc) && Array.isArray(srv)) {
+        const byId = new Map();
+        const tsOf = row => Number(row?.updatedAt) || Number(row?.createdAt) || 0;
+        for (const row of [...srv, ...loc]) {
+          if (!row || typeof row !== 'object' || !row.id) continue;
+          const id = String(row.id);
+          const cur = byId.get(id);
+          if (!cur || tsOf(row) > tsOf(cur) || (tsOf(row) === tsOf(cur) && row.deleted && !cur.deleted)) {
+            byId.set(id, row);
+          }
+        }
+        const alive = [...byId.values()].filter(r => !r.deleted).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 30);
+        const tombs = [...byId.values()].filter(r => r.deleted).sort((a, b) => tsOf(b) - tsOf(a)).slice(0, 30);
+        const merged = [...alive, ...tombs];
         return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
       }
       if (key === 'clined_exam_plan_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {

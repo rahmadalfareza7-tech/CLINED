@@ -1497,5 +1497,79 @@ test('Co-Ass v409: 6-Stase Exam Status Generator (IPD/Bedah, Anak, Obgyn, Neuro,
   assert.match(dsCss, /html body select:not\(\.coass-select\)/);
   const lazy = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
   assert.match(lazy, /coass-diagnostics\.js\?v=1/);
-  assert.match(lazy, /coass-status-gen\.js\?v=2/);
+  assert.match(lazy, /coass-status-gen\.js\?v=3/);
+  assert.match(lazy, /coass-resep-buku\.js\?v=1/);
+});
+
+test('Co-Ass v412: Buku Saku Resep 100+ SKDI 4A, CRDT Draft Sync (HP<->Laptop), & Offline-Safe Jaga IGD Guard', async () => {
+  // 1. Buku Saku Resep Cepat SKDI 4A
+  const wRx = loadBrowserScript('js/coass-resep-buku.js');
+  const rx = wRx.CLINED_COASS_RESEP_BUKU;
+  assert.ok(rx);
+  assert.ok(rx.FORMULARY.length >= 100, `Expected >=100 SKDI 4A recipes, got ${rx.FORMULARY.length}`);
+
+  const iskBumil = rx.filterItems('ISK bumil', 'Semua', 'all');
+  assert.ok(iskBumil.some(x => x.id === 'isk_bumil' && x.preg.status === 'safe'));
+
+  const omaHits = rx.filterItems('OMA', 'Semua', 'pedi');
+  assert.ok(omaHits.some(x => x.id === 'oma'));
+  const omaItem = rx.FORMULARY.find(x => x.id === 'oma');
+  const pedi14 = rx.calcPediDose(omaItem.pedi, 14);
+  assert.equal(pedi14.perDoseMg, 560);
+  assert.equal(pedi14.perDayMg, 1120);
+  assert.equal(pedi14.mlPerDose, 22.4);
+
+  const rxTxt = rx.formatCopyRx(omaItem, true, 14);
+  assert.match(rxTxt, /PASIEN ANAK · BB 14 kg/);
+  assert.match(rxTxt, /R\//);
+
+  const rxHtml = rx.renderView();
+  assert.match(rxHtml, /Buku Saku Resep Cepat SKDI 4A/);
+  assert.doesNotMatch(rxHtml, /\sonclick=/i);
+
+  // 2. CRDT Sync for clined_coass_status_drafts_v1 (HP <-> Laptop)
+  const { isValidSyncKey, mergeJsonKey } = await import('../lib/sync-merge.mjs');
+  assert.equal(isValidSyncKey('clined_coass_status_drafts_v1'), true);
+  const hpDrafts = [
+    { id: 'd1', tpl: 'ipd_bedah', title: 'IPD · Tn. A (edit HP)', updatedAt: 2000, deleted: false },
+    { id: 'd2', tpl: 'obgyn', title: 'Obgyn · Ny. S', updatedAt: 1500, deleted: false },
+    { id: 'd3', deleted: true, updatedAt: 3000 }
+  ];
+  const laptopDrafts = [
+    { id: 'd1', tpl: 'ipd_bedah', title: 'IPD · Tn. A (lama)', updatedAt: 1000, deleted: false },
+    { id: 'd3', tpl: 'neuro', title: 'Neuro · Tn. H', updatedAt: 1200, deleted: false },
+    { id: 'd4', tpl: 'anak', title: 'Anak · An. M', updatedAt: 1800, deleted: false }
+  ];
+  const mergedRes = mergeJsonKey('clined_coass_status_drafts_v1', JSON.stringify(hpDrafts), JSON.stringify(laptopDrafts));
+  const mergedArr = JSON.parse(mergedRes.value);
+  const aliveIds = mergedArr.filter(x => !x.deleted).map(x => x.id);
+  assert.ok(aliveIds.includes('d1') && aliveIds.includes('d2') && aliveIds.includes('d4'));
+  assert.ok(!aliveIds.includes('d3'), 'Deleted tombstone d3 must not resurrect');
+  assert.equal(mergedArr.find(x => x.id === 'd1').title, 'IPD · Tn. A (edit HP)');
+
+  // 3. Offline-Safe Guard specifically for Tab Jaga IGD
+  let coassActive = true;
+  const mockDoc = {
+    readyState: 'complete',
+    body: { contains: () => false, appendChild() {} },
+    head: { appendChild() {} },
+    getElementById: id => id === 'coassPage' ? { classList: { contains: c => c === 'active' && coassActive } } : null,
+    createElement: () => ({ setAttribute() {}, querySelector: () => ({ addEventListener() {} }), hidden: true })
+  };
+  const ogCtx = vm.createContext({
+    window: { addEventListener() {}, CLINED_COASS_ACTIVE_VIEW: 'resep-buku' },
+    document: mockDoc,
+    navigator: { onLine: true },
+    Set, String, Boolean
+  });
+  ogCtx.window.window = ogCtx.window;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/online-guard.js'), 'utf8'), ogCtx);
+  const guard = ogCtx.window.CLINED_ONLINE_GUARD;
+  assert.equal(guard.isCoassOfflineSafe('resep-buku'), true);
+  assert.equal(guard.isCoassOfflineSafe('dx-reader'), true);
+  assert.equal(guard.isCoassOfflineSafe('status-gen'), true);
+  assert.equal(guard.isCoassOfflineSafe('ukmppd'), false);
+  assert.equal(guard.isCoassOfflineSafe('rooms'), false);
+  coassActive = false;
+  assert.equal(guard.isCoassOfflineSafe('resep-buku'), false);
 });

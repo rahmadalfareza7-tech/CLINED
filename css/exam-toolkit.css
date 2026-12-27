@@ -607,3 +607,136 @@ html body #home .stats.home-stats-compact .stat + .stat::before {
     white-space: normal;
   }
 }
+
+/* Population Filter Pills & Unit Converter */
+.nv-pop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.nv-pop-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nv-pop-btn.active {
+  background: #58cc02;
+  border-color: #46a302;
+  color: #ffffff;
+}
+:root.dark .nv-pop-btn {
+  background: #1e2933;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.nv-pop-tag {
+  display: inline-block;
+  margin-left: 4px;
+  margin-top: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.nv-pop-tag.is-anak {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+.nv-pop-tag.is-bumil {
+  background: rgba(236, 72, 153, 0.15);
+  color: #be185d;
+}
+.nv-conv-panel {
+  padding: 10px 12px;
+  margin: 0 0 10px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(28, 176, 246, 0.35);
+  background: rgba(28, 176, 246, 0.07);
+}
+.nv-conv-panel[hidden] {
+  display: none;
+}
+.nv-conv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(110px, 0.8fr) auto minmax(120px, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.nv-conv-select,
+.nv-conv-input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+.nv-conv-inp-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.nv-conv-unit {
+  font-size: 11px;
+  font-weight: 800;
+  color: #475569;
+  white-space: nowrap;
+}
+.nv-conv-swap {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #0284c7;
+  background: #ffffff;
+  color: #0284c7;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nv-conv-out {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  font-size: 13px;
+  color: #0f766e;
+  text-align: center;
+}
+.nv-conv-out small {
+  display: block;
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 700;
+}
+:root.dark .nv-conv-select,
+:root.dark .nv-conv-input,
+:root.dark .nv-conv-swap,
+:root.dark .nv-conv-out {
+  background: #172026;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+@media (max-width: 640px) {
+  .nv-conv-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .nv-conv-select,
+  .nv-conv-out {
+    grid-column: 1 / -1;
+  }
+}

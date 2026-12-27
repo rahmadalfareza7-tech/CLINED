@@ -89,4 +89,23 @@ test('Exam Toolkit: interactive Normal Values Lab search & category filter', () 
 
   const empty = api.filterLabItems('xyz_tidak_ada_123', 'all');
   assert.equal(empty.length, 0);
+
+  // Population filters (Dewasa / Anak / Ibu Hamil) & SI Unit Converter
+  assert.ok(api.LAB_DATA.length >= 70, `Expected >=70 lab params with pediatric & pregnancy ranges, got ${api.LAB_DATA.length}`);
+  assert.equal(api.LAB_POPULATIONS.length, 4);
+  const anakRows = api.filterLabItems('', 'all', 'anak');
+  assert.ok(anakRows.length >= 6 && anakRows.every(x => x.pop === 'anak'));
+  const hbAnak = api.filterLabItems('hb anak', 'all', 'all');
+  assert.ok(hbAnak.some(x => /Hemoglobin \(Hb\) Anak/i.test(x.name)));
+  const bumilRows = api.filterLabItems('', 'all', 'bumil');
+  assert.ok(bumilRows.length >= 6 && bumilRows.every(x => x.pop === 'bumil'));
+
+  const gluSi = api.convertLabUnit('glu', 180, 'toSi');
+  assert.ok(gluSi && Math.abs(gluSi.value - 9.99) < 0.05 && gluSi.unit === 'mmol/L');
+  const crSi = api.convertLabUnit('cr', 1.0, 'toSi');
+  assert.equal(crSi.value, 88.4);
+  assert.equal(crSi.unit, 'µmol/L');
+  const crBack = api.convertLabUnit('cr', 88.4, 'toConv');
+  assert.equal(crBack.value, 1);
+  assert.equal(crBack.unit, 'mg/dL');
 });
