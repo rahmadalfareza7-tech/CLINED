@@ -115,7 +115,7 @@
       return bankPromise;
     }
     bankState.status = 'loading';
-    bankPromise = fetch('/api/coass/ukmppd-bank', { credentials: 'include' })
+    bankPromise = fetch('/api/coass/ukmppd-bank?v=384', { credentials: 'include', cache: 'no-cache' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
         if (data && Array.isArray(data.questions) && data.questions.length) {

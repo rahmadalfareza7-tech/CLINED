@@ -85,7 +85,7 @@
         'js/coass-rotation.js?v=4',
         'js/coass-auscultation.js?v=4',
         'js/coass-bedside.js?v=3',
-        'js/coass-learning.js?v=6',
+        'js/coass-learning.js?v=7',
         'js/coass-clinical.js?v=17',
         'js/coass-app.js?v=30'
       ]
