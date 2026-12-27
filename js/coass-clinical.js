@@ -92,19 +92,11 @@
   }
 
   function renderKieSvg(kie) {
-    return `<svg viewBox="0 0 640 160" class="coass-kie-svg" role="img" aria-label="${esc(kie.title)}">
-      <rect width="640" height="160" rx="14" fill="#f8fafc"/>
-      <rect x="0" y="0" width="14" height="160" fill="${esc(kie.accent)}"/>
-      <circle cx="88" cy="80" r="46" fill="${esc(kie.accent)}" opacity="0.16"/>
-      <circle cx="88" cy="80" r="30" fill="${esc(kie.accent)}"/>
-      <rect x="78" y="62" width="20" height="36" rx="4" fill="#ffffff"/>
-      <rect x="70" y="70" width="36" height="20" rx="4" fill="#ffffff"/>
-      <text x="156" y="54" font-size="13" font-weight="800" fill="${esc(kie.accent)}">LEMBAR EDUKASI PASIEN · ${esc(kie.dept.toUpperCase())}</text>
-      <text x="156" y="84" font-size="21" font-weight="900" fill="#0f172a">${esc(kie.title)}</text>
-      <text x="156" y="114" font-size="13" font-weight="600" fill="#334155">${esc(kie.summary.slice(0, 88))}</text>
-      <rect x="156" y="128" width="160" height="10" rx="5" fill="${esc(kie.accent)}" opacity="0.35"/>
-      <rect x="326" y="128" width="100" height="10" rx="5" fill="#cbd5e1"/>
-    </svg>`;
+    return `<div class="coass-kie-banner" style="border-left-color:${esc(kie.accent)}">
+      <div class="coass-kie-banner-kicker" style="color:${esc(kie.accent)}">LEMBAR EDUKASI PASIEN · ${esc(kie.dept.toUpperCase())}</div>
+      <div class="coass-kie-banner-title">${esc(kie.title)}</div>
+      <div class="coass-kie-banner-sub">${esc(kie.summary)}</div>
+    </div>`;
   }
 
   /* ── MOD-01: Sim-Konsul DPJP (Guided SBAR Builder) ──────────────────── */

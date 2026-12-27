@@ -910,8 +910,29 @@ test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + De
   const hemoCardio = C.calcHemodynamics({ sbp: 80, dbp: 54, hr: 118, sv: 28, cvp: 18, weightKg: 65, heightCm: 168 });
   assert.match(hemoCardio.profile, /Kardiogenik/);
   const hemoHtml = C.renderHemoTab();
+  assert.match(hemoHtml, /coass-icu-monitor/);
+  assert.match(hemoHtml, /servier_heart-vascularization\.svg/);
   assert.match(hemoHtml, /coass-hemo-heart/);
   assert.match(hemoHtml, /coass-hemo-flow/);
+  assert.match(hemoHtml, /Kuadran Hemodinamik/);
+
+  // Authentic WHO Z-score (+3/+2/0/-2/-3) & CDC Percentile (95th/85th/50th/5th) charts + AAP 2017 Pedz chart
+  const whoHtml = C.renderGrowthTab();
+  assert.match(whoHtml, /WHO 2006 \/ IDAI/);
+  assert.match(whoHtml, /Weight-for-age BOYS/);
+  assert.match(whoHtml, />\+3<\/text>/);
+  assert.match(whoHtml, />-3<\/text>/);
+  assert.match(whoHtml, /data-coass-act="calc-growth-chart"/);
+  C.handleInput({ dataset: { coassCalc: 'growth.ageMonths' }, value: '120' }, () => {});
+  C.handleAction('calc-growth-chart', { dataset: { kind: 'nut' } }, () => {});
+  const cdcHtml = C.renderGrowthTab();
+  assert.match(cdcHtml, /CDC \/ NCHS 2000/);
+  assert.match(cdcHtml, /BMI-for-age BOYS/);
+  assert.match(cdcHtml, />95th<\/text>/);
+  assert.match(cdcHtml, />85th<\/text>/);
+  assert.match(cdcHtml, />50th<\/text>/);
+  const pedzHtml = C.renderPedzTab();
+  assert.match(pedzHtml, /AAP 2017 Pediatric BP Chart/);
 
   // 6. MDCalc essentials: Corrected Ca/Na, Child-Pugh, Downes, HPL + single-mode rendering without nested sub-tab bar
   const labs = C.calcCorrectedLabs({ ca: 7.2, alb: 2.0, na: 130, gds: 500 });

@@ -3427,6 +3427,340 @@ details.coass-list-item[open] > summary::after {
   }
 }
 
+/* ── Authentic Clinical Chart Sheet (WHO 2006 / CDC 2000 / AAP 2017 / ICU Forrester) ── */
+.coass-chart-sheet {
+  margin: 10px 0 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+.coass-chart-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface-2, #f1f5f9);
+  border-bottom: 1px solid var(--line, #e2e8f0);
+}
+
+.coass-chart-tab {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 11.8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coass-chart-tab.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.coass-calc-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Clinical ICU Telemetry Monitor (ECG Lead II + Invasive ABP + Servier Heart) ── */
+.coass-icu-monitor {
+  border-radius: 14px;
+  border: 1.5px solid #1e293b;
+  background: #07111b;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(7, 17, 27, 0.25);
+}
+
+.coass-icu-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: #0c1927;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.coass-icu-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #e2e8f0;
+}
+
+.coass-icu-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.coass-icu-meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.coass-icu-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(175px, 1fr);
+}
+
+.coass-icu-waves {
+  min-width: 0;
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.coass-icu-telemetry {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  gap: 8px;
+  background: #091522;
+}
+
+.coass-icu-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.coass-icu-readout.is-hr {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.coass-icu-readout small {
+  display: block;
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.coass-icu-readout b {
+  display: block;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.coass-icu-readout span {
+  display: block;
+  font-size: 10.6px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.coass-icu-readout.is-hr b { color: #4ade80; }
+.coass-icu-readout.is-abp b { color: #fb7185; }
+.coass-icu-readout.is-co b { color: #38bdf8; }
+.coass-icu-readout b .coass-icu-unit { display: inline; font-size: 11px; font-weight: 800; color: #7dd3fc; }
+
+.coass-icu-heart-box {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.coass-icu-servier {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ── NICU GIR 4-Zone Clinical Strip & Dextrose Bag Ratio ── */
+.coass-gir-scale {
+  margin: 10px 0 6px;
+  padding: 10px 12px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+}
+
+.coass-gir-scale-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.coass-gir-track {
+  position: relative;
+  height: 22px;
+  margin-bottom: 4px;
+}
+
+.coass-gir-zones {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 9px;
+  gap: 3px;
+}
+
+.coass-gir-zone {
+  padding: 7px 6px;
+  text-align: center;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.coass-gir-zone b { font-size: 11px; font-weight: 900; }
+.coass-gir-zone span { font-size: 10px; font-weight: 700; opacity: 0.88; }
+.coass-gir-zone.is-low { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.coass-gir-zone.is-opt { background: rgba(22, 163, 74, 0.16); color: #15803d; }
+.coass-gir-zone.is-hi { background: rgba(249, 115, 22, 0.16); color: #c2410c; }
+.coass-gir-zone.is-crit { background: rgba(220, 38, 38, 0.16); color: #b91c1c; }
+
+.coass-gir-pin {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.coass-gir-pin span {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.coass-gir-pin::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 5px solid #0f172a;
+}
+
+.coass-gir-mixbar {
+  display: flex;
+  height: 22px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 6px 0 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.coass-gir-mix-lo {
+  background: #0ea5e9;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.coass-gir-mix-hi {
+  background: #f59e0b;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+/* ── Editorial KIE Header Card (replaces placeholder wireframe SVG) ── */
+.coass-kie-banner {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  border-left-width: 5px;
+  background: var(--surface-2, #f8fafc);
+  margin-bottom: 10px;
+}
+
+.coass-kie-banner-kicker {
+  font-size: 10.8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.coass-kie-banner-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text, #0f172a);
+  line-height: 1.3;
+}
+
+.coass-kie-banner-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted, #475569);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .coass-icu-body {
+    grid-template-columns: 1fr;
+  }
+  .coass-icu-waves {
+    border-right: none;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .coass-icu-telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .coass-icu-readout.is-hr {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .coass-icu-heart-box {
+    display: none;
+  }
+}
+
 /* ── Pro Clinical Calculators (WHO/CDC Growth SVG · Pedz Gauge · Animated Heart/CO) ── */
 .coass-calc-svg {
   display: block;
@@ -3552,20 +3886,15 @@ details.coass-list-item[open] > summary::after {
   background: #dc2626;
 }
 
-/* ── Live Animated Heart & Circulation Loop (CO / MAP Visualizer) ── */
+/* ── Live Animated ECG / ABP Monitor & Anatomical Heart Sync ── */
 .coass-hemo-stage {
   margin: 8px 0 12px;
-  padding: 8px;
-  border-radius: 16px;
-  border: 1.5px solid var(--line, #dfe6e2);
-  background: linear-gradient(180deg, rgba(13, 148, 136, 0.04), var(--card, #ffffff));
 }
 
 .coass-hemo-svg {
   display: block;
   width: 100%;
   height: auto;
-  color: var(--text, #182429);
 }
 
 .coass-hemo-heart {
@@ -3574,33 +3903,21 @@ details.coass-list-item[open] > summary::after {
   animation: coassHeartBeat var(--beat-dur, 0.77s) cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
 }
 
-.coass-hemo-halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: coassHaloPulse var(--beat-dur, 0.77s) ease-out infinite;
-}
-
 .coass-hemo-flow {
-  animation: coassBloodFlow var(--flow-dur, 1.2s) linear infinite;
+  animation: coassBloodFlow var(--beat-dur, 0.77s) linear infinite;
 }
 
 @keyframes coassHeartBeat {
   0%, 100% { transform: scale(1); }
-  14% { transform: scale(var(--beat-scale, 1.12)); }
-  28% { transform: scale(0.97); }
-  42% { transform: scale(1.05); }
+  14% { transform: scale(var(--beat-scale, 1.07)); }
+  28% { transform: scale(0.98); }
+  42% { transform: scale(1.03); }
   62% { transform: scale(1); }
 }
 
-@keyframes coassHaloPulse {
-  0% { transform: scale(0.86); opacity: 0.28; }
-  55% { transform: scale(1.18); opacity: 0.05; }
-  100% { transform: scale(0.86); opacity: 0.28; }
-}
-
 @keyframes coassBloodFlow {
-  from { stroke-dashoffset: 68; }
-  to { stroke-dashoffset: 0; }
+  from { transform: translateX(0); }
+  to { transform: translateX(-120px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

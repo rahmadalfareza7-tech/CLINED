@@ -212,36 +212,340 @@
     };
   }
 
-  function renderGrowthSvg(res) {
-    const tbl = res.curveTable;
-    const W = 440, H = 200, padL = 36, padR = 14, padT = 14, padB = 26;
-    const minX = tbl[0][0], maxX = tbl[tbl.length - 1][0];
-    const maxY = Math.ceil(valFromLms(2.3, tbl[tbl.length - 1][1], tbl[tbl.length - 1][2], tbl[tbl.length - 1][3]) / 5) * 5;
-    const sx = x => padL + ((x - minX) / Math.max(1, maxX - minX)) * (W - padL - padR);
-    const sy = y => H - padB - (Math.max(0, Math.min(maxY, y)) / Math.max(1, maxY)) * (H - padT - padB);
+  function smoothPath(pts) {
+    if (!pts.length) return '';
+    if (pts.length === 1) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    if (pts.length === 2) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)} L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)}`;
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
 
-    const curvePath = z => tbl.map((row, idx) => `${idx === 0 ? 'M' : 'L'}${sx(row[0]).toFixed(1)},${sy(valFromLms(z, row[1], row[2], row[3])).toFixed(1)}`).join(' ');
-    const ptX = sx(Math.max(minX, Math.min(maxX, res.ageMonths)));
-    const ptY = sy(res.weightKg);
-    const dotCol = res.zWfa < -2 || res.zWfa > 2 ? '#ef4444' : '#16a34a';
+  function nudgeLabelYs(items, minGap, minY, maxY) {
+    const sorted = items.slice().sort((a, b) => a.y - b.y);
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i].y - sorted[i - 1].y < minGap) {
+        sorted[i].y = sorted[i - 1].y + minGap;
+      }
+    }
+    for (let i = sorted.length - 1; i >= 0; i--) {
+      if (sorted[i].y > maxY) sorted[i].y = maxY;
+      if (i > 0 && sorted[i].y - sorted[i - 1].y < minGap) {
+        sorted[i - 1].y = sorted[i].y - minGap;
+      }
+    }
+    for (const it of sorted) it.y = Math.max(minY, Math.min(maxY, it.y));
+    return sorted;
+  }
 
-    return `<svg class="coass-calc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurva Pertumbuhan BB/U ${esc(res.std)}">
-      <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" rx="8" fill="rgba(148,163,184,0.08)" stroke="rgba(148,163,184,0.28)"/>
-      <path d="${curvePath(2)}" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <path d="${curvePath(0)}" fill="none" stroke="#16a34a" stroke-width="2.2"/>
-      <path d="${curvePath(-2)}" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <path d="${curvePath(-3)}" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 3"/>
-      <circle cx="${ptX.toFixed(1)}" cy="${ptY.toFixed(1)}" r="7" fill="${dotCol}" opacity="0.22"/>
-      <circle cx="${ptX.toFixed(1)}" cy="${ptY.toFixed(1)}" r="4.5" fill="${dotCol}" stroke="#ffffff" stroke-width="1.5"/>
-      <text x="${padL + 6}" y="${padT + 13}" font-size="9.5" font-weight="800" fill="currentColor">Kurva BB/U (${esc(res.std)} · ${esc(res.sex)})</text>
-      <text x="${W - padR - 4}" y="${sy(valFromLms(2, tbl[tbl.length - 1][1], tbl[tbl.length - 1][2], tbl[tbl.length - 1][3])).toFixed(1)}" font-size="8.5" font-weight="800" text-anchor="end" fill="#d97706">+2 SD</text>
-      <text x="${W - padR - 4}" y="${sy(valFromLms(0, tbl[tbl.length - 1][1], tbl[tbl.length - 1][2], tbl[tbl.length - 1][3])).toFixed(1)}" font-size="8.5" font-weight="800" text-anchor="end" fill="#16a34a">0 SD</text>
-      <text x="${W - padR - 4}" y="${sy(valFromLms(-2, tbl[tbl.length - 1][1], tbl[tbl.length - 1][2], tbl[tbl.length - 1][3])).toFixed(1)}" font-size="8.5" font-weight="800" text-anchor="end" fill="#ea580c">-2 SD</text>
-      <text x="${padL}" y="${H - 8}" font-size="9" fill="currentColor">${res.std === 'WHO' ? '0 bln' : '2 th'}</text>
-      <text x="${W - padR}" y="${H - 8}" font-size="9" text-anchor="end" fill="currentColor">${res.std === 'WHO' ? '60 bln (5 th)' : '20 th'}</text>
-      <text x="${padL - 5}" y="${padT + 8}" font-size="8.5" text-anchor="end" fill="currentColor">${maxY}kg</text>
-      <text x="${padL - 5}" y="${H - padB}" font-size="8.5" text-anchor="end" fill="currentColor">0</text>
-    </svg>`;
+  function renderGrowthSvg(res, chartKind = 'wfa') {
+    const isBoy = res.sex === 'Laki-laki';
+    const isWho = res.std === 'WHO';
+    const kind = (chartKind === 'hfa' || chartKind === 'nut') ? chartKind : 'wfa';
+
+    let tbl, xVal, yVal, xMin, xMax, yMin, yMax, yStepMajor, yStepMinor, title, yUnit, xUnit, metricZ, metricPct;
+    if (isWho) {
+      if (kind === 'hfa') {
+        tbl = isBoy ? WHO_HFA_M : WHO_HFA_F;
+        xVal = res.ageMonths; yVal = res.heightCm;
+        xMin = 0; xMax = 60; yMin = 45; yMax = 125; yStepMajor = 10; yStepMinor = 5;
+        title = `Length/Height-for-age ${isBoy ? 'BOYS' : 'GIRLS'} · Birth to 5 years (Z-scores)`;
+        yUnit = 'cm'; xUnit = 'Usia (Bulan / Tahun)'; metricZ = res.zHfa; metricPct = res.pHfa;
+      } else if (kind === 'nut') {
+        tbl = isBoy ? WHO_WFH_M : WHO_WFH_F;
+        xVal = res.heightCm; yVal = res.weightKg;
+        xMin = 45; xMax = 120; yMin = 2; yMax = 32; yStepMajor = 2; yStepMinor = 1;
+        title = `Weight-for-length/height ${isBoy ? 'BOYS' : 'GIRLS'} · 45–120 cm (Z-scores)`;
+        yUnit = 'kg'; xUnit = 'Panjang / Tinggi Badan (cm)'; metricZ = res.zWfh; metricPct = res.zWfh != null ? zToPercentile(res.zWfh) : null;
+      } else {
+        tbl = isBoy ? WHO_WFA_M : WHO_WFA_F;
+        xVal = res.ageMonths; yVal = res.weightKg;
+        xMin = 0; xMax = 60; yMin = 2; yMax = 28; yStepMajor = 2; yStepMinor = 1;
+        title = `Weight-for-age ${isBoy ? 'BOYS' : 'GIRLS'} · Birth to 5 years (Z-scores)`;
+        yUnit = 'kg'; xUnit = 'Usia (Bulan / Tahun)'; metricZ = res.zWfa; metricPct = res.pWfa;
+      }
+    } else {
+      if (kind === 'hfa') {
+        tbl = isBoy ? CDC_HFA_M : CDC_HFA_F;
+        xVal = res.ageMonths; yVal = res.heightCm;
+        xMin = 24; xMax = 240; yMin = 75; yMax = 200; yStepMajor = 10; yStepMinor = 5;
+        title = `Stature-for-age ${isBoy ? 'BOYS' : 'GIRLS'} · 2 to 20 years (CDC Percentiles)`;
+        yUnit = 'cm'; xUnit = 'Age (Years)'; metricZ = res.zHfa; metricPct = res.pHfa;
+      } else if (kind === 'nut') {
+        tbl = isBoy ? CDC_BMI_M : CDC_BMI_F;
+        xVal = res.ageMonths; yVal = res.bmi;
+        xMin = 24; xMax = 240; yMin = 12; yMax = 36; yStepMajor = 2; yStepMinor = 1;
+        title = `BMI-for-age ${isBoy ? 'BOYS' : 'GIRLS'} · 2 to 20 years (CDC Percentiles)`;
+        yUnit = 'kg/m²'; xUnit = 'Age (Years)'; metricZ = res.zBmi; metricPct = res.zBmi != null ? zToPercentile(res.zBmi) : null;
+      } else {
+        tbl = isBoy ? CDC_WFA_M : CDC_WFA_F;
+        xVal = res.ageMonths; yVal = res.weightKg;
+        xMin = 24; xMax = 240; yMin = 10; yMax = 105; yStepMajor = 10; yStepMinor = 5;
+        title = `Weight-for-age ${isBoy ? 'BOYS' : 'GIRLS'} · 2 to 20 years (CDC Percentiles)`;
+        yUnit = 'kg'; xUnit = 'Age (Years)'; metricZ = res.zWfa; metricPct = res.pWfa;
+      }
+    }
+
+    const W = 640, H = 376;
+    const headH = 34;
+    const padL = 46, padR = 56, padT = headH + 14, padB = 42;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const sx = x => padL + ((x - xMin) / Math.max(1, xMax - xMin)) * plotW;
+    const sy = y => padT + plotH - ((y - yMin) / Math.max(1, yMax - yMin)) * plotH;
+
+    // Authentic gender-coded official WHO/CDC clinical paper palette
+    const bannerBg = isWho ? (isBoy ? '#0072BC' : '#C2185B') : (isBoy ? '#1D5FA7' : '#B83280');
+    const gridMaj = isBoy ? 'rgba(0, 114, 188, 0.24)' : 'rgba(194, 24, 91, 0.23)';
+    const gridMin = isBoy ? 'rgba(0, 114, 188, 0.09)' : 'rgba(194, 24, 91, 0.08)';
+    const frameCol = isBoy ? '#0369A1' : '#BE185D';
+
+    // Gridlines (minor + major)
+    const gridLines = [];
+    for (let y = yMin; y <= yMax + 0.001; y += yStepMinor) {
+      const yy = sy(y).toFixed(1);
+      const isMaj = Math.abs((y - yMin) % yStepMajor) < 0.01;
+      gridLines.push(`<line x1="${padL}" y1="${yy}" x2="${padL + plotW}" y2="${yy}" stroke="${isMaj ? gridMaj : gridMin}" stroke-width="${isMaj ? 0.9 : 0.55}"/>`);
+      if (isMaj) {
+        gridLines.push(`<text x="${padL - 6}" y="${(+yy + 3.2).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#334155">${y}</text>`);
+        gridLines.push(`<text x="${padL + plotW + 6}" y="${(+yy + 3.2).toFixed(1)}" text-anchor="start" font-size="8.8" font-weight="600" fill="#64748B">${y}</text>`);
+      }
+    }
+
+    const xTicks = [];
+    if (isWho && kind !== 'nut') {
+      for (let m = 0; m <= 60; m += 2) {
+        const xx = sx(m).toFixed(1);
+        const isYr = m % 12 === 0;
+        const isHalf = m % 6 === 0;
+        gridLines.push(`<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="${isYr ? gridMaj : gridMin}" stroke-width="${isYr ? 1.05 : 0.55}"/>`);
+        if (isHalf) {
+          xTicks.push(`<text x="${xx}" y="${padT + plotH + 14}" text-anchor="middle" font-size="${isYr ? '9.8' : '8.5'}" font-weight="${isYr ? '800' : '600'}" fill="${isYr ? '#0F172A' : '#64748B'}">${isYr ? (m === 0 ? 'Lahir' : `${m / 12} th`) : m}</text>`);
+        }
+      }
+    } else if (isWho && kind === 'nut') {
+      for (let cm = 45; cm <= 120; cm += 5) {
+        const xx = sx(cm).toFixed(1);
+        const isMaj = cm % 10 === 0;
+        gridLines.push(`<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="${isMaj ? gridMaj : gridMin}" stroke-width="${isMaj ? 1 : 0.55}"/>`);
+        if (isMaj || cm === 45) {
+          xTicks.push(`<text x="${xx}" y="${padT + plotH + 14}" text-anchor="middle" font-size="9.3" font-weight="700" fill="#334155">${cm}</text>`);
+        }
+      }
+    } else {
+      for (let yr = 2; yr <= 20; yr += 1) {
+        const xx = sx(yr * 12).toFixed(1);
+        const isMaj = yr % 2 === 0;
+        gridLines.push(`<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="${isMaj ? gridMaj : gridMin}" stroke-width="${isMaj ? 1 : 0.55}"/>`);
+        if (isMaj) {
+          xTicks.push(`<text x="${xx}" y="${padT + plotH + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">${yr}</text>`);
+        }
+      }
+    }
+
+    // Curves: WHO Z-scores (+3, +2, +1, 0, -1, -2, -3) vs CDC Official Percentiles (95, 90, [85], 75, 50, 25, 10, 5)
+    const curveSpecs = isWho
+      ? [
+          { z: 3, label: '+3', stroke: '#1E293B', w: 1.35, dash: '' },
+          { z: 2, label: '+2', stroke: '#DC2626', w: 1.75, dash: '' },
+          { z: 1, label: '+1', stroke: '#D97706', w: 0.95, dash: '3 3', showLbl: kind === 'nut' },
+          { z: 0, label: '0', stroke: '#15803D', w: 2.5, dash: '' },
+          { z: -1, label: '-1', stroke: '#15803D', w: 0.85, dash: '3 3', showLbl: false },
+          { z: -2, label: '-2', stroke: '#DC2626', w: 1.75, dash: '' },
+          { z: -3, label: '-3', stroke: '#1E293B', w: 1.35, dash: '' }
+        ]
+      : (kind === 'nut'
+          ? [
+              { z: 1.6449, label: '95th', stroke: '#DC2626', w: 1.7, dash: '' },
+              { z: 1.0364, label: '85th', stroke: '#D97706', w: 1.55, dash: '4 2.5' },
+              { z: 0.6745, label: '75th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: 0, label: '50th', stroke: frameCol, w: 2.3, dash: '' },
+              { z: -0.6745, label: '25th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: -1.2816, label: '10th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: -1.6449, label: '5th', stroke: '#DC2626', w: 1.45, dash: '' }
+            ]
+          : [
+              { z: 1.8808, label: '97th', stroke: frameCol, w: 0.8, dash: '2 2', showLbl: false },
+              { z: 1.6449, label: '95th', stroke: frameCol, w: 1.35, dash: '' },
+              { z: 1.2816, label: '90th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: 0.6745, label: '75th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: 0, label: '50th', stroke: frameCol, w: 2.35, dash: '' },
+              { z: -0.6745, label: '25th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: -1.2816, label: '10th', stroke: frameCol, w: 0.95, dash: '' },
+              { z: -1.6449, label: '5th', stroke: frameCol, w: 1.35, dash: '' },
+              { z: -1.8808, label: '3rd', stroke: frameCol, w: 0.8, dash: '2 2', showLbl: false }
+            ]);
+
+    // Soft normal band polygon (-2..+2 for WHO; P5..P85 or P5..P95 for CDC)
+    const bandHiZ = isWho ? 2 : (kind === 'nut' ? 1.0364 : 1.6449);
+    const bandLoZ = isWho ? -2 : -1.6449;
+    const topPts = tbl.map(row => [sx(row[0]), sy(valFromLms(bandHiZ, row[1], row[2], row[3]))]);
+    const botPts = tbl.slice().reverse().map(row => [sx(row[0]), sy(valFromLms(bandLoZ, row[1], row[2], row[3]))]);
+    const bandPoly = [...topPts, ...botPts].map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + ' Z';
+    const bandFill = isWho ? 'rgba(22, 163, 74, 0.08)' : (isBoy ? 'rgba(29, 95, 167, 0.06)' : 'rgba(184, 50, 128, 0.06)');
+
+    const labelCandidates = [];
+    const curvePaths = curveSpecs.map(c => {
+      const pts = tbl.map(row => [sx(row[0]), sy(valFromLms(c.z, row[1], row[2], row[3]))]);
+      const lastPt = pts[pts.length - 1];
+      if (c.showLbl !== false && lastPt[1] >= padT - 4 && lastPt[1] <= padT + plotH + 4) {
+        labelCandidates.push({ label: c.label, y: lastPt[1], color: c.stroke, bold: c.z === 0 });
+      }
+      return `<path d="${smoothPath(pts)}" fill="none" stroke="${c.stroke}" stroke-width="${c.w}" ${c.dash ? `stroke-dasharray="${c.dash}"` : ''} stroke-linecap="round"/>`;
+    }).join('');
+
+    const rightLabels = nudgeLabelYs(labelCandidates, 11, padT + 6, padT + plotH - 4).map(it =>
+      `<text x="${padL + plotW + 25}" y="${(it.y + 3).toFixed(1)}" font-size="${it.bold ? '9.5' : '8.5'}" font-weight="${it.bold ? '900' : '800'}" fill="${it.color}">${esc(it.label)}</text>`
+    ).join('');
+
+    // Patient marker + smart non-clipping callout
+    const clampedX = Math.max(xMin, Math.min(xMax, xVal));
+    const clampedY = Math.max(yMin, Math.min(yMax, yVal));
+    const px = sx(clampedX);
+    const py = sy(clampedY);
+    const isAbnormal = isWho ? (metricZ != null && (metricZ < -2 || metricZ > 2)) : (metricPct != null && (metricPct < 5 || (kind === 'nut' ? metricPct >= 85 : metricPct >= 95)));
+    const ptCol = isAbnormal ? '#DC2626' : '#0F172A';
+    const badgeW = 148, badgeH = 26;
+    const placeLeft = px > padL + plotW - badgeW - 18;
+    const bx = placeLeft ? Math.max(padL + 6, px - badgeW - 12) : Math.min(padL + plotW - badgeW - 6, px + 12);
+    const by = py < padT + 40 ? py + 12 : Math.max(padT + 6, py - badgeH - 10);
+    const xDisp = (isWho && kind === 'nut') ? `${xVal} cm` : (isWho ? `${xVal} bln` : `${(xVal / 12).toFixed(1)} th`);
+    const badgeTxt = `${xDisp} · ${yVal} ${yUnit}${metricZ != null ? ` (${isWho ? `Z ${metricZ > 0 ? '+' : ''}${metricZ}` : `P${metricPct}`})` : ''}`;
+    const clipId = `coassGrowthClip_${res.std}_${kind}`;
+
+    return `<div class="coass-chart-sheet">
+      <div class="coass-chart-tabs" role="tablist" aria-label="Pilih kurva pertumbuhan">
+        <button type="button" class="coass-chart-tab ${kind === 'wfa' ? 'active' : ''}" data-coass-act="calc-growth-chart" data-kind="wfa">BB / Umur</button>
+        <button type="button" class="coass-chart-tab ${kind === 'hfa' ? 'active' : ''}" data-coass-act="calc-growth-chart" data-kind="hfa">${isWho ? 'PB-TB / Umur' : 'TB / Umur'}</button>
+        <button type="button" class="coass-chart-tab ${kind === 'nut' ? 'active' : ''}" data-coass-act="calc-growth-chart" data-kind="nut">${isWho ? 'BB / PB-TB' : 'IMT / Umur'}</button>
+      </div>
+      <svg class="coass-calc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">
+        <defs><clipPath id="${clipId}"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/></clipPath></defs>
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#FFFFFF"/>
+        <path d="M0,12 Q0,0 12,0 L${W - 12},0 Q${W},0 ${W},12 L${W},${headH} L0,${headH} Z" fill="${bannerBg}"/>
+        <text x="14" y="21.5" font-size="11.5" font-weight="800" fill="#FFFFFF">${esc(title)}</text>
+        <text x="${W - 14}" y="21.5" text-anchor="end" font-size="9.5" font-weight="700" fill="rgba(255,255,255,0.9)">${isWho ? 'WHO 2006 / IDAI' : 'CDC / NCHS 2000'}</text>
+
+        ${gridLines.join('')}
+        <g clip-path="url(#${clipId})">
+          <path d="${bandPoly}" fill="${bandFill}"/>
+          ${curvePaths}
+          <line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.45"/>
+          <line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.45"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8.5" fill="${ptCol}" opacity="0.18"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${ptCol}" stroke="#FFFFFF" stroke-width="2"/>
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${badgeW}" height="${badgeH}" rx="7" fill="#0F172A" opacity="0.92"/>
+          <text x="${(bx + badgeW / 2).toFixed(1)}" y="${(by + 16.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">${esc(badgeTxt)}</text>
+        </g>
+
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${frameCol}" stroke-width="1.35"/>
+        ${rightLabels}
+        ${xTicks.join('')}
+        <text x="${padL + plotW / 2}" y="${H - 10}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">${esc(xUnit)}</text>
+        <text x="13" y="${padT + plotH / 2}" text-anchor="middle" font-size="9.8" font-weight="800" fill="#334155" transform="rotate(-90 13 ${padT + plotH / 2})">${esc(yUnit)}</text>
+      </svg>
+    </div>`;
+  }
+
+  function renderPedzChartSvg(res) {
+    const isBoy = res.sex === 'Laki-laki';
+    const W = 640, H = 286, headH = 32;
+    const padL = 46, padR = 66, padT = headH + 14, padB = 38;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const xMin = 1, xMax = 17, yMin = 40, yMax = 170;
+    const sx = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+    const sy = y => padT + plotH - ((Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * plotH;
+
+    const tbl = isBoy ? AAP_BP_M : AAP_BP_F;
+    const ages = Array.from({ length: 17 }, (_, i) => i + 1);
+    const ptsP50S = [], ptsP90S = [], ptsP95S = [], ptsSt2S = [], ptsP95D = [];
+    for (const yr of ages) {
+      const [bS, bD, sdS, sdD] = tbl[yr];
+      const muS = bS + res.zH * 2.7;
+      const muD = bD + res.zH * 1.5;
+      const p90s = yr >= 13 ? 120 : Math.min(120, Math.round(muS + 1.2816 * sdS));
+      const p95s = yr >= 13 ? 130 : Math.min(130, Math.round(muS + 1.6449 * sdS));
+      const st2s = yr >= 13 ? 140 : Math.min(140, Math.round(muS + 1.6449 * sdS) + 12);
+      const p95d = yr >= 13 ? 80 : Math.min(80, Math.round(muD + 1.6449 * sdD));
+      ptsP50S.push([sx(yr), sy(muS)]);
+      ptsP90S.push([sx(yr), sy(p90s)]);
+      ptsP95S.push([sx(yr), sy(p95s)]);
+      ptsSt2S.push([sx(yr), sy(st2s)]);
+      ptsP95D.push([sx(yr), sy(p95d)]);
+    }
+
+    const polyBetween = (a, b) => [...a, ...b.slice().reverse()].map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + ' Z';
+    const topEdge = ages.map(yr => [sx(yr), padT]);
+    const bannerBg = isBoy ? '#0F4C81' : '#9D174D';
+    const gridCol = isBoy ? 'rgba(15, 76, 129, 0.14)' : 'rgba(157, 23, 77, 0.14)';
+
+    const grid = [];
+    for (let y = 40; y <= 170; y += 10) {
+      const yy = sy(y).toFixed(1);
+      const isMaj = y % 20 === 0;
+      grid.push(`<line x1="${padL}" y1="${yy}" x2="${padL + plotW}" y2="${yy}" stroke="${gridCol}" stroke-width="${isMaj ? 0.9 : 0.45}"/>`);
+      if (isMaj) grid.push(`<text x="${padL - 6}" y="${(+yy + 3.2).toFixed(1)}" text-anchor="end" font-size="9.2" font-weight="700" fill="#334155">${y}</text>`);
+    }
+    for (const yr of ages) {
+      const xx = sx(yr).toFixed(1);
+      const isMaj = yr === 1 || yr % 2 === 1;
+      grid.push(`<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="${gridCol}" stroke-width="${yr === 13 ? 1.2 : 0.5}" ${yr === 13 ? 'stroke-dasharray="4 3"' : ''}/>`);
+      if (isMaj) grid.push(`<text x="${xx}" y="${padT + plotH + 14}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#334155">${yr}</text>`);
+    }
+
+    const px = sx(res.ageYears);
+    const pyS = sy(res.sbp);
+    const pyD = sy(res.dbp);
+    const sbpCol = res.tone === 'red' ? '#DC2626' : (res.tone === 'amber' ? '#D97706' : '#0F172A');
+    const lbls = nudgeLabelYs([
+      { label: 'Stage 2', y: ptsSt2S[16][1], color: '#DC2626' },
+      { label: 'Stage 1', y: ptsP95S[16][1], color: '#EA580C' },
+      { label: 'Elevated', y: ptsP90S[16][1], color: '#B45309' },
+      { label: 'P50 SBP', y: ptsP50S[16][1], color: '#15803D' },
+      { label: 'P95 DBP', y: ptsP95D[16][1], color: '#0369A1' }
+    ], 11.5, padT + 7, padT + plotH - 5);
+
+    return `<div class="coass-chart-sheet">
+      <svg class="coass-calc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurva Referensi Tekanan Darah Anak AAP 2017">
+        <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#FFFFFF"/>
+        <path d="M0,12 Q0,0 12,0 L${W - 12},0 Q${W},0 ${W},12 L${W},${headH} L0,${headH} Z" fill="${bannerBg}"/>
+        <text x="14" y="20.5" font-size="11" font-weight="800" fill="#FFFFFF">AAP 2017 Pediatric BP Chart · ${esc(res.sex)} · TB P${res.pH}</text>
+        <text x="${W - 14}" y="20.5" text-anchor="end" font-size="9.2" font-weight="700" fill="rgba(255,255,255,0.9)">Batas Remaja ≥13 th</text>
+
+        ${grid.join('')}
+        <path d="${polyBetween(topEdge, ptsSt2S)}" fill="rgba(220, 38, 38, 0.11)"/>
+        <path d="${polyBetween(ptsSt2S, ptsP95S)}" fill="rgba(234, 88, 12, 0.11)"/>
+        <path d="${polyBetween(ptsP95S, ptsP90S)}" fill="rgba(245, 158, 11, 0.12)"/>
+        <path d="${polyBetween(ptsP90S, ptsP50S)}" fill="rgba(22, 163, 74, 0.08)"/>
+
+        <path d="${smoothPath(ptsSt2S)}" fill="none" stroke="#DC2626" stroke-width="1.7"/>
+        <path d="${smoothPath(ptsP95S)}" fill="none" stroke="#EA580C" stroke-width="1.6"/>
+        <path d="${smoothPath(ptsP90S)}" fill="none" stroke="#D97706" stroke-width="1.3" stroke-dasharray="4 2.5"/>
+        <path d="${smoothPath(ptsP50S)}" fill="none" stroke="#15803D" stroke-width="1.5"/>
+        <path d="${smoothPath(ptsP95D)}" fill="none" stroke="#0369A1" stroke-width="1.35" stroke-dasharray="3 2.5"/>
+
+        <!-- Patient SBP + DBP Pulse-Pressure Stem -->
+        <line x1="${px.toFixed(1)}" y1="${pyS.toFixed(1)}" x2="${px.toFixed(1)}" y2="${pyD.toFixed(1)}" stroke="${sbpCol}" stroke-width="2.4" opacity="0.85"/>
+        <circle cx="${px.toFixed(1)}" cy="${pyS.toFixed(1)}" r="5.5" fill="${sbpCol}" stroke="#FFFFFF" stroke-width="2"/>
+        <circle cx="${px.toFixed(1)}" cy="${pyD.toFixed(1)}" r="4.8" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.8"/>
+        <rect x="${Math.min(padL + plotW - 96, Math.max(padL + 6, px - 46)).toFixed(1)}" y="${Math.max(padT + 4, pyS - 27).toFixed(1)}" width="92" height="20" rx="6" fill="#0F172A" opacity="0.92"/>
+        <text x="${Math.min(padL + plotW - 50, Math.max(padL + 52, px)).toFixed(1)}" y="${Math.max(padT + 17, pyS - 14).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">${res.sbp}/${res.dbp} mmHg</text>
+
+        <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${bannerBg}" stroke-width="1.25"/>
+        ${lbls.map(l => `<text x="${padL + plotW + 6}" y="${(l.y + 3).toFixed(1)}" font-size="8.8" font-weight="800" fill="${l.color}">${esc(l.label)}</text>`).join('')}
+        <text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="9.8" font-weight="800" fill="#334155">Usia Anak (Tahun)</text>
+        <text x="13" y="${padT + plotH / 2}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155" transform="rotate(-90 13 ${padT + plotH / 2})">Tekanan Darah (mmHg)</text>
+      </svg>
+    </div>`;
   }
 
   /* ── 2. PEDZ SCALE — AAP 2017 PEDIATRIC BLOOD PRESSURE (1–17 YEARS) ──────
@@ -433,52 +737,144 @@
 
   function renderAnimatedHemoSvg(h) {
     const beatSec = +(60 / Math.max(30, Math.min(200, h.hr))).toFixed(3);
-    // Flow cycle speed faster when CO is higher (0.6s .. 2.8s)
     const flowSec = +(Math.max(0.55, Math.min(2.8, 6.2 / Math.max(1.5, h.co)))).toFixed(2);
-    const scaleAmp = +(1.04 + Math.min(0.14, (h.sv / 120) * 0.12)).toFixed(3);
-    const vesselCol = h.profTone === 'red' ? '#ef4444' : (h.profTone === 'amber' ? '#f59e0b' : '#0d9488');
-    const heartCol = h.hr > 110 || h.map < 65 ? '#e11d48' : '#ef4444';
+    const scaleAmp = +(1.025 + Math.min(0.085, (h.sv / 130) * 0.08)).toFixed(3);
+    const rrMs = Math.round(60000 / Math.max(30, h.hr));
+    const statusCol = h.profTone === 'red' ? '#F43F5E' : (h.profTone === 'amber' ? '#F59E0B' : '#22C55E');
 
-    return `<div class="coass-hemo-stage" style="--beat-dur:${beatSec}s;--flow-dur:${flowSec}s;--beat-scale:${scaleAmp};--vessel-col:${vesselCol}">
-      <svg class="coass-hemo-svg" viewBox="0 0 460 190" role="img" aria-label="Animasi Cardiac Output & Perfusi MAP">
-        <!-- Systemic circulation loop (Arterial -> Capillary/Organ -> Venous) -->
-        <path d="M 135 55 C 190 18, 345 18, 385 78 C 408 112, 372 162, 290 162 L 170 162 C 125 162, 108 135, 114 112"
-              fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="14" stroke-linecap="round"/>
-        <!-- Animated arterial flow dashes -->
-        <path class="coass-hemo-flow" d="M 135 55 C 190 18, 345 18, 385 78 C 408 112, 372 162, 290 162 L 170 162 C 125 162, 108 135, 114 112"
-              fill="none" stroke="${vesselCol}" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 20"/>
+    // Build physiologically calibrated repeating Lead II ECG & Invasive Arterial Line (ABP) cycles
+    // 1 beat cycle = 120px wide; tiled 5 times (600px total) inside a 420px viewport so horizontal translate(-120px) loops seamlessly
+    const cycleW = 120;
+    const ecgSegs = [];
+    const abpSegs = [];
+    const abpY = mmHg => 162 - ((Math.max(20, Math.min(200, mmHg)) - 20) / 180) * 74;
+    const ySys = abpY(h.sbp);
+    const yDia = abpY(h.dbp);
+    const yNotch = yDia - (yDia - ySys) * 0.44;
+    const yDicrotic = yNotch - (yDia - ySys) * 0.13;
+    const yMap65 = abpY(65);
 
-        <!-- Organ Perfusion Node (Target MAP >=65) -->
-        <rect x="335" y="64" width="106" height="62" rx="14" fill="var(--card,#ffffff)" stroke="${vesselCol}" stroke-width="2"/>
-        <text x="388" y="84" text-anchor="middle" font-size="9.5" font-weight="800" fill="currentColor">PERFUSI ORGAN</text>
-        <text x="388" y="102" text-anchor="middle" font-size="14" font-weight="900" fill="${vesselCol}">MAP ${h.map}</text>
-        <text x="388" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">SVR ${h.svr}</text>
+    for (let i = 0; i < 5; i++) {
+      const x = i * cycleW;
+      // Lead II ECG: P wave -> PR -> Q -> R -> S -> ST -> T wave
+      ecgSegs.push(
+        `${i === 0 ? 'M' : 'L'}${x},48 L${x + 14},48 Q${x + 20},41 ${x + 26},48 L${x + 34},48 L${x + 38},53 L${x + 43},18 L${x + 48},59 L${x + 52},48 L${x + 64},48 Q${x + 74},34 ${x + 86},48 L${x + 120},48`
+      );
+      // Invasive Arterial Blood Pressure contour (steep upstroke -> systolic peak -> dicrotic notch -> diastolic decay)
+      abpSegs.push(
+        `${i === 0 ? 'M' : 'L'}${x},${yDia.toFixed(1)} L${x + 44},${yDia.toFixed(1)} C${x + 49},${yDia.toFixed(1)} ${x + 53},${ySys.toFixed(1)} ${x + 58},${ySys.toFixed(1)} C${x + 64},${ySys.toFixed(1)} ${x + 69},${(yNotch + 2).toFixed(1)} ${x + 74},${yNotch.toFixed(1)} C${x + 78},${yDicrotic.toFixed(1)} ${x + 83},${yDicrotic.toFixed(1)} ${x + 88},${(yNotch + 4).toFixed(1)} C${x + 98},${(yDia - 2).toFixed(1)} ${x + 110},${yDia.toFixed(1)} ${x + 120},${yDia.toFixed(1)}`
+      );
+    }
 
-        <!-- CO / CI readout pill in center of loop -->
-        <rect x="192" y="66" width="122" height="58" rx="13" fill="rgba(15,23,42,0.06)" stroke="rgba(148,163,184,0.35)"/>
-        <text x="253" y="85" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">CARDIAC OUTPUT</text>
-        <text x="253" y="104" text-anchor="middle" font-size="15.5" font-weight="900" fill="${vesselCol}">${h.co} L/mnt</text>
-        <text x="253" y="117" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">CI ${h.ci} L/mnt/m²</text>
+    // Forrester / Hemodynamic Diagnostic Quadrant (SVR vs Cardiac Index)
+    const QW = 640, QH = 216, qL = 52, qR = 18, qT = 24, qB = 34;
+    const qPW = QW - qL - qR, qPH = QH - qT - qB;
+    const svrMin = 300, svrMax = 2100, ciMin = 0.8, ciMax = 5.4;
+    const qx = v => qL + ((Math.max(svrMin, Math.min(svrMax, v)) - svrMin) / (svrMax - svrMin)) * qPW;
+    const qy = v => qT + qPH - ((Math.max(ciMin, Math.min(ciMax, v)) - ciMin) / (ciMax - ciMin)) * qPH;
+    const pQx = qx(h.svr);
+    const pQy = qy(h.ci);
 
-        <!-- Animated Beating Heart -->
-        <g class="coass-hemo-heart-wrap" transform="translate(88, 95)">
-          <circle cx="0" cy="0" r="50" fill="${heartCol}" opacity="0.11" class="coass-hemo-halo"/>
-          <g class="coass-hemo-heart">
-            <!-- Aortic arch stub -->
-            <path d="M 4 -24 C 8 -40, 26 -42, 34 -32" fill="none" stroke="#b91c1c" stroke-width="8" stroke-linecap="round"/>
-            <!-- Stylized anatomical heart body -->
-            <path d="M 0 32 C -28 14, -36 -8, -24 -24 C -14 -36, -2 -28, 0 -16 C 4 -30, 18 -35, 27 -22 C 38 -6, 26 16, 0 32 Z"
-                  fill="${heartCol}" stroke="#991b1b" stroke-width="2"/>
-            <!-- Ventricular highlight -->
-            <path d="M -14 -14 C -19 -6, -16 6, -4 16" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
-          </g>
-          <text x="0" y="64" text-anchor="middle" font-size="10.5" font-weight="900" fill="currentColor">${h.hr} bpm · SV ${h.sv} mL</text>
-        </g>
+    return `<div class="coass-hemo-stage" style="--beat-dur:${beatSec}s;--flow-dur:${flowSec}s;--beat-scale:${scaleAmp};--vessel-col:${statusCol}">
+      <div class="coass-icu-monitor">
+        <div class="coass-icu-top">
+          <span class="coass-icu-title"><span class="coass-icu-led" style="background:${statusCol}"></span> ICU HEMODYNAMIC MONITOR · LIVE</span>
+          <span class="coass-icu-meta">RR ${rrMs} ms · BSA ${h.bsa} m² · SI ${h.shockIdx}</span>
+        </div>
 
-        <!-- Labels -->
-        <text x="253" y="20" text-anchor="middle" font-size="9" font-weight="800" fill="${vesselCol}">Aorta / Arteri (TD ${h.sbp}/${h.dbp} · PP ${h.pp})</text>
-        <text x="253" y="179" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">Aliran Balik Vena (CVP ${h.cvp} mmHg · SI ${h.shockIdx})</text>
-      </svg>
+        <div class="coass-icu-body">
+          <div class="coass-icu-waves">
+            <svg class="coass-hemo-svg" viewBox="0 0 420 172" role="img" aria-label="Monitor Gelombang ECG Lead II dan Tekanan Arteri ABP">
+              <defs>
+                <pattern id="coassIcuGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M20 0H0V20" fill="none" stroke="rgba(148,163,184,0.11)" stroke-width="0.6"/>
+                </pattern>
+                <clipPath id="coassIcuWaveClip"><rect x="0" y="0" width="420" height="172"/></clipPath>
+              </defs>
+              <rect width="420" height="172" fill="#07111B"/>
+              <rect width="420" height="172" fill="url(#coassIcuGrid)"/>
+              <line x1="0" y1="78" x2="420" y2="78" stroke="rgba(148,163,184,0.22)" stroke-width="0.8"/>
+
+              <text x="8" y="14" font-size="9.2" font-weight="800" fill="#4ADE80">II · ECG (25 mm/s)</text>
+              <text x="8" y="92" font-size="9.2" font-weight="800" fill="#FB7185">ABP · ARTERIAL LINE (mmHg)</text>
+              <line x1="0" y1="${yMap65.toFixed(1)}" x2="420" y2="${yMap65.toFixed(1)}" stroke="#F59E0B" stroke-width="0.95" stroke-dasharray="4 3" opacity="0.65"/>
+
+              <g clip-path="url(#coassIcuWaveClip)">
+                <g class="coass-hemo-flow">
+                  <path d="${ecgSegs.join(' ')}" fill="none" stroke="#22C55E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="${abpSegs.join(' ')}" fill="none" stroke="#FB7185" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+                </g>
+              </g>
+              <rect x="342" y="${(yMap65 - 12).toFixed(1)}" width="72" height="13" rx="3" fill="#07111B" opacity="0.88"/>
+              <text x="411" y="${(yMap65 - 2.8).toFixed(1)}" text-anchor="end" font-size="8" font-weight="800" fill="#FBBF24">Target MAP 65</text>
+            </svg>
+          </div>
+
+          <div class="coass-icu-telemetry">
+            <div class="coass-icu-readout is-hr">
+              <div class="coass-icu-heart-box">
+                <img class="coass-hemo-heart coass-icu-servier" src="assets/flashcards/servier_heart-vascularization.svg" alt="Anatomi jantung Servier" width="44" height="44">
+              </div>
+              <div>
+                <small>HR (bpm)</small>
+                <b>${h.hr}</b>
+                <span>SV ${h.sv} mL</span>
+              </div>
+            </div>
+            <div class="coass-icu-readout is-abp">
+              <small>ABP · MAP (mmHg)</small>
+              <b>${h.sbp}/${h.dbp}</b>
+              <span>MAP ${h.map} · PP ${h.pp}</span>
+            </div>
+            <div class="coass-icu-readout is-co">
+              <small>CO · CI · SVR</small>
+              <b>${h.co} <span class="coass-icu-unit">L/m</span></b>
+              <span>CI ${h.ci} · SVR ${h.svr} · CVP ${h.cvp}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="coass-chart-sheet" style="margin-top:8px">
+        <svg class="coass-calc-svg" viewBox="0 0 ${QW} ${QH}" role="img" aria-label="Kuadran Diagnostik Hemodinamik Cardiac Index vs SVR">
+          <rect x="0" y="0" width="${QW}" height="${QH}" rx="10" fill="#FFFFFF"/>
+          <text x="${qL}" y="15" font-size="10.2" font-weight="800" fill="#0F172A">Kuadran Hemodinamik (Cardiac Index vs SVR · Profil Syok ICU)</text>
+
+          <!-- Clinical Zones -->
+          <rect x="${qL}" y="${qT}" width="${(qx(800) - qL).toFixed(1)}" height="${qPH}" fill="rgba(245, 158, 11, 0.09)"/>
+          <rect x="${qx(800).toFixed(1)}" y="${qy(4.2).toFixed(1)}" width="${(qx(1200) - qx(800)).toFixed(1)}" height="${(qy(2.2) - qy(4.2)).toFixed(1)}" fill="rgba(22, 163, 74, 0.11)"/>
+          <rect x="${qx(1200).toFixed(1)}" y="${qy(2.2).toFixed(1)}" width="${(qL + qPW - qx(1200)).toFixed(1)}" height="${(qT + qPH - qy(2.2)).toFixed(1)}" fill="rgba(220, 38, 38, 0.09)"/>
+          <rect x="${qx(800).toFixed(1)}" y="${qT}" width="${(qL + qPW - qx(800)).toFixed(1)}" height="${(qy(4.2) - qT).toFixed(1)}" fill="rgba(14, 165, 233, 0.07)"/>
+
+          <!-- Threshold lines -->
+          <line x1="${qx(800).toFixed(1)}" y1="${qT}" x2="${qx(800).toFixed(1)}" y2="${qT + qPH}" stroke="#D97706" stroke-width="1.1" stroke-dasharray="4 3"/>
+          <line x1="${qx(1200).toFixed(1)}" y1="${qT}" x2="${qx(1200).toFixed(1)}" y2="${qT + qPH}" stroke="#DC2626" stroke-width="1.1" stroke-dasharray="4 3"/>
+          <line x1="${qL}" y1="${qy(2.2).toFixed(1)}" x2="${qL + qPW}" y2="${qy(2.2).toFixed(1)}" stroke="#DC2626" stroke-width="1.1" stroke-dasharray="4 3"/>
+          <line x1="${qL}" y1="${qy(4.2).toFixed(1)}" x2="${qL + qPW}" y2="${qy(4.2).toFixed(1)}" stroke="#0284C7" stroke-width="1" stroke-dasharray="3 3"/>
+
+          <!-- Zone Labels -->
+          <text x="${((qL + qx(800)) / 2).toFixed(1)}" y="${(qT + 18).toFixed(1)}" text-anchor="middle" font-size="8.6" font-weight="800" fill="#B45309">SYOK DISTRIBUTIF</text>
+          <text x="${((qL + qx(800)) / 2).toFixed(1)}" y="${(qT + 29).toFixed(1)}" text-anchor="middle" font-size="7.8" font-weight="700" fill="#B45309">(Septik · SVR &lt;800)</text>
+          <text x="${((qx(800) + qx(1200)) / 2).toFixed(1)}" y="${((qy(4.2) + qy(2.2)) / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="900" fill="#15803D">NORMAL</text>
+          <text x="${((qx(1200) + qL + qPW) / 2).toFixed(1)}" y="${(qy(2.2) + 20).toFixed(1)}" text-anchor="middle" font-size="8.6" font-weight="800" fill="#B91C1C">KARDIOGENIK (CVP↑) / HIPOVOLEMIK (CVP↓)</text>
+          <text x="${((qx(1200) + qL + qPW) / 2).toFixed(1)}" y="${(qy(2.2) + 31).toFixed(1)}" text-anchor="middle" font-size="7.8" font-weight="700" fill="#B91C1C">CI &lt;2,2 · Vasokonstriksi (SVR &gt;1200)</text>
+          <text x="${((qx(1200) + qL + qPW) / 2).toFixed(1)}" y="${(qT + 15).toFixed(1)}" text-anchor="middle" font-size="8.4" font-weight="800" fill="#0369A1">HIPERDINAMIK (CI &gt;4,2)</text>
+
+          <!-- Axes ticks -->
+          ${[400, 800, 1200, 1600, 2000].map(v => `<text x="${qx(v).toFixed(1)}" y="${qT + qPH + 13}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#475569">${v}</text>`).join('')}
+          ${[1.0, 2.2, 3.0, 4.2, 5.0].map(v => `<text x="${qL - 6}" y="${(qy(v) + 3).toFixed(1)}" text-anchor="end" font-size="8.8" font-weight="700" fill="#475569">${v.toFixed(1)}</text>`).join('')}
+
+          <!-- Patient Plot Marker -->
+          <line x1="${pQx.toFixed(1)}" y1="${qT}" x2="${pQx.toFixed(1)}" y2="${qT + qPH}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.45"/>
+          <line x1="${qL}" y1="${pQy.toFixed(1)}" x2="${qL + qPW}" y2="${pQy.toFixed(1)}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.45"/>
+          <circle cx="${pQx.toFixed(1)}" cy="${pQy.toFixed(1)}" r="8.5" fill="${statusCol}" opacity="0.22"/>
+          <circle cx="${pQx.toFixed(1)}" cy="${pQy.toFixed(1)}" r="5" fill="${statusCol}" stroke="#FFFFFF" stroke-width="2"/>
+
+          <rect x="${qL}" y="${qT}" width="${qPW}" height="${qPH}" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <text x="${qL + qPW / 2}" y="${QH - 7}" text-anchor="middle" font-size="9.2" font-weight="800" fill="#334155">SVR (dyn·s·cm⁻⁵)</text>
+          <text x="14" y="${qT + qPH / 2}" text-anchor="middle" font-size="9.2" font-weight="800" fill="#334155" transform="rotate(-90 14 ${qT + qPH / 2})">CI (L/mnt/m²)</text>
+        </svg>
+      </div>
     </div>`;
   }
 
@@ -536,7 +932,7 @@
 
   /* ── INTERACTIVE UI STATE ──────────────────────────────────────────────── */
   const ui = {
-    growth: { standard: 'auto', sex: 'M', ageMonths: 24, weightKg: 12.1, heightCm: 87 },
+    growth: { standard: 'auto', sex: 'M', ageMonths: 24, weightKg: 12.1, heightCm: 87, chartKind: 'wfa' },
     pedz: { sex: 'M', ageYears: 9, heightCm: 134, sbp: 118, dbp: 76 },
     gir: { weightKg: 2.4, dextPct: 10, rateMlHr: 9, targetPct: 12.5, totalVol: 500, lowPct: 10, highPct: 40 },
     hemo: { sbp: 118, dbp: 76, hr: 78, sv: 70, cvp: 8, weightKg: 65, heightCm: 168, mode: 'sv', lvotD: 2.0, vti: 20 },
@@ -593,7 +989,7 @@
         </div>
       </div>
 
-      ${renderGrowthSvg(res)}
+      ${renderGrowthSvg(res, g.chartKind)}
 
       <div class="coass-calc-metrics">
         <div class="coass-calc-metric">
@@ -623,16 +1019,12 @@
   function renderPedzTab() {
     const p = ui.pedz;
     const res = calcPedzBp(p);
-    const barMax = Math.max(150, res.st2S + 20, res.sbp + 10);
-    const sbpPct = Math.min(100, Math.max(5, Math.round((res.sbp / barMax) * 100)));
-    const p90Mark = Math.round(((res.isAdolescent ? 120 : res.p90S) / barMax) * 100);
-    const p95Mark = Math.round(((res.isAdolescent ? 130 : res.p95S) / barMax) * 100);
 
     return `<div class="coass-list-item">
       <div class="coass-card-head" style="margin-bottom:8px">
         <div>
           <b>Pedz Scale — Klasifikasi Hipertensi Anak &amp; Remaja (AAP 2017 / IDAI)</b>
-          <div style="font-size:12px;color:var(--muted)">Otomatis hitung persentil tinggi badan &amp; grading TD anak usia 1–17 tahun.</div>
+          <div style="font-size:12px;color:var(--muted)">Otomatis hitung persentil tinggi badan &amp; plot di kurva referensi TD anak usia 1–17 tahun.</div>
         </div>
         ${toneBadge(res.tone, res.grade)}
       </div>
@@ -661,17 +1053,7 @@
         </div>
       </div>
 
-      <div class="coass-pedz-gauge">
-        <div class="coass-pedz-gauge-lbl">
-          <span>Posisi Sistolik: <b>${res.sbp} mmHg</b> (P${res.pSbp})</span>
-          <span>Diastolik: <b>${res.dbp} mmHg</b> (P${res.pDbp})</span>
-        </div>
-        <div class="coass-pedz-bar">
-          <div class="coass-pedz-fill is-${res.tone}" style="width:${sbpPct}%"></div>
-          <span class="coass-pedz-tick" style="left:${p90Mark}%" title="Batas Elevated">P90</span>
-          <span class="coass-pedz-tick is-hi" style="left:${p95Mark}%" title="Batas Stage 1">P95</span>
-        </div>
-      </div>
+      ${renderPedzChartSvg(res)}
 
       <div class="coass-calc-metrics">
         <div class="coass-calc-metric">
@@ -723,16 +1105,19 @@
         </div>
       </div>
 
-      <div class="coass-pedz-gauge">
-        <div class="coass-pedz-gauge-lbl">
-          <span><b>${esc(res.zone)}</b></span>
-          <span>${res.mlKgDay} mL/kg/hari · ${res.kcalKgDay} kkal/kg/hari</span>
+      <div class="coass-gir-scale">
+        <div class="coass-gir-scale-head">
+          <b>${esc(res.zone)}</b>
+          <span>${res.mlKgDay} mL/kg/hr · ${res.kcalKgDay} kkal/kg/hr</span>
         </div>
-        <div class="coass-pedz-bar">
-          <div class="coass-pedz-fill is-${res.tone}" style="width:${girPct}%"></div>
-          <span class="coass-pedz-tick" style="left:25%">4</span>
-          <span class="coass-pedz-tick" style="left:50%">8</span>
-          <span class="coass-pedz-tick is-hi" style="left:75%">12</span>
+        <div class="coass-gir-track">
+          <div class="coass-gir-pin" style="left:${girPct}%"><span>${res.gir}</span></div>
+        </div>
+        <div class="coass-gir-zones">
+          <div class="coass-gir-zone is-low"><b>&lt;4</b><span>Hipoglikemia</span></div>
+          <div class="coass-gir-zone is-opt"><b>4–8</b><span>Optimal NICU</span></div>
+          <div class="coass-gir-zone is-hi"><b>8–12</b><span>Persisten</span></div>
+          <div class="coass-gir-zone is-crit"><b>&gt;12</b><span>Hiperinsulin</span></div>
         </div>
       </div>
 
@@ -758,8 +1143,12 @@
       </div>
       <div class="coass-calc-metric" style="margin-top:6px">
         ${mix.ok
-          ? `<small>Resep Campuran ${mix.targetPct}% dalam ${mix.totalVol} mL</small>
+          ? `<small>Komposisi Kolf ${mix.targetPct}% · Total ${mix.totalVol} mL</small>
              <b>${mix.volLow} mL D${mix.lowPct}% + ${mix.volHigh} mL D${mix.highPct}%</b>
+             <div class="coass-gir-mixbar" aria-label="Proporsi campuran dekstrosa">
+               <span class="coass-gir-mix-lo" style="width:${Math.round((mix.volLow / mix.totalVol) * 100)}%">D${mix.lowPct}% (${Math.round((mix.volLow / mix.totalVol) * 100)}%)</span>
+               <span class="coass-gir-mix-hi" style="width:${Math.max(8, 100 - Math.round((mix.volLow / mix.totalVol) * 100))}%">D${mix.highPct}%</span>
+             </div>
              <span>${esc(mix.routeNote)}</span>`
           : `<small>Pencampur Dekstrosa</small><span>${esc(mix.msg)}</span>`}
       </div>
@@ -955,6 +1344,7 @@
   }
 
   function handleAction(act, btn, rerender) {
+    if (act === 'calc-growth-chart') { ui.growth.chartKind = btn.dataset.kind || 'wfa'; rerender(); return true; }
     if (act === 'calc-md-sub') { ui.mdSub = btn.dataset.sub || 'obs'; rerender(); return true; }
     if (act === 'calc-hemo-mode') { ui.hemo.mode = btn.dataset.mode === 'echo' ? 'echo' : 'sv'; rerender(); return true; }
     if (act === 'calc-hemo-preset') {
