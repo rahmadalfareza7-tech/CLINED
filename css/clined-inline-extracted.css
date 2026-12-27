@@ -56,7 +56,7 @@ html,body{overflow-x:hidden}
   .bottom-nav,.floating-dashboard,.app-bottom-nav,.mobile-nav{
     padding-bottom:max(10px,var(--clined-nav-safe));
   }
-  body{padding-bottom:calc(96px + var(--clined-nav-safe))}
+  body{padding-bottom:0}
 }
 
 .floating-dashboard-nav{z-index:99999!important;pointer-events:auto!important;touch-action:manipulation!important;isolation:isolate!important;}

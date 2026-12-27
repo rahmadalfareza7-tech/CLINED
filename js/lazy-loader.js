@@ -70,12 +70,12 @@
     },
     cbtTryout: {
       appendEnd: true,
-      styles: ['css/cbt-tryout.css?v=1'],
+      styles: ['css/cbt-tryout.css?v=2'],
       scripts: ['js/cbt-tryout.js?v=2']
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=27'],
+      styles: ['css/coass.css?v=28'],
       scripts: [
         'js/coass-data.js?v=5',
         'js/coass-skdi-2026.js?v=2',

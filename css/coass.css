@@ -95,7 +95,7 @@
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 4px 0 126px;
+  padding: 4px 0 8px;
   color: var(--text, #182429);
   font-family: var(--clined-font, "Nunito", "Plus Jakarta Sans", system-ui, sans-serif);
   box-sizing: border-box;
