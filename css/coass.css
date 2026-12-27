@@ -5131,3 +5131,304 @@ button.coass-pulse-stat:hover {
   }
 }
 
+/* ── Countdown Ujian Stase (Beranda), Rekap Nilai Komponen, & Kontrol Akses Admin ── */
+.coass-exam-cd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+}
+
+.coass-exam-cd.is-urgent {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(254, 242, 242, 0.72);
+}
+
+.coass-exam-cd.is-soon {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(255, 251, 235, 0.78);
+}
+
+.coass-exam-cd.is-calm {
+  border-color: rgba(28, 176, 246, 0.35);
+  background: rgba(240, 249, 255, 0.74);
+}
+
+:root.dark .coass-exam-cd.is-urgent {
+  background: rgba(127, 29, 29, 0.25);
+}
+
+:root.dark .coass-exam-cd.is-soon {
+  background: rgba(120, 53, 15, 0.24);
+}
+
+:root.dark .coass-exam-cd.is-calm {
+  background: rgba(12, 74, 110, 0.24);
+}
+
+.coass-exam-cd-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.coass-exam-cd-pill {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  background: var(--surface-2, #eef4f1);
+  color: var(--text, #182429);
+  white-space: nowrap;
+}
+
+.coass-exam-cd.is-urgent .coass-exam-cd-pill {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.coass-exam-cd.is-soon .coass-exam-cd-pill {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.coass-exam-cd.is-calm .coass-exam-cd-pill {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.coass-exam-cd-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coass-exam-cd-info b {
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.coass-exam-cd-info small {
+  font-size: 11.5px;
+  color: var(--muted, #64748b);
+  line-height: 1.3;
+}
+
+.coass-comp-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f6faf8);
+}
+
+.coass-comp-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.coass-comp-head b {
+  font-size: 12.5px;
+}
+
+.coass-comp-head small {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+}
+
+.coass-comp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coass-comp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+}
+
+.coass-comp-lbl {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.coass-comp-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.coass-comp-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+}
+
+.coass-comp-mini .coass-input {
+  padding: 5px 7px;
+  font-size: 12.5px;
+}
+
+.coass-comp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.coass-comp-pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--surface-2, #eef4f1);
+  border: 1px solid var(--line, #dfe6e2);
+}
+
+.coass-admin-access-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(28, 176, 246, 0.35);
+  background: var(--surface-2, #f5f9fc);
+}
+
+.coass-admin-access-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.coass-admin-access-head b {
+  display: block;
+  font-size: 13px;
+}
+
+.coass-admin-access-head small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted, #64748b);
+  margin-top: 2px;
+}
+
+.coass-admin-access-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.coass-access-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 9px;
+  border-radius: 11px;
+  border: 1.5px solid var(--line, #d6e0e6);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.coass-access-pill b {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.coass-access-pill small {
+  font-size: 10.5px;
+  color: var(--muted, #64748b);
+  line-height: 1.25;
+}
+
+.coass-access-pill.active {
+  border-color: var(--sky, #1cb0f6);
+  background: rgba(28, 176, 246, 0.12);
+}
+
+.coass-cohort-admin {
+  border-top: 1px dashed var(--line, #d6e0e6);
+  padding-top: 9px;
+}
+
+.coass-cohort-admin-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.coass-cohort-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.coass-cohort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line, #d6e0e6);
+  background: var(--card, #ffffff);
+  font-size: 11.5px;
+}
+
+.coass-cohort-chip code {
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #0b7bb3;
+}
+
+.coass-cohort-create-form {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr 0.7fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+@media (max-width: 560px) {
+  .coass-exam-cd {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .coass-comp-grid,
+  .coass-admin-access-modes {
+    grid-template-columns: 1fr;
+  }
+  .coass-cohort-create-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+

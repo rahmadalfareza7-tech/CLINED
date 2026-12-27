@@ -1229,3 +1229,133 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   assert.equal(okRes.body.profile.coassSignature, 'Rahmad A.');
   assert.equal(okRes.body.profile.coassSignatureImg, okSigImg);
 });
+
+test('Co-Ass v407: dynamic Admin access control (admin/verified/all), cohort redeem unlock, exam countdown & weighted component grades', async () => {
+  const mig70 = fs.readFileSync(path.join(ROOT, 'db/migrations/070_coass_access_and_grades.sql'), 'utf8');
+  assert.match(mig70, /CREATE TABLE IF NOT EXISTS app_settings/i);
+  assert.match(mig70, /coass_access_mode/);
+  assert.match(mig70, /component_grades/);
+
+  let storedMode = 'admin';
+  let redeemed = false;
+  let savedRotation = null;
+  const mockClient = {
+    async query(sql, params) {
+      if (/^(BEGIN|COMMIT|ROLLBACK)$/i.test(sql.trim())) return { rows: [], rowCount: 0 };
+      if (/FROM cohort_code_redemptions/i.test(sql)) return { rows: [], rowCount: redeemed ? 1 : 0 };
+      if (/UPDATE cohort_codes/i.test(sql)) {
+        if (params[0] === 'COASS2023') return { rows: [{ code: 'COASS2023', angkatan: '2023' }], rowCount: 1 };
+        return { rows: [], rowCount: 0 };
+      }
+      if (/INSERT INTO cohort_code_redemptions/i.test(sql)) { redeemed = true; return { rows: [], rowCount: 1 }; }
+      if (/UPDATE users/i.test(sql)) return { rows: [], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    },
+    release() {}
+  };
+  const mockPool = {
+    async connect() { return mockClient; },
+    async query(sql, params) {
+      if (/FROM app_settings/i.test(sql)) return { rows: [{ value: storedMode }] };
+      if (/INSERT INTO app_settings/i.test(sql)) { storedMode = params[0]; return { rows: [], rowCount: 1 }; }
+      if (/INSERT INTO coass_rotations/i.test(sql)) {
+        savedRotation = {
+          id: params[0],
+          department: params[2],
+          status: params[3],
+          hospital_name: params[4],
+          start_date: params[5],
+          exam_date: params[6],
+          exam_title: params[7],
+          target_grade: params[8],
+          component_grades: JSON.parse(params[9]),
+          grade: params[10],
+          reflection: params[11]
+        };
+        return { rows: [savedRotation], rowCount: 1 };
+      }
+      if (/FROM coass_rotations/i.test(sql)) return { rows: savedRotation ? [savedRotation] : [] };
+      return { rows: [], rowCount: 0 };
+    }
+  };
+
+  const coass = createCoass({
+    ...helpers,
+    getPool: () => mockPool,
+    body: async req => req._body || {},
+    env: {}
+  });
+  const admin = { id: 'u-adm', role: 'admin', is_coass_verified: true };
+  const memberUnver = { id: 'u-m1', role: 'member', is_coass_verified: false };
+  const memberVer = { id: 'u-m2', role: 'member', is_coass_verified: true };
+
+  // 1. Default admin mode: GET /access returns mode=admin, member blocked from PATCH /access (403)
+  const rAcc1 = makeRes();
+  await coass.handle(makeReq('GET', '/api/coass/access'), rAcc1, memberUnver, '/access');
+  assert.equal(rAcc1.statusCode, 200);
+  const acc1Body = JSON.parse(rAcc1.body);
+  assert.equal(acc1Body.mode, 'admin');
+  assert.equal(acc1Body.canAccess, false);
+
+  const rMemPatch = makeRes();
+  await coass.handle({ method: 'PATCH', url: '/api/coass/access', _body: { mode: 'all' } }, rMemPatch, memberUnver, '/access');
+  assert.equal(rMemPatch.statusCode, 403);
+
+  // 2. Admin switches mode to 'verified': verified member allowed, unverified member can redeem COASS2023
+  const rAdmPatch = makeRes();
+  await coass.handle({ method: 'PATCH', url: '/api/coass/access', _body: { mode: 'verified' } }, rAdmPatch, admin, '/access');
+  assert.equal(rAdmPatch.statusCode, 200);
+  assert.equal(JSON.parse(rAdmPatch.body).mode, 'verified');
+
+  const rVerRot = makeRes();
+  await coass.handle(makeReq('GET', '/api/coass/rotations'), rVerRot, memberVer, '/rotations');
+  assert.equal(rVerRot.statusCode, 200);
+
+  const rUnverRot = makeRes();
+  await coass.handle(makeReq('GET', '/api/coass/rotations'), rUnverRot, memberUnver, '/rotations');
+  assert.equal(rUnverRot.statusCode, 403);
+
+  const rRedeem = makeRes();
+  await coass.handle({ method: 'POST', url: '/api/coass/access/redeem', _body: { cohortCode: 'COASS2023' } }, rRedeem, memberUnver, '/access/redeem');
+  assert.equal(rRedeem.statusCode, 200);
+  assert.equal(JSON.parse(rRedeem.body).isCoassVerified, true);
+
+  // 3. Weighted component grades calculation & persistence on PUT /api/coass/rotations
+  const rSaveRot = makeRes();
+  await coass.handle({
+    method: 'PUT',
+    url: '/api/coass/rotations',
+    _body: {
+      department: 'Ilmu Penyakit Dalam',
+      status: 'active',
+      hospitalName: 'RSUD Pasar Rebo',
+      examDate: '2027-01-15',
+      examTitle: 'Ujian Kasus & Lisan IPD',
+      targetGrade: 'A',
+      componentGrades: [
+        { id: 'minicex', label: 'Mini-CEX', weight: 20, score: 85 },
+        { id: 'cbd', label: 'CBD', weight: 20, score: 80 },
+        { id: 'ujian', label: 'Ujian', weight: 60, score: 90 }
+      ]
+    }
+  }, rSaveRot, admin, '/rotations');
+  assert.equal(rSaveRot.statusCode, 200);
+  const rotBody = JSON.parse(rSaveRot.body);
+  assert.equal(rotBody.computedGrade.score, 87);
+  assert.equal(rotBody.computedGrade.letter, 'A');
+  assert.equal(rotBody.rotation.grade, 'A (87)');
+  assert.equal(rotBody.rotation.component_grades.length, 3);
+
+  // 4. Frontend helpers in coass-learning.js
+  const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
+  const sum = wLrn.CLINED_COASS_LEARNING.summarizeComponentGrades([
+    { id: 'minicex', label: 'Mini-CEX', weight: 50, score: 84 },
+    { id: 'ujian', label: 'Ujian', weight: 50, score: 90 }
+  ]);
+  assert.equal(sum.score, 87);
+  assert.equal(sum.letter, 'A');
+  const futureDate = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  const nearest = wLrn.CLINED_COASS_LEARNING.getNearestExam([{ department: 'Ilmu Penyakit Dalam', status: 'active', exam_date: futureDate, exam_title: 'Ujian IPD' }], null);
+  assert.equal(nearest.dept, 'Ilmu Penyakit Dalam');
+  assert.ok(nearest.daysLeft >= 4 && nearest.daysLeft <= 6);
+});

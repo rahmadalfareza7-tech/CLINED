@@ -75,7 +75,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=34'],
+      styles: ['css/coass.css?v=35'],
       scripts: [
         'js/coass-data.js?v=6',
         'js/coass-skdi-2026.js?v=2',
@@ -86,9 +86,9 @@
         'js/coass-auscultation.js?v=4',
         'js/coass-bedside.js?v=3',
         'js/coass-calculators.js?v=3',
-        'js/coass-learning.js?v=8',
+        'js/coass-learning.js?v=9',
         'js/coass-clinical.js?v=19',
-        'js/coass-app.js?v=38'
+        'js/coass-app.js?v=39'
       ]
     },
     admin: {
@@ -524,15 +524,130 @@
     } catch { return false; }
   }
 
+  const coassAccess = { mode: 'admin', canAccess: false, fetched: false, inflight: null };
+
+  function canAccessCoass() {
+    if (isCoassAdmin()) return true;
+    const u = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+    if (!u) return false;
+    if (coassAccess.mode === 'all') return true;
+    if (coassAccess.mode === 'verified') return Boolean(u.isCoassVerified || coassAccess.canAccess);
+    return false;
+  }
+
+  async function refreshCoassAccess(force = false) {
+    const u = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+    if (!u) {
+      coassAccess.mode = 'admin';
+      coassAccess.canAccess = false;
+      coassAccess.fetched = false;
+      syncCoassModeLockUI();
+      return coassAccess;
+    }
+    if (!force && coassAccess.inflight) return coassAccess.inflight;
+    coassAccess.inflight = fetch('/api/coass/access', { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data && data.ok) {
+          coassAccess.mode = ['admin', 'verified', 'all'].includes(data.mode) ? data.mode : 'admin';
+          coassAccess.canAccess = Boolean(data.canAccess);
+          coassAccess.fetched = true;
+          syncCoassModeLockUI();
+          if (coassAccess.canAccess) maybeAutoOpenCoass();
+        }
+        return coassAccess;
+      })
+      .catch(() => coassAccess)
+      .finally(() => { coassAccess.inflight = null; });
+    return coassAccess.inflight;
+  }
+
+  function setCoassAccessModeLocal(mode) {
+    if (['admin', 'verified', 'all'].includes(mode)) {
+      coassAccess.mode = mode;
+      coassAccess.canAccess = canAccessCoass();
+      coassAccess.fetched = true;
+      syncCoassModeLockUI();
+    }
+  }
+
+  window.CLINED_COASS_ACCESS = {
+    getMode: () => coassAccess.mode,
+    canAccess: canAccessCoass,
+    setModeLocal: setCoassAccessModeLocal,
+    refresh: refreshCoassAccess
+  };
+
+  function openCoassRedeemModal() {
+    const existing = document.getElementById('coassRedeemAccessModal');
+    if (existing) existing.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'coassRedeemAccessModal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:16px';
+    wrap.innerHTML = `<div style="width:100%;max-width:410px;background:var(--card,#fff);color:var(--text,#182429);border:2px solid var(--line,#dfe6e2);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(15,23,42,.24)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px">
+        <div>
+          <div style="font-weight:900;font-size:16px">Buka Akses Mode Co-Ass</div>
+          <div style="font-size:12.5px;color:var(--muted,#64748b);margin-top:2px">Mode Co-Ass aktif untuk angkatan terverifikasi. Masukkan kode angkatan dari Admin / Chief Stase.</div>
+        </div>
+        <button type="button" id="coassRedeemCloseBtn" style="border:1.5px solid var(--line,#dfe6e2);background:transparent;border-radius:10px;padding:4px 9px;font-weight:800;cursor:pointer;color:inherit">✕</button>
+      </div>
+      <form id="coassRedeemForm" style="display:flex;flex-direction:column;gap:10px">
+        <input id="coassRedeemInput" type="text" required minlength="4" maxlength="32" autocomplete="off" placeholder="Contoh: COASS2023" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#cbd5e1);background:var(--bg,#f8fafc);color:inherit;font-weight:800;letter-spacing:.06em;text-transform:uppercase">
+        <div id="coassRedeemMsg" style="font-size:12px;color:#b91c1c;min-height:16px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" id="coassRedeemCancelBtn" style="padding:9px 14px;border-radius:12px;border:1.5px solid var(--line,#cbd5e1);background:transparent;color:inherit;font-weight:800;cursor:pointer">Batal</button>
+          <button type="submit" id="coassRedeemSubmitBtn" style="padding:9px 16px;border-radius:12px;border:0;background:#1cb0f6;color:#fff;font-weight:900;cursor:pointer">Verifikasi &amp; Masuk ›</button>
+        </div>
+      </form>
+    </div>`;
+    document.body.appendChild(wrap);
+    const close = () => wrap.remove();
+    wrap.addEventListener('click', ev => { if (ev.target === wrap) close(); });
+    wrap.querySelector('#coassRedeemCloseBtn')?.addEventListener('click', close);
+    wrap.querySelector('#coassRedeemCancelBtn')?.addEventListener('click', close);
+    const inp = wrap.querySelector('#coassRedeemInput');
+    inp?.focus();
+    wrap.querySelector('#coassRedeemForm')?.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const code = String(inp?.value || '').trim().toUpperCase();
+      const msgEl = wrap.querySelector('#coassRedeemMsg');
+      const btn = wrap.querySelector('#coassRedeemSubmitBtn');
+      if (btn) btn.disabled = true;
+      if (msgEl) msgEl.textContent = '';
+      try {
+        const res = await fetch('/api/coass/access/redeem', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cohortCode: code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        coassAccess.canAccess = true;
+        syncCoassModeLockUI();
+        close();
+        window.showToast?.(data.message || 'Mode Co-Ass berhasil dibuka!');
+        openCoassMode();
+      } catch (err) {
+        if (msgEl) msgEl.textContent = err?.message || 'Kode tidak valid.';
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
   function syncCoassModeLockUI() {
     const btn = document.getElementById('coassModeSwitchBtn');
-    const allowed = isCoassAdmin();
+    const allowed = canAccessCoass();
+    const canRedeem = !allowed && coassAccess.mode === 'verified';
     if (btn) {
       btn.classList.toggle('is-locked', !allowed);
-      btn.setAttribute('aria-disabled', allowed ? 'false' : 'true');
+      btn.setAttribute('aria-disabled', (!allowed && !canRedeem) ? 'true' : 'false');
       btn.title = allowed
         ? 'Buka Mode Co-Ass (Preklinik ⇄ Co-Ass)'
-        : 'Mode Co-Ass sedang dikunci khusus Admin';
+        : (canRedeem
+          ? 'Klik untuk memasukkan kode angkatan & membuka Mode Co-Ass'
+          : 'Mode Co-Ass sedang dikunci khusus Admin');
       const arrows = btn.querySelector('.coass-mode-arrows');
       if (arrows) arrows.innerHTML = allowed ? '⇄' : '<img class="coass-lock-ico" src="assets/icons/duo/lock.svg" alt="" width="14" height="14">';
       if (!allowed) {
@@ -788,9 +903,16 @@
     if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) {
       return;
     }
-    if (!isCoassAdmin()) {
+    if (!canAccessCoass()) {
+      await refreshCoassAccess();
+    }
+    if (!canAccessCoass()) {
       syncCoassModeLockUI();
-      window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
+      if (coassAccess.mode === 'verified') {
+        openCoassRedeemModal();
+      } else {
+        window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
+      }
       return;
     }
     const doSwitch = async () => {
@@ -828,10 +950,17 @@
     if (!btn || btn.dataset.coassWired === '1') return;
     btn.dataset.coassWired = '1';
     syncCoassModeLockUI();
-    btn.addEventListener('click', () => {
-      if (!isCoassAdmin()) {
+    btn.addEventListener('click', async () => {
+      if (!canAccessCoass()) {
+        await refreshCoassAccess();
+      }
+      if (!canAccessCoass()) {
         syncCoassModeLockUI();
-        window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
+        if (coassAccess.mode === 'verified') {
+          openCoassRedeemModal();
+        } else {
+          window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
+        }
         return;
       }
       const onCoass = document.getElementById('coassPage')?.classList.contains('active');
@@ -853,7 +982,7 @@
   function maybeAutoOpenCoass() {
     if (typeof window.authCurrentUser === 'function' && !window.authCurrentUser()) return;
     syncCoassModeLockUI();
-    if (!isCoassAdmin()) return;
+    if (!canAccessCoass()) return;
     try {
       const params = new URLSearchParams(location.search);
       const roomCode = params.get('coass_room') || undefined;
@@ -881,6 +1010,7 @@
     maybePreloadAdmin();
     syncMiniGamesHub();
     syncCoassModeLockUI();
+    refreshCoassAccess(true);
     maybeAutoOpenCoass();
   });
   window.addEventListener('clined:sync-applied', () => {
@@ -890,9 +1020,10 @@
   window.addEventListener('clined:view-change', e => {
     if (e.detail === 'miniGamesPage') syncMiniGamesHub();
     if (e.detail === 'coassPage') {
-      if (!isCoassAdmin()) {
+      if (!canAccessCoass()) {
         syncCoassModeLockUI();
-        window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
+        if (coassAccess.mode === 'verified') openCoassRedeemModal();
+        else window.showToast?.('Mode Co-Ass saat ini dikunci khusus Admin.');
         return;
       }
       if (!loaded.has('coass') && !pending.has('coass')) {
