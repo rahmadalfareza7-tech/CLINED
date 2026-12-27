@@ -11,6 +11,7 @@
 
   const state = {
     view: 'home',       // 'home' | 'mod06' | 'mod04' | 'mod01' | 'mod02' | 'mod03' | 'mod05' | 'mod08' | 'mod09' | 'mod07' | 'rooms' | 'handover' | 'mod10' | 'radar' | 'mod11'
+    homeTab: 'jaga',    // 'jaga' | 'belajar' | 'stase' | 'osce'
     homeSearch: '',
 
     me: null,
@@ -1221,14 +1222,78 @@
     </div>`;
   }
 
-  /* ── Co-Ass Beranda Hub (Kartu Tanda Co-Ass + Calm Workspace) ───────── */
+  /* ── Co-Ass Beranda Hub (Kartu Tanda Co-Ass + 4-Pillar Ergonomic Tabs) ── */
+  const HOME_TABS = [
+    { id: 'jaga', label: 'Jaga IGD', icon: 'ambulance-igd', hint: 'Alat cepat saat jaga IGD, bangsal, & poli — siap dipakai 100% offline.' },
+    { id: 'belajar', label: 'Belajar & Soal', icon: 'medal-badge', hint: 'Bank soal UKMPPD, guideline resmi, panduan kasus, & catatan belajar.' },
+    { id: 'stase', label: 'Stase & Logbook', icon: 'analytics-chart', hint: 'Pantau target SKDI 2026, tugas mingguan, aplusan RS, & peta 19 stase.' },
+    { id: 'osce', label: 'Latihan OSCE', icon: 'timer-clock', hint: 'Simulasi OSCE 15 menit, konsul SBAR, resep BPJS, EKG/AGD & bedah jurnal.' }
+  ];
+
+  function getHomeMenuItems(totalGuidelines, totalTopics) {
+    return [
+      // Tab 1: Jaga IGD (4 cards — 2x2 symmetrical)
+      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '17 alat: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump mdcalc cairan elektrolit dosis anak' },
+      { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'warning-triangle', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
+      { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
+      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '18 suara stetoskop jantung/paru asli & kuis', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor' },
+
+      // Tab 2: Belajar & Soal (1 Hero + 4 cards — 2x2 symmetrical)
+      { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal', title: 'Bank Soal UKMPPD per Stase', desc: 'Vignette terverifikasi 19 stase, 217 soal bergambar, pembahasan & simulasi CBT', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase' },
+      { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
+      { tab: 'belajar', view: 'mod09', title: 'Panduan Kasus & KIE', desc: `${totalTopics} kasus klinis 19 stase & edukasi pasien`, icon: 'cbt-stethoscope', tint: 'violet', kw: 'panduan kasus klinis penyakit obat kie edukasi pasien protap' },
+      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '24 special tests 3-poin & checklist prosedur', icon: 'clipboard', tint: 'amber', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig saraf kranial cn prosedur infus kateter ngt' },
+      { tab: 'belajar', view: 'pearls', title: 'Clinical Pearls', desc: 'Catatan 1 Kasus 1 Hari + pengingat recall H+3', icon: 'lightbulb', tint: 'amber', kw: 'clinical pearls catatan dpjp recall spaced repetition' },
+
+      // Tab 3: Stase & Logbook (4 cards — 2x2 symmetrical)
+      { tab: 'stase', view: 'mod08', title: 'Logbook SKDI 2026 & Poli', desc: 'Quick-Log 15 dtk, daftar SKDI 19 stase & TTD', icon: 'analytics-chart', tint: 'green', kw: 'logbook skdi 2026 kompetensi hands on poli ttd dpjp' },
+      { tab: 'stase', view: 'tasks', title: 'Tugas & PR Stase', desc: 'Checklist Minggu 1–4, referat & berkas ujian', icon: 'check-circle', tint: 'sky', kw: 'tugas pr stase checklist minggu referat lapkas jurding berkas ujian' },
+      { tab: 'stase', view: 'aplus', title: 'Buku Aplusan RS', desc: 'Panduan Day-1, profil DPJP, jadwal poli & PJJ', icon: 'compass-radar', tint: 'amber', kw: 'aplusan rs day 1 dpjp profil poli pjj orientasi' },
+      { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & hitung mundur ujian H-7', icon: 'calendar-exam', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
+
+      // Tab 4: Latihan OSCE & Klinik (1 Hero + 6 cards — 2x3 symmetrical)
+      { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: 'Timer 15 Mnt', title: 'Simulasi OSCE & Wawancara 15 Mnt', desc: 'Timer otomatis dengan alert menit-10, 12 poin status mental & rubrik penilaian', icon: 'timer-clock', tint: 'sky', kw: 'osce simulasi wawancara 15 menit timer status mental psikiatri rubrik' },
+      { tab: 'osce', view: 'mod04', title: 'Alur Diagnosis (DDx)', desc: 'Latihan diagnosis banding & tanda bahaya IGD', icon: 'study-lab-brain', tint: 'violet', kw: 'ddx alur diagnosis banding gejala red flags tanda bahaya' },
+      { tab: 'osce', view: 'mod01', title: 'Latihan Konsul (SBAR)', desc: 'Susun laporan telepon ke DPJP dalam 2–3 menit', icon: 'phone-wa', tint: 'green', kw: 'sbar konsul dpjp laporan telepon komunikasi' },
+      { tab: 'osce', view: 'mod02', title: 'Latihan Resep BPJS', desc: 'Fornas SKDI 4A, dosis tepat & cek interaksi', icon: 'pill-capsule', tint: 'amber', kw: 'resep bpjs fornas skdi 4a obat interaksi farmasi' },
+      { tab: 'osce', view: 'mod03', title: 'Kuis EKG & AGD', desc: 'Latihan baca cepat penunjang 60 detik', icon: 'xp-bolt', tint: 'rose', kw: 'kuis ekg agd stemi baca cepat penunjang drill' },
+      { tab: 'osce', view: 'mod07', title: 'Bedah Jurnal & Penguji', desc: 'Template PICO/VIA & bank pertanyaan penguji', icon: 'bookmark-ribbon', tint: 'sky', kw: 'bedah jurnal pico via critical appraisal penguji referat' },
+      { tab: 'osce', view: 'drill', title: 'Flash-Drill Kriteria & Obat', desc: 'PPDGJ-III, psikofarmaka, antidotum & skor', icon: 'flashcards-deck', tint: 'amber', kw: 'flash drill kriteria ppdgj psikofarmaka antidotum skor cepat' }
+    ];
+  }
+
+  function renderHomeMenuCard(it) {
+    if (it.featured) {
+      return `<button type="button" class="coass-home-hero is-${esc(it.tint)}" data-coass-act="go" data-view="${esc(it.view)}">
+        <span class="coass-home-hero-ico is-${esc(it.tint)}"><img src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="28" height="28"></span>
+        <span class="coass-home-hero-body">
+          <span class="coass-home-hero-top">
+            <b>${esc(it.title)}</b>
+            ${it.badge ? `<span class="coass-home-hero-badge">${esc(it.badge)}</span>` : ''}
+          </span>
+          <small>${esc(it.desc)}</small>
+        </span>
+        <span class="coass-home-hero-cta">${esc(it.cta || 'Buka ›')}</span>
+      </button>`;
+    }
+    return `<button type="button" class="coass-home-card" data-coass-act="go" data-view="${esc(it.view)}">
+      <span class="coass-calc-card-ico is-${esc(it.tint)}"><img src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="22" height="22"></span>
+      <span class="coass-home-card-txt">
+        <b>${esc(it.title)}</b>
+        <small>${esc(it.desc)}</small>
+      </span>
+      <span class="coass-calc-card-chev" aria-hidden="true">›</span>
+    </button>`;
+  }
+
   function renderCoassHome(room, syncCls) {
     const catalog = getAllSkdiSkills();
     const activeLogs = state.skdiLogs.filter(x => !x.deleted_at);
     const uniqueSkills = new Set(activeLogs.filter(x => x.entry_type !== 'case').map(x => x.skdi_code || x.skill_code)).size;
     const handsOnTotal = activeLogs.filter(x => x.participation_level === 'hands_on').length;
     const skdiPct = catalog.length ? Math.min(100, Math.round((uniqueSkills / catalog.length) * 100)) : 0;
-    const totalGuidelines = window.CLINED_COASS_GUIDELINES?.ITEMS?.length || 77;
+    const totalGuidelines = window.CLINED_COASS_GUIDELINES?.ITEMS?.length || 95;
+    const totalTopics = (window.CLINED_COASS_CLINICAL?.TOPICS || []).length || 144;
     const curUser = window.authCurrentUser?.() || {};
     const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
     const npmVal = String(state.me?.npm || '').trim();
@@ -1241,6 +1306,45 @@
       : 'Belum masuk Room Stase';
     const charSrc = getCharImgSrc();
     const showSyncPill = !state.syncStatus.online || state.syncStatus.pendingCount > 0;
+
+    const allItems = getHomeMenuItems(totalGuidelines, totalTopics);
+    const q = String(state.homeSearch || '').trim().toLowerCase();
+    const activeTabId = HOME_TABS.some(t => t.id === state.homeTab) ? state.homeTab : 'jaga';
+    const activeTabObj = HOME_TABS.find(t => t.id === activeTabId) || HOME_TABS[0];
+
+    let workspaceHtml = '';
+    if (q) {
+      const hits = allItems.filter(it => `${it.title} ${it.desc} ${it.kw}`.toLowerCase().includes(q));
+      workspaceHtml = `<section class="coass-home-section" aria-label="Hasil Pencarian Fitur">
+        <div class="coass-home-tab-hint">
+          <span>Hasil pencarian untuk <b>"${esc(state.homeSearch)}"</b> (${hits.length} fitur)</span>
+        </div>
+        ${hits.length
+          ? `<div class="coass-home-grid">${hits.map(it => renderHomeMenuCard({ ...it, featured: false })).join('')}</div>`
+          : `<div class="coass-empty-box" style="margin-bottom:10px">Tidak ada nama fitur yang cocok. Coba cari langsung di Panduan Kasus Klinis di bawah.</div>`}
+        <button type="button" class="coass-home-search-kb-btn" data-coass-act="home-search-kb">
+          <span>Cari <b>"${esc(state.homeSearch)}"</b> di ${totalTopics} Panduan Kasus &amp; Obat</span>
+          <span>Buka ›</span>
+        </button>
+      </section>`;
+    } else {
+      const tabItems = allItems.filter(it => it.tab === activeTabId);
+      const heroItem = tabItems.find(it => it.featured);
+      const gridItems = tabItems.filter(it => !it.featured);
+      workspaceHtml = `<section class="coass-home-section" aria-label="${esc(activeTabObj.label)}">
+        <div class="coass-home-tab-hint"><span>${esc(activeTabObj.hint)}</span></div>
+        ${heroItem ? renderHomeMenuCard(heroItem) : ''}
+        <div class="coass-home-grid">
+          ${gridItems.map(renderHomeMenuCard).join('')}
+        </div>
+        ${activeTabId === 'jaga' ? `<div class="coass-home-quickbar">
+          <span class="coass-home-quickbar-lbl">Akses cepat:</span>
+          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="ukmppd">Bank Soal UKMPPD ›</button>
+          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="mod08">Logbook SKDI ›</button>
+          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="guidelines">Guideline Resmi ›</button>
+        </div>` : ''}
+      </section>`;
+    }
 
     return `
       <nav class="coass-top-nav" aria-label="Navigasi Co-Ass">
@@ -1303,7 +1407,7 @@
               <div class="coass-prog-track"><div class="coass-prog-fill" style="width:${skdiPct}%"></div></div>
               <div class="coass-id-skdi-sub">
                 <span>${handsOnTotal} Hands-On tercatat</span>
-                <span>Logbook ›</span>
+                <span>Buka Logbook ›</span>
               </div>
             </button>
           </div>
@@ -1315,7 +1419,7 @@
             <span>${esc(serialCode)}</span>
           </div>
           <div class="coass-id-foot-actions">
-            <button type="button" class="coass-id-link" data-coass-act="go" data-view="mod08">Buka Logbook ›</button>
+            <button type="button" class="coass-id-link" data-coass-act="open-verify">Edit Identitas ›</button>
           </div>
         </div>
       </section>
@@ -1341,174 +1445,18 @@
 
       <form class="coass-search-bar" data-coass-submit="home-search" role="search">
         <span class="coass-search-ico">${ICO_SEARCH}</span>
-        <input name="q" type="search" value="${esc(state.homeSearch)}" placeholder="Cari kasus klinis, obat, atau guideline..." autocomplete="off">
-        <button type="submit">Cari</button>
+        <input name="q" type="search" data-coass-input="home-search" value="${esc(state.homeSearch)}" placeholder="Cari fitur, kalkulator, kasus klinis, atau guideline..." autocomplete="off">
+        ${q ? '<button type="button" class="coass-search-clr" data-coass-act="home-search-clear" aria-label="Hapus pencarian">✕</button>' : '<button type="submit">Cari</button>'}
       </form>
 
-      <section class="coass-home-section" aria-label="Alat Jaga">
-        <div class="coass-section-label">
-          <span>Alat Jaga</span>
-        </div>
-        <div class="coass-tools-grid">
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod06">
-            <span class="coass-tool-well tint-green"><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Kalkulator Jaga</b>
-              <small>WHO/CDC, Pedz, GIR, MAP/CO &amp; MDCalc</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="code-cards">
-            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/warning-triangle.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Code Cards IGD</b>
-              <small>15 algoritma &amp; timer 2 mnt</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="lab-interp">
-            <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/lab-flask.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Lab &amp; AGD</b>
-              <small>Winter, AG, Mentzer &amp; eGFR</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="auscultation">
-            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/heart-organ.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Auskultasi Audio</b>
-              <small>18 suara jantung/paru &amp; kuis</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="guidelines">
-            <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/materials-books.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Guideline &amp; PDF</b>
-              <small>${totalGuidelines} pedoman · 19 stase</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod08">
-            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/analytics-chart.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Logbook &amp; Poli</b>
-              <small>Quick-Log 15 dtk &amp; TTD</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="tasks">
-            <span class="coass-tool-well tint-green"><img src="assets/icons/duo/check-circle.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Tugas &amp; PR Stase</b>
-              <small>Minggu 1–4 &amp; berkas ujian</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="aplus">
-            <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/compass-radar.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Buku Aplusan RS</b>
-              <small>Day-1, profil DPJP &amp; PJJ</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="pearls">
-            <span class="coass-tool-well tint-amber"><img src="assets/icons/duo/lightbulb.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Clinical Pearls</b>
-              <small>1 Kasus 1 Hari + recall H+3</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="roadmap">
-            <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Peta 19 Stase</b>
-              <small>48 SKS · Roadmap &amp; H-7</small>
-            </div>
-          </button>
-          <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod09">
-            <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24"></span>
-            <div>
-              <b>Panduan Kasus</b>
-              <small>${(window.CLINED_COASS_CLINICAL?.TOPICS || []).length || 144} kasus · 19 stase &amp; KIE</small>
-            </div>
-          </button>
-        </div>
-      </section>
+      ${q ? '' : `<div class="coass-home-tabs" role="tablist" aria-label="Kategori Menu Co-Ass">
+        ${HOME_TABS.map(t => `<button type="button" role="tab" aria-selected="${activeTabId === t.id ? 'true' : 'false'}" class="coass-home-tab ${activeTabId === t.id ? 'active' : ''}" data-coass-act="home-tab" data-tab="${esc(t.id)}">
+          <img src="assets/icons/duo/${esc(t.icon)}.svg" alt="" width="17" height="17">
+          <span>${esc(t.label)}</span>
+        </button>`).join('')}
+      </div>`}
 
-      <section class="coass-home-section" aria-label="Latihan Klinik">
-        <div class="coass-section-label">
-          <span>Latihan Klinik</span>
-        </div>
-        <div class="coass-grouped-list">
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="ukmppd">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/medal-badge.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Bank Soal UKMPPD per Stase</b>
-              <small>Ribuan vignette terverifikasi, pembahasan &amp; CBT</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="exam-atlas">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>PF-Guide &amp; Auskultasi (12 CN + Prosedur)</b>
-              <small>24 special tests 3-poin, 12 saraf kranial &amp; audio jantung/paru</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod04">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/study-lab-brain.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Alur Diagnosis</b>
-              <small>Cek gejala &amp; tanda bahaya IGD</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod01">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Latihan Konsul (SBAR)</b>
-              <small>Susun laporan singkat ke DPJP</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod02">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/lab-flask.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Latihan Resep BPJS</b>
-              <small>Fornas SKDI 4A &amp; cek interaksi</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod03">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/xp-bolt.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Kuis EKG &amp; AGD</b>
-              <small>Baca cepat 60 detik</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod07">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/bookmark-ribbon.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Bedah Jurnal &amp; Penguji</b>
-              <small>PICO/VIA &amp; bank soal penguji</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="drill">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/flashcards-deck.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Flash-Drill Kriteria &amp; Obat</b>
-              <small>PPDGJ-III, psikofarmaka, antidotum &amp; skor</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-          <button type="button" class="coass-grouped-row" data-coass-act="go" data-view="mod11">
-            <span class="coass-grouped-ico"><img src="assets/icons/duo/timer-clock.svg" alt="" width="20" height="20"></span>
-            <span class="coass-grouped-txt">
-              <b>Simulasi OSCE &amp; Wawancara 15 Mnt</b>
-              <small>Timer alert mnt-10, 12 poin status mental &amp; rubrik</small>
-            </span>
-            <span class="coass-grouped-chev" aria-hidden="true">›</span>
-          </button>
-        </div>
-      </section>
+      ${workspaceHtml}
 
       <footer class="coass-home-footer">
         <span>Alat bantu belajar di bawah supervisi DPJP · Jangan menulis identitas pasien (Nama/No. RM/NIK)</span>
@@ -1693,6 +1641,24 @@
         return;
       }
 
+      if (act === 'home-tab') {
+        state.homeTab = btn.dataset.tab || 'jaga';
+        render();
+        return;
+      }
+      if (act === 'home-search-clear') {
+        state.homeSearch = '';
+        render();
+        return;
+      }
+      if (act === 'home-search-kb') {
+        const q = String(state.homeSearch || '').trim();
+        clinicalUI()?.setKhQuery?.(q);
+        state.view = 'mod09';
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
       if (act === 'go') {
         auscUI()?.stop?.();
         state.view = btn.dataset.view || 'home';
@@ -2191,6 +2157,17 @@
         }
         return;
       }
+      if (el.dataset.coassInput === 'home-search') {
+        const pos = el.selectionStart;
+        state.homeSearch = el.value;
+        render();
+        const nextEl = host.querySelector('[data-coass-input="home-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+        return;
+      }
       if (el.dataset.coassInput === 'calc-search') {
         const pos = el.selectionStart;
         state.calcSearch = el.value;
@@ -2255,6 +2232,17 @@
         state.activeRoomId = el.value;
         state.referatHospitalId = null;
         loadRoomScoped().then(() => render());
+        return;
+      }
+      if (el.dataset.coassInput === 'home-search') {
+        const pos = el.selectionStart;
+        state.homeSearch = el.value;
+        render();
+        const nextEl = host.querySelector('[data-coass-input="home-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
         return;
       }
       if (el.dataset.coassInput === 'calc-search') {

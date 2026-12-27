@@ -948,12 +948,15 @@ test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + De
   assert.match(singleCp, /Skor Child-Pugh/);
   assert.doesNotMatch(singleCp, /data-coass-act="calc-md-sub"/);
 
-  // Categorized searchable Lobby default in js/coass-app.js (no 12-pill horizontal strip)
+  // Categorized searchable Lobby default + 4-pillar ergonomic Beranda tabs in js/coass-app.js
   const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
   assert.match(appSrc, /calcTab:\s*null/);
   assert.match(appSrc, /CALC_CATALOG/);
   assert.match(appSrc, /data-coass-input="calc-search"/);
   assert.match(appSrc, /data-coass-act="calc-back"/);
+  assert.match(appSrc, /HOME_TABS/);
+  assert.match(appSrc, /data-coass-act="home-tab"/);
+  assert.match(appSrc, /data-coass-input="home-search"/);
 
   // Strict CSP: zero inline handlers in js/coass-calculators.js
   const calcSrc = fs.readFileSync(path.join(ROOT, 'js/coass-calculators.js'), 'utf8');

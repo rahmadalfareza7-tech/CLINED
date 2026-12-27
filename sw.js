@@ -1,4 +1,4 @@
-const SW_VERSION = 'v388-coass-clinical-charts';
+const SW_VERSION = 'v389-coass-home-ergonomic';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;
