@@ -56,8 +56,10 @@
     coassRotations: [],
 
     // MOD-06 Copilot local state
-    copilotTab: 'calc', // 'calc' | 'soap' | 'alarm'
-    calcTab: 'growth',
+    copilotTab: 'calc', // 'calc' | 'ausc' | 'soap' | 'alarm'
+    calcTab: null,      // null = Lobby Pilih Kalkulator; or specific calc id
+    calcCat: 'all',     // 'all' | 'pedi' | 'igd' | 'mdcalc' | 'pharm'
+    calcSearch: '',
     calcOut: '',
     nightShiftMode: false,
     soapDraft: { bed: '', s: '', o: '', a: '', p: '' },
@@ -241,13 +243,187 @@
   const ICO_BARCODE = '<svg class="coass-id-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
   const ICO_USER = duoIco('doctor-mascot', 18, 'coass-ico');
 
-  /* ── MOD-06: Shift Copilot (Clean 3-Tab Workspace) ──────────────────── */
+  /* ── MOD-06: Shift Copilot (Clean 2-Step Calculator Lobby + Focused View) ── */
+  const CALC_CATEGORIES = [
+    { id: 'pedi', label: 'Pediatri & Neonatologi', short: 'Anak & NICU' },
+    { id: 'igd', label: 'IGD, ICU & Hemodinamik', short: 'IGD & ICU' },
+    { id: 'mdcalc', label: 'Penyakit Dalam & Obgyn (MDCalc)', short: 'IPD & Obgyn' },
+    { id: 'pharm', label: 'Farmasi Klinis', short: 'Farmasi' }
+  ];
+
+  const CALC_CATALOG = [
+    { id: 'growth', cat: 'pedi', title: 'BB/TB WHO & CDC', desc: 'Z-Score, Persentil, Waterlow & Kurva SVG', icon: 'analytics-chart', tint: 'sky', kw: 'who cdc antropometri anak gizi stunting wasting kurva bbi rda' },
+    { id: 'pedz', cat: 'pedi', title: 'Pedz Scale (TD Anak)', desc: 'Grading Hipertensi 1–17 th · AAP/IDAI', icon: 'heart-organ', tint: 'rose', kw: 'pedz hipertensi tekanan darah anak remaja aap idai sistolik diastolik' },
+    { id: 'gir', cat: 'pedi', title: 'GIR & Campur Dekstrosa', desc: 'NICU/PICU & Resep D10%+D40% otomatis', icon: 'iv-drop', tint: 'green', kw: 'gir glucose infusion rate neonatus nicu picu dekstrosa d10 d40 d5 campur' },
+    { id: 'pedi', cat: 'pedi', title: 'Dosis Obat Anak', desc: 'Parasetamol, Amox, Ceftriaxone, Kejang', icon: 'pill-capsule', tint: 'amber', kw: 'dosis obat anak sirup parasetamol amoksisilin ceftriaxone diazepam fenitoin kejang' },
+    { id: 'md:downes', cat: 'pedi', title: 'Skor Downes (NICU)', desc: 'Distress Napas Neonatus & Indikasi CPAP', icon: 'lungs-organ', tint: 'sky', kw: 'downes neonatus bayi sesak cpap intubasi grunting retraksi nicu' },
+
+    { id: 'hemo', cat: 'igd', title: 'MAP & Cardiac Output', desc: 'Animasi Jantung Real-Time, CI, SVR & Syok', icon: 'energy-heart', tint: 'rose', kw: 'map cardiac output co ci svr syok jantung animasi stroke volume echo lvot vti' },
+    { id: 'pump', cat: 'igd', title: 'Syringe Pump & Tetesan', desc: 'Norepi, Dopamin, Dobutamin (mL/jam)', icon: 'ambulance-igd', tint: 'sky', kw: 'syringe pump vasopresor norepinefrin dopamin dobutamin titrasi mcg kg menit icu' },
+    { id: 'fluid', cat: 'igd', title: 'Cairan Infus & Luka Bakar', desc: 'Parkland TBSA & Holliday-Segar tpm', icon: 'blood-drop', tint: 'sky', kw: 'cairan infus parkland luka bakar tbsa holliday segar rumatan tpm tetes' },
+    { id: 'elec', cat: 'igd', title: 'Koreksi Natrium & Kalium', desc: 'Defisit Aman & Batas ODS 24 jam', icon: 'lab-flask', tint: 'violet', kw: 'elektrolit natrium kalium hiponatremia hipokalemia nacl 3% ods defisit' },
+    { id: 'scores', cat: 'igd', title: 'GCS · CURB-65 · Wells PE', desc: 'Skor Kegawatan & Triase IGD Cepat', icon: 'alert-siren', tint: 'amber', kw: 'gcs curb65 pneumonia wells emboli paru igd kesadaran skor' },
+    { id: 'adv', cat: 'igd', title: 'Skor Lintas Stase', desc: 'Alvarado, Centor, Apgar, Bishop, qSOFA', icon: 'clipboard', tint: 'green', kw: 'alvarado apendisitis centor faringitis apgar bishop obgyn qsofa sepsis' },
+
+    { id: 'md:obs', cat: 'mdcalc', title: 'HPL & Usia Kehamilan', desc: 'Rumus Naegele + Trimester Obgyn', icon: 'calendar-exam', tint: 'rose', kw: 'hpl hpht naegele kehamilan obgyn trimester persalinan' },
+    { id: 'md:corr', cat: 'mdcalc', title: 'Kalsium & Natrium Koreksi', desc: 'Hipoalbumin & KAD/Hiperglikemia', icon: 'scale-balance', tint: 'violet', kw: 'kalsium natrium koreksi albumin hipoalbumin kad hhs katz glukosa' },
+    { id: 'md:body', cat: 'mdcalc', title: 'IMT · BSA · BBI · BMR', desc: 'WHO Asia-Pasifik, Mosteller & Devine', icon: 'calculator', tint: 'green', kw: 'imt bmi bsa bbi bmr berat badan ideal kalori mosteller devine mifflin' },
+    { id: 'md:cha2', cat: 'mdcalc', title: 'CHA₂DS₂-VA (ESC 2024)', desc: 'Indikasi Antikoagulan AFib Terbaru', icon: 'cbt-stethoscope', tint: 'amber', kw: 'cha2ds2 va afib fibrilasi atrium antikoagulan stroke esc 2024 doac kardiologi' },
+    { id: 'md:cp', cat: 'mdcalc', title: 'Child-Pugh (Sirosis)', desc: 'Kelas A/B/C & Prognosis Sirosis Hati', icon: 'stomach-gi', tint: 'amber', kw: 'child pugh sirosis hati hepatologi bilirubin albumin inr asites ensefalopati' },
+
+    { id: 'interact', cat: 'pharm', title: 'Cek Interaksi Obat', desc: 'Deteksi Duplikasi & Kontraindikasi', icon: 'shield-safe', tint: 'green', kw: 'interaksi obat farmasi kontraindikasi resep duplikasi aman' }
+  ];
+
+  function renderCalcLobby() {
+    const q = String(state.calcSearch || '').trim().toLowerCase();
+    const activeCat = state.calcCat || 'all';
+    const matches = CALC_CATALOG.filter(item => {
+      if (activeCat !== 'all' && item.cat !== activeCat) return false;
+      if (!q) return true;
+      return `${item.title} ${item.desc} ${item.kw}`.toLowerCase().includes(q);
+    });
+
+    const catCounts = { all: CALC_CATALOG.length };
+    for (const c of CALC_CATEGORIES) catCounts[c.id] = CALC_CATALOG.filter(x => x.cat === c.id).length;
+
+    const groupsHtml = CALC_CATEGORIES.map(cat => {
+      const items = matches.filter(x => x.cat === cat.id);
+      if (!items.length) return '';
+      return `<section class="coass-calc-group">
+        <div class="coass-calc-cat-head">
+          <span>${esc(cat.label)}</span>
+          <small>${items.length} alat</small>
+        </div>
+        <div class="coass-calc-card-grid">
+          ${items.map(it => `<button type="button" class="coass-calc-card-item" data-coass-act="calc-tab" data-tab="${esc(it.id)}">
+            <span class="coass-calc-card-ico is-${esc(it.tint)}"><img src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="22" height="22"></span>
+            <span class="coass-calc-card-txt">
+              <b>${esc(it.title)}</b>
+              <small>${esc(it.desc)}</small>
+            </span>
+            <span class="coass-calc-card-chev" aria-hidden="true">›</span>
+          </button>`).join('')}
+        </div>
+      </section>`;
+    }).filter(Boolean).join('');
+
+    return `<div class="coass-calc-lobby">
+      <div class="coass-calc-search-row">
+        <span class="coass-calc-search-ico" aria-hidden="true">${ICO_SEARCH}</span>
+        <input type="search" class="coass-calc-search-inp" data-coass-input="calc-search" value="${esc(state.calcSearch)}" placeholder="Cari kalkulator (WHO, Pedz, GIR, MAP, HPL, Child-Pugh, GCS)..." autocomplete="off">
+        ${q ? `<button type="button" class="coass-calc-search-clr" data-coass-act="calc-search-clear" aria-label="Hapus pencarian">✕</button>` : ''}
+      </div>
+
+      <div class="coass-calc-cat-chips" role="tablist" aria-label="Kategori Kalkulator">
+        <button type="button" class="coass-calc-chip ${activeCat === 'all' ? 'active' : ''}" data-coass-act="calc-cat" data-cat="all">Semua (${catCounts.all})</button>
+        ${CALC_CATEGORIES.map(c => `<button type="button" class="coass-calc-chip ${activeCat === c.id ? 'active' : ''}" data-coass-act="calc-cat" data-cat="${esc(c.id)}">${esc(c.short)} (${catCounts[c.id]})</button>`).join('')}
+      </div>
+
+      ${groupsHtml || `<div class="coass-empty-box">
+        <b>Kalkulator "${esc(state.calcSearch)}" tidak ditemukan.</b>
+        <div style="font-size:12.5px;color:var(--muted);margin:4px 0 10px">Coba kata kunci lain seperti WHO, Pedz, GIR, MAP, Syringe Pump, HPL, atau Downes.</div>
+        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="calc-search-clear">Tampilkan Semua Kalkulator</button>
+      </div>`}
+    </div>`;
+  }
+
+  function renderCalcFocused() {
+    const id = state.calcTab;
+    const item = CALC_CATALOG.find(x => x.id === id) || CALC_CATALOG[0];
+    const cat = CALC_CATEGORIES.find(c => c.id === item.cat);
+    const mdSub = String(id || '').startsWith('md:') ? String(id).slice(3) : '';
+
+    return `<div class="coass-calc-focus">
+      <div class="coass-calc-focus-bar">
+        <button type="button" class="coass-back-btn" data-coass-act="calc-back">‹ Semua Kalkulator</button>
+        <div class="coass-calc-focus-meta">
+          <span class="coass-badge coass-badge-blue">${esc(cat ? cat.short : 'Kalkulator')}</span>
+          <b>${esc(item.title)}</b>
+        </div>
+      </div>
+
+      ${id === 'growth' ? (calcUI()?.renderGrowthTab?.() || '') : ''}
+      ${id === 'pedz' ? (calcUI()?.renderPedzTab?.() || '') : ''}
+      ${id === 'gir' ? (calcUI()?.renderGirTab?.() || '') : ''}
+      ${id === 'hemo' ? (calcUI()?.renderHemoTab?.() || '') : ''}
+      ${mdSub ? (calcUI()?.renderMdcalcSingle?.(mdSub) || calcUI()?.renderMdcalcTab?.(mdSub) || '') : ''}
+
+      ${id === 'pedi' ? `<form class="coass-list-item" data-coass-submit="calc-pedi">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Berat Badan Anak (kg)</label><input name="kg" type="number" step="0.1" min="1" max="100" class="coass-input" value="12" required></div>
+          <div class="coass-field"><label>Pilih Obat</label>
+            <select name="drug" class="coass-select">
+              <option value="pct">Parasetamol (10-15 mg/kg/kali)</option>
+              <option value="amox">Amoksisilin (40-50 mg/kg/hr)</option>
+              <option value="ceftri">Ceftriaxone IV (50-100 mg/kg/hr)</option>
+              <option value="diaz">Diazepam IV Kejang (0.3-0.5 mg/kg)</option>
+              <option value="fenitoin">Fenitoin Loading IV (20 mg/kg)</option>
+            </select>
+          </div>
+          <div class="coass-field"><label>Sirup (mg per 5 mL)</label><input name="conc" type="number" step="1" class="coass-input" value="120"></div>
+        </div>
+        <button type="submit" class="coass-btn">Hitung Dosis Aman</button>
+      </form>` : ''}
+
+      ${id === 'fluid' ? `<form class="coass-list-item" data-coass-submit="calc-fluid">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
+          <div class="coass-field"><label>% Luka Bakar (kosongkan = Rumatan)</label><input name="tbsa" type="number" step="1" min="0" max="100" class="coass-input" placeholder="0 = Holliday-Segar"></div>
+          <div class="coass-field"><label>Set Infus</label><select name="drop" class="coass-select"><option value="20">Makro (20 tpm/mL)</option><option value="60">Mikro (60 tpm/mL)</option></select></div>
+        </div>
+        <button type="submit" class="coass-btn">Hitung Cairan &amp; Tetes/Menit</button>
+      </form>` : ''}
+
+      ${id === 'elec' ? `<form class="coass-list-item" data-coass-submit="calc-elec">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" class="coass-input" value="60" required></div>
+          <div class="coass-field"><label>Natrium (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
+          <div class="coass-field"><label>Kalium (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
+        </div>
+        <button type="submit" class="coass-btn">Hitung Koreksi Aman</button>
+      </form>` : ''}
+
+      ${id === 'scores' ? `<form class="coass-list-item" data-coass-submit="calc-scores">
+        <div class="coass-grid-3">
+          <div class="coass-field"><label>GCS Eye (1-4)</label><input name="e" type="number" min="1" max="4" class="coass-input" value="4"></div>
+          <div class="coass-field"><label>GCS Verbal (1-5)</label><input name="v" type="number" min="1" max="5" class="coass-input" value="5"></div>
+          <div class="coass-field"><label>GCS Motor (1-6)</label><input name="m" type="number" min="1" max="6" class="coass-input" value="6"></div>
+        </div>
+        <div style="font-size:12px;font-weight:800;margin:6px 0 4px">CURB-65 (Pneumonia):</div>
+        <div class="coass-row-actions" style="font-size:12.5px;margin-bottom:8px">
+          <label><input type="checkbox" name="c_conf"> Confusion</label>
+          <label><input type="checkbox" name="c_urea"> Urea &gt;42</label>
+          <label><input type="checkbox" name="c_rr"> RR &ge;30</label>
+          <label><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
+          <label><input type="checkbox" name="c_age"> Usia &ge;65</label>
+        </div>
+        <div style="font-size:12px;font-weight:800;margin:6px 0 4px">Wells Score (Emboli Paru):</div>
+        <div class="coass-row-actions" style="font-size:12px;margin-bottom:8px">
+          <label><input type="checkbox" name="w_dvt"> Tanda DVT (+3)</label>
+          <label><input type="checkbox" name="w_alt"> PE Paling Mungkin (+3)</label>
+          <label><input type="checkbox" name="w_hr"> HR &gt;100 (+1.5)</label>
+          <label><input type="checkbox" name="w_immob"> Imobilisasi/Op (+1.5)</label>
+          <label><input type="checkbox" name="w_prev"> Riwayat DVT/PE (+1.5)</label>
+          <label><input type="checkbox" name="w_hemo"> Hemoptisis (+1)</label>
+          <label><input type="checkbox" name="w_malig"> Keganasan (+1)</label>
+        </div>
+        <button type="submit" class="coass-btn">Hitung Skor Klinis</button>
+      </form>` : ''}
+
+      ${id === 'pump' ? (bedUI()?.renderSyringePumpTab?.() || '') : ''}
+      ${id === 'adv' ? (bedUI()?.renderAdvancedScoresTab?.() || '') : ''}
+      ${id === 'interact' ? (bedUI()?.renderDrugInteractTab?.() || '') : ''}
+
+      ${state.calcOut ? `<div class="coass-result-box">${state.calcOut}</div>` : ''}
+    </div>`;
+  }
+
   function renderMod06() {
     return `<div class="coass-card-night ${state.nightShiftMode ? 'is-night' : ''}">
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="22" height="22"> Kalkulator &amp; Catatan Jaga</h3>
-          <small>WHO/CDC BB-TB, Pedz TD Anak, GIR, MAP &amp; Cardiac Output animasi, MDCalc, dosis, SOAP · 100% offline.</small>
+          <small>17 kalkulator klinis terkategori (WHO/CDC, Pedz, GIR, MAP/CO, MDCalc), auskultasi, SOAP &amp; alarm · 100% offline.</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-night">${state.nightShiftMode ? 'Mode Terang' : 'Mode Gelap'}</button>
@@ -263,98 +439,7 @@
 
       ${state.copilotTab === 'ausc' ? (auscUI()?.renderPanel?.({ compact: true }) || '') : ''}
 
-      ${state.copilotTab === 'calc' ? `
-        <div class="coass-subnav">
-          ${[
-            ['growth', 'BB/TB WHO & CDC'],
-            ['pedz', 'Pedz TD Anak'],
-            ['gir', 'GIR Neonatus'],
-            ['hemo', 'MAP & CO Animasi'],
-            ['mdcalc', 'MDCalc · Saku Medis'],
-            ['pedi', 'Dosis Anak'],
-            ['fluid', 'Cairan Infus'],
-            ['elec', 'Natrium / Kalium'],
-            ['scores', 'GCS · CURB · Wells'],
-            ['pump', 'Syringe Pump'],
-            ['adv', 'Skor Lintas Stase'],
-            ['interact', 'Cek Interaksi Obat']
-          ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${state.calcTab === id ? 'active' : ''}" data-coass-act="calc-tab" data-tab="${id}">${lbl}</button>`).join('')}
-        </div>
-
-        ${state.calcTab === 'growth' ? (calcUI()?.renderGrowthTab?.() || '') : ''}
-        ${state.calcTab === 'pedz' ? (calcUI()?.renderPedzTab?.() || '') : ''}
-        ${state.calcTab === 'gir' ? (calcUI()?.renderGirTab?.() || '') : ''}
-        ${state.calcTab === 'hemo' ? (calcUI()?.renderHemoTab?.() || '') : ''}
-        ${state.calcTab === 'mdcalc' ? (calcUI()?.renderMdcalcTab?.() || '') : ''}
-
-        ${state.calcTab === 'pedi' ? `<form class="coass-list-item" data-coass-submit="calc-pedi">
-          <div class="coass-grid-3">
-            <div class="coass-field"><label>Berat Badan Anak (kg)</label><input name="kg" type="number" step="0.1" min="1" max="100" class="coass-input" value="12" required></div>
-            <div class="coass-field"><label>Pilih Obat</label>
-              <select name="drug" class="coass-select">
-                <option value="pct">Parasetamol (10-15 mg/kg/kali)</option>
-                <option value="amox">Amoksisilin (40-50 mg/kg/hr)</option>
-                <option value="ceftri">Ceftriaxone IV (50-100 mg/kg/hr)</option>
-                <option value="diaz">Diazepam IV Kejang (0.3-0.5 mg/kg)</option>
-                <option value="fenitoin">Fenitoin Loading IV (20 mg/kg)</option>
-              </select>
-            </div>
-            <div class="coass-field"><label>Sirup (mg per 5 mL)</label><input name="conc" type="number" step="1" class="coass-input" value="120"></div>
-          </div>
-          <button type="submit" class="coass-btn">Hitung Dosis Aman</button>
-        </form>` : ''}
-
-        ${state.calcTab === 'fluid' ? `<form class="coass-list-item" data-coass-submit="calc-fluid">
-          <div class="coass-grid-3">
-            <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
-            <div class="coass-field"><label>% Luka Bakar (kosongkan = Rumatan)</label><input name="tbsa" type="number" step="1" min="0" max="100" class="coass-input" placeholder="0 = Holliday-Segar"></div>
-            <div class="coass-field"><label>Set Infus</label><select name="drop" class="coass-select"><option value="20">Makro (20 tpm/mL)</option><option value="60">Mikro (60 tpm/mL)</option></select></div>
-          </div>
-          <button type="submit" class="coass-btn">Hitung Cairan &amp; Tetes/Menit</button>
-        </form>` : ''}
-
-        ${state.calcTab === 'elec' ? `<form class="coass-list-item" data-coass-submit="calc-elec">
-          <div class="coass-grid-3">
-            <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" class="coass-input" value="60" required></div>
-            <div class="coass-field"><label>Natrium (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
-            <div class="coass-field"><label>Kalium (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
-          </div>
-          <button type="submit" class="coass-btn">Hitung Koreksi Aman</button>
-        </form>` : ''}
-
-        ${state.calcTab === 'scores' ? `<form class="coass-list-item" data-coass-submit="calc-scores">
-          <div class="coass-grid-3">
-            <div class="coass-field"><label>GCS Eye (1-4)</label><input name="e" type="number" min="1" max="4" class="coass-input" value="4"></div>
-            <div class="coass-field"><label>GCS Verbal (1-5)</label><input name="v" type="number" min="1" max="5" class="coass-input" value="5"></div>
-            <div class="coass-field"><label>GCS Motor (1-6)</label><input name="m" type="number" min="1" max="6" class="coass-input" value="6"></div>
-          </div>
-          <div style="font-size:12px;font-weight:800;margin:6px 0 4px">CURB-65 (Pneumonia):</div>
-          <div class="coass-row-actions" style="font-size:12.5px;margin-bottom:8px">
-            <label><input type="checkbox" name="c_conf"> Confusion</label>
-            <label><input type="checkbox" name="c_urea"> Urea &gt;42</label>
-            <label><input type="checkbox" name="c_rr"> RR &ge;30</label>
-            <label><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
-            <label><input type="checkbox" name="c_age"> Usia &ge;65</label>
-          </div>
-          <div style="font-size:12px;font-weight:800;margin:6px 0 4px">Wells Score (Emboli Paru):</div>
-          <div class="coass-row-actions" style="font-size:12px;margin-bottom:8px">
-            <label><input type="checkbox" name="w_dvt"> Tanda DVT (+3)</label>
-            <label><input type="checkbox" name="w_alt"> PE Paling Mungkin (+3)</label>
-            <label><input type="checkbox" name="w_hr"> HR &gt;100 (+1.5)</label>
-            <label><input type="checkbox" name="w_immob"> Imobilisasi/Op (+1.5)</label>
-            <label><input type="checkbox" name="w_prev"> Riwayat DVT/PE (+1.5)</label>
-            <label><input type="checkbox" name="w_hemo"> Hemoptisis (+1)</label>
-            <label><input type="checkbox" name="w_malig"> Keganasan (+1)</label>
-          </div>
-          <button type="submit" class="coass-btn">Hitung Skor Klinis</button>
-        </form>` : ''}
-
-        ${state.calcTab === 'pump' ? (bedUI()?.renderSyringePumpTab?.() || '') : ''}
-        ${state.calcTab === 'adv' ? (bedUI()?.renderAdvancedScoresTab?.() || '') : ''}
-        ${state.calcTab === 'interact' ? (bedUI()?.renderDrugInteractTab?.() || '') : ''}
-
-        ${state.calcOut ? `<div class="coass-result-box">${state.calcOut}</div>` : ''}
-      ` : ''}
+      ${state.copilotTab === 'calc' ? (state.calcTab ? renderCalcFocused() : renderCalcLobby()) : ''}
 
       ${state.copilotTab === 'soap' ? `
         <div class="coass-list-item">
@@ -1612,6 +1697,11 @@
         auscUI()?.stop?.();
         state.view = btn.dataset.view || 'home';
         if (state.view === 'ukmppd') lrnUI()?.openUkmppdLobby?.();
+        if (state.view === 'mod06') {
+          state.copilotTab = 'calc';
+          state.calcTab = null;
+          state.calcOut = '';
+        }
         window.scrollTo(0, 0);
         render();
         if (state.view === 'rooms-list') refreshDirectoryRooms().then(() => render());
@@ -1619,11 +1709,39 @@
       }
       if (act === 'copilot-tab') {
         if (btn.dataset.tab !== 'ausc') auscUI()?.stop?.();
+        if (btn.dataset.tab === 'calc' && state.copilotTab === 'calc') {
+          state.calcTab = null;
+          state.calcOut = '';
+        }
         state.copilotTab = btn.dataset.tab;
         render();
         return;
       }
-      if (act === 'calc-tab') { state.calcTab = btn.dataset.tab; state.calcOut = ''; render(); return; }
+      if (act === 'calc-tab') {
+        state.calcTab = btn.dataset.tab || null;
+        state.calcOut = '';
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
+      if (act === 'calc-back') {
+        state.calcTab = null;
+        state.calcOut = '';
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
+      if (act === 'calc-cat') {
+        state.calcCat = btn.dataset.cat || 'all';
+        render();
+        return;
+      }
+      if (act === 'calc-search-clear') {
+        state.calcSearch = '';
+        state.calcCat = 'all';
+        render();
+        return;
+      }
       if (act === 'skdi-toggle-form') {
         state.skdiShowForm = !state.skdiShowForm;
         if (!state.skdiShowForm) state.skdiFormPreset = null;
@@ -2073,6 +2191,17 @@
         }
         return;
       }
+      if (el.dataset.coassInput === 'calc-search') {
+        const pos = el.selectionStart;
+        state.calcSearch = el.value;
+        render();
+        const nextEl = host.querySelector('[data-coass-input="calc-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+        return;
+      }
       if (el.dataset.coassInput === 'skdi-cat-search') {
         state.skdiCatalogQuery = el.value;
         render();
@@ -2126,6 +2255,17 @@
         state.activeRoomId = el.value;
         state.referatHospitalId = null;
         loadRoomScoped().then(() => render());
+        return;
+      }
+      if (el.dataset.coassInput === 'calc-search') {
+        const pos = el.selectionStart;
+        state.calcSearch = el.value;
+        render();
+        const nextEl = host.querySelector('[data-coass-input="calc-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
         return;
       }
       if (el.dataset.coassInput === 'skdi-cat-search') {

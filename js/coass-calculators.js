@@ -837,7 +837,18 @@
     </div>`;
   }
 
-  function renderMdcalcTab() {
+  const MDCALC_META = {
+    obs: { title: 'HPL & Usia Kehamilan (Rumus Naegele)', desc: 'Hitung Hari Perkiraan Lahir (+280 hari HPHT), minggu/hari gestasi, & trimester Obgyn.' },
+    corr: { title: 'Kalsium & Natrium Koreksi (IPD / IGD)', desc: 'Corrected Calcium pada hipoalbuminemia & Corrected Sodium rumus Katz pada KAD/HHS.' },
+    body: { title: 'IMT · BSA · BBI · BMR (Gizi & Dosis)', desc: 'IMT klasifikasi WHO Asia-Pasifik, BSA Mosteller, BBI Devine, & BMR Mifflin-St Jeor.' },
+    cha2: { title: 'Skor CHA₂DS₂-VA (ESC 2024)', desc: 'Stratifikasi risiko stroke & indikasi antikoagulan oral pada Fibrilasi Atrium (tanpa faktor gender).' },
+    cp: { title: 'Skor Child-Pugh (Sirosis Hepatis)', desc: 'Penentuan kelas A/B/C & estimasi prognosis sirosis berdasarkan Bilirubin, Albumin, INR, Asites, & EH.' },
+    downes: { title: 'Skor Downes (Distress Napas Neonatus)', desc: 'Evaluasi cepat derajat gawat napas bayi baru lahir untuk keputusan O2, CPAP, atau intubasi NICU.' }
+  };
+
+  function renderMdcalcTab(forcedSub) {
+    const isSingle = Boolean(forcedSub && MDCALC_META[forcedSub]);
+    if (isSingle) ui.mdSub = forcedSub;
     const sub = ui.mdSub;
     const tabs = [
       ['obs', 'HPL & UK (Obgyn)'],
@@ -920,18 +931,27 @@
       <div class="coass-result-box"><b>Skor Downes Neonatus: ${r.score} / 10</b><br>${esc(r.interp)}</div>`;
     }
 
+    const meta = isSingle ? MDCALC_META[sub] : {
+      title: 'Saku Medis & MDCalc Essentials',
+      desc: 'Kalkulator jaga cepat untuk Obgyn, IPD, Kardiologi, Gizi, & Perinatologi.'
+    };
+
     return `<div class="coass-list-item">
-      <div class="coass-card-head" style="margin-bottom:8px">
+      <div class="coass-card-head" style="margin-bottom:10px">
         <div>
-          <b>Saku Medis &amp; MDCalc Essentials</b>
-          <div style="font-size:12px;color:var(--muted)">Kalkulator jaga cepat untuk Obgyn, IPD, Kardiologi, Gizi, &amp; Perinatologi.</div>
+          <b>${esc(meta.title)}</b>
+          <div style="font-size:12px;color:var(--muted)">${esc(meta.desc)}</div>
         </div>
       </div>
-      <div class="coass-subnav" style="margin-bottom:10px">
+      ${isSingle ? '' : `<div class="coass-subnav" style="margin-bottom:10px">
         ${tabs.map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${sub === id ? 'active' : ''}" data-coass-act="calc-md-sub" data-sub="${id}">${lbl}</button>`).join('')}
-      </div>
+      </div>`}
       ${bodyHtml}
     </div>`;
+  }
+
+  function renderMdcalcSingle(sub) {
+    return renderMdcalcTab(MDCALC_META[sub] ? sub : 'obs');
   }
 
   function handleAction(act, btn, rerender) {
@@ -985,6 +1005,7 @@
     renderGirTab,
     renderHemoTab,
     renderMdcalcTab,
+    renderMdcalcSingle,
     handleAction,
     handleInput
   };

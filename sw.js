@@ -1,4 +1,4 @@
-const SW_VERSION = 'v386-coass-pro-calcs';
+const SW_VERSION = 'v387-coass-calc-lobby';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v1';
 const MAX_ASSET_ENTRIES = 260;

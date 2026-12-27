@@ -913,12 +913,26 @@ test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + De
   assert.match(hemoHtml, /coass-hemo-heart/);
   assert.match(hemoHtml, /coass-hemo-flow/);
 
-  // 6. MDCalc essentials: Corrected Ca/Na, Child-Pugh, Downes, HPL
+  // 6. MDCalc essentials: Corrected Ca/Na, Child-Pugh, Downes, HPL + single-mode rendering without nested sub-tab bar
   const labs = C.calcCorrectedLabs({ ca: 7.2, alb: 2.0, na: 130, gds: 500 });
   assert.equal(labs.caCorr, 8.8);
   assert.equal(labs.naCorr, 139.6);
   assert.equal(C.calcChildPugh({ bili: 4, alb: 2.5, inr: 2.5, ascites: 3, enceph: 3 }).pts, 15);
   assert.equal(C.calcDownes({ rr: 2, cyan: 2, retr: 2, grunt: 1, air: 1 }).score, 8);
+
+  const singleDownes = C.renderMdcalcSingle('downes');
+  assert.match(singleDownes, /Skor Downes \(Distress Napas Neonatus\)/);
+  assert.doesNotMatch(singleDownes, /data-coass-act="calc-md-sub"/, 'Direct single MDCalc view must not render nested sub-tab strip');
+  const singleCp = C.renderMdcalcSingle('cp');
+  assert.match(singleCp, /Skor Child-Pugh/);
+  assert.doesNotMatch(singleCp, /data-coass-act="calc-md-sub"/);
+
+  // Categorized searchable Lobby default in js/coass-app.js (no 12-pill horizontal strip)
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  assert.match(appSrc, /calcTab:\s*null/);
+  assert.match(appSrc, /CALC_CATALOG/);
+  assert.match(appSrc, /data-coass-input="calc-search"/);
+  assert.match(appSrc, /data-coass-act="calc-back"/);
 
   // Strict CSP: zero inline handlers in js/coass-calculators.js
   const calcSrc = fs.readFileSync(path.join(ROOT, 'js/coass-calculators.js'), 'utf8');

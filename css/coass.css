@@ -3158,6 +3158,275 @@ details.coass-list-item[open] > summary::after {
   }
 }
 
+/* ── Calculator Lobby (Searchable Categorized Card Grid + Focused Bar) ── */
+.coass-calc-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.coass-calc-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.coass-calc-search-ico {
+  position: absolute;
+  left: 13px;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.coass-calc-search-inp {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 38px 10px 40px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.coass-calc-search-inp:focus {
+  outline: none;
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.15);
+}
+
+.coass-calc-search-clr {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: none;
+  background: var(--surface-2, #edf2ef);
+  color: var(--muted, #5c6f68);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coass-calc-cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coass-calc-chip {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 12.2px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-calc-chip:hover {
+  border-color: var(--sky, #1cb0f6);
+}
+
+.coass-calc-chip.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  color: #ffffff;
+}
+
+.coass-calc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-calc-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.coass-calc-cat-head span {
+  font-size: 11.8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-calc-cat-head small {
+  font-size: 11.2px;
+  font-weight: 700;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-calc-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.coass-calc-card-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.04);
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.coass-calc-card-item:hover {
+  border-color: var(--sky, #1cb0f6);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(28, 176, 246, 0.1);
+}
+
+.coass-calc-card-item:active {
+  transform: translateY(0);
+}
+
+.coass-calc-card-ico {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(28, 176, 246, 0.11);
+}
+
+.coass-calc-card-ico.is-green { background: rgba(88, 204, 2, 0.13); }
+.coass-calc-card-ico.is-sky { background: rgba(28, 176, 246, 0.13); }
+.coass-calc-card-ico.is-rose { background: rgba(244, 63, 94, 0.12); }
+.coass-calc-card-ico.is-amber { background: rgba(245, 158, 11, 0.14); }
+.coass-calc-card-ico.is-violet { background: rgba(139, 92, 246, 0.13); }
+
+.coass-calc-card-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coass-calc-card-txt b {
+  font-size: 13.4px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text, #182429);
+}
+
+.coass-calc-card-txt small {
+  font-size: 11.7px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--muted, #5c6f68);
+}
+
+.coass-calc-card-chev {
+  flex: 0 0 auto;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--muted, #94a3b8);
+}
+
+.coass-calc-focus {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coass-calc-focus-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f9f6);
+}
+
+.coass-calc-focus-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coass-calc-focus-meta b {
+  font-size: 13.8px;
+  font-weight: 900;
+  color: var(--text, #182429);
+}
+
+:root.dark .coass-calc-search-inp,
+:root.dark .coass-calc-chip,
+:root.dark .coass-calc-card-item {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root.dark .coass-calc-chip.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+}
+
+:root.dark .coass-calc-focus-bar {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.coass-card-night.is-night .coass-calc-search-inp,
+.coass-card-night.is-night .coass-calc-chip,
+.coass-card-night.is-night .coass-calc-card-item,
+.coass-card-night.is-night .coass-calc-focus-bar {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+}
+
+.coass-card-night.is-night .coass-calc-card-txt b,
+.coass-card-night.is-night .coass-calc-focus-meta b {
+  color: #f8fafc;
+}
+
+.coass-card-night.is-night .coass-calc-card-txt small,
+.coass-card-night.is-night .coass-calc-cat-head span,
+.coass-card-night.is-night .coass-calc-cat-head small {
+  color: #94a3b8;
+}
+
+@media (max-width: 640px) {
+  .coass-calc-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── Pro Clinical Calculators (WHO/CDC Growth SVG · Pedz Gauge · Animated Heart/CO) ── */
 .coass-calc-svg {
   display: block;
