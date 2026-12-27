@@ -1346,16 +1346,13 @@ test('Co-Ass v407: dynamic Admin access control (admin/verified/all), cohort red
   assert.equal(rotBody.rotation.grade, 'A (87)');
   assert.equal(rotBody.rotation.component_grades.length, 3);
 
-  // 4. Frontend helpers in coass-learning.js
+  // 4. Frontend helpers in coass-learning.js & Mode Co-Ass tab in main Admin Panel (content-manager.js)
   const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
-  const sum = wLrn.CLINED_COASS_LEARNING.summarizeComponentGrades([
-    { id: 'minicex', label: 'Mini-CEX', weight: 50, score: 84 },
-    { id: 'ujian', label: 'Ujian', weight: 50, score: 90 }
-  ]);
-  assert.equal(sum.score, 87);
-  assert.equal(sum.letter, 'A');
   const futureDate = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
   const nearest = wLrn.CLINED_COASS_LEARNING.getNearestExam([{ department: 'Ilmu Penyakit Dalam', status: 'active', exam_date: futureDate, exam_title: 'Ujian IPD' }], null);
   assert.equal(nearest.dept, 'Ilmu Penyakit Dalam');
   assert.ok(nearest.daysLeft >= 4 && nearest.daysLeft <= 6);
+  const cmSrc = fs.readFileSync(path.join(ROOT, 'js/content-manager.js'), 'utf8');
+  assert.match(cmSrc, /data-content-tab="coass"/);
+  assert.match(cmSrc, /data-coass-set-mode="verified"/);
 });

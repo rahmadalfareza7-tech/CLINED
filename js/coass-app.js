@@ -1801,18 +1801,17 @@
         const hasCountdown = exam.daysLeft !== null;
         const urgency = !hasCountdown ? 'is-idle' : (exam.daysLeft <= 3 ? 'is-urgent' : (exam.daysLeft <= 7 ? 'is-soon' : 'is-calm'));
         const pillTxt = !hasCountdown ? 'Jadwal' : (exam.daysLeft === 0 ? 'HARI INI' : (exam.daysLeft < 0 ? 'Selesai?' : `H-${exam.daysLeft}`));
-        const proj = exam.gradeSummary ? `Proyeksi ${exam.gradeSummary.score} (${exam.gradeSummary.letter})` : '';
-        return `<section class="coass-exam-cd ${urgency}" aria-label="Countdown Ujian & Nilai Stase">
+        return `<section class="coass-exam-cd ${urgency}" aria-label="Countdown Ujian Stase">
           <div class="coass-exam-cd-left">
             <span class="coass-exam-cd-pill">${esc(pillTxt)}</span>
             <div class="coass-exam-cd-info">
-              <b>${hasCountdown ? `${esc(exam.examTitle)} · ${esc(exam.dept)}` : `Jadwal Ujian &amp; Nilai · ${esc(exam.dept)}`}</b>
+              <b>${hasCountdown ? `${esc(exam.examTitle)} · ${esc(exam.dept)}` : `Jadwal Ujian Stase · ${esc(exam.dept)}`}</b>
               <small>${hasCountdown
-                ? `${esc(exam.examDate)}${exam.hospitalName ? ` · ${esc(exam.hospitalName)}` : ''}${proj ? ` · ${esc(proj)}` : ` · Target ${esc(exam.targetGrade)}`}`
-                : `${proj ? `${esc(proj)} · ` : ''}Catat tanggal ujian &amp; nilai Mini-CEX, CBD, DOPS, Referat agar terpantau.`}</small>
+                ? `${esc(exam.examDate)}${exam.hospitalName ? ` · ${esc(exam.hospitalName)}` : ''}`
+                : 'Catat tanggal ujian stase agar countdown H-berapa otomatis tampil di Beranda.'}</small>
             </div>
           </div>
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="open-rot-edit" data-dept="${esc(exam.dept)}">${hasCountdown ? 'Nilai &amp; Jadwal ›' : 'Atur Ujian ›'}</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="open-rot-edit" data-dept="${esc(exam.dept)}">${hasCountdown ? 'Atur Jadwal ›' : 'Set Tanggal ›'}</button>
         </section>`;
       })()}
 
@@ -2952,41 +2951,20 @@
       }
       if (kind === 'rotation-save') {
         try {
-          const defs = lrnUI()?.DEFAULT_GRADE_COMPONENTS || [
-            { id: 'minicex', label: 'Mini-CEX', weight: 15 },
-            { id: 'cbd', label: 'CBD / Diskusi Kasus', weight: 15 },
-            { id: 'dops', label: 'DOPS / Prosedur', weight: 10 },
-            { id: 'referat', label: 'Referat / Jurnal', weight: 15 },
-            { id: 'lapkas', label: 'Lapkas & Visite', weight: 15 },
-            { id: 'ujian', label: 'Ujian Kasus & Lisan', weight: 30 }
-          ];
-          const componentGrades = defs.map(d => {
-            const rawScore = String(fd.get(`comp_score_${d.id}`) ?? '').trim();
-            const rawWeight = String(fd.get(`comp_weight_${d.id}`) ?? d.weight).trim();
-            return {
-              id: d.id,
-              label: String(fd.get(`comp_label_${d.id}`) || d.label),
-              weight: rawWeight !== '' && Number.isFinite(Number(rawWeight)) ? Number(rawWeight) : d.weight,
-              score: rawScore !== '' && Number.isFinite(Number(rawScore)) ? Number(rawScore) : null
-            };
-          });
           await store().apiFetch('/api/coass/rotations', {
             method: 'PUT',
             body: {
               department: String(fd.get('department') || '').trim(),
               status: String(fd.get('status') || 'upcoming'),
               hospitalName: String(fd.get('hospitalName') || '').trim(),
-              grade: String(fd.get('grade') || '').trim(),
-              targetGrade: String(fd.get('targetGrade') || 'A').trim(),
               examTitle: String(fd.get('examTitle') || '').trim(),
               startDate: String(fd.get('startDate') || '').trim() || undefined,
               examDate: String(fd.get('examDate') || '').trim() || undefined,
-              reflection: String(fd.get('reflection') || '').trim(),
-              componentGrades
+              reflection: String(fd.get('reflection') || '').trim()
             }
           });
           lrnUI()?.closeForm?.('rot');
-          window.showToast?.('Progres, jadwal ujian & nilai komponen stase tersimpan!');
+          window.showToast?.('Jadwal & progres stase berhasil disimpan!');
           await loadRoomScoped();
           render();
         } catch (err) { window.showToast?.(`${err.message}`); }

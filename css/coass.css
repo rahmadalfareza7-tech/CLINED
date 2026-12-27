@@ -5226,88 +5226,6 @@ button.coass-pulse-stat:hover {
   line-height: 1.3;
 }
 
-.coass-comp-box {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1.5px solid var(--line, #dfe6e2);
-  background: var(--surface-2, #f6faf8);
-}
-
-.coass-comp-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin-bottom: 8px;
-}
-
-.coass-comp-head b {
-  font-size: 12.5px;
-}
-
-.coass-comp-head small {
-  font-size: 11px;
-  color: var(--muted, #64748b);
-}
-
-.coass-comp-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.coass-comp-row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 7px 9px;
-  border-radius: 10px;
-  border: 1px solid var(--line, #dfe6e2);
-  background: var(--card, #ffffff);
-}
-
-.coass-comp-lbl {
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.coass-comp-inputs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.coass-comp-mini {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--muted, #64748b);
-}
-
-.coass-comp-mini .coass-input {
-  padding: 5px 7px;
-  font-size: 12.5px;
-}
-
-.coass-comp-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
-}
-
-.coass-comp-pill {
-  font-size: 11px;
-  padding: 2px 7px;
-  border-radius: 8px;
-  background: var(--surface-2, #eef4f1);
-  border: 1px solid var(--line, #dfe6e2);
-}
-
 .coass-admin-access-box {
   margin-top: 12px;
   padding: 12px;
@@ -5422,7 +5340,6 @@ button.coass-pulse-stat:hover {
     flex-direction: column;
     align-items: stretch;
   }
-  .coass-comp-grid,
   .coass-admin-access-modes {
     grid-template-columns: 1fr;
   }

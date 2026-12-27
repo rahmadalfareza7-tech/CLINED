@@ -846,72 +846,7 @@
     </div>`;
   }
 
-  /* ── FEATURE 8: PETA ROTASI 19 STASE (48 SKS ROADMAP + NILAI KOMPONEN & COUNTDOWN) ── */
-  const DEFAULT_GRADE_COMPONENTS = [
-    { id: 'minicex', label: 'Mini-CEX', weight: 15 },
-    { id: 'cbd', label: 'CBD / Diskusi Kasus', weight: 15 },
-    { id: 'dops', label: 'DOPS / Prosedur', weight: 10 },
-    { id: 'referat', label: 'Referat / Jurnal', weight: 15 },
-    { id: 'lapkas', label: 'Lapkas & Visite', weight: 15 },
-    { id: 'ujian', label: 'Ujian Kasus & Lisan', weight: 30 }
-  ];
-
-  function scoreToLetter(score) {
-    if (!Number.isFinite(score)) return '';
-    if (score >= 80) return 'A';
-    if (score >= 75) return 'AB';
-    if (score >= 70) return 'B';
-    if (score >= 65) return 'BC';
-    if (score >= 60) return 'C';
-    if (score >= 50) return 'D';
-    return 'E';
-  }
-
-  function letterToGpa(letter) {
-    const k = String(letter || '').trim().toUpperCase().split(/[\s(]/)[0];
-    const map = { A: 4.0, 'A-': 3.7, AB: 3.5, 'B+': 3.3, B: 3.0, BC: 2.5, C: 2.0, D: 1.0, E: 0 };
-    if (Object.prototype.hasOwnProperty.call(map, k)) return map[k];
-    const num = Number(String(letter || '').replace(',', '.'));
-    if (Number.isFinite(num) && num >= 0 && num <= 100) return map[scoreToLetter(num)] ?? null;
-    return null;
-  }
-
-  function resolveRowComponents(row) {
-    const saved = Array.isArray(row?.component_grades) ? row.component_grades : [];
-    const byId = new Map(saved.map(c => [String(c?.id || ''), c]));
-    return DEFAULT_GRADE_COMPONENTS.map(def => {
-      const hit = byId.get(def.id);
-      return {
-        id: def.id,
-        label: hit?.label || def.label,
-        weight: hit && Number.isFinite(Number(hit.weight)) ? Number(hit.weight) : def.weight,
-        score: (hit && hit.score !== null && hit.score !== '' && Number.isFinite(Number(hit.score))) ? Number(hit.score) : ''
-      };
-    });
-  }
-
-  function summarizeComponentGrades(components) {
-    const list = Array.isArray(components) ? components : [];
-    const scored = list.filter(c => c && c.score !== '' && c.score !== null && c.score !== undefined && Number.isFinite(Number(c.score)));
-    if (!scored.length) return null;
-    const sumW = scored.reduce((s, c) => s + (Number(c.weight) > 0 ? Number(c.weight) : 0), 0);
-    const totalW = list.reduce((s, c) => s + (Number(c.weight) > 0 ? Number(c.weight) : 0), 0);
-    const avg = sumW > 0
-      ? scored.reduce((s, c) => s + Number(c.score) * Number(c.weight), 0) / sumW
-      : scored.reduce((s, c) => s + Number(c.score), 0) / scored.length;
-    const rounded = Math.round(avg * 10) / 10;
-    const letter = scoreToLetter(rounded);
-    return {
-      filled: scored.length,
-      total: list.length || DEFAULT_GRADE_COMPONENTS.length,
-      weightUsed: Math.round(sumW),
-      totalWeight: Math.round(totalW || 100),
-      score: rounded,
-      letter,
-      gpa: letterToGpa(letter)
-    };
-  }
-
+  /* ── FEATURE 8: PETA ROTASI 19 STASE (48 SKS ROADMAP + COUNTDOWN UJIAN & PERSIAPAN H-7) ── */
   function getExamDaysLeft(examDateStr) {
     if (!examDateStr) return null;
     const iso = String(examDateStr).slice(0, 10);
@@ -930,15 +865,12 @@
       if (!r || r.status === 'completed' || !r.exam_date) continue;
       const daysLeft = getExamDaysLeft(r.exam_date);
       if (daysLeft === null || daysLeft < -1) continue;
-      const compSum = summarizeComponentGrades(r.component_grades);
       candidates.push({
         dept: normDept(r.department),
         hospitalName: r.hospital_name || '',
         examDate: String(r.exam_date).slice(0, 10),
         examTitle: r.exam_title || 'Ujian Stase',
-        targetGrade: r.target_grade || 'A',
-        daysLeft,
-        gradeSummary: compSum
+        daysLeft
       });
     }
     candidates.sort((a, b) => a.daysLeft - b.daysLeft);
@@ -951,9 +883,7 @@
         hospitalName: match?.hospital_name || activeRoom.hospital_name || '',
         examDate: '',
         examTitle: 'Belum atur tanggal ujian',
-        targetGrade: match?.target_grade || 'A',
-        daysLeft: null,
-        gradeSummary: summarizeComponentGrades(match?.component_grades)
+        daysLeft: null
       };
     }
     return null;
@@ -977,26 +907,10 @@
       return st === 'active' || (!st && activeRoomDept === s.dept);
     }).length;
     const pct = Math.round((completedCnt / STASE_19.length) * 100);
-
-    // Cumulative Profesi GPA weighted by SKS across graded rotations
-    let gpaNum = 0, gpaSks = 0;
-    for (const st of STASE_19) {
-      const row = byDept.get(st.dept);
-      if (!row) continue;
-      const compSum = summarizeComponentGrades(row.component_grades);
-      const pts = row.grade ? letterToGpa(row.grade) : (compSum ? compSum.gpa : null);
-      if (pts !== null && (row.status === 'completed' || compSum)) {
-        gpaNum += pts * st.sks;
-        gpaSks += st.sks;
-      }
-    }
-    const profesiGpa = gpaSks > 0 ? (gpaNum / gpaSks).toFixed(2) : null;
     const nearestExam = getNearestExam(saved, ctx.activeRoom);
 
     const editMeta = ui.editRotDept ? STASE_19.find(s => s.dept === normDept(ui.editRotDept)) : null;
     const editRow = editMeta ? byDept.get(editMeta.dept) : null;
-    const editComps = editMeta ? resolveRowComponents(editRow) : [];
-    const editCompSum = editMeta ? summarizeComponentGrades(editComps) : null;
     const prepMeta = ui.prepH7Dept ? STASE_19.find(s => s.dept === normDept(ui.prepH7Dept)) : null;
 
     let prepHtml = '';
@@ -1026,12 +940,9 @@
       <div class="coass-card-head">
         <div>
           <h3>${duo('compass-radar', 22, 'coass-ico coass-ico-lg')} Peta Rotasi 19 Stase Profesi (${TOTAL_SKS} SKS)</h3>
-          <small>Lacak status lulus, SKS, countdown ujian stase, rekap nilai komponen (Mini-CEX, CBD, DOPS, Referat, Ujian), &amp; IPK profesi.</small>
+          <small>Sesuai kurikulum resmi kepaniteraan klinik (1–19): lacak status lulus, SKS, RS jejaring, countdown ujian, &amp; Starter Pack H-7.</small>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          ${profesiGpa ? `<span class="coass-badge coass-badge-blue">IPK Profesi: ${esc(profesiGpa)}</span>` : ''}
-          <span class="coass-badge coass-badge-green">${completedCnt}/19 Stase · ${completedSks}/${TOTAL_SKS} SKS</span>
-        </div>
+        <span class="coass-badge coass-badge-green">${completedCnt}/19 Stase · ${completedSks}/${TOTAL_SKS} SKS</span>
       </div>
 
       <div class="coass-list-item" style="margin-bottom:10px">
@@ -1046,14 +957,8 @@
 
       ${prepHtml}
 
-      ${editMeta ? `<form class="coass-list-item coass-grade-editor" data-coass-submit="rotation-save" style="margin-bottom:12px">
-        <div class="coass-card-head" style="margin-bottom:6px">
-          <div>
-            <b>Atur Stase &amp; Nilai Komponen — #${editMeta.no} ${esc(editMeta.dept)} (${editMeta.sks} SKS)</b>
-            <small style="display:block;color:var(--muted)">Isi tanggal ujian untuk countdown otomatis di Beranda + nilai komponen untuk proyeksi nilai akhir.</small>
-          </div>
-          ${editCompSum ? `<span class="coass-badge coass-badge-green">Proyeksi: ${editCompSum.score} (${esc(editCompSum.letter)})</span>` : ''}
-        </div>
+      ${editMeta ? `<form class="coass-list-item" data-coass-submit="rotation-save" style="margin-bottom:12px">
+        <b>Atur Jadwal Stase — #${editMeta.no} ${esc(editMeta.dept)} (${editMeta.sks} SKS · ${editMeta.type})</b>
         <input type="hidden" name="department" value="${esc(editMeta.dept)}">
         <div class="coass-grid-3" style="margin-top:8px">
           <div class="coass-field"><label>Status</label>
@@ -1062,39 +967,13 @@
             </select>
           </div>
           <div class="coass-field"><label>Rumah Sakit Jejaring</label><input name="hospitalName" class="coass-input" value="${esc(editRow?.hospital_name || '')}" placeholder="RSJI Klender / RSUD Pasar Rebo"></div>
-          <div class="coass-field"><label>Target Nilai</label>
-            <select name="targetGrade" class="coass-select">
-              ${['A', 'AB', 'B'].map(g => `<option value="${g}" ${(editRow?.target_grade || 'A') === g ? 'selected' : ''}>Target ${g}</option>`).join('')}
-            </select>
-          </div>
+          <div class="coass-field"><label>Keterangan Ujian (opsional)</label><input name="examTitle" class="coass-input" value="${esc(editRow?.exam_title || '')}" placeholder="Ujian Kasus &amp; Lisan DPJP"></div>
           <div class="coass-field"><label>Tanggal Mulai</label><input name="startDate" type="date" class="coass-input" value="${esc(String(editRow?.start_date || '').slice(0, 10))}"></div>
           <div class="coass-field"><label>Tanggal Ujian Stase</label><input name="examDate" type="date" class="coass-input" value="${esc(String(editRow?.exam_date || '').slice(0, 10))}"></div>
-          <div class="coass-field"><label>Keterangan Ujian (opsional)</label><input name="examTitle" class="coass-input" value="${esc(editRow?.exam_title || '')}" placeholder="Ujian Kasus &amp; Lisan DPJP"></div>
-        </div>
-
-        <div class="coass-comp-box">
-          <div class="coass-comp-head">
-            <b>Rekap Nilai Komponen Stase (0–100)</b>
-            <small>Kosongkan yang belum keluar · Nilai akhir otomatis dihitung tertimbang bobot.</small>
-          </div>
-          <div class="coass-comp-grid">
-            ${editComps.map(c => `<div class="coass-comp-row">
-              <span class="coass-comp-lbl">${esc(c.label)}</span>
-              <input type="hidden" name="comp_label_${esc(c.id)}" value="${esc(c.label)}">
-              <div class="coass-comp-inputs">
-                <label class="coass-comp-mini"><span>Bobot%</span><input name="comp_weight_${esc(c.id)}" type="number" min="0" max="100" step="1" class="coass-input" value="${esc(c.weight)}"></label>
-                <label class="coass-comp-mini"><span>Nilai</span><input name="comp_score_${esc(c.id)}" type="number" min="0" max="100" step="0.5" class="coass-input" value="${esc(c.score)}" placeholder="—"></label>
-              </div>
-            </div>`).join('')}
-          </div>
-        </div>
-
-        <div class="coass-grid-2" style="margin-top:8px">
-          <div class="coass-field"><label>Override Nilai Akhir (kosongkan = hitung otomatis)</label><input name="grade" class="coass-input" value="${esc(editRow?.grade || '')}" placeholder="Otomatis dari komponen (mis. A / 86.5)"></div>
           <div class="coass-field"><label>Refleksi / Pelajaran Utama</label><input name="reflection" class="coass-input" value="${esc(editRow?.reflection || '')}" placeholder="Catatan penting dari stase ini..."></div>
         </div>
         <div class="coass-row-actions">
-          <button type="submit" class="coass-btn coass-btn-sm">${duo('save-disk', 14, 'coass-ico coass-ico-sm')} Simpan Progres &amp; Nilai</button>
+          <button type="submit" class="coass-btn coass-btn-sm">${duo('save-disk', 14, 'coass-ico coass-ico-sm')} Simpan Jadwal Stase</button>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-rot-cancel">Batal</button>
         </div>
       </form>` : ''}
@@ -1109,9 +988,6 @@
           const countdown = daysLeft === null ? ''
             : (daysLeft === 0 ? 'Ujian HARI INI!' : (daysLeft > 0 ? `H-${daysLeft} Ujian` : 'Lewat jadwal ujian'));
           const cdColor = daysLeft !== null && daysLeft <= 3 ? '#dc2626' : '#d97706';
-          const compList = Array.isArray(row?.component_grades) ? row.component_grades : [];
-          const scoredChips = compList.filter(c => c && c.score !== null && c.score !== '' && Number.isFinite(Number(c.score)));
-          const compSum = summarizeComponentGrades(compList);
           return `<div class="coass-list-item" style="margin:0">
             <div class="coass-card-head" style="margin-bottom:4px">
               <div><b>${st.no}. ${esc(st.dept)}</b> <span class="coass-badge">${st.sks} SKS · ${esc(st.type)}</span></div>
@@ -1119,13 +995,11 @@
             </div>
             <div style="font-size:12px;color:var(--muted)">
               ${row?.hospital_name ? `${esc(row.hospital_name)}` : 'Belum pilih RS'}
-              ${row?.grade ? ` · Nilai: <b>${esc(row.grade)}</b>` : (compSum ? ` · Proyeksi: <b>${compSum.score} (${esc(compSum.letter)})</b>` : '')}
               ${countdown ? ` · <b style="color:${cdColor}">${esc(countdown)}</b>` : ''}
             </div>
-            ${scoredChips.length ? `<div class="coass-comp-pills">${scoredChips.map(c => `<span class="coass-comp-pill">${esc(c.label.split(' ')[0])} <b>${esc(c.score)}</b></span>`).join('')}</div>` : ''}
             ${row?.reflection ? `<div style="font-size:11.5px;margin-top:4px;font-style:italic">"${esc(row.reflection)}"</div>` : ''}
             <div class="coass-row-actions" style="margin-top:8px">
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-rot-edit" data-dept="${esc(st.dept)}">Atur &amp; Nilai</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-rot-edit" data-dept="${esc(st.dept)}">Atur</button>
               <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="lrn-prep-open" data-dept="${esc(st.dept)}">Persiapan H-7</button>
             </div>
           </div>`;
@@ -1500,8 +1374,6 @@
       ui.editRotDept = dept ? normDept(dept) : null;
       ui.prepH7Dept = null;
     },
-    DEFAULT_GRADE_COMPONENTS,
-    summarizeComponentGrades,
     getNearestExam,
     buildStatusDocHtml,
     downloadStatusDoc,

@@ -91,11 +91,43 @@
           <button type="button" class="admin-panel-tab" role="tab" data-content-tab="usage">Statistik</button>
           <button type="button" class="admin-panel-tab" role="tab" data-content-tab="ann">Pengumuman</button>
           <button type="button" class="admin-panel-tab" role="tab" data-content-tab="items">Analisis Soal</button>
+          ${isAdmin ? '<button type="button" class="admin-panel-tab" role="tab" data-content-tab="coass">Mode Co-Ass</button>' : ''}
         </div>
 
         <div class="acm-panel" data-content-panel="glossary" hidden></div>
         <div class="acm-panel" data-content-panel="usage" hidden></div>
         <div class="acm-panel" data-content-panel="ann" hidden></div>
+        ${isAdmin ? `<div class="acm-panel" data-content-panel="coass" hidden>
+          <div class="admin-content-intro">
+            <b>Kontrol Akses Mode Co-Ass &amp; Kode Angkatan</b>
+            <span>Atur siapa saja yang bisa membuka Mode Co-Ass &amp; Room RS tanpa perlu mengubah konfigurasi server.</span>
+          </div>
+          <div class="acm-form" data-coass-admin-box>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <span style="font-size:13px;font-weight:800">Status Akses Saat Ini: <b data-coass-admin-badge>Memuat…</b></span>
+              <button type="button" class="account-action" data-coass-admin-open style="width:auto;padding:7px 13px;margin:0">Buka Mode Co-Ass ›</button>
+            </div>
+            <div class="acm-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px" data-coass-admin-modes>
+              <button type="button" class="account-action" data-coass-set-mode="admin" style="margin:0;text-align:left;padding:10px 12px"><b>Hanya Admin</b><br><small style="opacity:.8;font-weight:600">Terkunci khusus Admin</small></button>
+              <button type="button" class="account-action" data-coass-set-mode="verified" style="margin:0;text-align:left;padding:10px 12px"><b>Kode Angkatan</b><br><small style="opacity:.8;font-weight:600">Terbuka via kode Chief/Admin</small></button>
+              <button type="button" class="account-action" data-coass-set-mode="all" style="margin:0;text-align:left;padding:10px 12px"><b>Semua Member</b><br><small style="opacity:.8;font-weight:600">Terbuka untuk seluruh akun</small></button>
+            </div>
+            <p class="acm-note muted" data-coass-admin-msg role="status" style="margin-bottom:12px"></p>
+            <div class="admin-content-intro" style="margin-top:4px">
+              <b>Kode Angkatan Co-Ass</b>
+              <span>Bagikan kode ini ke teman seangkatan jika mode disetel ke <b>Kode Angkatan</b>.</span>
+            </div>
+            <div data-coass-cohort-list style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px"><span class="muted">Memuat kode…</span></div>
+            <form data-coass-cohort-form class="acm-form">
+              <div class="acm-grid">
+                <div class="acm-field"><label>Kode Angkatan</label><input name="code" required minlength="4" maxlength="32" placeholder="Contoh: COASS2023"></div>
+                <div class="acm-field"><label>Angkatan</label><input name="angkatan" required maxlength="10" placeholder="2023"></div>
+              </div>
+              <div class="acm-field"><label>Kuota Maksimal</label><input name="maxUses" type="number" min="1" max="2000" value="200"></div>
+              <button class="account-action account-save acm-submit" type="submit">+ Buat / Perbarui Kode Angkatan</button>
+            </form>
+          </div>
+        </div>` : ''}
 
         <div class="acm-panel" data-content-panel="reports" hidden>
           <div class="admin-content-intro"><b>Laporan soal dari mahasiswa</b><span>Soal dengan laporan terbanyak ada di atas. Buka editor untuk memperbaiki kunci atau teks, lalu laporan otomatis ditandai selesai.</span></div>
@@ -904,7 +936,101 @@
         if(tab.dataset.contentTab==='latihan')renderLatihanList();
         if(tab.dataset.contentTab==='items')renderItemsList();
         if(tab.dataset.contentTab==='reports')renderReports();
+        if(tab.dataset.contentTab==='coass')loadCoassAdminPanel();
       }));
+
+      async function loadCoassAdminPanel(){
+        const panel = box.querySelector('[data-coass-admin-box]');
+        if (!panel) return;
+        const badge = panel.querySelector('[data-coass-admin-badge]');
+        const msgEl = panel.querySelector('[data-coass-admin-msg]');
+        const listEl = panel.querySelector('[data-coass-cohort-list]');
+        const labels = { admin: 'Hanya Admin', verified: 'Kode Angkatan', all: 'Semua Member' };
+        const paintMode = mode => {
+          if (badge) badge.textContent = labels[mode] || 'Hanya Admin';
+          panel.querySelectorAll('[data-coass-set-mode]').forEach(b => {
+            const active = b.dataset.coassSetMode === mode;
+            b.classList.toggle('account-save', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        };
+        try {
+          const [accRes, ccRes] = await Promise.all([
+            request('/api/coass/access'),
+            request('/api/coass/cohort-codes')
+          ]);
+          const mode = accRes?.mode || 'admin';
+          paintMode(mode);
+          window.CLINED_COASS_ACCESS?.setModeLocal?.(mode);
+          const codes = Array.isArray(ccRes?.codes) ? ccRes.codes : [];
+          if (listEl) {
+            listEl.innerHTML = codes.length
+              ? codes.map(c => `<div style="display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;border:1.5px solid var(--line,#dbe4de);background:var(--card,#fff);font-size:12px">
+                  <code style="font-weight:900;color:#0b7bb3">${esc(c.code)}</code>
+                  <span>Angk. ${esc(c.angkatan)} · ${Number(c.used_count || 0)}/${Number(c.max_uses || 200)}</span>
+                  <button type="button" data-copy-cohort="${esc(c.code)}" style="border:0;background:transparent;color:#0b7bb3;font-weight:800;cursor:pointer;padding:0 2px">Salin</button>
+                </div>`).join('')
+              : '<span class="muted">Belum ada kode angkatan.</span>';
+          }
+        } catch (err) {
+          if (msgEl) msgEl.textContent = err?.message || 'Gagal memuat pengaturan Mode Co-Ass.';
+        }
+      }
+
+      const coassPanel = box.querySelector('[data-coass-admin-box]');
+      if (coassPanel) {
+        coassPanel.addEventListener('click', async e => {
+          const openBtn = e.target.closest('[data-coass-admin-open]');
+          if (openBtn) {
+            document.getElementById('coassModeSwitchBtn')?.click();
+            return;
+          }
+          const copyBtn = e.target.closest('[data-copy-cohort]');
+          if (copyBtn) {
+            navigator.clipboard?.writeText(copyBtn.dataset.copyCohort || '').catch(() => {});
+            window.showToast?.(`Kode ${copyBtn.dataset.copyCohort} disalin!`);
+            return;
+          }
+          const modeBtn = e.target.closest('[data-coass-set-mode]');
+          if (modeBtn) {
+            const mode = modeBtn.dataset.coassSetMode;
+            const msgEl = coassPanel.querySelector('[data-coass-admin-msg]');
+            modeBtn.disabled = true;
+            try {
+              const res = await request('/api/coass/access', { method: 'PATCH', body: JSON.stringify({ mode }) });
+              window.CLINED_COASS_ACCESS?.setModeLocal?.(res?.mode || mode);
+              if (msgEl) { msgEl.textContent = res?.message || 'Mode akses diperbarui.'; msgEl.classList.remove('is-error'); }
+              window.showToast?.(res?.message || 'Mode akses Co-Ass diperbarui!');
+              await loadCoassAdminPanel();
+            } catch (err) {
+              if (msgEl) { msgEl.textContent = err?.message || 'Gagal mengubah akses.'; msgEl.classList.add('is-error'); }
+            } finally {
+              modeBtn.disabled = false;
+            }
+          }
+        });
+        coassPanel.querySelector('[data-coass-cohort-form]')?.addEventListener('submit', async e => {
+          e.preventDefault();
+          const f = e.currentTarget;
+          const msgEl = coassPanel.querySelector('[data-coass-admin-msg]');
+          try {
+            const res = await request('/api/coass/cohort-codes', {
+              method: 'POST',
+              body: JSON.stringify({
+                code: String(f.elements.code.value || '').trim().toUpperCase(),
+                angkatan: String(f.elements.angkatan.value || '').trim(),
+                maxUses: Number(f.elements.maxUses.value || 200)
+              })
+            });
+            f.elements.code.value = '';
+            if (msgEl) { msgEl.textContent = `Kode angkatan ${res?.cohortCode?.code || ''} berhasil disimpan!`; msgEl.classList.remove('is-error'); }
+            window.showToast?.(`Kode angkatan ${res?.cohortCode?.code || ''} siap dibagikan!`);
+            await loadCoassAdminPanel();
+          } catch (err) {
+            if (msgEl) { msgEl.textContent = err?.message || 'Gagal membuat kode angkatan.'; msgEl.classList.add('is-error'); }
+          }
+        });
+      }
     }
 
     if(isAdmin && !document.getElementById('adminLoginsPanel')){
