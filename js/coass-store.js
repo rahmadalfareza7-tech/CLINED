@@ -32,7 +32,7 @@
     if (/\b\d{13,16}\b/.test(s)) {
       return 'Terdeteksi deretan 13-16 digit (diduga NIK/No. BPJS). Hapus sebelum menyimpan.';
     }
-    if (/\b(?:tn\.?|ny\.?|nn\.?|an\.?|by\.?|bpk\.?|ibu|pasien)\s+[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b/.test(s)) {
+    if (/\b(?:[Tt]n\.?|[Nn]y\.?|[Nn]n\.?|[Aa]n\.?|[Bb]y\.?|[Bb]pk\.?|[Ii]bu|[Pp]asien)\s+[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b/.test(s)) {
       return 'Terdeteksi nama lengkap pasien (2 kata). Ganti dengan inisial 1 huruf saja (contoh: Tn. A / Bed 4).';
     }
     return null;

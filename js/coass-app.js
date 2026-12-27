@@ -232,6 +232,8 @@
   function lrnUI() { return window.CLINED_COASS_LEARNING; }
   function auscUI() { return window.CLINED_COASS_AUSCULTATION; }
   function calcUI() { return window.CLINED_COASS_CALCS; }
+  function dxUI() { return window.CLINED_COASS_DIAGNOSTICS; }
+  function sgUI() { return window.CLINED_COASS_STATUS_GEN; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -1472,7 +1474,9 @@
 
   function getHomeMenuItems(totalGuidelines, totalTopics) {
     return [
-      // Tab 1: Jaga IGD (4 cards — 2x2 symmetrical)
+      // Tab 1: Jaga IGD (6 cards — 2x3 symmetrical)
+      { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: 'EKG 8-Langkah, Foto Toraks/CTR, CT Kepala & Cairan Tubuh', icon: 'xp-bolt', tint: 'violet', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich midline shift light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
+      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 6 stase siap cetak 2 rangkap & Word (.doc)', icon: 'pen-write', tint: 'green', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri status mental multiaksial cetak pdf word' },
       { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '17 alat: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump mdcalc cairan elektrolit dosis anak' },
       { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'warning-triangle', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
       { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
@@ -1901,6 +1905,8 @@
       else if (state.view === 'drill') modHtml = rotUI()?.renderFlashDrillView() || '';
       else if (state.view === 'code-cards') modHtml = bedUI()?.renderCodeCardsView?.() || '';
       else if (state.view === 'lab-interp') modHtml = bedUI()?.renderLabInterpreterView?.() || '';
+      else if (state.view === 'dx-reader') modHtml = dxUI()?.renderView?.() || '';
+      else if (state.view === 'status-gen') modHtml = sgUI()?.renderView?.(ctx) || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
@@ -2047,6 +2053,8 @@
       if (lrnUI()?.handleAction(act, btn, render)) return;
       if (auscUI()?.handleAction(act, btn, render)) return;
       if (calcUI()?.handleAction?.(act, btn, render)) return;
+      if (dxUI()?.handleAction?.(act, btn, render)) return;
+      if (sgUI()?.handleAction?.(act, btn, render, { me: state.me, activeHospital: activeHospital(), activeRoom: activeRoom() })) return;
 
       if (act === 'lrn-lapjag-doc') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
@@ -2794,6 +2802,8 @@
       auscUI()?.handleInput(el, render);
       lrnUI()?.handleInput?.(el, render);
       calcUI()?.handleInput?.(el, render);
+      dxUI()?.handleInput?.(el, render);
+      sgUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -2886,6 +2896,8 @@
       auscUI()?.handleInput(el, render);
       lrnUI()?.handleInput?.(el, render);
       calcUI()?.handleInput?.(el, render);
+      dxUI()?.handleInput?.(el, render);
+      sgUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;

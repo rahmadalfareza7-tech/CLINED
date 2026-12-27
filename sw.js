@@ -1,4 +1,4 @@
-const SW_VERSION = 'v408-coass-admin-tab-clean';
+const SW_VERSION = 'v409-coass-dx-status';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
@@ -59,6 +59,8 @@ const CORE = [
   './js/coass-auscultation.js',
   './js/coass-bedside.js',
   './js/coass-calculators.js',
+  './js/coass-diagnostics.js',
+  './js/coass-status-gen.js',
   './js/coass-learning.js',
   './js/coass-clinical.js',
   './js/coass-app.js',

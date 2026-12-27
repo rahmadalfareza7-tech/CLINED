@@ -5348,4 +5348,325 @@ button.coass-pulse-stat:hover {
   }
 }
 
+/* ── Systematic Diagnostic Reader & 6-Stase Exam Status Generator ───────── */
+.coass-dx-wrap {
+  margin-top: 10px;
+}
+
+.coass-dx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.coass-dx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.coass-dx-step {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f8faf9);
+}
+
+.coass-dx-step-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text, #182429);
+  margin-bottom: 10px;
+}
+
+.coass-dx-step-title span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--sky, #1cb0f6);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.coass-dx-brushes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.coass-dx-brush {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--line, #d6e0e6);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coass-dx-brush.active {
+  box-shadow: 0 0 0 2px rgba(28, 176, 246, 0.35);
+  border-color: var(--sky, #1cb0f6);
+}
+
+.coass-dx-brush.is-ste.active,
+.coass-dx-lead-btn.is-ste {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.coass-dx-brush.is-std.active,
+.coass-dx-lead-btn.is-std {
+  background: rgba(217, 119, 6, 0.15);
+  border-color: #d97706;
+  color: #b45309;
+}
+
+.coass-dx-brush.is-tinv.active,
+.coass-dx-lead-btn.is-tinv {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: #7c3aed;
+  color: #6d28d9;
+}
+
+.coass-dx-brush.is-qpat.active,
+.coass-dx-lead-btn.is-qpat {
+  background: rgba(30, 41, 59, 0.14);
+  border-color: #334155;
+  color: #1e293b;
+}
+
+.coass-dx-lead-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.coass-dx-lead-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #d6e0e6);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.coass-dx-lead-btn b {
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.coass-dx-lead-btn small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.coass-dx-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+}
+
+.coass-dx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text, #182429);
+  cursor: pointer;
+}
+
+.coass-dx-out {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+}
+
+.coass-dx-banner {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #d6e0e6);
+  background: var(--surface-2, #f1f5f9);
+}
+
+.coass-dx-banner b {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+  margin-bottom: 3px;
+}
+
+.coass-dx-banner.is-ok {
+  border-color: rgba(22, 163, 74, 0.4);
+  background: rgba(22, 163, 74, 0.1);
+  color: #166534;
+}
+
+.coass-dx-banner.is-warn {
+  border-color: rgba(217, 119, 6, 0.45);
+  background: rgba(217, 119, 6, 0.11);
+  color: #92400e;
+}
+
+.coass-dx-banner.is-danger {
+  border-color: rgba(220, 38, 38, 0.5);
+  background: rgba(220, 38, 38, 0.11);
+  color: #991b1b;
+}
+
+.coass-dx-terr {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.coass-dx-report-box {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+}
+
+.coass-dx-report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.coass-dx-report-head b {
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.coass-dx-pre {
+  margin: 0;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #e2e8f0);
+  background: var(--surface-2, #f8fafc);
+  color: var(--text, #182429);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.coass-sg-pre {
+  max-height: 440px;
+}
+
+.coass-sg-priv-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(22, 163, 74, 0.35);
+  background: rgba(22, 163, 74, 0.08);
+  font-size: 12px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.coass-sg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coass-sg-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #d6e0e6);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.coass-sg-chip.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.coass-sg-auto-box {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(28, 176, 246, 0.35);
+  background: rgba(28, 176, 246, 0.08);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.coass-sg-auto-box small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted, #475569);
+}
+
+.coass-sg-export-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+@media (max-width: 860px) {
+  .coass-dx-grid {
+    grid-template-columns: 1fr;
+  }
+  .coass-dx-out {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .coass-dx-lead-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .coass-sg-export-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 

@@ -1356,3 +1356,140 @@ test('Co-Ass v407: dynamic Admin access control (admin/verified/all), cohort red
   assert.match(cmSrc, /data-content-tab="coass"/);
   assert.match(cmSrc, /data-coass-set-mode="verified"/);
 });
+
+test('Co-Ass v409: Systematic Diagnostic Reader (EKG 8-step, CXR RIPE+CTR, CT NCCT ABC/2, Light/SAAG/CSF/UA)', () => {
+  const wDx = loadBrowserScript('js/coass-diagnostics.js');
+  const dx = wDx.CLINED_COASS_DIAGNOSTICS;
+  assert.ok(dx);
+
+  // 1. EKG 8-Langkah: Inferior STEMI (II, III, aVF) + Reciprocal ST↓ (I, aVL) + RV check + QTc Bazett
+  const ecgInf = dx.analyzeEcg({
+    calibOk: true, rhythm: 'sinus', regularity: 'reguler', hr: 60, axis: 'normo',
+    pWave: 'normal', prBlock: 'normal', qrsDur: 'sempit', qrsMorph: 'normal',
+    leads: { II: 'ste', III: 'ste', aVF: 'ste', I: 'std', aVL: 'std' },
+    qtMs: 510, sex: 'M'
+  });
+  assert.equal(ecgInf.severity, 'danger');
+  assert.ok(ecgInf.territories.some(t => t.area === 'Inferior' && /RCA/.test(t.artery)));
+  assert.match(ecgInf.reportText, /ST depresi resiprokal/);
+  assert.ok(ecgInf.alerts.some(a => /V3R–V4R/.test(a)));
+  assert.equal(ecgInf.qtc, 510);
+  assert.ok(ecgInf.alerts.some(a => /Torsades/.test(a)));
+  assert.match(ecgInf.dpjpScript, /Izin lapor Dok/);
+
+  // 2. EKG Anterior STEMI (V1-V4 -> LAD)
+  const ecgAnt = dx.analyzeEcg({
+    calibOk: true, rhythm: 'sinus', hr: 102,
+    leads: { V1: 'ste', V2: 'ste', V3: 'ste', V4: 'ste' }
+  });
+  assert.ok(ecgAnt.territories.some(t => /Anterior/.test(t.area) && /LAD/.test(t.artery)));
+
+  // 3. Foto Toraks RIPE + CTR + Tension PTX
+  const cxr = dx.analyzeCxr({
+    proj: 'PA', rotation: 'simetris', inspiration: 'cukup', penetration: 'cukup',
+    ctrA: 5.5, ctrB: 9.5, ctrC: 28, trachea: 'kiri', vascular: 'normal',
+    infiltrate: 'tidak', pneumothorax: 'kanan', tensionPtx: true, effusion: 'tidak',
+    mediastinum: 'normal', diaphragm: 'licin', bone: 'intak', devices: []
+  });
+  assert.equal(cxr.ctrPct, 53.6);
+  assert.equal(cxr.cardiomegaly, true);
+  assert.equal(cxr.severity, 'danger');
+  assert.ok(cxr.alerts.some(a => /Tension Pneumotoraks/.test(a)));
+  assert.match(cxr.reportText, /RIPE/);
+
+  // 4. CT Kepala Non-Kontras: EDH + ABC/2 >= 30 mL + Midline shift >= 5 mm
+  const ct = dx.analyzeHeadCt({
+    lesion: 'edh', side: 'kanan', region: 'temporal',
+    volA: 5, volB: 4, volC: 4, cistern: 'menyempit',
+    gwDiff: 'baik', sulci: 'edema', midlineShiftMm: 7, shiftDir: 'kiri',
+    herniation: 'subfalsin', ventricle: 'terkompresi asimetris', bone: 'fraktur linear temporal kanan', softTissue: 'hematom subgaleal'
+  });
+  assert.equal(ct.volMl, 40);
+  assert.equal(ct.severity, 'danger');
+  assert.ok(ct.alerts.some(a => /Midline shift 7 mm/.test(a)));
+  assert.ok(ct.alerts.some(a => /40 mL/.test(a)));
+
+  // 5. Cairan Tubuh: Light's Criteria + Pseudo-exudate, SAAG + SBP, CSF Bacterial/TB/Viral, Urinalysis
+  const lightEx = dx.analyzeLight({ pleuraProt: 4.5, serumProt: 6.5, pleuraLdh: 380, serumLdh: 200, serumLdhUln: 240, ph: 7.12, ada: 55 });
+  assert.equal(lightEx.kind, 'EKSUDAT');
+  assert.ok(lightEx.alerts.some(a => /WSD/.test(a)));
+  assert.ok(lightEx.notes.some(n => /Pleuritis TB/.test(n)));
+
+  const lightPseudo = dx.analyzeLight({ pleuraProt: 3.4, serumProt: 6.5, pleuraLdh: 100, serumLdh: 200, serumLdhUln: 240, serumAlb: 3.8, pleuraAlb: 2.1 });
+  assert.match(lightPseudo.kind, /PSEUDO-EKSUDAT/);
+
+  const saagSbp = dx.analyzeSaag({ serumAlb: 3.0, ascitesAlb: 1.2, ascitesProt: 1.5, pmn: 420 });
+  assert.equal(saagSbp.saag, 1.8);
+  assert.equal(saagSbp.isPortal, true);
+  assert.equal(saagSbp.isSbp, true);
+  assert.ok(saagSbp.alerts.some(a => /SBP/.test(a)));
+
+  const csfBac = dx.analyzeCsf({ appearance: 'keruh/purulen', pressure: 28, wbc: 1200, predom: 'pmn', csfGlu: 22, serumGlu: 110, protein: 210 });
+  assert.match(csfBac.pattern, /Bakterial/i);
+  const csfTb = dx.analyzeCsf({ appearance: 'xantokrom', pressure: 24, wbc: 180, predom: 'mn', csfGlu: 30, serumGlu: 105, protein: 190 });
+  assert.match(csfTb.pattern, /Tuberkulosis/i);
+  const csfVir = dx.analyzeCsf({ appearance: 'jernih', pressure: 16, wbc: 65, predom: 'mn', csfGlu: 64, serumGlu: 100, protein: 62 });
+  assert.match(csfVir.pattern, /Viral/i);
+
+  const ua = dx.analyzeUrinalysis({ color: 'kuning keruh', sg: 1.020, ph: 6.5, leukEst: 'pos', nitrite: 'pos', protein: '1+', glucose: 'neg', ketone: 'neg', blood: 'neg', bilirubin: 'neg', cast: 'leukosit', crystal: 'tidak' });
+  assert.ok(ua.impressions.some(x => /Pielonefritis/.test(x)));
+
+  const html = dx.renderView();
+  assert.match(html, /EKG 8-Langkah/);
+  assert.doesNotMatch(html, /\sonclick=/i);
+});
+
+test('Co-Ass v409: 6-Stase Exam Status Generator (IPD/Bedah, Anak, Obgyn, Neuro, Kulit, Psikiatri) + Zero-Patient-ID + 2-Rangkap Print', () => {
+  const wSg = loadBrowserScript('js/coass-status-gen.js', { localStorage: { getItem: () => '[]', setItem: () => {} } });
+  const sg = wSg.CLINED_COASS_STATUS_GEN;
+  assert.ok(sg);
+  assert.equal(sg.TEMPLATES.length, 6);
+
+  // Obgyn auto calculations: HPL Naegele + TBJ Johnson-Toshach + Bishop Score
+  const obMetrics = sg.calcObgynMetrics({
+    obHpht: '2026-01-01', examDate: '2026-09-24', obTfu: '32', obStation: '0',
+    bishopDil: '2', bishopEff: '2', bishopSta: '2', bishopCon: '2', bishopPos: '1'
+  });
+  assert.equal(obMetrics.hpl, '2026-10-08');
+  assert.equal(obMetrics.ukText, '38 minggu 0 hari');
+  assert.equal(obMetrics.tbj, 3255);
+  assert.equal(obMetrics.bishopTotal, 9);
+  assert.match(obMetrics.bishopInterp, /matang/i);
+
+  // Kulit efloresensi sentence auto-builder
+  const dermSent = sg.buildDermSentence({
+    dermRegio: 'Regio antebrachii bilateral',
+    dermDist: ['Bilateral Simetris', 'Area Fleksor'],
+    dermPrimer: ['Papul', 'Plak'],
+    dermSekunder: ['Skuama', 'Likenifikasi'],
+    dermUkuran: 'numular',
+    dermBatas: 'sirkumskripta',
+    dermConf: ['Konfluens'],
+    dermWarna: 'eritematosa'
+  });
+  assert.match(dermSent, /bilateral simetris/i);
+  assert.match(dermSent, /papul, plak/i);
+  assert.match(dermSent, /likenifikasi/i);
+
+  // Zero-Patient-ID check catches full name & RM, allows initials
+  assert.equal(sg.detectPiiInForm({ initial: 'Tn. A', caseCode: 'Bed 4' }), null);
+  assert.ok(sg.detectPiiInForm({ initial: 'Tn. Budi Santoso' }));
+  assert.ok(sg.detectPiiInForm({ caseCode: 'No RM: 00-12-34-56' }));
+
+  // All 6 templates generate official plain text + 2-rangkap printable HTML
+  for (const t of sg.TEMPLATES) {
+    const txt = sg.buildPlainText(t.id, { initial: 'Tn. A', age: '40 th', sex: 'Laki-laki', examDate: '2026-12-28', subStase: 'Ilmu Bedah', lokLook: 'Edema', gcsE: '4', gcsV: '5', gcsM: '6' });
+    assert.match(txt, /ZERO-PATIENT-ID/);
+    const print2 = sg.buildPrintableHtml(t.id, { initial: 'Tn. A', age: '40 th', sex: 'Laki-laki', examDate: '2026-12-28' }, { me: { name: 'Reza', npm: '1102023232' } }, 2);
+    assert.match(print2, /Rangkap 1\/2/);
+    assert.match(print2, /Rangkap 2\/2/);
+    assert.match(print2, /page-break/);
+  }
+
+  // Wiring & CSS zero-!important check
+  const css = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.equal((css.match(/!important/g) || []).length, 0, 'css/coass.css must keep 0 !important');
+  const lazy = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
+  assert.match(lazy, /coass-diagnostics\.js\?v=1/);
+  assert.match(lazy, /coass-status-gen\.js\?v=1/);
+});
