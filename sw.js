@@ -1,4 +1,4 @@
-const SW_VERSION = 'v405-coass-nanobanana-bg';
+const SW_VERSION = 'v406-coass-card-ratio';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

@@ -1137,6 +1137,7 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-retro/);
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-realid/);
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-clean/);
+  assert.match(cssSrc, /aspect-ratio:\s*1\.586\s*\/\s*1/);
   assert.match(cssSrc, /@container\s*\(max-width:\s*520px\)/);
   assert.equal((cssSrc.match(/!important/g) || []).length, 0, 'css/coass.css must contain zero !important rules');
   assert.match(lazySrc, /cmf-dl-face/);

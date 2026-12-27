@@ -179,20 +179,24 @@
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1.586 / 1;
+  margin: 0 auto 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   container-type: inline-size;
-  border-radius: 17px;
+  border-radius: clamp(11px, 3cqw, 17px);
   border: 1.5px solid #cbd5df;
   background:
     url("../assets/coass/dl-card-bg.jpg?v=405") center / cover no-repeat,
     linear-gradient(112deg, #fbf8f0 0%, #f1f6fb 48%, #fbf6ea 100%);
   box-shadow:
-    0 12px 30px rgba(15, 36, 56, 0.11),
-    0 2px 5px rgba(15, 36, 56, 0.06),
+    0 14px 32px rgba(15, 36, 56, 0.13),
+    0 3px 8px rgba(15, 36, 56, 0.07),
     inset 0 1px 0 rgba(255, 255, 255, 0.94);
   color: #141c24;
   overflow: hidden;
-  margin-bottom: 14px;
 }
 
 :root.dark .coass-idcard.coass-dl-card {
@@ -255,8 +259,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 16px 6px 18px;
+  gap: 2.2cqw;
+  padding: 2.1cqw 3.0cqw 0.7cqw 3.2cqw;
+  flex: none;
 }
 
 .coass-dl-head-left {
@@ -264,47 +269,47 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0.9cqw;
 }
 
 .coass-dl-head-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2cqw;
   min-width: 0;
 }
 
 .coass-dl-title-row {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 0.9cqw;
   line-height: 1;
   min-width: 0;
 }
 
 .coass-dl-state {
-  font-size: 24px;
+  font-size: 4.5cqw;
   font-weight: 900;
   letter-spacing: 0.02em;
   color: #183d73;
-  line-height: 0.95;
+  line-height: 0.92;
   white-space: nowrap;
 }
 
 .coass-dl-country {
-  font-size: 9px;
+  font-size: 1.6cqw;
   font-weight: 900;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   color: #214f88;
   text-transform: uppercase;
-  transform: translateY(-2px);
+  transform: translateY(-0.25cqw);
 }
 
 .coass-dl-doctype {
-  font-size: 13.5px;
+  font-size: 2.35cqw;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.055em;
   color: #1c4c86;
   text-transform: uppercase;
   white-space: nowrap;
@@ -314,13 +319,14 @@
 .coass-dl-gold-rules {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0.45cqw;
   width: 100%;
 }
 
 .coass-dl-gold-top {
   display: block;
-  height: 2.5px;
+  height: 0.45cqw;
+  min-height: 1.5px;
   width: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #dfbe5e 0%, #c69828 52%, #dfc164 100%);
@@ -328,7 +334,8 @@
 
 .coass-dl-gold-bot {
   display: block;
-  height: 1.75px;
+  height: 0.32cqw;
+  min-height: 1px;
   width: 72%;
   margin-left: auto;
   border-radius: 999px;
@@ -339,29 +346,29 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 1cqw;
   flex: none;
-  margin-top: -1px;
+  margin-top: -0.2cqw;
 }
 
 .coass-dl-bear-svg {
-  width: 72px;
-  height: 40px;
+  width: 12.8cqw;
+  height: 7.2cqw;
   display: block;
   filter: drop-shadow(0 1px 1px rgba(120, 82, 16, 0.22));
 }
 
 .coass-dl-verif-dot {
   position: absolute;
-  right: -3px;
-  bottom: -2px;
-  width: 17px;
-  height: 17px;
+  right: -0.5cqw;
+  bottom: -0.4cqw;
+  width: 3.1cqw;
+  height: 3.1cqw;
   border-radius: 999px;
   background: #1b6b58;
   border: 1.5px solid #ffffff;
   color: #ffffff;
-  font-size: 10px;
+  font-size: 1.8cqw;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -369,13 +376,13 @@
 }
 
 .coass-dl-verif-btn {
-  padding: 3px 8px;
+  padding: 0.5cqw 1.4cqw;
   border-radius: 999px;
   border: 1px solid #c9962f;
   background: #f5c542;
   color: #1d241c;
   font: inherit;
-  font-size: 9.5px;
+  font-size: 1.7cqw;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -385,23 +392,27 @@
 .coass-dl-main {
   position: relative;
   z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
-  grid-template-columns: 122px minmax(0, 1fr) 68px;
-  gap: 14px;
+  grid-template-columns: 23.2cqw minmax(0, 1fr) 12.2cqw;
+  gap: 2.4cqw;
   align-items: stretch;
-  padding: 2px 16px 10px 16px;
+  padding: 0.7cqw 3.0cqw 0.9cqw 3.2cqw;
 }
 
 .coass-dl-left {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 0.9cqw;
+  min-width: 0;
 }
 
 .coass-dl-photo-box {
   position: relative;
-  width: 118px;
+  width: 100%;
   padding: 0;
   box-sizing: border-box;
 }
@@ -571,62 +582,80 @@
   pointer-events: none;
 }
 
+.coass-dl-card .coass-dl-holo-dm {
+  top: 1.2cqw;
+  font-size: 2.5cqw;
+}
+
+.coass-dl-card .coass-dl-photo-seal {
+  top: -2.1cqw;
+  right: -2.1cqw;
+  width: 7.8cqw;
+  height: 7.8cqw;
+}
+
+.coass-dl-card .coass-dl-photo-vert {
+  right: 0.5cqw;
+  font-size: 1.35cqw;
+}
+
 .coass-dl-sig {
-  width: 136px;
-  max-width: 142px;
-  min-height: 26px;
+  width: 114%;
+  max-width: 118%;
+  min-height: 5.2cqw;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: "ClinedSignature", "Great Vibes", "Snell Roundhand", "Brush Script MT", cursive;
-  font-size: 20.5px;
+  font-size: 3.75cqw;
   font-weight: 400;
   font-style: normal;
   letter-spacing: 0.01em;
   color: #131c26;
-  line-height: 1.08;
+  line-height: 1.05;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transform: rotate(-2deg);
-  padding: 3px 4px 2px;
+  padding: 0.45cqw 0.5cqw 0.35cqw;
 }
 
 .coass-dl-sig-img {
-  max-width: 124px;
-  max-height: 30px;
+  max-width: 100%;
+  max-height: 5.4cqw;
   width: auto;
   height: auto;
   object-fit: contain;
   display: block;
 }
 
-/* Center-Right Numbered Driver License Data Grid */
+/* Center-Right Driver License Data Grid (Proportional cqw ISO ID-1 Scaling) */
 .coass-dl-fields {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  justify-content: center;
+  gap: 0.9cqw;
 }
 
 .coass-dl-red-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 1.4cqw;
 }
 
 .coass-dl-kv {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 0.85cqw;
   min-width: 0;
 }
 
 .coass-dl-k {
-  font-size: 9px;
+  font-size: 1.6cqw;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: #255685;
@@ -635,56 +664,59 @@
 
 .coass-dl-v-red {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 16px;
+  font-size: 2.95cqw;
   font-weight: 900;
   letter-spacing: 0.03em;
   color: #a32622;
-  line-height: 1.05;
+  line-height: 1.02;
+  white-space: nowrap;
 }
 
 .coass-dl-kv.is-red-sm .coass-dl-v-red {
-  font-size: 13.5px;
+  font-size: 2.45cqw;
 }
 
 .coass-dl-red-sub {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  margin-top: -2px;
+  gap: 0.85cqw;
+  margin-top: -0.35cqw;
 }
 
 .coass-dl-v-red-sm {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: 2.15cqw;
   font-weight: 900;
   color: #8f221e;
+  white-space: nowrap;
 }
 
 .coass-dl-v-join {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+  font-size: 2cqw;
   font-weight: 900;
   color: #182738;
+  white-space: nowrap;
 }
 
 .coass-dl-name-block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 2px;
+  gap: 0.35cqw;
+  margin-top: 0.2cqw;
 }
 
 .coass-dl-line {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 0.9cqw;
   min-width: 0;
 }
 
 .coass-dl-num {
   flex: none;
-  min-width: 34px;
-  font-size: 8.2px;
+  min-width: 6.4cqw;
+  font-size: 1.5cqw;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: #255685;
@@ -693,11 +725,11 @@
 }
 
 .coass-dl-name-val {
-  font-size: 14.5px;
+  font-size: 2.65cqw;
   font-weight: 900;
   letter-spacing: 0.02em;
   color: #101720;
-  line-height: 1.15;
+  line-height: 1.12;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -705,18 +737,18 @@
 
 .coass-dl-line.is-addr {
   align-items: flex-start;
-  margin-top: 1px;
+  margin-top: 0.15cqw;
 }
 
 .coass-dl-addr-txt {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 10.2px;
+  font-size: 1.85cqw;
   font-weight: 800;
   letter-spacing: 0.02em;
   color: #1c2836;
-  line-height: 1.25;
+  line-height: 1.24;
 }
 
 .coass-dl-addr-txt span {
@@ -727,27 +759,27 @@
 
 .coass-dl-class-grid {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px 10px;
-  margin-top: 2px;
-  font-size: 10px;
+  gap: 1.6cqw;
+  margin-top: 0.25cqw;
+  min-width: 0;
 }
 
 .coass-dl-class-grid .coass-dl-coral-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 23px;
-  height: 23px;
+  width: 4.1cqw;
+  height: 4.1cqw;
   border-radius: 999px;
   background: radial-gradient(circle at 38% 35%, #f09595 0%, #d96b70 72%, #c3545a 100%);
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 0 1px 3px rgba(163, 46, 56, 0.24);
   color: #ffffff;
-  font-size: 5.5px;
+  font-size: 1cqw;
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   line-height: 1;
   flex: none;
 }
@@ -756,14 +788,16 @@
 .coass-dl-specs span {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 0.65cqw;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .coass-dl-class-grid em,
 .coass-dl-specs em,
 .coass-dl-skdi-row em {
   font-style: normal;
-  font-size: 8.5px;
+  font-size: 1.5cqw;
   font-weight: 800;
   color: #255685;
   letter-spacing: 0.02em;
@@ -771,19 +805,21 @@
 
 .coass-dl-class-grid b,
 .coass-dl-specs b {
-  font-size: 10.5px;
+  font-size: 1.88cqw;
   font-weight: 900;
   color: #121a24;
   letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .coass-dl-skdi-strip {
   width: 100%;
-  margin-top: 2px;
-  padding: 5px 8px;
-  border-radius: 7px;
-  border: 1px solid rgba(37, 86, 133, 0.2);
-  background: rgba(255, 255, 255, 0.64);
+  margin-top: 0.2cqw;
+  padding: 0.85cqw 1.35cqw;
+  border-radius: 1.2cqw;
+  border: 1px solid rgba(37, 86, 133, 0.22);
+  background: rgba(255, 255, 255, 0.66);
   text-align: left;
   font: inherit;
   color: #121a24;
@@ -800,9 +836,10 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 10px;
-  margin-bottom: 3px;
+  gap: 1.2cqw;
+  font-size: 1.8cqw;
+  margin-bottom: 0.55cqw;
+  white-space: nowrap;
 }
 
 .coass-dl-skdi-row b {
@@ -812,7 +849,8 @@
 }
 
 .coass-dl-prog-track {
-  height: 5px;
+  height: 0.9cqw;
+  min-height: 3px;
   border-radius: 999px;
   background: rgba(37, 86, 133, 0.14);
   overflow: hidden;
@@ -827,9 +865,9 @@
 
 .coass-dl-specs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 1px;
+  flex-wrap: nowrap;
+  gap: 1.85cqw;
+  margin-top: 0.15cqw;
 }
 
 /* Right Column: Laser-Etched Ghost Code + Bottom-Right Secondary Ghost Portrait */
@@ -838,25 +876,27 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
-  padding-bottom: 2px;
+  gap: 1.7cqw;
+  padding-bottom: 0.5cqw;
+  min-width: 0;
 }
 
 .coass-dl-laser {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-size: 2.25cqw;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   color: #5b6978;
-  opacity: 0.44;
+  opacity: 0.46;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
 }
 
 .coass-dl-ghost {
   position: relative;
-  width: 58px;
-  height: 74px;
-  border-radius: 4px;
+  width: 10.6cqw;
+  aspect-ratio: 3 / 4;
+  border-radius: 0.7cqw;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.65);
   background: rgba(152, 168, 178, 0.26);
@@ -884,8 +924,8 @@
 }
 
 .coass-dl-ghost-fb {
-  width: 26px;
-  height: 26px;
+  width: 4.5cqw;
+  height: 4.5cqw;
   opacity: 0.4;
   filter: grayscale(1);
 }
@@ -893,198 +933,39 @@
 .coass-id-foot.coass-dl-foot {
   position: relative;
   z-index: 2;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 7px 16px 8px;
+  gap: 1.8cqw;
+  padding: 1.15cqw 3.0cqw 1.3cqw;
   border-top: 1px dashed rgba(37, 86, 133, 0.22);
   background: rgba(255, 255, 255, 0.46);
 }
 
 .coass-id-foot.coass-dl-foot .coass-id-serial {
   color: #36506b;
+  font-size: 1.9cqw;
+  gap: 1.3cqw;
 }
 
 .coass-id-foot.coass-dl-foot .coass-id-barcode {
   color: #162638;
+  height: 2.6cqw;
+  width: auto;
 }
 
 .coass-id-foot.coass-dl-foot .coass-id-link {
   color: #16447a;
+  font-size: 2cqw;
 }
 
 @container (max-width: 520px) {
-  .coass-dl-head {
-    padding: 9px 11px 4px 12px;
-    gap: 8px;
-    align-items: center;
+  .coass-dl-verif-dot {
+    border-width: 1px;
   }
-  .coass-dl-head-left {
-    gap: 3px;
-  }
-  .coass-dl-head-top {
-    gap: 6px;
-  }
-  .coass-dl-state {
-    font-size: 15px;
-    letter-spacing: 0.02em;
-  }
-  .coass-dl-country {
-    font-size: 7.2px;
-    transform: translateY(-1px);
-  }
-  .coass-dl-doctype {
-    font-size: 8.4px;
-    letter-spacing: 0.04em;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .coass-dl-gold-top {
-    height: 2px;
-  }
-  .coass-dl-gold-bot {
-    height: 1.4px;
-  }
-  .coass-dl-bear-svg {
-    width: 44px;
-    height: 25px;
-  }
-  .coass-dl-main {
-    grid-template-columns: 90px minmax(0, 1fr);
-    gap: 9px;
-    padding: 2px 11px 9px 10px;
-  }
-  .coass-dl-photo-box {
-    width: 88px;
-    padding: 0;
-  }
-  .coass-dl-class-grid {
-    gap: 5px 7px;
-  }
-  .coass-dl-class-grid .coass-dl-coral-badge {
-    width: 20px;
-    height: 20px;
-    font-size: 5px;
-  }
-  .coass-dl-sig {
-    width: 96px;
-    max-width: 100px;
-    min-height: 22px;
-    font-size: 16.5px;
-    padding: 2px 3px 1px;
-  }
-  .coass-dl-v-red {
-    font-size: 12.2px;
-  }
-  .coass-dl-kv.is-red-sm .coass-dl-v-red {
-    font-size: 11px;
-  }
-  .coass-dl-name-val {
-    font-size: 12px;
-  }
-  .coass-dl-class-grid {
-    gap: 6px;
-  }
-  .coass-dl-right-col {
-    position: absolute;
-    right: 10px;
-    bottom: 7px;
-    gap: 4px;
-    pointer-events: none;
-  }
-  .coass-dl-laser {
-    display: none;
-  }
-  .coass-dl-ghost {
-    width: 34px;
-    height: 44px;
-    opacity: 0.85;
-  }
-  .coass-dl-specs {
-    gap: 6px;
-    padding-right: 40px;
-  }
-  .coass-id-foot.coass-dl-foot {
-    padding: 6px 11px 7px;
-    font-size: 10px;
-  }
-}
-
-@media (max-width: 560px) {
-  .coass-dl-head {
-    padding: 10px 11px 4px 12px;
-    gap: 6px;
-    align-items: center;
-  }
-  .coass-dl-state {
-    font-size: 13px;
-    letter-spacing: 0.05em;
-    transform: none;
-  }
-  .coass-dl-doctype {
-    font-size: 8.8px;
-    letter-spacing: 0.05em;
-    padding-top: 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .coass-dl-bear-svg {
-    width: 42px;
-    height: 24px;
-  }
-  .coass-dl-main {
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 9px;
-    padding: 2px 11px 9px 10px;
-  }
-  .coass-dl-photo-box {
-    width: 90px;
-    padding: 6px 6px 6px 9px;
-  }
-  .coass-dl-sig {
-    width: 96px;
-    max-width: 100px;
-    min-height: 22px;
-    font-size: 16.5px;
-    padding: 2px 3px 1px;
-  }
-  .coass-dl-v-red {
-    font-size: 12.5px;
-  }
-  .coass-dl-kv.is-red-sm .coass-dl-v-red {
-    font-size: 11px;
-  }
-  .coass-dl-name-val {
-    font-size: 12px;
-  }
-  .coass-dl-class-grid {
-    gap: 6px;
-  }
-  .coass-dl-right-col {
-    position: absolute;
-    right: 10px;
-    bottom: 7px;
-    gap: 4px;
-    pointer-events: none;
-  }
-  .coass-dl-laser {
-    display: none;
-  }
-  .coass-dl-ghost {
-    width: 34px;
-    height: 44px;
-    opacity: 0.85;
-  }
-  .coass-dl-specs {
-    gap: 7px;
-    padding-right: 40px;
-  }
-  .coass-id-foot.coass-dl-foot {
-    padding: 6px 11px 7px;
-    font-size: 10px;
+  .coass-id-foot.coass-dl-foot .coass-id-link {
+    padding: 2px 0;
   }
 }
 
