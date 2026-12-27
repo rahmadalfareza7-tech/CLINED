@@ -580,8 +580,7 @@
 
   function playModeFlipTransition(toMode, onMidpoint) {
     const runMid = () => { try { return onMidpoint?.(); } catch { return null; } };
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || modeFlipBusy) {
+    if (modeFlipBusy) {
       return Promise.resolve(runMid());
     }
     modeFlipBusy = true;

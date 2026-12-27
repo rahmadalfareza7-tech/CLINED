@@ -2461,13 +2461,3 @@ body.dark .cmf-face-pre .cmf-meta-chip {
   box-shadow: 0 0 8px rgba(245, 197, 66, 0.85);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cmf-overlay,
-  .cmf-stage,
-  .cmf-card,
-  .cmf-sheen {
-    animation: none;
-    transition: none;
-  }
-}
-

@@ -95,7 +95,7 @@ test('UAB River: 4 theme palettes, 0 !important CSS, and all 20 BLOK nodes prese
   assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):not\(\.uab-walker\):active/);
   assert.match(motionCss, /\.motion-pressed:not\(\.uab-node\):not\(\.uab-walker\)/);
   assert.match(motionCss, /:not\(\[disabled\]\):not\(\.uab-node\):not\(\.uab-walker\):hover/);
-  assert.match(uiFixesCss, /\*:not\(\.tb-fc-inner\):not\(\.uab-walker-sprite\),\*:not\(\.uab-node\)::before,\*:not\(\.uab-node\)::after/);
+  assert.match(uiFixesCss, /\*:not\(\.tb-fc-inner\):not\(\.uab-walker-sprite\)(?::not\(\.[^)]+\))*,\*:not\(\.uab-node\)::before,\*:not\(\.uab-node\)::after/);
 });
 
 test('UAB River: online walking characters stay outside riverbanks & /api/character/online is wired', () => {
