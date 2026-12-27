@@ -542,7 +542,7 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Guideline &amp; Konsensus per Stase</h3>
-          <small>${total} pedoman resmi terbaru (2023–2026) lintas 13 stase · Nasional (Kemenkes PNPK/Perhimpunan) &amp; Internasional.</small>
+          <small>${total} pedoman resmi terbaru (2023–2026) lintas 19 stase · Nasional (Kemenkes PNPK/Perhimpunan/MUI) &amp; Internasional.</small>
         </div>
       </div>
       ${renderGuidelinesBody(ctx)}
@@ -581,7 +581,7 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/materials-books.svg" alt="" width="22" height="22"> Panduan Klinis</h3>
-          <small>${topics.length} kasus klinis terverifikasi lintas 13 stase, auskultasi &amp; PF, guideline 2024–2026, protap RS, &amp; KIE.</small>
+          <small>${topics.length} kasus &amp; panduan terverifikasi lintas 19 stase, auskultasi &amp; PF, guideline 2024–2026, protap RS, &amp; KIE.</small>
         </div>
       </div>
       <div class="coass-seg-tabs" role="tablist">

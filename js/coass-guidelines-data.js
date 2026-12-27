@@ -16,19 +16,25 @@
   };
 
   const DRIVE_STASE = {
-    'IPD': { folderUrl: 'https://drive.google.com/drive/folders/1oOsNmZQC5lwPeaBaXXs0DtY874jq0qAK', pocketPdfUrl: 'https://drive.google.com/file/d/1NqdbQSEp7xUOHjM8eGRm9mSxTvBUfsA7/view' },
-    'Bedah': { folderUrl: 'https://drive.google.com/drive/folders/1HNQ0MMx71n6aVSzHPdVxLdKECjNgHwKq', pocketPdfUrl: 'https://drive.google.com/file/d/1fFBI9PYgmvxhhjDECvp0CXvlovnAr5IR/view' },
-    'Anak': { folderUrl: 'https://drive.google.com/drive/folders/1iHmMwuTreRQvKIqOyUhJ8b0OWpeRUMal', pocketPdfUrl: 'https://drive.google.com/file/d/1425sIg6dIl5WGOslTVzzB12pVg5vshHy/view' },
-    'Obgyn': { folderUrl: 'https://drive.google.com/drive/folders/1wzupZOOj2sogh2UIS3aySXdcYpwWjR10', pocketPdfUrl: 'https://drive.google.com/file/d/14PEopd1EpyemtLrVi45jdtkguDlsKSh8/view' },
-    'Neurologi': { folderUrl: 'https://drive.google.com/drive/folders/1fsunWHebPRcpiE74UqWzS7-TOab956D6', pocketPdfUrl: 'https://drive.google.com/file/d/1-iXxwBn73ZI40YeE0ZKHW1dQzBatw-nG/view' },
-    'Psikiatri': { folderUrl: 'https://drive.google.com/drive/folders/1wQM6I66oWzcM6lflwsDToqn__JngxxP5', pocketPdfUrl: 'https://drive.google.com/file/d/1ZW8ySNTS9F64zWgVGdImcS34bD8A3Scd/view' },
-    'Mata': { folderUrl: 'https://drive.google.com/drive/folders/1izw8QxaHH5eaGu3cPWt2fEgV7mmu84PC', pocketPdfUrl: 'https://drive.google.com/file/d/1iWAveeQSAhSp81FgtYWwPL-G8uDSjC4d/view' },
-    'THT-KL': { folderUrl: 'https://drive.google.com/drive/folders/1G9NzuwPiUDqOfZciZERgf1oHhE4oyEUI', pocketPdfUrl: 'https://drive.google.com/file/d/1rycwOCYX-93GEYT-EtgNWWSqVTD9jGFp/view' },
-    'Kulit & Kelamin': { folderUrl: 'https://drive.google.com/drive/folders/11V1nmwp7l8DAHINBXAQYJTWg9Ph6juCQ', pocketPdfUrl: 'https://drive.google.com/file/d/1PfdaXusD5NzxYFqhIyE6lGtM2S2HnBpz/view' },
-    'IGD & Anestesi': { folderUrl: 'https://drive.google.com/drive/folders/1wZAA4SEISZz9MhhE_WQMw7GgoB2pO94G', pocketPdfUrl: 'https://drive.google.com/file/d/1puMxIKBAjIE96xG7dHbfdctNhZ_8nKT1/view' },
-    'Forensik': { folderUrl: 'https://drive.google.com/drive/folders/1lyLi1Rl0E4p49BL9EGmPCuYoCRUj0rf6', pocketPdfUrl: 'https://drive.google.com/file/d/1zpipU2Us09phRPyR9RYZ0IZRHlGbdvjL/view' },
-    'IKM': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI', pocketPdfUrl: 'https://drive.google.com/file/d/1CoLz2Rr4Das4nz4Czyd4CGTpHz9UxRHK/view' },
-    'Radiologi': { folderUrl: 'https://drive.google.com/drive/folders/148n_9Jn87sKg8Svuzfg7SnJvam9rfx6M', pocketPdfUrl: 'https://drive.google.com/file/d/1IxW8FLkTC1zypfw1gT4R3eogvjqbD26u/view' }
+    'Kepaniteraan Umum Dasar': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
+    'Ilmu Penyakit Dalam': { folderUrl: 'https://drive.google.com/drive/folders/1oOsNmZQC5lwPeaBaXXs0DtY874jq0qAK', pocketPdfUrl: 'https://drive.google.com/file/d/1NqdbQSEp7xUOHjM8eGRm9mSxTvBUfsA7/view' },
+    'Ilmu Penyakit Saraf': { folderUrl: 'https://drive.google.com/drive/folders/1fsunWHebPRcpiE74UqWzS7-TOab956D6', pocketPdfUrl: 'https://drive.google.com/file/d/1-iXxwBn73ZI40YeE0ZKHW1dQzBatw-nG/view' },
+    'Ilmu Kedokteran Jiwa': { folderUrl: 'https://drive.google.com/drive/folders/1wQM6I66oWzcM6lflwsDToqn__JngxxP5', pocketPdfUrl: 'https://drive.google.com/file/d/1ZW8ySNTS9F64zWgVGdImcS34bD8A3Scd/view' },
+    'Ilmu Kesehatan Anak': { folderUrl: 'https://drive.google.com/drive/folders/1iHmMwuTreRQvKIqOyUhJ8b0OWpeRUMal', pocketPdfUrl: 'https://drive.google.com/file/d/1425sIg6dIl5WGOslTVzzB12pVg5vshHy/view' },
+    'Ilmu Kesehatan Kulit dan Kelamin': { folderUrl: 'https://drive.google.com/drive/folders/11V1nmwp7l8DAHINBXAQYJTWg9Ph6juCQ', pocketPdfUrl: 'https://drive.google.com/file/d/1PfdaXusD5NzxYFqhIyE6lGtM2S2HnBpz/view' },
+    'Ilmu Radiologi': { folderUrl: 'https://drive.google.com/drive/folders/148n_9Jn87sKg8Svuzfg7SnJvam9rfx6M', pocketPdfUrl: 'https://drive.google.com/file/d/1IxW8FLkTC1zypfw1gT4R3eogvjqbD26u/view' },
+    'Ilmu Penyakit Bedah': { folderUrl: 'https://drive.google.com/drive/folders/1HNQ0MMx71n6aVSzHPdVxLdKECjNgHwKq', pocketPdfUrl: 'https://drive.google.com/file/d/1fFBI9PYgmvxhhjDECvp0CXvlovnAr5IR/view' },
+    'Ilmu Kesehatan Mata': { folderUrl: 'https://drive.google.com/drive/folders/1izw8QxaHH5eaGu3cPWt2fEgV7mmu84PC', pocketPdfUrl: 'https://drive.google.com/file/d/1iWAveeQSAhSp81FgtYWwPL-G8uDSjC4d/view' },
+    'Ilmu Kes Telinga Hidung & Tenggorokan': { folderUrl: 'https://drive.google.com/drive/folders/1G9NzuwPiUDqOfZciZERgf1oHhE4oyEUI', pocketPdfUrl: 'https://drive.google.com/file/d/1rycwOCYX-93GEYT-EtgNWWSqVTD9jGFp/view' },
+    'Ilmu Obstetri dan Ginekologi': { folderUrl: 'https://drive.google.com/drive/folders/1wzupZOOj2sogh2UIS3aySXdcYpwWjR10', pocketPdfUrl: 'https://drive.google.com/file/d/14PEopd1EpyemtLrVi45jdtkguDlsKSh8/view' },
+    'Ilmu Anestesi': { folderUrl: 'https://drive.google.com/drive/folders/1wZAA4SEISZz9MhhE_WQMw7GgoB2pO94G', pocketPdfUrl: 'https://drive.google.com/file/d/1puMxIKBAjIE96xG7dHbfdctNhZ_8nKT1/view' },
+    'Ilmu Kedokteran Forensik': { folderUrl: 'https://drive.google.com/drive/folders/1lyLi1Rl0E4p49BL9EGmPCuYoCRUj0rf6', pocketPdfUrl: 'https://drive.google.com/file/d/1zpipU2Us09phRPyR9RYZ0IZRHlGbdvjL/view' },
+    'Ilmu Kesehatan Masyarakat': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI', pocketPdfUrl: 'https://drive.google.com/file/d/1CoLz2Rr4Das4nz4Czyd4CGTpHz9UxRHK/view' },
+    'Ilmu Kedokteran Keluarga': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI', pocketPdfUrl: 'https://drive.google.com/file/d/1CoLz2Rr4Das4nz4Czyd4CGTpHz9UxRHK/view' },
+    'Elektif': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
+    'Tugas Akhir': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
+    'Ruhul Islam': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
+    'Kepaniteraan Umum Komprehensif': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' }
   };
 
   const OFFICIAL_PDF_BY_ID = {
@@ -93,7 +99,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-ipd-perkeni-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'DM Tipe 2',
       scope: 'nasional',
       year: '2024',
@@ -111,7 +117,7 @@
     },
     {
       id: 'gl-ipd-ada-2026',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Diabetes Melitus',
       scope: 'internasional',
       year: '2026',
@@ -129,7 +135,7 @@
     },
     {
       id: 'gl-ipd-kad-hhs-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'KAD & HHS',
       scope: 'internasional',
       year: '2024',
@@ -147,7 +153,7 @@
     },
     {
       id: 'gl-ipd-perki-ska-2026',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'SKA / ACS',
       scope: 'nasional',
       year: '2024–2026',
@@ -165,7 +171,7 @@
     },
     {
       id: 'gl-ipd-aha-htn-2025',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Hipertensi',
       scope: 'internasional',
       year: '2025',
@@ -183,7 +189,7 @@
     },
     {
       id: 'gl-ipd-esc-af-hf-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'AFib & Gagal Jantung',
       scope: 'internasional',
       year: '2024',
@@ -201,7 +207,7 @@
     },
     {
       id: 'gl-ipd-gina-2025',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Asma Bronkial',
       scope: 'internasional',
       year: '2025',
@@ -219,7 +225,7 @@
     },
     {
       id: 'gl-ipd-gold-2026',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'PPOK / COPD',
       scope: 'internasional',
       year: '2026',
@@ -237,7 +243,7 @@
     },
     {
       id: 'gl-ipd-kdigo-ckd-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'PGK / CKD',
       scope: 'internasional',
       year: '2024',
@@ -255,7 +261,7 @@
     },
     {
       id: 'gl-ipd-tb-hiv-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'TB & HIV',
       scope: 'nasional',
       year: '2023–2025',
@@ -273,7 +279,7 @@
     },
     {
       id: 'gl-ipd-gastro-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Gastro & Hepatologi',
       scope: 'internasional',
       year: '2024',
@@ -295,7 +301,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-bedah-atls-11',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Trauma (ATLS)',
       scope: 'internasional',
       year: '2025',
@@ -313,7 +319,7 @@
     },
     {
       id: 'gl-bedah-wses-app-2025',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Apendisitis Akut',
       scope: 'internasional',
       year: '2025',
@@ -331,7 +337,7 @@
     },
     {
       id: 'gl-bedah-wses-chole',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Kolesistitis & Akut Abdomen',
       scope: 'internasional',
       year: '2024',
@@ -349,7 +355,7 @@
     },
     {
       id: 'gl-bedah-luka-bakar',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Luka Bakar',
       scope: 'nasional',
       year: '2024',
@@ -367,7 +373,7 @@
     },
     {
       id: 'gl-bedah-nccn-breast',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Onkologi Payudara',
       scope: 'internasional',
       year: '2025',
@@ -389,7 +395,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-anak-idai-imunisasi-2024',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Imunisasi Anak',
       scope: 'nasional',
       year: '2024',
@@ -407,7 +413,7 @@
     },
     {
       id: 'gl-anak-phoenix-sepsis-2024',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Sepsis Anak',
       scope: 'internasional',
       year: '2024',
@@ -425,7 +431,7 @@
     },
     {
       id: 'gl-anak-dengue-pnpk',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Infeksi Dengue / DBD',
       scope: 'nasional',
       year: '2024',
@@ -443,7 +449,7 @@
     },
     {
       id: 'gl-anak-tb-2024',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'TB Anak & Ekstra Paru',
       scope: 'nasional',
       year: '2023–2024',
@@ -461,7 +467,7 @@
     },
     {
       id: 'gl-anak-gizi-buruk-who',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Gizi Buruk & Diare',
       scope: 'internasional',
       year: '2023',
@@ -483,7 +489,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-obgyn-who-pph-emotive',
-      dept: 'Obgyn',
+      dept: 'Ilmu Obstetri dan Ginekologi',
       topic: 'Perdarahan Pascasalin (PPH)',
       scope: 'internasional',
       year: '2023–2025',
@@ -501,7 +507,7 @@
     },
     {
       id: 'gl-obgyn-pogi-preeklamsia',
-      dept: 'Obgyn',
+      dept: 'Ilmu Obstetri dan Ginekologi',
       topic: 'Preeklamsia & Eklamsia',
       scope: 'nasional',
       year: '2024',
@@ -519,7 +525,7 @@
     },
     {
       id: 'gl-obgyn-who-intrapartum',
-      dept: 'Obgyn',
+      dept: 'Ilmu Obstetri dan Ginekologi',
       topic: 'Asuhan Persalinan (LCG)',
       scope: 'internasional',
       year: '2024',
@@ -537,7 +543,7 @@
     },
     {
       id: 'gl-obgyn-kpd-preterm',
-      dept: 'Obgyn',
+      dept: 'Ilmu Obstetri dan Ginekologi',
       topic: 'KPD & Preterm',
       scope: 'nasional',
       year: '2024',
@@ -559,7 +565,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-neuro-aha-stroke-2026',
-      dept: 'Neurologi',
+      dept: 'Ilmu Penyakit Saraf',
       topic: 'Stroke Iskemik Akut',
       scope: 'internasional',
       year: '2026',
@@ -577,7 +583,7 @@
     },
     {
       id: 'gl-neuro-perdosni-stroke',
-      dept: 'Neurologi',
+      dept: 'Ilmu Penyakit Saraf',
       topic: 'Stroke Nasional',
       scope: 'nasional',
       year: '2024',
@@ -595,7 +601,7 @@
     },
     {
       id: 'gl-neuro-ilae-epilepsi',
-      dept: 'Neurologi',
+      dept: 'Ilmu Penyakit Saraf',
       topic: 'Status Epileptikus',
       scope: 'internasional',
       year: '2024',
@@ -613,7 +619,7 @@
     },
     {
       id: 'gl-neuro-ean-gbs-2023',
-      dept: 'Neurologi',
+      dept: 'Ilmu Penyakit Saraf',
       topic: 'GBS & Mati Batang Otak',
       scope: 'internasional',
       year: '2023–2024',
@@ -635,7 +641,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-psik-pnpk-skizofrenia-2025',
-      dept: 'Psikiatri',
+      dept: 'Ilmu Kedokteran Jiwa',
       topic: 'Skizofrenia',
       scope: 'nasional',
       year: '2025',
@@ -653,7 +659,7 @@
     },
     {
       id: 'gl-psik-who-mhgap-2023',
-      dept: 'Psikiatri',
+      dept: 'Ilmu Kedokteran Jiwa',
       topic: 'Kesehatan Jiwa Primer',
       scope: 'internasional',
       year: '2023',
@@ -671,7 +677,7 @@
     },
     {
       id: 'gl-psik-kegawatdaruratan',
-      dept: 'Psikiatri',
+      dept: 'Ilmu Kedokteran Jiwa',
       topic: 'Gaduh Gelisah & Delirium',
       scope: 'nasional',
       year: '2024',
@@ -693,7 +699,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-mata-perdami-glaukoma',
-      dept: 'Mata',
+      dept: 'Ilmu Kesehatan Mata',
       topic: 'Glaukoma Akut & Kronis',
       scope: 'nasional',
       year: '2024',
@@ -711,7 +717,7 @@
     },
     {
       id: 'gl-mata-perdami-dr-katarak',
-      dept: 'Mata',
+      dept: 'Ilmu Kesehatan Mata',
       topic: 'Retinopati Diabetika & Katarak',
       scope: 'nasional',
       year: '2024',
@@ -729,7 +735,7 @@
     },
     {
       id: 'gl-mata-aao-ppp-2025',
-      dept: 'Mata',
+      dept: 'Ilmu Kesehatan Mata',
       topic: 'Trauma Mata & Kornea',
       scope: 'internasional',
       year: '2024–2025',
@@ -751,7 +757,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-tht-perhati-sinus-telinga',
-      dept: 'THT-KL',
+      dept: 'Ilmu Kes Telinga Hidung & Tenggorokan',
       topic: 'Rinosinusitis, OMA/OMSK & Tonsilitis',
       scope: 'nasional',
       year: '2024',
@@ -769,7 +775,7 @@
     },
     {
       id: 'gl-tht-aaohns-epistaksis-bppv',
-      dept: 'THT-KL',
+      dept: 'Ilmu Kes Telinga Hidung & Tenggorokan',
       topic: 'Epistaksis & BPPV',
       scope: 'internasional',
       year: '2024',
@@ -791,7 +797,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-kulit-perdoski-2024',
-      dept: 'Kulit & Kelamin',
+      dept: 'Ilmu Kesehatan Kulit dan Kelamin',
       topic: 'PPK Dermatovenereologi',
       scope: 'nasional',
       year: '2024',
@@ -809,7 +815,7 @@
     },
     {
       id: 'gl-kulit-who-mpox-2024',
-      dept: 'Kulit & Kelamin',
+      dept: 'Ilmu Kesehatan Kulit dan Kelamin',
       topic: 'Mpox (Monkeypox)',
       scope: 'internasional',
       year: '2024',
@@ -827,7 +833,7 @@
     },
     {
       id: 'gl-kulit-cdc-sti',
-      dept: 'Kulit & Kelamin',
+      dept: 'Ilmu Kesehatan Kulit dan Kelamin',
       topic: 'IMS (Sifilis, Gonore, Klamidia)',
       scope: 'internasional',
       year: '2024',
@@ -845,7 +851,7 @@
     },
     {
       id: 'gl-kulit-kusta-pnpk',
-      dept: 'Kulit & Kelamin',
+      dept: 'Ilmu Kesehatan Kulit dan Kelamin',
       topic: 'Kusta (Morbus Hansen)',
       scope: 'nasional',
       year: '2024',
@@ -867,7 +873,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-igd-aha-2025',
-      dept: 'IGD & Anestesi',
+      dept: 'Ilmu Anestesi',
       topic: 'ACLS / BLS / PALS',
       scope: 'internasional',
       year: '2025',
@@ -885,7 +891,7 @@
     },
     {
       id: 'gl-igd-das-2025',
-      dept: 'IGD & Anestesi',
+      dept: 'Ilmu Anestesi',
       topic: 'Airway & Intubasi Sulit',
       scope: 'internasional',
       year: '2025',
@@ -903,7 +909,7 @@
     },
     {
       id: 'gl-igd-ards-2024',
-      dept: 'IGD & Anestesi',
+      dept: 'Ilmu Anestesi',
       topic: 'ARDS & Gagal Napas',
       scope: 'internasional',
       year: '2024',
@@ -921,7 +927,7 @@
     },
     {
       id: 'gl-igd-ssc-2021',
-      dept: 'IGD & Anestesi',
+      dept: 'Ilmu Anestesi',
       topic: 'Sepsis & Syok Septik',
       scope: 'internasional',
       year: '2021–2024',
@@ -943,7 +949,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-for-uu17-pp28-2024',
-      dept: 'Forensik',
+      dept: 'Ilmu Kedokteran Forensik',
       topic: 'Hukum Kesehatan',
       scope: 'nasional',
       year: '2023–2024',
@@ -961,7 +967,7 @@
     },
     {
       id: 'gl-for-ver-kuhap',
-      dept: 'Forensik',
+      dept: 'Ilmu Kedokteran Forensik',
       topic: 'Visum et Repertum (VeR)',
       scope: 'nasional',
       year: '2024',
@@ -979,7 +985,7 @@
     },
     {
       id: 'gl-for-who-smkk',
-      dept: 'Forensik',
+      dept: 'Ilmu Kedokteran Forensik',
       topic: 'Sertifikat Kematian (SMKK)',
       scope: 'internasional',
       year: '2024',
@@ -1001,7 +1007,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-ikm-ilp-2023',
-      dept: 'IKM',
+      dept: 'Ilmu Kesehatan Masyarakat',
       topic: 'Integrasi Layanan Primer (ILP)',
       scope: 'nasional',
       year: '2023–2025',
@@ -1019,7 +1025,7 @@
     },
     {
       id: 'gl-ikm-kki-skd-2026',
-      dept: 'IKM',
+      dept: 'Ilmu Kesehatan Masyarakat',
       topic: 'Standar Kompetensi Dokter',
       scope: 'nasional',
       year: '2026',
@@ -1037,7 +1043,7 @@
     },
     {
       id: 'gl-ikm-skdr-klb',
-      dept: 'IKM',
+      dept: 'Ilmu Kesehatan Masyarakat',
       topic: 'Surveilans & KLB (SKDR)',
       scope: 'nasional',
       year: '2024',
@@ -1059,7 +1065,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-rad-acr-2026',
-      dept: 'Radiologi',
+      dept: 'Ilmu Radiologi',
       topic: 'Pemilihan Pencitraan (ACR)',
       scope: 'internasional',
       year: '2024–2026',
@@ -1077,7 +1083,7 @@
     },
     {
       id: 'gl-rad-birads-fleischner',
-      dept: 'Radiologi',
+      dept: 'Ilmu Radiologi',
       topic: 'BI-RADS & Nodul Paru',
       scope: 'internasional',
       year: '2024',
@@ -1094,7 +1100,7 @@
     },
     {
       id: 'gl-rad-ottawa-nexus',
-      dept: 'Radiologi',
+      dept: 'Ilmu Radiologi',
       topic: 'Aturan Rontgen IGD',
       scope: 'internasional',
       year: '2024',
@@ -1117,7 +1123,7 @@
        ════════════════════════════════════════════════════════════════════ */
     {
       id: 'gl-ipd-kdigo-aki-2012',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'AKI (KDIGO)',
       scope: 'internasional',
       year: '2012–2026',
@@ -1135,7 +1141,7 @@
     },
     {
       id: 'gl-ipd-kdigo-dm-ckd-2022',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'DM pada PGK (KDIGO)',
       scope: 'internasional',
       year: '2022–2024',
@@ -1153,7 +1159,7 @@
     },
     {
       id: 'gl-ipd-kdigo-bp-ckd-2021',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Hipertensi pada PGK (KDIGO)',
       scope: 'internasional',
       year: '2021–2024',
@@ -1171,7 +1177,7 @@
     },
     {
       id: 'gl-ipd-kdigo-gd-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Glomerulonefritis & Nefritis Lupus (KDIGO)',
       scope: 'internasional',
       year: '2024',
@@ -1189,7 +1195,7 @@
     },
     {
       id: 'gl-ipd-kdigo-anemia-2026',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Anemia pada PGK (KDIGO 2026)',
       scope: 'internasional',
       year: '2026',
@@ -1207,7 +1213,7 @@
     },
     {
       id: 'gl-ipd-nice-htn',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Hipertensi (NICE UK)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1225,7 +1231,7 @@
     },
     {
       id: 'gl-ipd-nice-af-hf',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'AFib & Gagal Jantung (NICE UK)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1243,7 +1249,7 @@
     },
     {
       id: 'gl-ipd-nice-asthma-2024',
-      dept: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
       topic: 'Asma (BTS/NICE/SIGN 2024)',
       scope: 'internasional',
       year: '2024',
@@ -1261,7 +1267,7 @@
     },
     {
       id: 'gl-bedah-nice-trauma',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Trauma Mayor (NICE UK)',
       scope: 'internasional',
       year: '2024',
@@ -1279,7 +1285,7 @@
     },
     {
       id: 'gl-bedah-nice-head-injury',
-      dept: 'Bedah',
+      dept: 'Ilmu Penyakit Bedah',
       topic: 'Cedera Kepala (NICE NG232)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1297,7 +1303,7 @@
     },
     {
       id: 'gl-anak-kdigo-ns-2025',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Sindrom Nefrotik Anak (KDIGO 2025)',
       scope: 'internasional',
       year: '2025',
@@ -1315,7 +1321,7 @@
     },
     {
       id: 'gl-anak-nice-sepsis-2025',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Sepsis Anak (NICE NG254 2025)',
       scope: 'internasional',
       year: '2025',
@@ -1333,7 +1339,7 @@
     },
     {
       id: 'gl-anak-nice-meningitis-2024',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Meningitis Bakterial (NICE NG240)',
       scope: 'internasional',
       year: '2024',
@@ -1351,7 +1357,7 @@
     },
     {
       id: 'gl-anak-nice-fever-u5',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Demam Balita (Traffic Light)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1369,7 +1375,7 @@
     },
     {
       id: 'gl-anak-nice-bronchiolitis',
-      dept: 'Anak',
+      dept: 'Ilmu Kesehatan Anak',
       topic: 'Bronkiolitis Anak (NICE NG9)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1387,7 +1393,7 @@
     },
     {
       id: 'gl-obgyn-nice-intrapartum',
-      dept: 'Obgyn',
+      dept: 'Ilmu Obstetri dan Ginekologi',
       topic: 'Persalinan & CTG (NICE NG235)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1405,7 +1411,7 @@
     },
     {
       id: 'gl-obgyn-nice-ectopic',
-      dept: 'Obgyn',
+      dept: 'Ilmu Obstetri dan Ginekologi',
       topic: 'KET & Abortus (NICE NG126)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1423,7 +1429,7 @@
     },
     {
       id: 'gl-psik-nice-depression-bipolar',
-      dept: 'Psikiatri',
+      dept: 'Ilmu Kedokteran Jiwa',
       topic: 'Depresi & Bipolar (NICE UK)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1441,7 +1447,7 @@
     },
     {
       id: 'gl-psik-nice-self-harm',
-      dept: 'Psikiatri',
+      dept: 'Ilmu Kedokteran Jiwa',
       topic: 'Self-Harm & Bunuh Diri (NICE NG225)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1459,7 +1465,7 @@
     },
     {
       id: 'gl-tht-epos-2020',
-      dept: 'THT-KL',
+      dept: 'Ilmu Kes Telinga Hidung & Tenggorokan',
       topic: 'Rinosinusitis (EPOS 2020 & NICE)',
       scope: 'internasional',
       year: '2020–2024',
@@ -1477,7 +1483,7 @@
     },
     {
       id: 'gl-tht-nice-oma',
-      dept: 'THT-KL',
+      dept: 'Ilmu Kes Telinga Hidung & Tenggorokan',
       topic: 'Otitis Media Akut (NICE NG91)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1495,7 +1501,7 @@
     },
     {
       id: 'gl-kulit-nice-acne-eczema',
-      dept: 'Kulit & Kelamin',
+      dept: 'Ilmu Kesehatan Kulit dan Kelamin',
       topic: 'Akne & Dermatitis Atopik (NICE)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1513,7 +1519,7 @@
     },
     {
       id: 'gl-igd-nice-sepsis-2025',
-      dept: 'IGD & Anestesi',
+      dept: 'Ilmu Anestesi',
       topic: 'Sepsis Dewasa (NICE NG253 2025)',
       scope: 'internasional',
       year: '2025',
@@ -1531,7 +1537,7 @@
     },
     {
       id: 'gl-igd-nice-ari',
-      dept: 'IGD & Anestesi',
+      dept: 'Ilmu Anestesi',
       topic: 'Infeksi Napas Akut (NICE NG237)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1549,7 +1555,7 @@
     },
     {
       id: 'gl-for-nice-child-abuse',
-      dept: 'Forensik',
+      dept: 'Ilmu Kedokteran Forensik',
       topic: 'Kekerasan Anak (NICE NG76)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1567,7 +1573,7 @@
     },
     {
       id: 'gl-ikm-nice-vaccine',
-      dept: 'IKM',
+      dept: 'Ilmu Kesehatan Masyarakat',
       topic: 'Cakupan Imunisasi (NICE NG218)',
       scope: 'internasional',
       year: '2023–2025',
@@ -1585,7 +1591,7 @@
     },
     {
       id: 'gl-rad-acr-contrast',
-      dept: 'Radiologi',
+      dept: 'Ilmu Radiologi',
       topic: 'Media Kontras & Reaksi (ACR)',
       scope: 'internasional',
       year: '2024–2026',
@@ -1600,13 +1606,365 @@
       redFlags: 'Stridor/edema laring, bronkospasme berat, hipotensi syok, atau kejang segera setelah injeksi kontras → aktifkan Code Blue & berikan Epinefrin IM segera!',
       sourceLabel: 'ACR Contrast Manual Official',
       sourceUrl: 'https://www.acr.org/Clinical-Resources/Contrast-Manual'
+    },
+
+    /* ═══════════════ KEPANITERAAN UMUM DASAR (3 Pedoman) ═══════════════ */
+    {
+      id: 'gl-kud-skp-pmk11',
+      dept: 'Kepaniteraan Umum Dasar',
+      scope: 'nasional',
+      title: '6 Sasaran Keselamatan Pasien (SKP) di Fasilitas Pelayanan Kesehatan',
+      org: 'Kemenkes RI (PMK No. 11/2017 & STARKES)',
+      year: '2024',
+      topic: 'Keselamatan Pasien & SBAR',
+      summary: 'Standar wajib keselamatan pasien bagi setiap dokter muda sebelum memasuki bangsal, poli, OK, maupun IGD.',
+      keyUpdates: [
+        '6 SKP Wajib: (1) Ketepatan identifikasi pasien (minimal 2 identitas: nama + tanggal lahir/RM, BUKAN nomor kamar!), (2) Peningkatan komunikasi efektif (SBAR + TBaK/read-back), (3) Keamanan obat High-Alert & LASA, (4) Kepastian tepat-lokasi/prosedur/pasien (Surgical Safety Checklist + Time-Out), (5) Pengurangan risiko infeksi (5 Moments Hand Hygiene), (6) Pengurangan risiko jatuh (Skala Morse / Humpty Dumpty).',
+        'Setiap instruksi verbal/telepon wajib dicatat, dibacakan ulang (Read-Back), dan dikonfirmasi tanda tangan DPJP maksimal 1×24 jam.',
+        'Pelaporan insiden (KTD, KNC, KTC, KPC, Sentinel) bersifat non-punitive untuk perbaikan sistem, dilaporkan ≤2×24 jam ke Tim Keselamatan Pasien RS.'
+      ],
+      redFlags: 'Salah identifikasi pasien/obat High-Alert (KCl konsentrat, insulin, heparin) atau melewati Time-Out sebelum tindakan invasif = risiko Kejadian Sentinel!',
+      sourceLabel: 'Kemenkes RI — Keselamatan Pasien',
+      sourceUrl: 'https://yankes.kemkes.go.id/'
+    },
+    {
+      id: 'gl-kud-who-ppi',
+      dept: 'Kepaniteraan Umum Dasar',
+      scope: 'internasional',
+      title: 'WHO Guidelines on Hand Hygiene & PPI (5 Moments + Kewaspadaan Isolasi)',
+      org: 'WHO / Kemenkes PPI (PMK 27/2017)',
+      year: '2024',
+      topic: 'Pencegahan & Pengendalian Infeksi',
+      summary: 'Protokol standar kebersihan tangan, APD berlapis, dan kewaspadaan transmisi (kontak, droplet, airborne) bagi Co-Ass.',
+      keyUpdates: [
+        '5 Moments Hand Hygiene WHO: (1) Sebelum menyentuh pasien, (2) Sebelum prosedur aseptik, (3) Setelah risiko terpapar cairan tubuh, (4) Setelah menyentuh pasien, (5) Setelah menyentuh lingkungan sekitar pasien.',
+        'Durasi kebersihan tangan: Handrub berbasis alkohol 20–30 detik (bila tidak tampak kotor); Handwash sabun & air mengalir 40–60 detik (wajib bila tangan kotor nyata atau paparan spora C. difficile).',
+        'Pencegahan luka tusuk jarum: JANGAN pernah melakukan recapping jarum bekas dua tangan; buang langsung ke safety box tahan tusuk (maksimal 3/4 penuh).'
+      ],
+      redFlags: 'Tertusuk jarum bekas pasien HIV/HBV/HCV → cuci air mengalir + sabun (JANGAN dipencet keras!), lapor komite PPI segera (<2 jam untuk evaluasi PEP HIV <72 jam!).',
+      sourceLabel: 'WHO Hand Hygiene Official',
+      sourceUrl: 'https://www.who.int/teams/integrated-health-services/infection-prevention-control/hand-hygiene'
+    },
+    {
+      id: 'gl-kud-skdi-2026',
+      dept: 'Kepaniteraan Umum Dasar',
+      scope: 'nasional',
+      title: 'Standar Kompetensi Dokter Indonesia (SKD/SKDI 2026) & Rekam Medis Elektronik',
+      org: 'Konsil Kesehatan Indonesia (KKI) & Kemenkes',
+      year: '2026',
+      topic: 'Kompetensi, SOAP & Informed Consent',
+      summary: 'Acuan resmi batas kewenangan Co-Ass (supervisi DPJP), dokumentasi SOAP, serta persetujuan tindakan kedokteran.',
+      keyUpdates: [
+        'Keputusan Ketua KKI No. HK.01.02/KKI/2183/2026 menetapkan 5 area kompetensi utama dokter: Keselamatan Pasien, Penatalaksanaan Klinis, Keterampilan/Prosedur Klinis, Promotif-Preventif, dan Profesionalisme.',
+        'Dokumentasi Rekam Medis (SOAP): Subjective (keluhan + RPS/RPD/RPK), Objective (TTV, PF, penunjang), Assessment (diagnosis kerja + banding), Plan (diagnostik, terapi, monitoring, edukasi).',
+        'Informed Consent: wajib memberikan penjelasan diagnosis, dasar diagnosis, tindakan, indikasi, tata cara, tujuan, risiko, komplikasi, prognosis, & alternatif dalam bahasa yang dipahami pasien/keluarga.'
+      ],
+      redFlags: 'Melakukan tindakan invasif tanpa supervisi DPJP atau tanpa informed consent tertulis pada tindakan berisiko tinggi melanggar etik dan hukum kedokteran.',
+      sourceLabel: 'KKI — Standar Kompetensi Dokter',
+      sourceUrl: 'https://kki.go.id/'
+    },
+
+    /* ═══════════════ ILMU KEDOKTERAN KELUARGA (3 Pedoman) ═══════════════ */
+    {
+      id: 'gl-kk-pdki-holistik',
+      dept: 'Ilmu Kedokteran Keluarga',
+      scope: 'nasional',
+      title: 'Standar Pelayanan Dokter Keluarga & Diagnosis Holistik 5 Aspek',
+      org: 'PDKI (Perhimpunan Dokter Keluarga Indonesia)',
+      year: '2024',
+      topic: 'Diagnosis Holistik & Family Assessment',
+      summary: 'Kerangka layanan dokter keluarga yang holistik, komprehensif, terpadu, dan berkesinambungan berbasis pasien-keluarga.',
+      keyUpdates: [
+        'Diagnosis Holistik 5 Aspek wajib: (1) Aspek Personal (alasan datang, harapan, kekhawatiran, persepsi sakit), (2) Aspek Klinis (ICD-10 diagnosis kerja/banding), (3) Aspek Risiko Internal (genetik, gaya hidup, perilaku, kepatuhan), (4) Aspek Risiko Eksternal (psikososial, ekonomi, dukungan keluarga, lingkungan rumah), (5) Derajat Fungsional (Skala 1 mandiri penuh s.d. Skala 5 berbaring total).',
+        'Instrumen Penilaian Keluarga (Family Assessment Tools): Genogram 3 generasi, Family APGAR (Adaptation, Partnership, Growth, Affection, Resolve; skor <4 disfungsi berat), SCREEM (Social, Cultural, Religious, Economic, Educational, Medical), Family Map & Family Lifeline.',
+        'Kunjungan Rumah (Home Visit) menilai lingkungan fisik (ventilasi, pencahayaan, sanitasi), kepatuhan obat (pill count), serta memberdayakan caregiver inti.'
+      ],
+      redFlags: 'Skor Family APGAR 0–3 (disfungsi keluarga berat) atau tanda kekerasan/penelantaran lansia/anak di rumah → wajib intervensi psikososial terpadu dan rujukan jejaring!',
+      sourceLabel: 'PDKI — Kedokteran Keluarga Indonesia',
+      sourceUrl: 'https://pdki-indonesia.org/'
+    },
+    {
+      id: 'gl-kk-kemenkes-ilp',
+      dept: 'Ilmu Kedokteran Keluarga',
+      scope: 'nasional',
+      title: 'Panduan Praktik Klinis (PPK) Dokter di FKTP & Integrasi Layanan Primer (ILP)',
+      org: 'Kemenkes RI (KMK HK.01.07/MENKES/1186/2022 & ILP)',
+      year: '2024',
+      topic: 'Layanan Primer, PROLANIS & PRB BPJS',
+      summary: 'Pedoman tatalaksana tuntas 144 diagnosis di FKTP, pengelolaan penyakit kronis (PROLANIS), dan Program Rujuk Balik (PRB).',
+      keyUpdates: [
+        '144 penyakit kompetensi tuntas (SKDI 4A) wajib ditangani komprehensif di FKTP tanpa rujukan non-spesialistik kecuali memenuhi kriteria TACC (Time, Age, Complication, Comorbidity).',
+        'Integrasi Layanan Primer (ILP) menata pelayanan berbasis siklus hidup: Klaster 1 (Manajemen), Klaster 2 (Ibu & Anak), Klaster 3 (Usia Dewasa & Lansia), Klaster 4 (Penanggulangan Penyakit Menular).',
+        'Program Rujuk Balik (PRB) BPJS mencakup 9 penyakit kronis stabil (DM, Hipertensi, Jantung, Asma, PPOK, Epilepsi, Skizofrenia, Stroke, SLE) untuk kesinambungan obat dan pemantauan berkala di dokter keluarga.'
+      ],
+      redFlags: 'Rujukan tanpa stabilisasi pra-rujukan atau melewatkan pemantauan rutin pasien PRB (HbA1c, TD, fungsi ginjal) meningkatkan rawat inap berulang yang sebenarnya dapat dicegah.',
+      sourceLabel: 'Kemenkes RI — Integrasi Layanan Primer',
+      sourceUrl: 'https://ayosehat.kemkes.go.id/'
+    },
+    {
+      id: 'gl-kk-who-palliative',
+      dept: 'Ilmu Kedokteran Keluarga',
+      scope: 'internasional',
+      title: 'WHO Integrating Palliative Care & Symptom Relief into Primary Health Care',
+      org: 'WHO / Kemenkes Paliatif',
+      year: '2024',
+      topic: 'Asuhan Paliatif & Home Care',
+      summary: 'Pendekatan paliatif dini di layanan primer untuk nyeri kronis, sesak terminal, dukungan psikososial-spiritual, dan pendampingan keluarga.',
+      keyUpdates: [
+        'Asuhan paliatif dimulai sejak diagnosis penyakit mengancam jiwa (bukan hanya saat fase terminal) untuk meningkatkan kualitas hidup pasien & keluarga.',
+        'Tangga Analgesik WHO 3-Step: Step 1 Non-opioid (Parasetamol/NSAID) ± adjuvan → Step 2 Opioid lemah (Kodein/Tramadol) → Step 3 Opioid kuat (Morfin) dengan pemberian by the clock, by mouth, by the individual.',
+        'Evaluasi menyeluruh 4 dimensi penderitaan (Total Pain): Fisik, Psikologis, Sosial, dan Spiritual, serta pencegahan kelelahan caregiver (caregiver burnout).'
+      ],
+      redFlags: 'Nyeri tak terkontrol (VAS ≥7), delirium terminal akut, sesak berat refrakter, atau distres psikososial berat pada keluarga → eskalasi tim paliatif segera.',
+      sourceLabel: 'WHO Palliative Care Official',
+      sourceUrl: 'https://www.who.int/health-topics/palliative-care'
+    },
+
+    /* ═══════════════ ELEKTIF (2 Pedoman) ═══════════════ */
+    {
+      id: 'gl-elektif-cpd-who',
+      dept: 'Elektif',
+      scope: 'internasional',
+      title: 'WHO Global Competency Framework & Continuous Professional Development (CPD)',
+      org: 'WHO / WFME Postgraduate & Clinical Electives',
+      year: '2024',
+      topic: 'Peminatan Klinis & Pengembangan Profesi',
+      summary: 'Panduan penyusunan tujuan belajar mandiri (learning objectives), refleksi kasus subspesialistik, dan portofolio stase elektif.',
+      keyUpdates: [
+        'Sebelum memulai stase elektif, susun 3–5 tujuan belajar SMART (Specific, Measurable, Achievable, Relevant, Time-bound) bersama pembimbing klinik/riset.',
+        'Gunakan siklus refleksi klinis terstruktur (What? So What? Now What?) untuk menghubungkan paparan subspesialistik kembali ke peran dokter layanan primer.',
+        'Patuhi etika klinis, kredensial supervisi RS jejaring, dan perlindungan data pasien (anonimisasi mutlak) pada seluruh laporan elektif.'
+      ],
+      redFlags: 'Mengikuti tindakan subspesialistik melebihi batas kewenangan dokter muda tanpa supervisi langsung DPJP penanggung jawab.',
+      sourceLabel: 'WHO Health Workforce Competency',
+      sourceUrl: 'https://www.who.int/publications/i/item/9789240034631'
+    },
+    {
+      id: 'gl-elektif-telemed-kemenkes',
+      dept: 'Elektif',
+      scope: 'nasional',
+      title: 'Pedoman Penyelenggaraan Telemedisin & Transformasi Kesehatan Digital',
+      org: 'Kemenkes RI (UU No. 17/2023 & PP 28/2024)',
+      year: '2024',
+      topic: 'Kesehatan Digital & Inovasi Klinis',
+      summary: 'Acuan regulasi layanan telemedisin, keamanan rekam medis elektronik (SATUSEHAT), dan batas klinis konsultasi jarak jauh.',
+      keyUpdates: [
+        'Telemedisin dilakukan oleh fasyankes dan tenaga medis ber-STR/SIP sah dengan dokumentasi rekam medis elektronik dan persetujuan pasien.',
+        'Kegawatdaruratan medis, keluhan red flags, atau kondisi yang memerlukan pemeriksaan fisik langsung WAJIB diarahkan segera ke pemeriksaan tatap muka / IGD.',
+        'Wajib menjaga kerahasiaan data kesehatan pribadi sesuai UU Perlindungan Data Pribadi dan UU Kesehatan No. 17/2023.'
+      ],
+      redFlags: 'Meresepkan obat keras/narkotika atau menangani kasus gawat darurat (nyeri dada, sesak berat, defisit neurologis) hanya melalui konsultasi daring.',
+      sourceLabel: 'Kemenkes RI — Transformasi Digital Kesehatan',
+      sourceUrl: 'https://satusehat.kemkes.go.id/'
+    },
+    {
+      id: 'gl-elektif-qi-pdsa',
+      dept: 'Elektif',
+      scope: 'internasional',
+      title: 'IHI Quality Improvement & Clinical Audit (Siklus PDSA di Layanan Klinik)',
+      org: 'Institute for Healthcare Improvement (IHI) / NICE Audit',
+      year: '2024',
+      topic: 'Audit Klinis & Mutu Layanan',
+      summary: 'Kerangka praktis audit klinis dan perbaikan mutu (Plan–Do–Study–Act) untuk proyek stase elektif maupun manajemen RS.',
+      keyUpdates: [
+        'Audit klinis membandingkan praktik nyata di bangsal/poli terhadap standar pedoman terbaru (mis. kepatuhan cuci tangan, ketepatan antibiotik profilaksis, atau kelengkapan SOAP).',
+        'Siklus PDSA (Plan–Do–Study–Act) memungkinkan uji perubahan skala kecil secara cepat, terukur, dan berbasis data objektif sebelum diterapkan luas.',
+        'Dokumentasikan indikator struktur, proses, dan luaran (Donabedian) dengan menjaga anonimitas penuh pasien dan staf.'
+      ],
+      redFlags: 'Menggunakan audit klinis untuk menyalahkan individu (blaming culture) alih-alih memperbaiki alur sistem pelayanan pasien.',
+      sourceLabel: 'IHI Quality Improvement Essentials',
+      sourceUrl: 'https://www.ihi.org/resources/tools'
+    },
+
+    /* ═══════════════ TUGAS AKHIR (3 Pedoman) ═══════════════ */
+    {
+      id: 'gl-ta-equator',
+      dept: 'Tugas Akhir',
+      scope: 'internasional',
+      title: 'EQUATOR Network Reporting Guidelines (CONSORT, STROBE, PRISMA 2020, CARE)',
+      org: 'EQUATOR Network / Oxford Centre for EBM',
+      year: '2025',
+      topic: 'Pelaporan Riset & Laporan Kasus',
+      summary: 'Standar pelaporan ilmiah internasional sesuai desain studi tugas akhir atau publikasi laporan kasus dokter muda.',
+      keyUpdates: [
+        'Pilih checklist pelaporan sesuai desain: RCT → CONSORT; Studi Observasional (Kohort, Kasus-Kontrol, Potong Lintang) → STROBE; Tinjauan Sistematis/Meta-Analisis → PRISMA 2020; Laporan Kasus Klinis → CARE Checklist.',
+        'Selalu susun pertanyaan penelitian dengan kerangka PICO (Population, Intervention, Comparison, Outcome) atau FINER (Feasible, Interesting, Novel, Ethical, Relevant).',
+        'Hindari bias seleksi, bias informasi, dan perancu (confounding); laporkan ukuran efek lengkap dengan interval kepercayaan (95% CI), bukan hanya nilai p.'
+      ],
+      redFlags: 'Plagiarisme, fabrikasi/falsifikasi data, atau publikasi laporan kasus tanpa informed consent tertulis & de-identifikasi pasien!',
+      sourceLabel: 'EQUATOR Network Official',
+      sourceUrl: 'https://www.equator-network.org/'
+    },
+    {
+      id: 'gl-ta-cebm-via',
+      dept: 'Tugas Akhir',
+      scope: 'internasional',
+      title: 'Oxford CEBM Critical Appraisal Tools (Telaah Kritis VIA & EBM)',
+      org: 'Centre for Evidence-Based Medicine (Oxford)',
+      year: '2024',
+      topic: 'Evidence-Based Medicine (VIA)',
+      summary: 'Panduan telaah kritis jurnal terapi, diagnosis, prognosis, dan systematic review untuk ujian tugas akhir & journal reading.',
+      keyUpdates: [
+        '3 Pilar Telaah Kritis (VIA): Validity (apakah metode bebas bias? randomisasi, alokasi tersamar, blinding, follow-up ≥80%, intention-to-treat), Importance (seberapa besar efek? CER, EER, ARR, RRR, NNT = 1/ARR; untuk uji diagnostik: Sensitivitas, Spesifisitas, PPV, NPV, LR+/LR-), Applicability (apakah cocok untuk pasien kita?).',
+        'Piramida Bukti Klinis: Systematic Review/Meta-Analysis RCT > RCT > Cohort > Case-Control > Cross-Sectional > Case Series/Report > Opini Ahli.',
+        'NNT (Number Needed to Treat) kecil menandakan efektivitas klinis tinggi; selalu bandingkan dengan NNH (Number Needed to Harm).'
+      ],
+      redFlags: 'Mengambil keputusan terapi hanya dari nilai p <0.05 tanpa memeriksa ukuran efek klinis (ARR/NNT), 95% CI, atau validitas internal studi.',
+      sourceLabel: 'Oxford CEBM Critical Appraisal',
+      sourceUrl: 'https://www.cebm.ox.ac.uk/resources/ebm-tools/critical-appraisal-tools'
+    },
+    {
+      id: 'gl-ta-helsinki-2024',
+      dept: 'Tugas Akhir',
+      scope: 'internasional',
+      title: 'WMA Declaration of Helsinki 2024 — Ethical Principles for Medical Research',
+      org: 'World Medical Association (WMA) & KEPPKN',
+      year: '2024',
+      topic: 'Etika Penelitian & KEPK',
+      summary: 'Revisi terbaru Deklarasi Helsinki 2024 sebagai standar global etik penelitian kesehatan yang melibatkan subjek manusia.',
+      keyUpdates: [
+        'Setiap penelitian melibatkan subjek manusia atau rekam medis/sampel biologis WAJIB memperoleh persetujuan etik (Ethical Clearance) dari Komite Etik Penelitian Kesehatan (KEPK) SEBELUM pengambilan data.',
+        'Prinsip utama: Respect for Persons (informed consent sukarela + perlindungan kelompok rentan), Beneficence, Non-Maleficence, dan Justice.',
+        'Revisi 2024 mempertegas transparansi penggunaan data/biobank, perlindungan kerahasiaan data digital, dan kewajiban publikasi hasil negatif maupun positif.'
+      ],
+      redFlags: 'Mengambil data pasien sebelum surat lolos kaji etik (KEPK) terbit atau membuka identitas pasien di lembar pengumpulan data.',
+      sourceLabel: 'WMA Declaration of Helsinki 2024',
+      sourceUrl: 'https://www.wma.net/policies-post/wma-declaration-of-helsinki/'
+    },
+
+    /* ═══════════════ RUHUL ISLAM (3 Pedoman) ═══════════════ */
+    {
+      id: 'gl-ri-mui-kesehatan',
+      dept: 'Ruhul Islam',
+      scope: 'nasional',
+      title: 'Himpunan Fatwa MUI Bidang Kedokteran, Obat, Vaksin & Bioetika Islam',
+      org: 'Majelis Ulama Indonesia (MUI)',
+      year: '2024',
+      topic: 'Fatwa Medis, Halal-Thayyib & Bioetika',
+      summary: 'Rujukan fatwa resmi MUI mengenai kehalalan obat/vaksin, imunisasi, mati batang otak, transplantasi organ, dan kaidah darurat medis.',
+      keyUpdates: [
+        '5 Maqashid Syariah dalam Kedokteran: Hifdz ad-Din (agama), Hifdz an-Nafs (jiwa/nyawa — prioritas penyelamatan nyawa!), Hifdz al-Aql (akal), Hifdz an-Nasl (keturunan), dan Hifdz al-Mal (harta/biaya rasional).',
+        'Kaidah Fiqih Medis: Ad-Dhararu Yuzal (bahaya wajib dihilangkan) & Ad-Dharuratu Tubihul Mahzurat (keadaan darurat membolehkan yang terlarang sebatas kebutuhan bila belum ada alternatif halal yang efektif — Fatwa MUI No. 30/2013 & No. 4/2016 tentang Imunisasi).',
+        'Penentuan Kematian (Mati Batang Otak / MBO) sesuai standar medis terverifikasi diakui secara syar’i untuk keputusan penghentian alat bantu hidup (Fatwa Munas MUI) dengan komunikasi empatik bersama keluarga.'
+      ],
+      redFlags: 'Menghakimi pilihan keyakinan pasien atau membiarkan nyawa pasien terancam dalam kondisi gawat darurat karena salah memahami kaidah darurat syar’i.',
+      sourceLabel: 'Komisi Fatwa MUI — Bidang Kesehatan',
+      sourceUrl: 'https://mui.or.id/'
+    },
+    {
+      id: 'gl-ri-fiqih-pasien',
+      dept: 'Ruhul Islam',
+      scope: 'nasional',
+      title: 'Panduan Fiqih Ibadah Pasien Sakit & Puasa Ramadan pada Penyakit Kronis',
+      org: 'IDF-DAR 2021–2024 / PERKENI / Bimbingan Rohani Islam RS',
+      year: '2024',
+      topic: 'Fiqih Ibadah Pasien & Puasa DM',
+      summary: 'Bimbingan praktis dokter Muslim untuk rukhsah ibadah pasien rawat inap dan stratifikasi risiko puasa Ramadan (IDF-DAR).',
+      keyUpdates: [
+        'Rukhsah Ibadah Pasien Sakit: Wudhu dapat diganti Tayamum bila air membahayakan luka/kesehatan; shalat wajib tetap dilakukan sesuai kemampuan (berdiri → duduk → berbaring → isyarat); infus non-nutrisi & injeksi IM/SC (termasuk insulin) tidak membatalkan puasa menurut jumhur ulama medis kontemporer.',
+        'Stratifikasi Risiko Puasa DM (IDF-DAR): Skor 0–3 Risiko Rendah (aman berpuasa), Skor 3,5–6 Risiko Sedang (pertimbangkan dengan penyesuaian obat ketat), Skor >6 Risiko Tinggi (sangat dianjurkan TIDAK berpuasa — ambil rukhsah fidyah/qadha!).',
+        'Wajib segera membatalkan puasa bila GDS <70 mg/dL, GDS >300 mg/dL, atau muncul gejala hipoglikemia/dehidrasi berat.'
+      ],
+      redFlags: 'Pasien DM tipe 1 tak terkontrol, riwayat KAD <3 bulan, hipoglikemia berat berulang, atau PGK stadium 4–5 memaksakan puasa tanpa pemantauan → risiko KAD/hipoglikemia fatal!',
+      sourceLabel: 'IDF-DAR Diabetes & Ramadan Guidelines',
+      sourceUrl: 'https://idf.org/our-activities/education/diabetes-and-ramadan/'
+    },
+    {
+      id: 'gl-ri-kodeki-adab',
+      dept: 'Ruhul Islam',
+      scope: 'nasional',
+      title: 'Kode Etik Kedokteran Indonesia (KODEKI) & Adab Profesionalisme Dokter Muslim',
+      org: 'MKEK IDI / Prinsip Bioetika & Islam',
+      year: '2024',
+      topic: 'Etika Klinis, Aurat & Pendampingan Spiritual',
+      summary: 'Integrasi 4 kaidah dasar bioetika (Autonomy, Beneficence, Non-Maleficence, Justice) dengan nilai amanah, ihsan, dan rahmah.',
+      keyUpdates: [
+        'Menjaga aurat & privasi pasien: minta izin sebelum pemeriksaan fisik, buka area pemeriksaan seperlunya, gunakan tirai penutup, dan hadirkan pendamping (chaperone) saat memeriksa lawan jenis.',
+        'Menjaga rahasia kedokteran sebagai amanah pasien (baik saat hidup maupun setelah wafat) kecuali diwajibkan undang-undang.',
+        'Pendampingan spiritual pasien kritis/terminal: anjurkan kesabaran, husnuzan kepada Allah, doa kesembuhan, serta bimbingan talqin kalimat tauhid dengan lembut tanpa menakuti pasien.'
+      ],
+      redFlags: 'Membuka rahasia medis pasien di media sosial/grup non-klinis atau memeriksa pasien tanpa menjaga privasi dan izin.',
+      sourceLabel: 'IDI — Kode Etik Kedokteran Indonesia',
+      sourceUrl: 'https://www.idionline.org/'
+    },
+
+    /* ═══════════════ KEPANITERAAN UMUM KOMPREHENSIF (3 Pedoman) ═══════════════ */
+    {
+      id: 'gl-kuk-pnukmppd',
+      dept: 'Kepaniteraan Umum Komprehensif',
+      scope: 'nasional',
+      title: 'Blueprint & Pedoman Pelaksanaan CBT dan OSCE Nasional UKMPPD',
+      org: 'PNUKMPPD / AIPKI / Kemendikbudristek',
+      year: '2025',
+      topic: 'Persiapan CBT & OSCE UKMPPD',
+      summary: 'Acuan resmi struktur soal CBT (200 soal/200 menit) dan 12 stasion OSCE Nasional (15 menit/stasion) untuk kelulusan one-shot.',
+      keyUpdates: [
+        'CBT UKMPPD: 200 soal pilihan ganda berbasis vignette klinis dalam 200 menit (1 menit/soal), mencakup seluruh sistem organ sesuai SKDI (prioritas 4A, 3B, 3A).',
+        'OSCE Nasional: 12 stasion aktif (15 menit/stasion: 1 menit baca soal, 14 menit performa) menilai 7 kompetensi inti: Anamnesis, PF, Uji/Prosedur Klinik, Diagnosis/DDx, Farmakoterapi/Non-Farmakoterapi, Komunikasi-Edukasi, dan Perilaku Profesional.',
+        'Kunci lolos OSCE: selalu cuci tangan sebelum & sesudah PF, sampaikan temuan/diagnosis secara jelas, tulis resep lengkap (R/, S, paraf, Pro, usia), dan edukasi tanda bahaya (red flags).'
+      ],
+      redFlags: 'Kehabisan waktu sebelum menulis resep atau lupa edukasi tanda bahaya / cuci tangan pada stasion OSCE menyebabkan penurunan skor global rating secara drastis.',
+      sourceLabel: 'PNUKMPPD Resmi',
+      sourceUrl: 'https://pnukmppd.kemdikbud.go.id/'
+    },
+    {
+      id: 'gl-kuk-emergensi-terpadu',
+      dept: 'Kepaniteraan Umum Komprehensif',
+      scope: 'internasional',
+      title: 'WHO Basic Emergency Care (BEC) — Pendekatan Terpadu ABCDE Lintas Kasus',
+      org: 'WHO & ICRC',
+      year: '2024',
+      topic: 'Stabilisasi Emergensi Multidisiplin',
+      summary: 'Alur cepat identifikasi & stabilisasi kondisi mengancam nyawa (syok, sesak, trauma, kesadaran turun) sebelum rujukan.',
+      keyUpdates: [
+        'Pendekatan sistematis ABCDE pada setiap pasien akut tak stabil — atasi ancaman nyawa SEGERA begitu ditemukan sebelum melanjutkan ke huruf berikutnya.',
+        'Re-evaluasi berkala setelah setiap intervensi (oksigen, bolus cairan, nebulisasi, glukosa IV, epinefrin IM) untuk menilai respons klinis.',
+        'Rujukan aman: stabilisasi jalan napas & hemodinamik, pasang akses IV paten, siapkan obat emergensi pendamping, dan lakukan komunikasi SBAR pra-rujukan ke RS tujuan.'
+      ],
+      redFlags: 'Merujuk pasien dalam keadaan syok tak teresusitasi, hipoglikemia belum terkoreksi, atau jalan napas tak aman berisiko henti jantung di ambulans.',
+      sourceLabel: 'WHO Basic Emergency Care',
+      sourceUrl: 'https://www.who.int/teams/integrated-health-services/clinical-services-and-systems/emergency-and-critical-care'
+    },
+    {
+      id: 'gl-kuk-kemenkes-fktp-fornas',
+      dept: 'Kepaniteraan Umum Komprehensif',
+      scope: 'nasional',
+      title: 'Formularium Nasional (FORNAS) & Pedoman Peresepan Rasional Dokter Umum',
+      org: 'Kemenkes RI (KMK FORNAS Terbaru)',
+      year: '2025',
+      topic: 'Peresepan Rasional & FORNAS',
+      summary: 'Daftar obat esensial BPJS di faskes tingkat 1–3 serta prinsip 4T + 1W (Tepat Indikasi, Obat, Dosis, Pasien, Waspada Efek Samping).',
+      keyUpdates: [
+        'Pastikan sediaan, kekuatan, dan restriksi faskes obat sesuai FORNAS saat menulis resep di FKTP maupun rumah sakit.',
+        'Penerapan Antimicrobial Stewardship: JANGAN meresepkan antibiotik untuk ISPA viral atau diare cair akut non-darah tanpa indikasi bakteri yang jelas.',
+        'Selalu periksa riwayat alergi obat, kehamilan/menyusui, fungsi ginjal (eGFR), dan interaksi obat mayor pada pasien lansia polifarmasi.'
+      ],
+      redFlags: 'Kesalahan penulisan dosis anak (mg/kgBB/hari vs per kali pemberian) atau pemberian obat teratogenik/nefrotoksik tanpa skrining kehamilan & fungsi ginjal.',
+      sourceLabel: 'e-FORNAS Kemenkes RI',
+      sourceUrl: 'https://e-fornas.kemkes.go.id/'
     }
   ];
 
   const DEPARTMENTS = [
-    'IPD', 'Bedah', 'Anak', 'Obgyn', 'Neurologi', 'Psikiatri',
-    'Mata', 'THT-KL', 'Kulit & Kelamin', 'IGD & Anestesi',
-    'Forensik', 'IKM', 'Radiologi'
+    'Kepaniteraan Umum Dasar',
+    'Ilmu Penyakit Dalam',
+    'Ilmu Penyakit Saraf',
+    'Ilmu Kedokteran Jiwa',
+    'Ilmu Kesehatan Anak',
+    'Ilmu Kesehatan Kulit dan Kelamin',
+    'Ilmu Radiologi',
+    'Ilmu Penyakit Bedah',
+    'Ilmu Kesehatan Mata',
+    'Ilmu Kes Telinga Hidung & Tenggorokan',
+    'Ilmu Obstetri dan Ginekologi',
+    'Ilmu Anestesi',
+    'Ilmu Kedokteran Forensik',
+    'Ilmu Kesehatan Masyarakat',
+    'Ilmu Kedokteran Keluarga',
+    'Elektif',
+    'Tugas Akhir',
+    'Ruhul Islam',
+    'Kepaniteraan Umum Komprehensif'
   ];
 
   function normalizeDept(dept) {
@@ -1615,10 +1973,21 @@
     }
     const raw = String(dept || '').trim();
     const low = raw.toLowerCase();
-    if (low === 'igd' || low === 'anestesi' || low === 'igd & anestesi') return 'IGD & Anestesi';
-    if (low === 'jiwa' || low === 'psikiatri') return 'Psikiatri';
-    if (low === 'ikm & kedkel' || low === 'ikm') return 'IKM';
-    return DEPARTMENTS.find(d => d.toLowerCase() === low) || raw || 'IPD';
+    if (low === 'ipd' || low === 'penyakit dalam') return 'Ilmu Penyakit Dalam';
+    if (low === 'neurologi' || low === 'saraf') return 'Ilmu Penyakit Saraf';
+    if (low === 'jiwa' || low === 'psikiatri') return 'Ilmu Kedokteran Jiwa';
+    if (low === 'anak' || low === 'ika') return 'Ilmu Kesehatan Anak';
+    if (low === 'kulit & kelamin' || low === 'kulit dan kelamin') return 'Ilmu Kesehatan Kulit dan Kelamin';
+    if (low === 'radiologi') return 'Ilmu Radiologi';
+    if (low === 'bedah') return 'Ilmu Penyakit Bedah';
+    if (low === 'mata') return 'Ilmu Kesehatan Mata';
+    if (low === 'tht-kl' || low === 'tht') return 'Ilmu Kes Telinga Hidung & Tenggorokan';
+    if (low === 'obgyn' || low === 'obsgin') return 'Ilmu Obstetri dan Ginekologi';
+    if (low === 'igd' || low === 'anestesi' || low === 'igd & anestesi') return 'Ilmu Anestesi';
+    if (low === 'forensik') return 'Ilmu Kedokteran Forensik';
+    if (low === 'ikm' || low === 'ikm & kedkel') return 'Ilmu Kesehatan Masyarakat';
+    if (low === 'kedkel' || low === 'kedokteran keluarga') return 'Ilmu Kedokteran Keluarga';
+    return DEPARTMENTS.find(d => d.toLowerCase() === low) || raw || 'Ilmu Penyakit Dalam';
   }
 
   const ENRICHED_ITEMS = ITEMS.map(item => {

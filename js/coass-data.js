@@ -4,11 +4,29 @@
 (() => {
   'use strict';
 
-  const DEPARTMENTS = [
-    'IPD', 'Bedah', 'Anak', 'Obgyn', 'Neurologi', 'Psikiatri',
-    'Mata', 'THT-KL', 'Kulit & Kelamin', 'IGD & Anestesi',
-    'Forensik', 'IKM', 'Radiologi'
+  const STASE_META = [
+    { no: 1, dept: 'Kepaniteraan Umum Dasar', sks: 3, type: 'Kepaniteraan Umum' },
+    { no: 2, dept: 'Ilmu Penyakit Dalam', sks: 4, type: 'Mayor' },
+    { no: 3, dept: 'Ilmu Penyakit Saraf', sks: 2, type: 'Minor' },
+    { no: 4, dept: 'Ilmu Kedokteran Jiwa', sks: 2, type: 'Minor' },
+    { no: 5, dept: 'Ilmu Kesehatan Anak', sks: 4, type: 'Mayor' },
+    { no: 6, dept: 'Ilmu Kesehatan Kulit dan Kelamin', sks: 2, type: 'Minor' },
+    { no: 7, dept: 'Ilmu Radiologi', sks: 2, type: 'Minor' },
+    { no: 8, dept: 'Ilmu Penyakit Bedah', sks: 4, type: 'Mayor' },
+    { no: 9, dept: 'Ilmu Kesehatan Mata', sks: 2, type: 'Minor' },
+    { no: 10, dept: 'Ilmu Kes Telinga Hidung & Tenggorokan', sks: 2, type: 'Minor' },
+    { no: 11, dept: 'Ilmu Obstetri dan Ginekologi', sks: 4, type: 'Mayor' },
+    { no: 12, dept: 'Ilmu Anestesi', sks: 2, type: 'Minor' },
+    { no: 13, dept: 'Ilmu Kedokteran Forensik', sks: 2, type: 'Minor' },
+    { no: 14, dept: 'Ilmu Kesehatan Masyarakat', sks: 2, type: 'Minor' },
+    { no: 15, dept: 'Ilmu Kedokteran Keluarga', sks: 2, type: 'Minor' },
+    { no: 16, dept: 'Elektif', sks: 2, type: 'Pendukung' },
+    { no: 17, dept: 'Tugas Akhir', sks: 2, type: 'Akademik' },
+    { no: 18, dept: 'Ruhul Islam', sks: 2, type: 'Keislaman' },
+    { no: 19, dept: 'Kepaniteraan Umum Komprehensif', sks: 3, type: 'Kepaniteraan Umum' }
   ];
+
+  const DEPARTMENTS = STASE_META.map(s => s.dept);
 
   const UNITS = [
     'IGD', 'Poli Rawat Jalan', 'Bangsal', 'ICU/NICU/PICU', 'OK', 'VK/Kamar Bersalin'
@@ -22,36 +40,36 @@
 
   /* ── MOD-08: SKDI 4A & Hands-On Core Skills Catalog ──────────────────── */
   const SKDI_4A_SKILLS = [
-    { code: 'SKILL-IV-LINE', name: 'Pemasangan Infus (IV Line Perifer)', dept: 'IGD', skdi: '4A', target: 5 },
-    { code: 'SKILL-NGT', name: 'Pemasangan Nasogastric Tube (NGT)', dept: 'IGD', skdi: '4A', target: 3 },
-    { code: 'SKILL-KATETER', name: 'Pemasangan Kateter Uretra (Foley)', dept: 'Bedah', skdi: '4A', target: 3 },
-    { code: 'SKILL-HECTING', name: 'Penjahitan Luka (Hecting Simpel / Matras)', dept: 'Bedah', skdi: '4A', target: 5 },
-    { code: 'SKILL-AFF-HECTING', name: 'Pengangkatan Jahitan (Aff Hecting)', dept: 'Bedah', skdi: '4A', target: 3 },
-    { code: 'SKILL-RAWAT-LUKA', name: 'Perawatan Luka & Debridemen Ringan', dept: 'Bedah', skdi: '4A', target: 5 },
-    { code: 'SKILL-INSISI-ABSES', name: 'Insisi & Drainase Abses Superfisial', dept: 'Bedah', skdi: '4A', target: 2 },
-    { code: 'SKILL-SIRKUMSISI', name: 'Sirkumsisi', dept: 'Bedah', skdi: '4A', target: 2 },
-    { code: 'SKILL-EKG', name: 'Perekaman & Interpretasi EKG 12 Sadapan', dept: 'IPD', skdi: '4A', target: 5 },
-    { code: 'SKILL-AGD', name: 'Pengambilan Darah Arteri (AGD) & Interpretasi', dept: 'IPD', skdi: '4A', target: 3 },
-    { code: 'SKILL-FLEBOTOMI', name: 'Flebotomi Vena Perifer', dept: 'IPD', skdi: '4A', target: 5 },
-    { code: 'SKILL-INJEKSI', name: 'Injeksi IM / IV / SC / Intrakutan (Skin Test)', dept: 'IPD', skdi: '4A', target: 5 },
-    { code: 'SKILL-NEBUL', name: 'Terapi Inhalasi / Nebulisasi', dept: 'IPD', skdi: '4A', target: 3 },
-    { code: 'SKILL-O2', name: 'Pemberian Terapi Oksigen (NC / NRM / Masker)', dept: 'IGD', skdi: '4A', target: 5 },
-    { code: 'SKILL-RJP', name: 'Resusitasi Jantung Paru (BHD / RJP Dewasa)', dept: 'Anestesi', skdi: '4A', target: 3 },
-    { code: 'SKILL-BVM', name: 'Ventilasi Bag-Valve-Mask (BVM) & OPA/NPA', dept: 'Anestesi', skdi: '4A', target: 3 },
-    { code: 'SKILL-INTUBASI', name: 'Intubasi Endotrakeal (Supervisi)', dept: 'Anestesi', skdi: '3B', target: 2 },
-    { code: 'SKILL-BIDAI', name: 'Pemasangan Bidai / Splint Fraktur', dept: 'Bedah', skdi: '4A', target: 3 },
-    { code: 'SKILL-APN', name: 'Pertolongan Persalinan Normal (APN)', dept: 'Obgyn', skdi: '4A', target: 3 },
-    { code: 'SKILL-EPISIOTOMI', name: 'Penjahitan Ruptur Perineum Grade I-II', dept: 'Obgyn', skdi: '4A', target: 2 },
-    { code: 'SKILL-VT', name: 'Pemeriksaan Dalam (Vaginal Toucher) & Leopold', dept: 'Obgyn', skdi: '4A', target: 5 },
-    { code: 'SKILL-INSPEKULO', name: 'Pemeriksaan Inspekulo & IVA Test', dept: 'Obgyn', skdi: '4A', target: 3 },
-    { code: 'SKILL-RESUS-NEO', name: 'Resusitasi Neonatus & APGAR Score', dept: 'Anak', skdi: '4A', target: 3 },
-    { code: 'SKILL-ANTROPOMETRI', name: 'Penilaian Antropometri & Kurva WHO/CDC', dept: 'Anak', skdi: '4A', target: 5 },
-    { code: 'SKILL-IMUNISASI', name: 'Pemberian Imunisasi Dasar & Edukasi KIPI', dept: 'Anak', skdi: '4A', target: 3 },
-    { code: 'SKILL-GCS-NEURO', name: 'Pemeriksaan GCS, Saraf Kranial & Meningeal', dept: 'Neurologi', skdi: '4A', target: 5 },
-    { code: 'SKILL-TAMPON-ANT', name: 'Pemasangan Tampon Anterior Epistaksis', dept: 'THT-KL', skdi: '4A', target: 2 },
-    { code: 'SKILL-EKSTR-SERUMEN', name: 'Ekstraksi Serumen / Benda Asing Telinga-Hidung', dept: 'THT-KL', skdi: '4A', target: 2 },
-    { code: 'SKILL-VISUS-FUNDUS', name: 'Pemeriksaan Visus Snellen, TIO & Funduskopi', dept: 'Mata', skdi: '4A', target: 3 },
-    { code: 'SKILL-KOH-GRAM', name: 'Pemeriksaan Kerokan Kulit KOH & Pewarnaan Gram', dept: 'Kulit & Kelamin', skdi: '4A', target: 2 }
+    { code: 'SKILL-IV-LINE', name: 'Pemasangan Infus (IV Line Perifer)', dept: 'Ilmu Anestesi', skdi: '4A', target: 5 },
+    { code: 'SKILL-NGT', name: 'Pemasangan Nasogastric Tube (NGT)', dept: 'Ilmu Anestesi', skdi: '4A', target: 3 },
+    { code: 'SKILL-KATETER', name: 'Pemasangan Kateter Uretra (Foley)', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 3 },
+    { code: 'SKILL-HECTING', name: 'Penjahitan Luka (Hecting Simpel / Matras)', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 5 },
+    { code: 'SKILL-AFF-HECTING', name: 'Pengangkatan Jahitan (Aff Hecting)', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 3 },
+    { code: 'SKILL-RAWAT-LUKA', name: 'Perawatan Luka & Debridemen Ringan', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 5 },
+    { code: 'SKILL-INSISI-ABSES', name: 'Insisi & Drainase Abses Superfisial', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 2 },
+    { code: 'SKILL-SIRKUMSISI', name: 'Sirkumsisi', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 2 },
+    { code: 'SKILL-EKG', name: 'Perekaman & Interpretasi EKG 12 Sadapan', dept: 'Ilmu Penyakit Dalam', skdi: '4A', target: 5 },
+    { code: 'SKILL-AGD', name: 'Pengambilan Darah Arteri (AGD) & Interpretasi', dept: 'Ilmu Penyakit Dalam', skdi: '4A', target: 3 },
+    { code: 'SKILL-FLEBOTOMI', name: 'Flebotomi Vena Perifer', dept: 'Ilmu Penyakit Dalam', skdi: '4A', target: 5 },
+    { code: 'SKILL-INJEKSI', name: 'Injeksi IM / IV / SC / Intrakutan (Skin Test)', dept: 'Ilmu Penyakit Dalam', skdi: '4A', target: 5 },
+    { code: 'SKILL-NEBUL', name: 'Terapi Inhalasi / Nebulisasi', dept: 'Ilmu Penyakit Dalam', skdi: '4A', target: 3 },
+    { code: 'SKILL-O2', name: 'Pemberian Terapi Oksigen (NC / NRM / Masker)', dept: 'Ilmu Anestesi', skdi: '4A', target: 5 },
+    { code: 'SKILL-RJP', name: 'Resusitasi Jantung Paru (BHD / RJP Dewasa)', dept: 'Ilmu Anestesi', skdi: '4A', target: 3 },
+    { code: 'SKILL-BVM', name: 'Ventilasi Bag-Valve-Mask (BVM) & OPA/NPA', dept: 'Ilmu Anestesi', skdi: '4A', target: 3 },
+    { code: 'SKILL-INTUBASI', name: 'Intubasi Endotrakeal (Supervisi)', dept: 'Ilmu Anestesi', skdi: '3B', target: 2 },
+    { code: 'SKILL-BIDAI', name: 'Pemasangan Bidai / Splint Fraktur', dept: 'Ilmu Penyakit Bedah', skdi: '4A', target: 3 },
+    { code: 'SKILL-APN', name: 'Pertolongan Persalinan Normal (APN)', dept: 'Ilmu Obstetri dan Ginekologi', skdi: '4A', target: 3 },
+    { code: 'SKILL-EPISIOTOMI', name: 'Penjahitan Ruptur Perineum Grade I-II', dept: 'Ilmu Obstetri dan Ginekologi', skdi: '4A', target: 2 },
+    { code: 'SKILL-VT', name: 'Pemeriksaan Dalam (Vaginal Toucher) & Leopold', dept: 'Ilmu Obstetri dan Ginekologi', skdi: '4A', target: 5 },
+    { code: 'SKILL-INSPEKULO', name: 'Pemeriksaan Inspekulo & IVA Test', dept: 'Ilmu Obstetri dan Ginekologi', skdi: '4A', target: 3 },
+    { code: 'SKILL-RESUS-NEO', name: 'Resusitasi Neonatus & APGAR Score', dept: 'Ilmu Kesehatan Anak', skdi: '4A', target: 3 },
+    { code: 'SKILL-ANTROPOMETRI', name: 'Penilaian Antropometri & Kurva WHO/CDC', dept: 'Ilmu Kesehatan Anak', skdi: '4A', target: 5 },
+    { code: 'SKILL-IMUNISASI', name: 'Pemberian Imunisasi Dasar & Edukasi KIPI', dept: 'Ilmu Kesehatan Anak', skdi: '4A', target: 3 },
+    { code: 'SKILL-GCS-NEURO', name: 'Pemeriksaan GCS, Saraf Kranial & Meningeal', dept: 'Ilmu Penyakit Saraf', skdi: '4A', target: 5 },
+    { code: 'SKILL-TAMPON-ANT', name: 'Pemasangan Tampon Anterior Epistaksis', dept: 'Ilmu Kes Telinga Hidung & Tenggorokan', skdi: '4A', target: 2 },
+    { code: 'SKILL-EKSTR-SERUMEN', name: 'Ekstraksi Serumen / Benda Asing Telinga-Hidung', dept: 'Ilmu Kes Telinga Hidung & Tenggorokan', skdi: '4A', target: 2 },
+    { code: 'SKILL-VISUS-FUNDUS', name: 'Pemeriksaan Visus Snellen, TIO & Funduskopi', dept: 'Ilmu Kesehatan Mata', skdi: '4A', target: 3 },
+    { code: 'SKILL-KOH-GRAM', name: 'Pemeriksaan Kerokan Kulit KOH & Pewarnaan Gram', dept: 'Ilmu Kesehatan Kulit dan Kelamin', skdi: '4A', target: 2 }
   ];
 
   /* ── MOD-01: Sim-Konsul DPJP (12 Guided SBAR Scenarios) ──────────────── */
@@ -929,6 +947,7 @@
   ];
 
   window.CLINED_COASS_DATA = {
+    STASE_META,
     DEPARTMENTS,
     UNITS,
     PARTICIPATION_LEVELS,

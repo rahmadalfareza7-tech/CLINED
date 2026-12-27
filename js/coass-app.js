@@ -95,7 +95,7 @@
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
   function normDept(d) {
-    return skdi2026()?.normalizeDept ? skdi2026().normalizeDept(d) : String(d || 'IPD');
+    return skdi2026()?.normalizeDept ? skdi2026().normalizeDept(d) : String(d || 'Ilmu Penyakit Dalam');
   }
 
   function getAllSkdiSkills() {
@@ -170,7 +170,7 @@
     const hosp = activeHospital();
     if (!st) return;
     if (hosp) {
-      const deptForAplus = room?.department || 'Psikiatri';
+      const deptForAplus = normDept(room?.department || 'Ilmu Kedokteran Jiwa');
       const [protRes, radRes, exRes, apRes, lapRes] = await Promise.all([
         st.apiFetch(`/api/coass/protap?hospitalId=${hosp.id}`).catch(() => null),
         st.apiFetch(`/api/coass/radar?hospitalId=${hosp.id}`).catch(() => null),
@@ -411,11 +411,11 @@
       return { dept: st.dept, label: st.label, done: doneSkills, total: st.procedures.length, cases: loggedCases, pct, isActive: st.dept === activeStaseDept };
     });
 
-    const formDept = normDept(state.skdiFormPreset?.dept || state.skdiFormDept || (state.skdiFilterDept !== 'ALL' ? state.skdiFilterDept : (activeStaseDept || 'IPD')));
+    const formDept = normDept(state.skdiFormPreset?.dept || state.skdiFormDept || (state.skdiFilterDept !== 'ALL' ? state.skdiFilterDept : (activeStaseDept || 'Ilmu Penyakit Dalam')));
     const formStase = s26?.getStase ? s26.getStase(formDept) : (staseList[0] || { dept: formDept, procedures: [], diseasesTuntas: [], diseasesRujuk: [] });
     const presetCode = state.skdiFormPreset?.code || '';
 
-    const catDept = normDept(state.skdiCatalogDept || (state.skdiFilterDept !== 'ALL' ? state.skdiFilterDept : (activeStaseDept || 'IPD')));
+    const catDept = normDept(state.skdiCatalogDept || (state.skdiFilterDept !== 'ALL' ? state.skdiFilterDept : (activeStaseDept || 'Ilmu Penyakit Dalam')));
     const catStase = s26?.getStase ? s26.getStase(catDept) : formStase;
     const cq = String(state.skdiCatalogQuery || '').trim().toLowerCase();
     const matchQ = txt => !cq || String(txt || '').toLowerCase().includes(cq);
@@ -450,9 +450,9 @@
       ${state.skdiShowForm ? `<form class="coass-list-item" data-coass-submit="skdi-add" style="margin-bottom:12px">
         <b>Catat Prosedur / Kasus — Stase ${esc(formDept)}</b>
         <div class="coass-grid-3" style="margin-top:8px">
-          <div class="coass-field"><label>Stase (13 Stase SKDI 2026)</label>
+          <div class="coass-field"><label>Stase (19 Stase Profesi)</label>
             <select name="department" class="coass-select" data-coass-change="skdi-form-dept">
-              ${depts.map(d => `<option value="${esc(d)}" ${d === formDept ? 'selected' : ''}>${esc(d)}${d === activeStaseDept ? ' (Stase Room Aktif)' : ''}</option>`).join('')}
+              ${depts.map((d, idx) => `<option value="${esc(d)}" ${d === formDept ? 'selected' : ''}>${idx + 1}. ${esc(d)}${d === activeStaseDept ? ' (Stase Room Aktif)' : ''}</option>`).join('')}
             </select>
           </div>
           <div class="coass-field"><label>Prosedur / Penyakit SKDI 2026</label>
@@ -778,8 +778,8 @@
             </select>
           </div>
           <div class="coass-grid-2">
-            <div class="coass-field"><label>Departemen / Stase</label>
-              <select name="department" class="coass-select">${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+            <div class="coass-field"><label>Departemen / Stase (19 Stase)</label>
+              <select name="department" class="coass-select">${depts.map((d, idx) => `<option value="${esc(d)}">${idx + 1}. ${esc(d)}</option>`).join('')}</select>
             </div>
             <div class="coass-field"><label>Periode / Gelombang</label><input name="periodLabel" class="coass-input" required placeholder="Gel. 3 · Des 2026"></div>
             <div class="coass-field"><label>Mulai Stase</label><input name="startDate" type="date" class="coass-input" value="${new Date().toISOString().slice(0, 10)}" required></div>
@@ -1231,7 +1231,7 @@
             <span class="coass-tool-well tint-sky"><img src="assets/icons/duo/materials-books.svg" alt="" width="24" height="24"></span>
             <div>
               <b>Guideline &amp; PDF</b>
-              <small>${totalGuidelines} pedoman · 13 stase</small>
+              <small>${totalGuidelines} pedoman · 19 stase</small>
             </div>
           </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod08">
@@ -1265,15 +1265,15 @@
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="roadmap">
             <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/calendar-exam.svg" alt="" width="24" height="24"></span>
             <div>
-              <b>Peta 13 Stase</b>
-              <small>Roadmap &amp; persiapan H-7</small>
+              <b>Peta 19 Stase</b>
+              <small>48 SKS · Roadmap &amp; H-7</small>
             </div>
           </button>
           <button type="button" class="coass-tool-card" data-coass-act="go" data-view="mod09">
             <span class="coass-tool-well tint-violet"><img src="assets/icons/duo/cbt-stethoscope.svg" alt="" width="24" height="24"></span>
             <div>
               <b>Panduan Kasus</b>
-              <small>125 kasus 13 stase, protap &amp; KIE</small>
+              <small>${(window.CLINED_COASS_CLINICAL?.TOPICS || []).length || 144} kasus · 19 stase &amp; KIE</small>
             </div>
           </button>
         </div>
@@ -1567,14 +1567,14 @@
         return;
       }
       if (act === 'skdi-cat-dept') {
-        state.skdiCatalogDept = btn.dataset.dept || 'IPD';
+        state.skdiCatalogDept = normDept(btn.dataset.dept || 'Ilmu Penyakit Dalam');
         state.skdiCatalogQuery = '';
         render();
         return;
       }
       if (act === 'skdi-quick-log') {
         state.skdiFormPreset = {
-          dept: btn.dataset.dept || 'IPD',
+          dept: normDept(btn.dataset.dept || 'Ilmu Penyakit Dalam'),
           code: btn.dataset.code || 'CUSTOM',
           name: btn.dataset.name || '',
           entryType: btn.dataset.type || 'skill'
@@ -1863,7 +1863,7 @@
         } else if (act === 'rot-dpjp-to-tasks') {
           const p = state.aplusDpjp.find(x => String(x.id) === String(btn.dataset.id));
           if (p) {
-            const dept = activeRoom()?.department || p.department || 'Psikiatri';
+            const dept = normDept(activeRoom()?.department || p.department || 'Ilmu Kedokteran Jiwa');
             const rTasks = Array.isArray(p.required_tasks) ? p.required_tasks : [];
             const items = [
               { taskType: 'kenalan_dpjp', title: `Kenalan & minta arahan ${p.doctor_name}`, dpjpName: p.doctor_name, weekTarget: 1, notes: p.poli_schedule || '' },
@@ -1894,7 +1894,7 @@
               skdi_code: 'CASE-LAPJAG',
               skill_name: `LAPJAG: ${diag.slice(0, 70)}`,
               entry_type: 'case',
-              department: entry.department || activeRoom()?.department || 'IPD',
+              department: normDept(entry.department || activeRoom()?.department || 'Ilmu Penyakit Dalam'),
               hospital_id: entry.hospital_id || activeHospital()?.id || null,
               participation_level: 'assist',
               unit_location: 'IGD',
@@ -1905,7 +1905,7 @@
           }
         } else if (act === 'rot-task-preset') {
           const r = activeRoom();
-          const dept = r?.department || 'Psikiatri';
+          const dept = normDept(r?.department || 'Ilmu Kedokteran Jiwa');
           const items = [
             { taskType: 'kenalan_dpjp', title: 'Kenalan DPJP Pembimbing & minta arahan tugas', weekTarget: 1 },
             { taskType: 'refreshing', title: 'Ajukan judul & presentasi Refreshing', weekTarget: 1 },
@@ -2040,7 +2040,7 @@
           await store().apiFetch('/api/coass/pearls', {
             method: 'POST',
             body: {
-              department: String(fd.get('department') || activeRoom()?.department || 'IPD'),
+              department: String(normDept(fd.get('department') || activeRoom()?.department || 'Ilmu Penyakit Dalam')),
               dpjpName: String(fd.get('dpjpName') || '').trim(),
               caseTopic: String(fd.get('caseTopic') || '').trim(),
               pearlText: String(fd.get('pearlText') || '').trim()
@@ -2200,7 +2200,7 @@
       }
       if (kind === 'skdi-add') {
         const code = String(fd.get('skillCode') || 'CUSTOM');
-        const dept = normDept(fd.get('department') || 'IPD');
+        const dept = normDept(normDept(fd.get('department') || 'Ilmu Penyakit Dalam'));
         const foundSkill = getAllSkdiSkills().find(s => s.code === code);
         const selOpt = form.querySelector('select[name="skillCode"]')?.selectedOptions?.[0];
         const isCase = code.startsWith('TUNTAS-') || code.startsWith('RUJUK-') || selOpt?.dataset?.entryType === 'case';
@@ -2269,7 +2269,7 @@
             body: {
               periodLabel: String(fd.get('periodLabel') || ''),
               hospitalId: Number(fd.get('hospitalId')),
-              department: String(fd.get('department') || 'IPD'),
+              department: String(normDept(fd.get('department') || 'Ilmu Penyakit Dalam')),
               startDate: String(fd.get('startDate') || ''),
               endDate: String(fd.get('endDate') || '')
             }
@@ -2347,7 +2347,7 @@
             method: 'POST',
             body: {
               hospitalId: hosp.id,
-              department: String(fd.get('department') || 'IPD'),
+              department: String(normDept(fd.get('department') || 'Ilmu Penyakit Dalam')),
               topicSlug: String(fd.get('title') || ''),
               content: String(fd.get('body') || '')
             }
@@ -2366,7 +2366,7 @@
             body: {
               roomId: activeRoom()?.id || null,
               hospitalId: activeHospital()?.id || null,
-              department: activeRoom()?.department || 'IPD',
+              department: normDept(activeRoom()?.department || 'Ilmu Penyakit Dalam'),
               title: String(fd.get('title') || ''),
               studyDesign: String(fd.get('studyDesign') || 'RCT'),
               pico: {
@@ -2394,7 +2394,7 @@
             method: 'POST',
             body: {
               hospitalId: hosp.id,
-              department: String(fd.get('department') || 'IPD'),
+              department: String(normDept(fd.get('department') || 'Ilmu Penyakit Dalam')),
               studyDesign: String(fd.get('studyDesign') || 'Umum'),
               questionText: String(fd.get('question') || ''),
               suggestedAnswer: String(fd.get('answerPoints') || '')
@@ -2469,7 +2469,7 @@
       }
       if (kind === 'aplus-guide-save') {
         const hosp = activeHospital();
-        const dept = activeRoom()?.department || 'Psikiatri';
+        const dept = normDept(activeRoom()?.department || 'Ilmu Kedokteran Jiwa');
         if (!hosp) return;
         const lines = String(fd.get('day1Checklist') || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         try {
@@ -2493,7 +2493,7 @@
       }
       if (kind === 'aplus-dpjp-save') {
         const hosp = activeHospital();
-        const dept = activeRoom()?.department || 'Psikiatri';
+        const dept = normDept(activeRoom()?.department || 'Ilmu Kedokteran Jiwa');
         if (!hosp) return;
         try {
           await store().apiFetch('/api/coass/aplus/dpjp', {
@@ -2533,7 +2533,7 @@
             body: {
               roomId: r?.id || null,
               hospitalId: hosp.id,
-              department: r?.department || 'Psikiatri',
+              department: normDept(r?.department || 'Ilmu Kedokteran Jiwa'),
               universityTag: String(fd.get('universityTag') || 'YARSI'),
               periodLabel: r?.period_label || '',
               entryDate: String(fd.get('entryDate') || ''),
@@ -2564,7 +2564,7 @@
             method: 'POST',
             body: {
               roomId: r?.id || null,
-              department: r?.department || 'Psikiatri',
+              department: normDept(r?.department || 'Ilmu Kedokteran Jiwa'),
               taskType: String(fd.get('taskType') || 'referat'),
               weekTarget: Number(fd.get('weekTarget') || 1),
               dpjpName: String(fd.get('dpjpName') || '').trim(),
@@ -2605,7 +2605,7 @@
         return;
       }
       if (kind === 'quick-log-poli') {
-        const dept = normDept(fd.get('department') || activeRoom()?.department || 'IPD');
+        const dept = normDept(normDept(fd.get('department') || activeRoom()?.department || 'Ilmu Penyakit Dalam'));
         const init = String(fd.get('patientInit') || '').trim();
         const diag = String(fd.get('diagnosis') || '').trim();
         const tx = String(fd.get('therapy') || '').trim();

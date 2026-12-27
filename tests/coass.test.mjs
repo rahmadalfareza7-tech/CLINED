@@ -237,30 +237,39 @@ test('Backend /api/coass enforces verification, Last-Chief-Standing, Zero-Patien
   }
 });
 
-test('Frontend datasets completeness (125 Knowledge Hub cases across 13 stases, balanced drills/UKMPPD, 32 Flash-Drills) & CSS/CSP hygiene', () => {
+test('Frontend datasets completeness (144 Knowledge Hub cases across 19 official stases, balanced drills/UKMPPD, 38 Flash-Drills) & CSS/CSP hygiene', () => {
   const wData = loadBrowserScript('js/coass-data.js');
   const wClin = loadBrowserScript('js/coass-data-clinical.js');
   const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
   const wRot = loadBrowserScript('js/coass-rotation.js');
 
-  assert.equal(wClin.CLINED_COASS_CLINICAL.TOPICS.length, 125);
-  for (const dept of ['IPD', 'Bedah', 'Anak', 'Obgyn']) {
+  assert.equal(wData.CLINED_COASS_DATA.DEPARTMENTS.length, 19);
+  assert.equal(wClin.CLINED_COASS_CLINICAL.TOPICS.length, 144);
+  for (const dept of ['Ilmu Penyakit Dalam', 'Ilmu Penyakit Bedah', 'Ilmu Kesehatan Anak', 'Ilmu Obstetri dan Ginekologi']) {
     const n = wClin.CLINED_COASS_CLINICAL.TOPICS.filter(t => t.department === dept).length;
     assert.equal(n, 20, `Expected 20 topics for major stase ${dept}, got ${n}`);
   }
-  for (const dept of ['Neurologi', 'Psikiatri', 'Mata', 'THT-KL', 'Kulit & Kelamin', 'IGD & Anestesi', 'Forensik', 'IKM', 'Radiologi']) {
+  for (const dept of [
+    'Ilmu Penyakit Saraf', 'Ilmu Kedokteran Jiwa', 'Ilmu Kesehatan Kulit dan Kelamin',
+    'Ilmu Radiologi', 'Ilmu Kesehatan Mata', 'Ilmu Kes Telinga Hidung & Tenggorokan',
+    'Ilmu Anestesi', 'Ilmu Kedokteran Forensik', 'Ilmu Kesehatan Masyarakat', 'Ilmu Kedokteran Keluarga'
+  ]) {
     const n = wClin.CLINED_COASS_CLINICAL.TOPICS.filter(t => t.department === dept).length;
     assert.equal(n, 5, `Expected 5 topics for minor stase ${dept}, got ${n}`);
+  }
+  for (const dept of ['Kepaniteraan Umum Dasar', 'Elektif', 'Tugas Akhir', 'Ruhul Islam', 'Kepaniteraan Umum Komprehensif']) {
+    const n = wClin.CLINED_COASS_CLINICAL.TOPICS.filter(t => t.department === dept).length;
+    assert.ok(n >= 2, `Expected >=2 topics for stase ${dept}, got ${n}`);
   }
   // Verify balanced A/B/C/D answer distribution on Penunjang Drills & UKMPPD Vignettes
   const drillAnswers = new Set(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.map(d => d.answer));
   assert.equal(drillAnswers.size, 4, 'Penunjang drills must distribute answers across all 4 options A/B/C/D');
-  assert.equal(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.length, 26);
+  assert.equal(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.length, 32);
   const ukAnswers = new Set(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.map(v => v.ans));
   assert.equal(ukAnswers.size, 4, 'UKMPPD vignettes must distribute answers across all 4 options A/B/C/D');
   const ukDepts = new Set(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.map(v => v.dept));
-  assert.equal(ukDepts.size, 13, 'UKMPPD vignettes must cover all 13 clinical stases');
-  assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length >= 32, 'Flash-Drills must cover all 13 stases (>=32 cards)');
+  assert.equal(ukDepts.size, 18, 'UKMPPD vignettes must cover all 18 exam-assessed stases');
+  assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length >= 38, 'Flash-Drills must cover official stases (>=38 cards)');
 
   assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 10);
   assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 12);
@@ -427,29 +436,36 @@ test('Room RS Directory returns active rooms without leaking invite_code to non-
   assert.equal(data.rooms[0].hospital_name, 'RSUD Pasar Rebo');
 });
 
-test('Official SKD/SKDI 2026 (KKI HK.01.02/KKI/2183/2026) per-stase catalog covers all 13 stase cleanly', () => {
+test('Official SKD/SKDI 2026 (KKI HK.01.02/KKI/2183/2026) per-stase catalog covers all 19 official stase (48 SKS) cleanly', () => {
   const wSkdi = loadBrowserScript('js/coass-skdi-2026.js');
   const s26 = wSkdi.CLINED_COASS_SKDI_2026;
   assert.ok(s26);
   assert.match(s26.META.regulation, /HK\.01\.02\/KKI\/2183\/2026/);
-  assert.equal(s26.STASE_LIST.length, 13);
+  assert.equal(s26.STASE_LIST.length, 19);
+  assert.equal(s26.STASE_LIST.reduce((sum, s) => sum + (s.sks || 0), 0), 48);
+  assert.equal(s26.STASE_LIST[0].dept, 'Kepaniteraan Umum Dasar');
+  assert.equal(s26.STASE_LIST[18].dept, 'Kepaniteraan Umum Komprehensif');
   for (const st of s26.STASE_LIST) {
-    assert.ok(st.diseasesTuntas.length >= 3, `${st.dept} must list Tuntas diseases`);
-    assert.ok(st.diseasesRujuk.length >= 2, `${st.dept} must list Awal & Rujuk diseases`);
-    assert.ok(st.procedures.length >= 4, `${st.dept} must list clinical procedures`);
+    assert.ok(st.diseasesTuntas.length >= 3, `${st.dept} must list Tuntas competencies`);
+    assert.ok(st.diseasesRujuk.length >= 2, `${st.dept} must list Awal & Rujuk competencies`);
+    assert.ok(st.procedures.length >= 2, `${st.dept} must list procedures`);
   }
-  assert.equal(s26.normalizeDept('IGD'), 'IGD & Anestesi');
-  assert.equal(s26.normalizeDept('Anestesi'), 'IGD & Anestesi');
-  assert.equal(s26.normalizeDept('Jiwa'), 'Psikiatri');
-  assert.ok(s26.ALL_SKILLS.length >= 80);
+  assert.equal(s26.normalizeDept('IPD'), 'Ilmu Penyakit Dalam');
+  assert.equal(s26.normalizeDept('IGD'), 'Ilmu Anestesi');
+  assert.equal(s26.normalizeDept('Anestesi'), 'Ilmu Anestesi');
+  assert.equal(s26.normalizeDept('Jiwa'), 'Ilmu Kedokteran Jiwa');
+  assert.equal(s26.normalizeDept('Psikiatri'), 'Ilmu Kedokteran Jiwa');
+  assert.equal(s26.normalizeDept('THT-KL'), 'Ilmu Kes Telinga Hidung & Tenggorokan');
+  assert.equal(s26.normalizeDept('Kedkel'), 'Ilmu Kedokteran Keluarga');
+  assert.ok(s26.ALL_SKILLS.length >= 95);
 });
 
-test('Official Guidelines & Consensus dataset covers all 13 clinical stases with verified HTTPS sources', () => {
+test('Official Guidelines & Consensus dataset covers all 19 official stases with verified HTTPS sources', () => {
   const wGl = loadBrowserScript('js/coass-guidelines-data.js');
   const gl = wGl.CLINED_COASS_GUIDELINES;
   assert.ok(gl);
-  assert.equal(gl.DEPARTMENTS.length, 13);
-  assert.ok(gl.ITEMS.length >= 75, `Expected >=75 curated guidelines, got ${gl.ITEMS.length}`);
+  assert.equal(gl.DEPARTMENTS.length, 19);
+  assert.ok(gl.ITEMS.length >= 95, `Expected >=95 curated guidelines, got ${gl.ITEMS.length}`);
   const kdigoCount = gl.ITEMS.filter(i => /KDIGO/i.test(i.org || '')).length;
   assert.ok(kdigoCount >= 7, `Expected full KDIGO suite (>=7 guidelines), got ${kdigoCount}`);
   const counts = gl.countsByDept();
@@ -471,8 +487,9 @@ test('Official Guidelines & Consensus dataset covers all 13 clinical stases with
     assert.match(gl.DRIVE_STASE[dept]?.folderUrl || '', /^https:\/\/drive\.google\.com\/drive\/folders\//, `Drive folder URL required for ${dept}`);
     assert.match(gl.DRIVE_STASE[dept]?.pocketPdfUrl || '', /^https:\/\/drive\.google\.com\/file\/d\//, `Pocket PDF URL required for ${dept}`);
   }
-  assert.equal(gl.normalizeDept('IGD'), 'IGD & Anestesi');
-  assert.equal(gl.normalizeDept('Jiwa'), 'Psikiatri');
+  assert.equal(gl.normalizeDept('IGD'), 'Ilmu Anestesi');
+  assert.equal(gl.normalizeDept('Jiwa'), 'Ilmu Kedokteran Jiwa');
+  assert.equal(gl.normalizeDept('Kedkel'), 'Ilmu Kedokteran Keluarga');
 });
 
 test('Mode Co-Ass is strictly locked to Admin by default on both backend API and frontend UI', async () => {
@@ -707,8 +724,9 @@ test('Clinical Suite v372: /pearls & /rotations API routes, frontend bedside/lea
   assert.equal(wBed.CLINED_COASS_BEDSIDE.PROCEDURES.length, 6);
 
   const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
-  assert.equal(wLrn.CLINED_COASS_LEARNING.STASE_13.length, 13);
-  assert.ok(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.length >= 15);
+  assert.equal(wLrn.CLINED_COASS_LEARNING.STASE_19.length, 19);
+  assert.equal(wLrn.CLINED_COASS_LEARNING.TOTAL_SKS, 48);
+  assert.ok(wLrn.CLINED_COASS_LEARNING.UKMPPD_VIGNETTES.length >= 32);
   const docHtml = wLrn.CLINED_COASS_LEARNING.buildStatusDocHtml({
     department: 'Psikiatri',
     template_type: 'psikiatri',
