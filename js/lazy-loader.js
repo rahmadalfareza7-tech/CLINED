@@ -572,10 +572,20 @@
     const customPhotoUrl = String(coassMeta.coassPhotoUrl || cached?.coassPhotoUrl || '').trim();
     const photoFilter = String(coassMeta.coassPhotoFilter || cached?.coassPhotoFilter || 'dmv').trim().toLowerCase();
     const displayName = coassMeta.name || u.name || u.username || 'Dokter Muda';
+    const sigImg = String(coassMeta.coassSignatureImg || cached?.coassSignatureImg || '').trim();
     const sigText = String(coassMeta.coassSignature || cached?.coassSignature || '').trim() || displayName;
     const nameParts = String(displayName).trim().split(/\s+/).filter(Boolean);
-    const nameLast = (nameParts.length >= 2 ? nameParts[nameParts.length - 1] : (nameParts[0] || 'DOKTER MUDA')).toUpperCase();
-    const nameFirst = (nameParts.length >= 2 ? nameParts.slice(0, -1).join(' ') : 'DOKTER MUDA').toUpperCase();
+    const nameLast = String(coassMeta.coassLastName || cached?.coassLastName || (nameParts.length >= 2 ? nameParts[nameParts.length - 1] : (nameParts[0] || 'DOKTER MUDA'))).trim().toUpperCase();
+    const nameFirst = String(coassMeta.coassFirstName || cached?.coassFirstName || (nameParts.length >= 2 ? nameParts.slice(0, -1).join(' ') : 'DOKTER MUDA')).trim().toUpperCase();
+    const genderCode = String(coassMeta.coassGender || cached?.coassGender || '').trim().toUpperCase() || '-';
+    const rawJoined = coassMeta.joinedAt || cached?.joinedAt || u.createdAt || u.created_at || '';
+    let joinDate = '—';
+    if (rawJoined) {
+      const jd = new Date(rawJoined);
+      if (!Number.isNaN(jd.getTime())) {
+        joinDate = `${String(jd.getDate()).padStart(2, '0')}/${String(jd.getMonth() + 1).padStart(2, '0')}/${jd.getFullYear()}`;
+      }
+    }
     const levelTxt = document.getElementById('levelBadge')?.textContent?.trim() || 'Lv. 1';
     const xpTxt = document.getElementById('xpTotal')?.textContent?.trim() || 'Pre-Klinik';
     const npmVal = String(coassMeta.npm || '').trim();
@@ -590,7 +600,7 @@
     const dlnDisplay = npmVal ? npmVal.toUpperCase() : serial.replace(/^CLN-/, 'DM');
     const microCode = (npmVal ? npmVal.slice(-4) : 'CL26').toUpperCase();
     return {
-      displayName, nameLast, nameFirst, sigText, charSrc, customPhotoUrl, photoFilter,
+      displayName, nameLast, nameFirst, genderCode, joinDate, sigText, sigImg, charSrc, customPhotoUrl, photoFilter,
       levelTxt, xpTxt, npmVal, angkatanVal, expYear, staseName, hospitalName, staseLine,
       serial, dlnDisplay, microCode, isVerified: Boolean(coassMeta.isVerified)
     };
@@ -688,19 +698,19 @@
                     <span class="cmf-dl-holo-dm" aria-hidden="true">DM</span>
                     <span class="cmf-dl-pseal" aria-hidden="true">${CMF_SEAL_SVG}</span>
                   </div>
-                  <span class="cmf-dl-sig">${escHtml(d.sigText)}</span>
+                  <span class="cmf-dl-sig">${d.sigImg ? `<img class="cmf-dl-sig-img" src="${escHtml(d.sigImg)}" alt="">` : escHtml(d.sigText)}</span>
                 </div>
                 <div class="cmf-dl-info">
                   <div class="cmf-dl-reds">
                     <span><em>4d NPM</em><b>${escHtml(d.dlnDisplay)}</b></span>
                     <span><em>4b EXP</em><b>${escHtml(d.expYear)}</b></span>
                   </div>
-                  <div class="cmf-dl-line"><em>1</em><b>${escHtml(d.nameLast)}</b></div>
-                  <div class="cmf-dl-line"><em>2</em><b>${escHtml(d.nameFirst)}</b></div>
+                  <div class="cmf-dl-line"><em>1 LN</em><b>${escHtml(d.nameLast)}</b></div>
+                  <div class="cmf-dl-line"><em>2 FN</em><b>${escHtml(d.nameFirst)}</b></div>
                   <div class="cmf-dl-addr"><em>8</em><span>${escHtml(d.staseName)}<br>${escHtml(d.hospitalName)}</span></div>
                   <div class="cmf-dl-tags">
-                    <span><em>9 CLASS</em><b>DM</b></span>
-                    <span><em>15 ROLE</em><b>${d.isVerified ? 'CO-ASS ✓' : 'CO-ASS'}</b></span>
+                    <span><em>4a JOIN</em><b>${escHtml(d.joinDate)}</b></span>
+                    <span><em>15 SEX</em><b>${escHtml(d.genderCode)}</b></span>
                   </div>
                 </div>
                 <div class="cmf-dl-right" aria-hidden="true">

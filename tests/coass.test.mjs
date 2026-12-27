@@ -1114,12 +1114,20 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   const cssSrc = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
   const lazySrc = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
   const mig68 = fs.readFileSync(path.join(ROOT, 'db/migrations/068_coass_id_card_photo.sql'), 'utf8');
+  const mig69 = fs.readFileSync(path.join(ROOT, 'db/migrations/069_coass_card_identity_fields.sql'), 'utf8');
 
   assert.match(mig68, /coass_photo_url/);
   assert.match(mig68, /coass_photo_filter/);
   assert.match(mig68, /coass_signature/);
+  assert.match(mig69, /coass_first_name/);
+  assert.match(mig69, /coass_last_name/);
+  assert.match(mig69, /coass_gender/);
+  assert.match(mig69, /coass_signature_img/);
   assert.match(appSrc, /coass-dl-card/);
   assert.match(appSrc, /coass-dl-ghost/);
+  assert.match(appSrc, /coassSigCanvas/);
+  assert.match(appSrc, /4a JOIN/);
+  assert.match(appSrc, /15 SEX/);
   assert.match(appSrc, /processPasFotoFile/);
   assert.match(appSrc, /data-coass-file="id-photo"/);
   assert.match(cssSrc, /\.coass-dl-photo-stage\.is-filter-dmv/);
@@ -1130,8 +1138,10 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   assert.equal((cssSrc.match(/!important/g) || []).length, 0, 'css/coass.css must contain zero !important rules');
   assert.match(lazySrc, /cmf-dl-face/);
   assert.match(lazySrc, /cmf-dl-ghost/);
+  assert.match(lazySrc, /4a JOIN/);
+  assert.match(lazySrc, /15 SEX/);
 
-  // Backend /api/coass/profile PATCH validation: accepts clean JPEG data URL & rejects invalid URL
+  // Backend /api/coass/profile PATCH validation: accepts clean JPEG data URL, First/Last Name, Gender, Join Date & drawn signature
   const { createCoass } = await import('../lib/coass.mjs');
   let savedRow = {
     name: 'Rahmad Alfareza',
@@ -1141,9 +1151,14 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
     npm: '1102023232',
     angkatan: '2023',
     is_coass_verified: true,
+    created_at: '2026-10-14T08:00:00Z',
     coass_photo_url: null,
     coass_photo_filter: 'dmv',
-    coass_signature: null
+    coass_signature: null,
+    coass_first_name: null,
+    coass_last_name: null,
+    coass_gender: null,
+    coass_signature_img: null
   };
   const fakeClient = {
     async query(sql, params) {
@@ -1152,6 +1167,10 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
         if (params[6]) savedRow.coass_photo_url = params[7];
         if (params[8]) savedRow.coass_photo_filter = params[8];
         if (params[9]) savedRow.coass_signature = params[10];
+        if (params[11]) savedRow.coass_first_name = params[12];
+        if (params[13]) savedRow.coass_last_name = params[14];
+        if (params[15]) savedRow.coass_gender = params[16];
+        if (params[17]) savedRow.coass_signature_img = params[18];
         return { rows: [savedRow], rowCount: 1 };
       }
       return { rows: [], rowCount: 0 };
@@ -1181,10 +1200,28 @@ test('Co-Ass License Card v396: California/NJ Driver License UI, DMV print filte
   assert.equal(badRes.statusCode, 400);
 
   const okPhoto = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA==';
+  const okSigImg = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
   const okRes = {};
-  await coass.handle({ method: 'PATCH', url: '/api/coass/profile', _body: { coassPhotoUrl: okPhoto, coassPhotoFilter: 'retro', coassSignature: 'Rahmad A.' } }, okRes, adminUser, '/profile');
+  await coass.handle({
+    method: 'PATCH',
+    url: '/api/coass/profile',
+    _body: {
+      coassFirstName: 'Rahmad',
+      coassLastName: 'Alfareza',
+      coassGender: 'M',
+      coassPhotoUrl: okPhoto,
+      coassPhotoFilter: 'retro',
+      coassSignature: 'Rahmad A.',
+      coassSignatureImg: okSigImg
+    }
+  }, okRes, adminUser, '/profile');
   assert.equal(okRes.statusCode, 200);
+  assert.equal(okRes.body.profile.coassFirstName, 'Rahmad');
+  assert.equal(okRes.body.profile.coassLastName, 'Alfareza');
+  assert.equal(okRes.body.profile.coassGender, 'M');
+  assert.equal(okRes.body.profile.joinedAt, '2026-10-14T08:00:00.000Z');
   assert.equal(okRes.body.profile.coassPhotoUrl, okPhoto);
   assert.equal(okRes.body.profile.coassPhotoFilter, 'retro');
   assert.equal(okRes.body.profile.coassSignature, 'Rahmad A.');
+  assert.equal(okRes.body.profile.coassSignatureImg, okSigImg);
 });

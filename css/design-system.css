@@ -2445,6 +2445,10 @@ body.dark .admin-lb-switch {
 
 .cmf-dl-sig {
   max-width: 82px;
+  min-height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: "Segoe Script", "Brush Script MT", "Snell Roundhand", "Apple Chancery", cursive;
   font-size: 11px;
   font-style: italic;
@@ -2453,6 +2457,15 @@ body.dark .admin-lb-switch {
   overflow: hidden;
   text-overflow: ellipsis;
   transform: rotate(-2deg);
+}
+
+.cmf-dl-sig-img {
+  max-width: 80px;
+  max-height: 22px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .cmf-dl-info {

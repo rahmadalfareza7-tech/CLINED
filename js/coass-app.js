@@ -92,7 +92,10 @@
     showVerifyModal: false,
     photoDraft: null,
     photoDraftCleared: false,
-    photoFilterDraft: null
+    photoFilterDraft: null,
+    sigModeDraft: null,      // 'text' | 'draw'
+    sigImgDraft: null,
+    sigImgCleared: false
   };
 
   const COASS_CARD_CACHE_KEY = 'clined_coass_card_meta_v1';
@@ -108,11 +111,37 @@
     return CARD_FILTER_PRESETS.some(p => p.id === k) ? k : 'dmv';
   }
 
+  function formatJoinDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function resolveFirstLast(me, fallbackName) {
+    const fallback = splitLicenseName(fallbackName);
+    const fn = String(me?.coassFirstName || '').trim();
+    const ln = String(me?.coassLastName || '').trim();
+    return {
+      first: fn || fallback.first,
+      last: ln || fallback.last
+    };
+  }
+
   function writeCardMetaCache(me, room) {
     try {
       const u = window.authCurrentUser?.() || {};
+      const displayName = me?.name || u.name || u.username || 'Dokter Muda';
+      const fl = resolveFirstLast(me, displayName);
       const payload = {
-        name: me?.name || u.name || u.username || 'Dokter Muda',
+        name: displayName,
+        coassFirstName: me?.coassFirstName || fl.first,
+        coassLastName: me?.coassLastName || fl.last,
+        coassGender: String(me?.coassGender || '').trim().toUpperCase(),
+        joinedAt: me?.joinedAt || u.createdAt || u.created_at || '',
         npm: String(me?.npm || '').trim(),
         angkatan: String(me?.angkatan || '').trim(),
         isVerified: Boolean(me?.isCoassVerified),
@@ -122,7 +151,8 @@
         roomCode: room?.invite_code || '',
         coassPhotoUrl: me?.coassPhotoUrl || '',
         coassPhotoFilter: normCardFilter(me?.coassPhotoFilter),
-        coassSignature: me?.coassSignature || ''
+        coassSignature: me?.coassSignature || '',
+        coassSignatureImg: me?.coassSignatureImg || ''
       };
       localStorage.setItem(COASS_CARD_CACHE_KEY, JSON.stringify(payload));
     } catch {}
@@ -1218,6 +1248,11 @@
     const curUser = window.authCurrentUser?.() || {};
     const displayName = state.me?.name || curUser.name || curUser.username || 'Dokter Muda';
     const username = state.me?.username || curUser.username || '';
+    const fl = resolveFirstLast(state.me, displayName);
+    const firstVal = state.me?.coassFirstName || fl.first;
+    const lastVal = state.me?.coassLastName || fl.last;
+    const genderVal = String(state.me?.coassGender || '').trim().toUpperCase();
+    const joinFormatted = formatJoinDate(state.me?.joinedAt || curUser.createdAt || curUser.created_at);
     const charSrc = getCharImgSrc();
     const activePhotoUrl = state.photoDraftCleared
       ? ''
@@ -1226,6 +1261,8 @@
     const isCustomPhoto = Boolean(activePhotoUrl);
     const activeFilter = normCardFilter(state.photoFilterDraft || state.me?.coassPhotoFilter || 'dmv');
     const activeFilterObj = CARD_FILTER_PRESETS.find(p => p.id === activeFilter) || CARD_FILTER_PRESETS[0];
+    const activeSigImg = state.sigImgCleared ? '' : (state.sigImgDraft || state.me?.coassSignatureImg || '');
+    const sigMode = state.sigModeDraft || (activeSigImg ? 'draw' : 'text');
     const verified = Boolean(state.me?.isCoassVerified);
 
     return `<div class="coass-modal-backdrop" id="coassVerifyModal" data-coass-backdrop="verify">
@@ -1233,7 +1270,7 @@
         <div class="coass-card-head" style="margin-bottom:12px">
           <div>
             <h3>Identitas &amp; Pas Foto Kartu Co-Ass</h3>
-            <small>Unggah pas foto sendiri dengan filter cetak DMV otomatis &amp; atur data lisensi.</small>
+            <small>Atur nama, gender, tanda tangan, &amp; pas foto dengan filter cetak DMV otomatis.</small>
           </div>
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="close-verify" aria-label="Tutup">✕</button>
         </div>
@@ -1261,6 +1298,7 @@
               ${username ? `<span>@${esc(username)}</span>` : ''}
               <span class="coass-badge ${verified ? 'coass-badge-green' : 'coass-badge-amber'}">${verified ? 'Co-Ass Terverifikasi ✓' : 'Belum Verifikasi'}</span>
             </div>
+            <div class="coass-prof-join-pill">Join CLINED: <b>${esc(joinFormatted)}</b></div>
             <div class="coass-prof-filter-box">
               <span class="coass-prof-filter-lbl">Filter Foto Kartu</span>
               <div class="coass-prof-filter-pills" role="radiogroup" aria-label="Pilih Filter Pas Foto">
@@ -1277,11 +1315,17 @@
         </div>
 
         <form class="coass-prof-form" data-coass-submit="profile-save">
-          <div class="coass-field">
-            <label for="coassProfName">Nama di Kartu Co-Ass</label>
-            <input id="coassProfName" name="name" class="coass-input" value="${esc(displayName)}" minlength="2" maxlength="80" placeholder="Nama lengkap dokter muda" required>
-          </div>
           <div class="coass-grid-2">
+            <div class="coass-field">
+              <label for="coassProfFirst">First Name</label>
+              <input id="coassProfFirst" name="firstName" class="coass-input" value="${esc(firstVal)}" minlength="1" maxlength="60" placeholder="Rahmad" required>
+            </div>
+            <div class="coass-field">
+              <label for="coassProfLast">Last Name</label>
+              <input id="coassProfLast" name="lastName" class="coass-input" value="${esc(lastVal)}" minlength="1" maxlength="60" placeholder="Alfareza" required>
+            </div>
+          </div>
+          <div class="coass-grid-3">
             <div class="coass-field">
               <label for="coassProfNpm">NPM / NIM</label>
               <input id="coassProfNpm" name="npm" class="coass-input" value="${esc(state.me?.npm || '')}" maxlength="30" placeholder="1102023xxx">
@@ -1290,12 +1334,36 @@
               <label for="coassProfAngk">Angkatan</label>
               <input id="coassProfAngk" name="angkatan" class="coass-input" inputmode="numeric" value="${esc(state.me?.angkatan || '')}" maxlength="10" placeholder="2023">
             </div>
+            <div class="coass-field">
+              <label for="coassProfGender">Gender</label>
+              <select id="coassProfGender" name="gender" class="coass-select">
+                <option value="" ${!genderVal ? 'selected' : ''}>Pilih...</option>
+                <option value="M" ${genderVal === 'M' ? 'selected' : ''}>Laki-laki (M)</option>
+                <option value="F" ${genderVal === 'F' ? 'selected' : ''}>Perempuan (F)</option>
+              </select>
+            </div>
           </div>
+
           <div class="coass-field">
-            <label for="coassProfSig">Tanda Tangan Kartu (Opsional)</label>
-            <input id="coassProfSig" name="signature" class="coass-input" value="${esc(state.me?.coassSignature || '')}" maxlength="60" placeholder="${esc(displayName)}">
+            <div class="coass-sig-head">
+              <label for="coassProfSig">Tanda Tangan Kartu</label>
+              <div class="coass-sig-tabs">
+                <button type="button" class="coass-filter-pill ${sigMode === 'text' ? 'active' : ''}" data-coass-act="set-sig-mode" data-mode="text">Tulis Teks</button>
+                <button type="button" class="coass-filter-pill ${sigMode === 'draw' ? 'active' : ''}" data-coass-act="set-sig-mode" data-mode="draw">Gambar TTD</button>
+              </div>
+            </div>
+            ${sigMode === 'draw'
+              ? `<div class="coass-sig-pad-wrap">
+                  <canvas id="coassSigCanvas" class="coass-sig-canvas" width="320" height="84"></canvas>
+                  <div class="coass-sig-pad-bar">
+                    <small>Tanda tangan langsung dengan jari / mouse di kotak atas.</small>
+                    <button type="button" class="coass-id-link" data-coass-act="clear-sig-pad">Hapus TTD</button>
+                  </div>
+                </div>`
+              : `<input id="coassProfSig" name="signature" class="coass-input" value="${esc(state.me?.coassSignature || '')}" maxlength="60" placeholder="${esc(`${firstVal} ${lastVal}`.trim())}">`}
           </div>
-          <div class="coass-prof-hint">Pas foto otomatis di-crop 3:4 &amp; disesuaikan dengan filter cetak kartu ID. NPM &amp; angkatan juga dipakai untuk watermark Referat PDF.</div>
+
+          <div class="coass-prof-hint">Tanggal Join CLINED (<b>${esc(joinFormatted)}</b>) otomatis tercatat dari akun. Pas foto di-crop 3:4 &amp; disesuaikan filter cetak kartu ID.</div>
           <div class="coass-row-actions">
             <button type="submit" class="coass-btn">Simpan Kartu</button>
             <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="close-verify">Batal</button>
@@ -1484,8 +1552,11 @@
     const cardPhotoSrc = customPhotoUrl || charSrc;
     const isCustomPhoto = Boolean(customPhotoUrl);
     const cardFilter = normCardFilter(state.me?.coassPhotoFilter || 'dmv');
-    const nameSplit = splitLicenseName(displayName);
-    const sigText = String(state.me?.coassSignature || '').trim() || displayName;
+    const nameFL = resolveFirstLast(state.me, displayName);
+    const sigImg = String(state.me?.coassSignatureImg || '').trim();
+    const sigText = String(state.me?.coassSignature || '').trim() || `${nameFL.first} ${nameFL.last}`.trim() || displayName;
+    const joinFormatted = formatJoinDate(state.me?.joinedAt || curUser.createdAt || curUser.created_at);
+    const genderCode = String(state.me?.coassGender || '').trim().toUpperCase() || '-';
     const expYear = /^\d{4}$/.test(angkatanVal) ? String(Number(angkatanVal) + 5) : '2028';
     const dlnDisplay = npmVal ? npmVal.toUpperCase() : serialCode.replace(/^CLN-/, 'DM');
     const microCode = (npmVal ? npmVal.slice(-4) : 'CL26').toUpperCase();
@@ -1584,7 +1655,9 @@
                 <span class="coass-dl-photo-vert" aria-hidden="true">CO-ASS</span>
               </button>
             </div>
-            <div class="coass-dl-sig" title="Tanda tangan pemegang kartu">${esc(sigText)}</div>
+            <div class="coass-dl-sig" title="Tanda tangan pemegang kartu">
+              ${sigImg ? `<img class="coass-dl-sig-img" src="${esc(sigImg)}" alt="Tanda tangan">` : esc(sigText)}
+            </div>
           </div>
 
           <div class="coass-dl-fields">
@@ -1602,11 +1675,13 @@
             <div class="coass-dl-red-sub">
               <span class="coass-dl-k">3 ANGK</span>
               <b class="coass-dl-v-red-sm">${esc(angkatanVal || '2026')}</b>
+              <span class="coass-dl-k" style="margin-left:8px">4a JOIN</span>
+              <b class="coass-dl-v-join">${esc(joinFormatted)}</b>
             </div>
 
             <div class="coass-dl-name-block">
-              <div class="coass-dl-line"><span class="coass-dl-num">1</span><b class="coass-dl-name-val">${esc(nameSplit.last)}</b></div>
-              <div class="coass-dl-line"><span class="coass-dl-num">2</span><b class="coass-dl-name-val">${esc(nameSplit.first)}</b></div>
+              <div class="coass-dl-line"><span class="coass-dl-num">1 LN</span><b class="coass-dl-name-val">${esc(nameFL.last.toUpperCase())}</b></div>
+              <div class="coass-dl-line"><span class="coass-dl-num">2 FN</span><b class="coass-dl-name-val">${esc(nameFL.first.toUpperCase())}</b></div>
               <div class="coass-dl-line is-addr">
                 <span class="coass-dl-num">8</span>
                 <span class="coass-dl-addr-txt">
@@ -1624,16 +1699,17 @@
 
             <button type="button" class="coass-dl-skdi-strip" data-coass-act="go" data-view="mod08" title="Buka Logbook SKDI 2026">
               <div class="coass-dl-skdi-row">
-                <span><em>4a SKDI</em> <b>${uniqueSkills}/${catalog.length} (${skdiPct}%)</b></span>
-                <span><em>5 HO</em> <b>${handsOnTotal}</b></span>
+                <span><em>5 SKDI</em> <b>${uniqueSkills}/${catalog.length} (${skdiPct}%)</b></span>
+                <span><em>HO</em> <b>${handsOnTotal}</b></span>
               </div>
               <div class="coass-dl-prog-track"><div class="coass-dl-prog-fill" style="width:${skdiPct}%"></div></div>
             </button>
 
             <div class="coass-dl-specs">
-              <span><em>15 ROLE</em><b>CO-ASS</b></span>
-              <span><em>16 STASE</em><b>19</b></span>
-              <span><em>17 SKS</em><b>48</b></span>
+              <span><em>15 SEX</em><b>${esc(genderCode)}</b></span>
+              <span><em>16 ROLE</em><b>CO-ASS</b></span>
+              <span><em>17 STASE</em><b>19</b></span>
+              <span><em>18 SKS</em><b>48</b></span>
             </div>
           </div>
 
@@ -1813,6 +1889,58 @@
       ${renderVerifyModal()}
       ${renderSwapModal()}
     </div>`;
+
+    // Bind interactive signature drawing pad when modal is open in Draw mode
+    const sigCv = host.querySelector('#coassSigCanvas');
+    if (sigCv) {
+      const ctx2d = sigCv.getContext('2d');
+      if (ctx2d) {
+        ctx2d.strokeStyle = '#15202b';
+        ctx2d.lineWidth = 2.4;
+        ctx2d.lineCap = 'round';
+        ctx2d.lineJoin = 'round';
+        const existingSig = state.sigImgCleared ? '' : (state.sigImgDraft || state.me?.coassSignatureImg || '');
+        if (existingSig) {
+          const im = new Image();
+          im.onload = () => { try { ctx2d.drawImage(im, 0, 0, sigCv.width, sigCv.height); } catch {} };
+          im.src = existingSig;
+        }
+        let drawing = false;
+        const pt = ev => {
+          const rect = sigCv.getBoundingClientRect();
+          const sx = sigCv.width / Math.max(1, rect.width);
+          const sy = sigCv.height / Math.max(1, rect.height);
+          return { x: (ev.clientX - rect.left) * sx, y: (ev.clientY - rect.top) * sy };
+        };
+        sigCv.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          drawing = true;
+          try { sigCv.setPointerCapture(ev.pointerId); } catch {}
+          const p = pt(ev);
+          ctx2d.beginPath();
+          ctx2d.moveTo(p.x, p.y);
+          ctx2d.lineTo(p.x + 0.1, p.y + 0.1);
+          ctx2d.stroke();
+        });
+        sigCv.addEventListener('pointermove', ev => {
+          if (!drawing) return;
+          ev.preventDefault();
+          const p = pt(ev);
+          ctx2d.lineTo(p.x, p.y);
+          ctx2d.stroke();
+        });
+        const endDraw = () => {
+          if (!drawing) return;
+          drawing = false;
+          try {
+            state.sigImgDraft = sigCv.toDataURL('image/png');
+            state.sigImgCleared = false;
+          } catch {}
+        };
+        sigCv.addEventListener('pointerup', endDraw);
+        sigCv.addEventListener('pointercancel', endDraw);
+      }
+    }
 
     // Restore horizontal scroll positions & keep active pill/tab cleanly visible (never clipped)
     const nextHScrolls = host.querySelectorAll(HSCROLL_SEL);
@@ -2088,6 +2216,9 @@
         state.photoDraft = null;
         state.photoDraftCleared = false;
         state.photoFilterDraft = normCardFilter(state.me?.coassPhotoFilter || 'dmv');
+        state.sigImgDraft = null;
+        state.sigImgCleared = false;
+        state.sigModeDraft = state.me?.coassSignatureImg ? 'draw' : 'text';
         state.showVerifyModal = true;
         render();
         return;
@@ -2097,7 +2228,32 @@
         state.photoDraft = null;
         state.photoDraftCleared = false;
         state.photoFilterDraft = null;
+        state.sigModeDraft = null;
+        state.sigImgDraft = null;
+        state.sigImgCleared = false;
         render();
+        return;
+      }
+      if (act === 'set-sig-mode') {
+        const mode = btn.dataset.mode === 'draw' ? 'draw' : 'text';
+        state.sigModeDraft = mode;
+        if (mode === 'text') {
+          state.sigImgDraft = null;
+          state.sigImgCleared = true;
+        } else {
+          state.sigImgCleared = false;
+        }
+        render();
+        return;
+      }
+      if (act === 'clear-sig-pad') {
+        state.sigImgDraft = null;
+        state.sigImgCleared = true;
+        const cv = document.getElementById('coassSigCanvas');
+        if (cv) {
+          const ctx = cv.getContext('2d');
+          ctx?.clearRect(0, 0, cv.width, cv.height);
+        }
         return;
       }
       if (act === 'set-photo-filter') {
@@ -2875,19 +3031,30 @@
       }
       if (kind === 'profile-save') {
         try {
+          const firstName = String(fd.get('firstName') || '').trim();
+          const lastName = String(fd.get('lastName') || '').trim();
+          const combinedName = `${firstName} ${lastName}`.trim();
           const payload = {
+            coassFirstName: firstName,
+            coassLastName: lastName,
+            coassGender: String(fd.get('gender') || '').trim().toUpperCase(),
             npm: String(fd.get('npm') || '').trim(),
             angkatan: String(fd.get('angkatan') || '').trim(),
-            coassPhotoFilter: normCardFilter(state.photoFilterDraft || state.me?.coassPhotoFilter || 'dmv'),
-            coassSignature: String(fd.get('signature') || '').trim()
+            coassPhotoFilter: normCardFilter(state.photoFilterDraft || state.me?.coassPhotoFilter || 'dmv')
           };
+          if (combinedName.length >= 2) payload.name = combinedName;
+          if (state.sigModeDraft === 'draw') {
+            if (state.sigImgDraft) payload.coassSignatureImg = state.sigImgDraft;
+            else if (state.sigImgCleared) payload.coassSignatureImg = '';
+          } else {
+            payload.coassSignature = String(fd.get('signature') || '').trim();
+            payload.coassSignatureImg = '';
+          }
           if (state.photoDraftCleared) {
             payload.coassPhotoUrl = '';
           } else if (state.photoDraft) {
             payload.coassPhotoUrl = state.photoDraft;
           }
-          const nextName = String(fd.get('name') || '').trim();
-          if (nextName.length >= 2) payload.name = nextName;
           const res = await store().apiFetch('/api/coass/profile', {
             method: 'PATCH',
             body: payload
@@ -2900,6 +3067,9 @@
           state.photoDraft = null;
           state.photoDraftCleared = false;
           state.photoFilterDraft = null;
+          state.sigModeDraft = null;
+          state.sigImgDraft = null;
+          state.sigImgCleared = false;
           window.showToast?.('Kartu Tanda Dokter Muda diperbarui!');
           render();
         } catch (err) { window.showToast?.(`${err.message}`); }
@@ -3450,13 +3620,21 @@
     let cached = null;
     try { cached = JSON.parse(localStorage.getItem(COASS_CARD_CACHE_KEY) || 'null'); } catch {}
     const name = state.me?.name || cached?.name || u.name || u.username || 'Dokter Muda';
+    const fl = resolveFirstLast(state.me || cached, name);
     const npm = String(state.me?.npm || cached?.npm || '').trim();
     const angkatan = String(state.me?.angkatan || cached?.angkatan || '').trim();
     const coassPhotoUrl = state.me ? String(state.me.coassPhotoUrl || '') : String(cached?.coassPhotoUrl || '');
     const coassPhotoFilter = normCardFilter(state.me?.coassPhotoFilter || cached?.coassPhotoFilter || 'dmv');
     const coassSignature = state.me ? String(state.me.coassSignature || '') : String(cached?.coassSignature || '');
+    const coassSignatureImg = state.me ? String(state.me.coassSignatureImg || '') : String(cached?.coassSignatureImg || '');
+    const coassGender = state.me ? String(state.me.coassGender || '') : String(cached?.coassGender || '');
+    const joinedAt = state.me?.joinedAt || cached?.joinedAt || u.createdAt || u.created_at || '';
     return {
       name,
+      coassFirstName: state.me?.coassFirstName || cached?.coassFirstName || fl.first,
+      coassLastName: state.me?.coassLastName || cached?.coassLastName || fl.last,
+      coassGender,
+      joinedAt,
       npm,
       angkatan,
       isVerified: Boolean(state.me?.isCoassVerified ?? cached?.isVerified),
@@ -3467,7 +3645,8 @@
       charSrc: getCharImgSrc() || '',
       coassPhotoUrl,
       coassPhotoFilter,
-      coassSignature
+      coassSignature,
+      coassSignatureImg
     };
   }
 
