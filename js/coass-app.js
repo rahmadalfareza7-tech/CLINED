@@ -18,7 +18,11 @@
     rooms: [],
     directoryRooms: [],
     activeRoomId: null,
+    roomListTab: 'all', // 'all' | 'mine'
     roomListHospitalFilter: 'all',
+    roomListDeptFilter: 'ALL',
+    roomListQuery: '',
+    roomListLoading: false,
     roomModal: null, // 'join' | 'create' | null
     roomModalHint: '',
     roomMembers: [],
@@ -633,97 +637,134 @@
   }
 
   /* ── Level 1: Daftar Room RS (Lobby List — Like Classroom / WA) ─────── */
+  async function refreshDirectoryRooms() {
+    const st = store();
+    if (!st) return;
+    state.roomListLoading = true;
+    try {
+      const dirRes = await st.apiFetch('/api/coass/rooms/directory').catch(() => null);
+      if (Array.isArray(dirRes?.rooms)) state.directoryRooms = dirRes.rooms;
+    } finally {
+      state.roomListLoading = false;
+    }
+  }
+
   function renderRoomList() {
     const active = activeRoom();
     const filterHosp = state.roomListHospitalFilter || 'all';
-    const otherRooms = (state.directoryRooms || []).filter(r => {
-      if (r.is_member) return false;
+    const filterDept = state.roomListDeptFilter || 'ALL';
+    const qNorm = String(state.roomListQuery || '').trim().toLowerCase();
+    const tab = state.roomListTab === 'mine' ? 'mine' : 'all';
+    const depts = coassData().DEPARTMENTS || [];
+    const myById = new Map((state.rooms || []).map(r => [String(r.id), r]));
+
+    // Build unified list of ALL created rooms (directoryRooms merged with state.rooms as fallback)
+    const allMap = new Map();
+    for (const r of (state.directoryRooms || [])) {
+      const my = myById.get(String(r.id));
+      allMap.set(String(r.id), {
+        ...r,
+        is_member: Boolean(r.is_member || my),
+        my_role: r.my_role || my?.role || null,
+        invite_code: r.invite_code || my?.invite_code || null
+      });
+    }
+    for (const r of (state.rooms || [])) {
+      if (!allMap.has(String(r.id))) {
+        allMap.set(String(r.id), { ...r, is_member: true, my_role: r.role || 'member' });
+      }
+    }
+    const allRooms = [...allMap.values()];
+    const myRooms = allRooms.filter(r => r.is_member);
+
+    const matchesFilter = r => {
       if (filterHosp !== 'all' && String(r.hospital_id) !== String(filterHosp)) return false;
+      if (filterDept !== 'ALL' && normDept(r.department) !== normDept(filterDept)) return false;
+      if (qNorm) {
+        const hay = `${r.hospital_name || ''} ${r.department || ''} ${r.period_label || ''} ${r.chief_name || ''} ${r.invite_code || ''}`.toLowerCase();
+        if (!hay.includes(qNorm)) return false;
+      }
       return true;
-    });
-    const myRoomsFiltered = (state.rooms || []).filter(r =>
-      filterHosp === 'all' || String(r.hospital_id) === String(filterHosp)
-    );
+    };
+
+    const isAdminUser = String(window.authCurrentUser?.()?.role || '').toLowerCase() === 'admin';
+    const shown = (tab === 'mine' ? myRooms : allRooms).filter(matchesFilter);
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>Daftar Room RS</h3>
-          <small>Pilih Room untuk membuka Arsip Referat, Operan Jaga, Jadwal, &amp; Radar Kasus.</small>
+          <h3>Daftar Room Stase &amp; RS</h3>
+          <small>Lihat seluruh room yang sudah dibuat, gabung dengan kode Chief, atau buat room baru untuk kelompokmu.</small>
         </div>
         <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="room-list-refresh" title="Muat ulang daftar room">↻ Segarkan</button>
           <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-room-modal" data-mode="join">Gabung Kode</button>
           <button type="button" class="coass-btn coass-btn-sm" data-coass-act="open-room-modal" data-mode="create">+ Buat Room</button>
         </div>
       </div>
 
-      <div class="coass-field" style="margin-bottom:12px">
-        <label>Filter Rumah Sakit</label>
-        <select class="coass-select" data-coass-change="room-list-hosp">
-          <option value="all" ${filterHosp === 'all' ? 'selected' : ''}>Semua Rumah Sakit (${state.rooms.length} Room Saya)</option>
-          ${state.hospitals.map(h => `<option value="${esc(h.id)}" ${String(h.id) === String(filterHosp) ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}
-        </select>
+      <div class="coass-seg-tabs" role="tablist" style="margin-bottom:10px">
+        <button type="button" class="coass-seg-btn ${tab === 'all' ? 'active' : ''}" data-coass-act="room-list-tab" data-tab="all">Semua Room Tersedia (${allRooms.length})</button>
+        <button type="button" class="coass-seg-btn ${tab === 'mine' ? 'active' : ''}" data-coass-act="room-list-tab" data-tab="mine">Room Saya (${myRooms.length})</button>
       </div>
 
-      <div class="coass-section-title">
-        <span>Room Saya (${myRoomsFiltered.length})</span>
+      <div class="coass-room-filters">
+        <select class="coass-select" data-coass-change="room-list-hosp" aria-label="Filter Rumah Sakit">
+          <option value="all" ${filterHosp === 'all' ? 'selected' : ''}>Semua Rumah Sakit</option>
+          ${state.hospitals.map(h => `<option value="${esc(h.id)}" ${String(h.id) === String(filterHosp) ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}
+        </select>
+        <select class="coass-select" data-coass-change="room-list-dept" aria-label="Filter Stase">
+          <option value="ALL" ${filterDept === 'ALL' ? 'selected' : ''}>Semua 19 Stase</option>
+          ${depts.map((d, i) => `<option value="${esc(d)}" ${normDept(filterDept) === normDept(d) ? 'selected' : ''}>${i + 1}. ${esc(d)}</option>`).join('')}
+        </select>
+        <input type="search" class="coass-input" data-coass-input="room-list-search" value="${esc(state.roomListQuery || '')}" placeholder="Cari RS, stase, periode, atau Chief...">
       </div>
-      ${myRoomsFiltered.length ? `<div class="coass-room-card-list">
-        ${myRoomsFiltered.map(r => {
+
+      ${state.roomListLoading ? `<div class="coass-list-item" style="font-size:12.5px;margin-bottom:10px">Memuat daftar room terbaru…</div>` : ''}
+
+      ${shown.length ? `<div class="coass-room-card-list">
+        ${shown.map(r => {
           const isCur = active && String(active.id) === String(r.id);
+          const isMember = Boolean(r.is_member);
+          const canDirectJoin = !isMember && isAdminUser;
           return `<div class="coass-room-card ${isCur ? 'is-active' : ''}">
             <div class="coass-room-card-main">
               <span class="coass-room-card-ico">${ICO_HOSP}</span>
               <div class="coass-room-card-body">
                 <div class="coass-room-card-title">
                   <span>${esc(r.hospital_name || 'RS Jejaring')}</span>
-                  <span class="coass-badge">${esc(r.department)}</span>
-                  <span class="coass-badge ${r.role === 'chief' ? 'coass-badge-green' : 'coass-badge-slate'}">${esc(r.role)}</span>
+                  <span class="coass-badge coass-badge-blue">${esc(normDept(r.department))}</span>
+                  ${r.status === 'archived' ? '<span class="coass-badge coass-badge-slate">Arsip</span>' : '<span class="coass-badge coass-badge-green">Aktif</span>'}
+                  ${isMember ? `<span class="coass-badge ${r.my_role === 'chief' ? 'coass-badge-green' : 'coass-badge-slate'}">${esc(r.my_role || 'Anggota')}</span>` : ''}
                 </div>
                 <div class="coass-room-card-meta">
-                  ${esc(r.period_label || 'Stase Aktif')} · ${Number(r.member_count || 1)} anggota · Kode <code>${esc(r.invite_code)}</code>
+                  ${esc(r.period_label || 'Stase Aktif')} · Chief: <b>${esc(r.chief_name || 'Co-Ass')}</b> · ${Number(r.member_count || 1)} anggota${r.invite_code ? ` · Kode <code>${esc(r.invite_code)}</code>` : ''}
                 </div>
               </div>
             </div>
             <div class="coass-room-card-actions">
-              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="room-copy-code" data-code="${esc(r.invite_code)}">Salin Kode</button>
-              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="room-enter" data-id="${esc(r.id)}">Masuk ›</button>
+              ${isMember
+                ? `${r.invite_code ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="room-copy-code" data-code="${esc(r.invite_code)}">Salin Kode</button>` : ''}
+                   <button type="button" class="coass-btn coass-btn-sm" data-coass-act="room-enter" data-id="${esc(r.id)}">Masuk ›</button>`
+                : (canDirectJoin
+                    ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="room-join-direct" data-id="${esc(r.id)}">Gabung &amp; Masuk ›</button>`
+                    : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-room-modal" data-mode="join" data-hint="${esc(`${r.hospital_name} · ${normDept(r.department)} (${r.period_label}) · Chief: ${r.chief_name || 'Co-Ass'}`)}">Gabung Kode</button>`)}
             </div>
           </div>`;
         }).join('')}
       </div>` : `<div class="coass-empty-cta">
-        <b>Belum Ada Room RS</b>
-        <p>Buat Room baru jika kamu Chief kelompok, atau gabung memakai kode undangan dari Chief.</p>
+        <b>${tab === 'mine' ? 'Belum Gabung Room Stase' : 'Belum Ada Room yang Cocok'}</b>
+        <p>${allRooms.length && (filterHosp !== 'all' || filterDept !== 'ALL' || qNorm)
+          ? 'Coba reset filter Rumah Sakit / Stase untuk melihat seluruh room yang tersedia.'
+          : (tab === 'mine' && allRooms.length
+              ? `Ada ${allRooms.length} room tersedia di tab "Semua Room Tersedia". Pilih room atau buat room baru.`
+              : 'Belum ada Room Stase yang dibuat. Klik + Buat Room untuk membuat room pertama kelompokmu!')}</p>
         <div class="coass-row-actions">
-          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-room-modal" data-mode="join">Gabung Kode</button>
+          ${tab === 'mine' && allRooms.length ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="room-list-tab" data-tab="all">Lihat ${allRooms.length} Room Tersedia</button>` : ''}
+          ${(filterHosp !== 'all' || filterDept !== 'ALL' || qNorm) ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="room-list-reset">Reset Filter</button>` : ''}
           <button type="button" class="coass-btn coass-btn-sm" data-coass-act="open-room-modal" data-mode="create">+ Buat Room</button>
         </div>
       </div>`}
-
-      ${otherRooms.length ? `<div style="margin-top:18px">
-        <div class="coass-section-title">
-          <span>Room Aktif Lainnya (${otherRooms.length})</span>
-        </div>
-        <div class="coass-room-card-list">
-          ${otherRooms.map(r => `<div class="coass-room-card">
-            <div class="coass-room-card-main">
-              <span class="coass-room-card-ico">${ICO_HOSP}</span>
-              <div class="coass-room-card-body">
-                <div class="coass-room-card-title">
-                  <span>${esc(r.hospital_name || 'RS Jejaring')}</span>
-                  <span class="coass-badge">${esc(r.department)}</span>
-                </div>
-                <div class="coass-room-card-meta">
-                  ${esc(r.period_label || 'Stase Aktif')} · Chief ${esc(r.chief_name || 'Co-Ass')} · ${Number(r.member_count || 1)} anggota
-                </div>
-              </div>
-            </div>
-            <div class="coass-room-card-actions">
-              <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-room-modal" data-mode="join" data-hint="${esc(`${r.hospital_name} · ${r.department} (${r.period_label})`)}">Gabung</button>
-            </div>
-          </div>`).join('')}
-        </div>
-      </div>` : ''}
     </div>`;
   }
 
@@ -770,6 +811,20 @@
             <button type="submit" class="coass-btn coass-btn-blue">Gabung Room</button>
             <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="close-room-modal">Batal</button>
           </div>
+          ${(state.directoryRooms || []).length ? `<div class="coass-room-modal-dir">
+            <div class="coass-uk-section-title" style="margin-top:12px">Room Tersedia Saat Ini (${state.directoryRooms.length})</div>
+            <div class="coass-room-modal-dir-list">
+              ${state.directoryRooms.slice(0, 12).map(r => `<div class="coass-room-modal-dir-row">
+                <div>
+                  <b>${esc(r.hospital_name || 'RS Jejaring')}</b> · <span class="coass-badge coass-badge-blue">${esc(normDept(r.department))}</span>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${esc(r.period_label || '')} · Chief: ${esc(r.chief_name || 'Co-Ass')} · ${Number(r.member_count || 1)} anggota${r.invite_code ? ` · <code>${esc(r.invite_code)}</code>` : ''}</div>
+                </div>
+                ${r.is_member
+                  ? `<button type="button" class="coass-btn coass-btn-sm" data-coass-act="room-enter" data-id="${esc(r.id)}">Masuk ›</button>`
+                  : (String(window.authCurrentUser?.()?.role || '').toLowerCase() === 'admin' ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="room-join-direct" data-id="${esc(r.id)}">Gabung ›</button>` : '<span class="coass-badge">Perlu Kode</span>')}
+              </div>`).join('')}
+            </div>
+          </div>` : ''}
         </form>` : `<form data-coass-submit="room-create">
           ${!state.me?.isCoassVerified ? `<div class="coass-alert-red">Akun belum terverifikasi Co-Ass. <button type="button" class="coass-btn coass-btn-sm" data-coass-act="open-verify" style="margin-left:6px">Verifikasi Dulu</button></div>` : ''}
           <div class="coass-field"><label>Rumah Sakit</label>
@@ -1174,17 +1229,16 @@
           <div class="coass-stase-info">
             ${room
               ? `<b>${esc(room.hospital_name || 'RS Jejaring')}</b>
-                 <small>Stase ${esc(room.department)} · ${Number(room.member_count || 1)} anggota · Referat, Operan &amp; Jadwal</small>`
-              : `<b>Belum gabung Room Stase</b>
-                 <small>Arsip referat, operan jaga, &amp; jadwal satu tim RS</small>`}
+                 <small>Stase ${esc(normDept(room.department))} · ${Number(room.member_count || 1)} anggota · ${(state.directoryRooms || []).length || state.rooms.length} room tersedia</small>`
+              : `<b>Room Stase &amp; RS</b>
+                 <small>${(state.directoryRooms || []).length ? `${state.directoryRooms.length} room aktif tersedia · ` : ''}Arsip referat, operan jaga, &amp; jadwal satu tim RS</small>`}
           </div>
         </div>
         <div class="coass-stase-actions">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="rooms-list">Daftar Room (${Math.max((state.directoryRooms || []).length, state.rooms.length)})</button>
           ${room
-            ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="rooms-list">Ganti</button>
-               <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="room-enter" data-id="${esc(room.id)}">Buka Room ›</button>`
-            : `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="open-room-modal" data-mode="join">Gabung</button>
-               <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-room-modal" data-mode="create">+ Buat</button>`}
+            ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="room-enter" data-id="${esc(room.id)}">Buka Room ›</button>`
+            : `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="open-room-modal" data-mode="create">+ Buat</button>`}
         </div>
       </section>
 
@@ -1547,6 +1601,7 @@
         if (state.view === 'ukmppd') lrnUI()?.openUkmppdLobby?.();
         window.scrollTo(0, 0);
         render();
+        if (state.view === 'rooms-list') refreshDirectoryRooms().then(() => render());
         return;
       }
       if (act === 'copilot-tab') {
@@ -1593,6 +1648,46 @@
         state.roomModal = btn.dataset.mode === 'create' ? 'create' : 'join';
         state.roomModalHint = btn.dataset.hint || '';
         render();
+        if (state.roomModal === 'join') refreshDirectoryRooms().then(() => render());
+        return;
+      }
+      if (act === 'room-list-tab') {
+        state.roomListTab = btn.dataset.tab === 'mine' ? 'mine' : 'all';
+        render();
+        return;
+      }
+      if (act === 'room-list-reset') {
+        state.roomListHospitalFilter = 'all';
+        state.roomListDeptFilter = 'ALL';
+        state.roomListQuery = '';
+        render();
+        return;
+      }
+      if (act === 'room-list-refresh') {
+        refreshDirectoryRooms().then(() => {
+          window.showToast?.(`Daftar room diperbarui (${state.directoryRooms.length} room).`);
+          render();
+        });
+        return;
+      }
+      if (act === 'room-join-direct') {
+        const roomId = btn.dataset.id;
+        const code = btn.dataset.code || '';
+        try {
+          const res = await store().apiFetch('/api/coass/rooms/join', {
+            method: 'POST',
+            body: code ? { inviteCode: code } : { roomId }
+          });
+          state.roomModal = null;
+          state.roomModalHint = '';
+          if (res?.room?.id) state.activeRoomId = res.room.id;
+          state.view = 'referat';
+          await loadCore();
+          window.showToast?.(res?.message || 'Berhasil bergabung ke Room!');
+          render();
+        } catch (err) {
+          window.showToast?.(err?.message || 'Gagal bergabung ke Room.');
+        }
         return;
       }
       if (act === 'close-room-modal') {
@@ -1970,6 +2065,17 @@
         render();
         return;
       }
+      if (el.dataset.coassInput === 'room-list-search') {
+        const pos = el.selectionStart;
+        state.roomListQuery = el.value;
+        render();
+        const nextEl = host.querySelector('[data-coass-input="room-list-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+        return;
+      }
       clinicalUI()?.handleClinicalInput(el, render);
       rotUI()?.handleInput(el, render);
       bedUI()?.handleInput(el, render);
@@ -1997,6 +2103,11 @@
         render();
         return;
       }
+      if (el.dataset.coassChange === 'room-list-dept') {
+        state.roomListDeptFilter = el.value || 'ALL';
+        render();
+        return;
+      }
       if (el.dataset.coassChange === 'room-switch') {
         state.activeRoomId = el.value;
         state.referatHospitalId = null;
@@ -2006,6 +2117,17 @@
       if (el.dataset.coassInput === 'skdi-cat-search') {
         state.skdiCatalogQuery = el.value;
         render();
+        return;
+      }
+      if (el.dataset.coassInput === 'room-list-search') {
+        const pos = el.selectionStart;
+        state.roomListQuery = el.value;
+        render();
+        const nextEl = host.querySelector('[data-coass-input="room-list-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
         return;
       }
       clinicalUI()?.handleClinicalInput(el, render);

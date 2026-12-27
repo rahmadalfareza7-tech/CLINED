@@ -3120,6 +3120,44 @@ details.coass-list-item[open] > summary::after {
   }
 }
 
+/* ── Room Stase Directory Filters & Modal Directory Preview ── */
+.coass-room-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.coass-room-modal-dir-list {
+  display: grid;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.coass-room-modal-dir-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f7faf8);
+  font-size: 12.5px;
+}
+
+:root.dark .coass-room-modal-dir-row {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+@media (max-width: 640px) {
+  .coass-room-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 680px) {
   .coass-study-grid {
     grid-template-columns: 1fr;
