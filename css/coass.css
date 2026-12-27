@@ -2803,6 +2803,108 @@ details.coass-list-item[open] > summary::after {
   color: var(--muted, #5c6f68);
 }
 
+/* ── UKMPPD Clinical Image Figure & Click-to-Zoom Lightbox ── */
+.coass-uk-figure {
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.coass-uk-img-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: #ffffff;
+  cursor: zoom-in;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.coass-uk-img-btn:hover {
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 6px 18px rgba(15, 42, 36, 0.1);
+}
+
+.coass-uk-img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  width: auto;
+  height: auto;
+  border-radius: 9px;
+  object-fit: contain;
+}
+
+.coass-uk-zoom-badge {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #0284c7;
+  letter-spacing: 0.02em;
+}
+
+.coass-uk-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 23, 42, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  cursor: zoom-out;
+}
+
+.coass-uk-lightbox-inner {
+  position: relative;
+  max-width: min(96vw, 1080px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.coass-uk-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.coass-uk-lightbox-img {
+  max-width: 100%;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  object-fit: contain;
+}
+
+.coass-uk-lightbox-cap {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 @media (max-width: 680px) {
   .coass-study-grid {
     grid-template-columns: 1fr;

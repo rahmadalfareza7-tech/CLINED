@@ -2743,6 +2743,11 @@
             state.roomModalHint = '';
             state.swapDraft = null;
             render();
+            return;
+          }
+          const page = document.getElementById('coassPage');
+          if (page?.classList.contains('active') && state.view === 'ukmppd') {
+            lrnUI()?.handleKeydown?.(e, render);
           }
           return;
         }

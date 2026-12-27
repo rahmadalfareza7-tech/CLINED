@@ -145,12 +145,13 @@
     revealedPearls: {},
 
     ukDept: 'ALL',
-    ukFilter: 'all',       // 'all' | 'todo' | 'wrong'
+    ukFilter: 'all',       // 'all' | 'todo' | 'wrong' | 'img'
     ukQuery: '',
     ukShuffleSeed: 0,
     ukIdx: 0,
     ukPicked: null,
     ukJumpVal: '',
+    ukZoomImg: null,
 
     editRotDept: null,
     prepH7Dept: null
@@ -165,6 +166,7 @@
     let list = curDept === 'ALL' ? all : all.filter(v => v.dept === curDept);
     if (ui.ukFilter === 'todo') list = list.filter(v => !prog[v.id]);
     else if (ui.ukFilter === 'wrong') list = list.filter(v => prog[v.id] && !prog[v.id].ok);
+    else if (ui.ukFilter === 'img') list = list.filter(v => Boolean(v.img));
 
     if (qNorm) {
       list = list.filter(v =>
@@ -360,8 +362,9 @@
     const dailyPct = Math.min(100, Math.round((dailyDone / 10) * 100));
 
     const progMap = readBankProg().items || {};
-    let totalDone = 0, totalOk = 0, totalWrong = 0;
+    let totalDone = 0, totalOk = 0, totalWrong = 0, totalImg = 0;
     for (const v of all) {
+      if (v.img) totalImg++;
       const p = progMap[v.id];
       if (p) {
         totalDone++;
@@ -405,6 +408,7 @@
           <button type="button" class="coass-pill-btn ${ui.ukFilter === 'all' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="all">Semua</button>
           <button type="button" class="coass-pill-btn ${ui.ukFilter === 'todo' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="todo">Belum</button>
           <button type="button" class="coass-pill-btn ${ui.ukFilter === 'wrong' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="wrong">Salah (${totalWrong})</button>
+          ${totalImg ? `<button type="button" class="coass-pill-btn ${ui.ukFilter === 'img' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="img">Bergambar (${totalImg})</button>` : ''}
           <button type="button" class="coass-pill-btn ${ui.ukShuffleSeed ? 'active' : ''}" data-coass-act="lrn-uk-shuffle">${ui.ukShuffleSeed ? 'Acak ✓' : 'Acak'}</button>
         </div>
       </div>
@@ -423,6 +427,12 @@
           </div>
         </div>
         <div class="coass-drill-q" style="margin-bottom:12px;font-size:14.2px;line-height:1.65">${esc(cur.q)}</div>
+        ${cur.img ? `<figure class="coass-uk-figure">
+          <button type="button" class="coass-uk-img-btn" data-coass-act="lrn-uk-zoom" data-src="${esc(cur.img)}" aria-label="Perbesar gambar klinis">
+            <img class="coass-uk-img" src="${esc(cur.img)}" alt="Gambar klinis soal UKMPPD ${esc(cur.dept)}" loading="lazy">
+            <span class="coass-uk-zoom-badge">Klik untuk perbesar</span>
+          </button>
+        </figure>` : ''}
         <div style="display:grid;gap:7px">
           ${cur.opts.map((opt, i) => {
             const picked = ui.ukPicked === i;
@@ -457,6 +467,13 @@
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="drill">Flash-Drill Obat ›</button>
         </div>
       </div>` : `<div class="coass-list-item">Tidak ada soal yang cocok dengan filter ini. <button type="button" class="coass-btn coass-btn-sm" style="margin-left:8px" data-coass-act="lrn-uk-reset">Reset Filter</button></div>`}
+      ${ui.ukZoomImg ? `<div class="coass-uk-lightbox" data-coass-act="lrn-uk-zoom-close" role="dialog" aria-modal="true" aria-label="Perbesar gambar klinis">
+        <div class="coass-uk-lightbox-inner">
+          <button type="button" class="coass-uk-lightbox-close" data-coass-act="lrn-uk-zoom-close" aria-label="Tutup">&times;</button>
+          <img class="coass-uk-lightbox-img" src="${esc(ui.ukZoomImg)}" alt="Perbesaran gambar klinis UKMPPD">
+          <div class="coass-uk-lightbox-cap">Klik di luar gambar atau tekan Esc untuk menutup</div>
+        </div>
+      </div>` : ''}
     </div>`;
   }
 
@@ -581,8 +598,10 @@
     if (act === 'lrn-pearl-tab') { ui.pearlTab = btn.dataset.tab === 'all' ? 'all' : 'due'; rerender(); return true; }
     if (act === 'lrn-pearl-dept') { ui.pearlDept = btn.dataset.dept || 'ALL'; rerender(); return true; }
     if (act === 'lrn-pearl-reveal') { ui.revealedPearls[btn.dataset.id] = true; rerender(); return true; }
-    if (act === 'lrn-uk-dept') { ui.ukDept = btn.dataset.dept || 'ALL'; ui.ukIdx = 0; ui.ukPicked = null; rerender(); return true; }
-    if (act === 'lrn-uk-filter') { ui.ukFilter = btn.dataset.filter || 'all'; ui.ukIdx = 0; ui.ukPicked = null; rerender(); return true; }
+    if (act === 'lrn-uk-dept') { ui.ukDept = btn.dataset.dept || 'ALL'; ui.ukIdx = 0; ui.ukPicked = null; ui.ukZoomImg = null; rerender(); return true; }
+    if (act === 'lrn-uk-filter') { ui.ukFilter = btn.dataset.filter || 'all'; ui.ukIdx = 0; ui.ukPicked = null; ui.ukZoomImg = null; rerender(); return true; }
+    if (act === 'lrn-uk-zoom') { ui.ukZoomImg = btn.dataset.src || null; rerender(); return true; }
+    if (act === 'lrn-uk-zoom-close') { ui.ukZoomImg = null; rerender(); return true; }
     if (act === 'lrn-uk-shuffle') {
       ui.ukShuffleSeed = ui.ukShuffleSeed ? 0 : (Date.now() & 0xfffffff) || 1;
       ui.ukIdx = 0;
@@ -673,6 +692,12 @@
 
   function handleKeydown(e, rerender) {
     if (!e || e.ctrlKey || e.metaKey || e.altKey) return false;
+    if (e.key === 'Escape' && ui.ukZoomImg) {
+      e.preventDefault();
+      ui.ukZoomImg = null;
+      rerender();
+      return true;
+    }
     const list = getFilteredUkmppdList();
     if (!list.length) return false;
     const idx = Math.max(0, Math.min(ui.ukIdx, list.length - 1));

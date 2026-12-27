@@ -809,6 +809,7 @@ test('Verified Google Drive UKMPPD Bank integrity, 19-stase mapping, zero waterm
   const ansDist = new Set();
   const watermarkRe = /futuredoctorindonesia|0821\s*4629|0813\s*3723|ukdi\s*corner|#hackyourbrain/i;
 
+  let imgCount = 0;
   for (const q of data.questions) {
     assert.ok(q.id && !seenIds.has(q.id), `Duplicate or missing id: ${q.id}`);
     seenIds.add(q.id);
@@ -827,8 +828,16 @@ test('Verified Google Drive UKMPPD Bank integrity, 19-stase mapping, zero waterm
     assert.ok(typeof q.exp === 'string' && q.exp.length >= 40, `Missing/short explanation on ${q.id}`);
     assert.doesNotMatch(q.q, watermarkRe, `Watermark leaked in stem on ${q.id}`);
     assert.doesNotMatch(q.exp, watermarkRe, `Watermark leaked in exp on ${q.id}`);
+    if (q.img) {
+      imgCount++;
+      assert.match(q.img, /^assets\/coass\/ukmppd-img\/[a-f0-9]+\.jpg$/);
+      const imgDisk = path.join(ROOT, q.img);
+      assert.ok(fs.existsSync(imgDisk), `Missing clinical image file: ${q.img}`);
+      assert.ok(fs.statSync(imgDisk).size > 2000, `Clinical image file too small: ${q.img}`);
+    }
   }
   assert.equal(ansDist.size, 5, 'UKMPPD bank must distribute answer keys across all 5 options A–E');
+  assert.ok(imgCount >= 150, `Expected >=150 verified image-based UKMPPD questions, got ${imgCount}`);
 
   // Verify /api/coass/ukmppd-bank serves gzipped JSON to authenticated Co-Ass admin & blocks non-admin
   const coass = createCoass({ ...helpers, getPool: () => ({ query: async () => ({ rows: [] }) }), env: { COASS_ADMIN_ONLY: 'true' } });
