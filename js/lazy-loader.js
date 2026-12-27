@@ -578,6 +578,11 @@
     return { displayName, charSrc, levelTxt, xpTxt, npmVal, staseLine, serial, isVerified: Boolean(coassMeta.isVerified) };
   }
 
+  const CMF_CREST_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L4.5 5.5V11.8C4.5 16.6 7.7 20.6 12 22C16.3 20.6 19.5 16.6 19.5 11.8V5.5L12 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8V15M8.5 11.5H15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const CMF_SEAL_SVG = '<svg class="cmf-seal-bg" viewBox="0 0 100 100" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="3" stroke-dasharray="5 3"/><circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="2"/><path d="M50 28V72M28 50H72" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>';
+  const CMF_CHIP_SVG = '<svg class="cmf-chip-svg" viewBox="0 0 38 26" fill="none" aria-hidden="true"><rect x="0.75" y="0.75" width="36.5" height="24.5" rx="5" fill="#F2CB61" stroke="#B5831D" stroke-width="1.5"/><path d="M13 1V25M25 1V25M1 9H13M25 9H37M1 17H13M25 17H37M13 13H25" stroke="#9A6D14" stroke-width="1.1"/></svg>';
+  const CMF_BARCODE_SVG = '<svg class="cmf-barcode" viewBox="0 0 88 18" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="2" height="18"/><rect x="4" y="0" width="1" height="18"/><rect x="7" y="0" width="3" height="18"/><rect x="12" y="0" width="1.5" height="18"/><rect x="16" y="0" width="2" height="18"/><rect x="20" y="0" width="3.5" height="18"/><rect x="26" y="0" width="1" height="18"/><rect x="29" y="0" width="2" height="18"/><rect x="33" y="0" width="1" height="18"/><rect x="36" y="0" width="3" height="18"/><rect x="41" y="0" width="1.5" height="18"/><rect x="45" y="0" width="2.5" height="18"/><rect x="50" y="0" width="1" height="18"/><rect x="53" y="0" width="2" height="18"/><rect x="57" y="0" width="3" height="18"/><rect x="62" y="0" width="1" height="18"/><rect x="65" y="0" width="2" height="18"/><rect x="69" y="0" width="1.5" height="18"/><rect x="73" y="0" width="3" height="18"/><rect x="78" y="0" width="1" height="18"/><rect x="81" y="0" width="2.5" height="18"/><rect x="86" y="0" width="2" height="18"/></svg>';
+
   function playModeFlipTransition(toMode, onMidpoint) {
     const runMid = () => { try { return onMidpoint?.(); } catch { return null; } };
     if (modeFlipBusy) {
@@ -595,75 +600,99 @@
 
     const overlay = document.createElement('div');
     overlay.id = 'clinedModeFlipOverlay';
-    overlay.className = `cmf-overlay ${isToCoass ? 'to-coass' : 'to-preklinik'}`;
+    overlay.className = `cmf-overlay cmf-anim ${isToCoass ? 'to-coass' : 'to-preklinik'}`;
     overlay.setAttribute('role', 'status');
     overlay.setAttribute('aria-live', 'polite');
     overlay.innerHTML = `
-      <div class="cmf-stage">
-        <div class="cmf-card">
-          <div class="cmf-face cmf-face-pre">
-            <div class="cmf-band cmf-band-pre">
-              <div class="cmf-band-title">
-                <b>Kartu Mahasiswa Pre-Klinik</b>
-                <small>CLINED · Clinical Education</small>
-              </div>
-              <span class="cmf-pill">Pre-Klinik</span>
-            </div>
-            <div class="cmf-body">
-              <div class="cmf-avatar-frame">${avatarHtml}</div>
-              <div class="cmf-fields">
-                <div>
-                  <span class="cmf-lbl">Nama Mahasiswa</span>
-                  <span class="cmf-name">${escHtml(d.displayName)}</span>
+      <div class="cmf-camera cmf-anim">
+        <div class="cmf-stage cmf-anim">
+          <div class="cmf-card cmf-anim">
+            <div class="cmf-core" aria-hidden="true"></div>
+            <div class="cmf-face cmf-face-pre">
+              <div class="cmf-band cmf-band-pre">
+                <div class="cmf-band-left">
+                  <span class="cmf-crest">${CMF_CREST_SVG}</span>
+                  <div class="cmf-band-title">
+                    <b>Kartu Mahasiswa Pre-Klinik</b>
+                    <small>CLINED · Clinical Education</small>
+                  </div>
                 </div>
-                <div>
-                  <span class="cmf-lbl">Progres Belajar</span>
-                  <span class="cmf-sub">${escHtml(d.levelTxt)} · ${escHtml(d.xpTxt)}</span>
-                </div>
-                <span class="cmf-meta-chip">Mode Pre-Klinik</span>
+                <span class="cmf-pill">Pre-Klinik</span>
               </div>
+              <div class="cmf-body">
+                <div class="cmf-avatar-col">
+                  <div class="cmf-avatar-frame">${avatarHtml}</div>
+                  <span class="cmf-role-micro">Pre-Klinik</span>
+                </div>
+                <div class="cmf-fields">
+                  <div class="cmf-fields-top">
+                    <span class="cmf-meta-chip">${escHtml(d.levelTxt)} · ${escHtml(d.xpTxt)}</span>
+                    ${CMF_CHIP_SVG}
+                  </div>
+                  <div>
+                    <span class="cmf-lbl">Nama Mahasiswa</span>
+                    <span class="cmf-name">${escHtml(d.displayName)}</span>
+                  </div>
+                  <div>
+                    <span class="cmf-lbl">Jalur Belajar</span>
+                    <span class="cmf-sub">Blok Pre-Klinik · Bank Soal &amp; UAB</span>
+                  </div>
+                </div>
+              </div>
+              <div class="cmf-foot">
+                <span class="cmf-foot-left">${CMF_BARCODE_SVG}<span>${escHtml(d.serial)}</span></span>
+                <span>CLINED ID</span>
+              </div>
+              <div class="cmf-sheen cmf-anim" aria-hidden="true"></div>
             </div>
-            <div class="cmf-foot">
-              <span>${escHtml(d.serial)}</span>
-              <span>CLINED PRE-KLINIK</span>
-            </div>
-            <div class="cmf-sheen" aria-hidden="true"></div>
-          </div>
 
-          <div class="cmf-face cmf-face-coass">
-            <div class="cmf-band cmf-band-coass">
-              <div class="cmf-band-title">
-                <b>Kartu Tanda Dokter Muda</b>
-                <small>Program Profesi Dokter · CLINED Co-Ass</small>
-              </div>
-              <span class="cmf-pill cmf-pill-gold">${d.isVerified ? 'Co-Ass ✓' : 'Co-Ass'}</span>
-            </div>
-            <div class="cmf-body">
-              <div class="cmf-avatar-frame">${avatarHtml}</div>
-              <div class="cmf-fields">
-                <div>
-                  <span class="cmf-lbl">Nama Lengkap</span>
-                  <span class="cmf-name">${escHtml(d.displayName)}</span>
+            <div class="cmf-face cmf-face-coass">
+              <div class="cmf-band cmf-band-coass">
+                <div class="cmf-band-left">
+                  <span class="cmf-crest">${CMF_CREST_SVG}</span>
+                  <div class="cmf-band-title">
+                    <b>Kartu Tanda Dokter Muda</b>
+                    <small>Program Profesi Dokter · CLINED Co-Ass</small>
+                  </div>
                 </div>
-                <div>
-                  <span class="cmf-lbl">Stase / Rumah Sakit</span>
-                  <span class="cmf-sub">${escHtml(d.staseLine)}</span>
-                </div>
-                <span class="cmf-meta-chip">${d.npmVal ? `NPM ${escHtml(d.npmVal)}` : 'DOKTER MUDA · PROFESI'}</span>
+                <span class="cmf-pill cmf-pill-gold">${d.isVerified ? 'Co-Ass ✓' : 'Co-Ass'}</span>
               </div>
+              <div class="cmf-body">
+                ${CMF_SEAL_SVG}
+                <div class="cmf-avatar-col">
+                  <div class="cmf-avatar-frame">${avatarHtml}</div>
+                  <span class="cmf-role-micro">${d.isVerified ? 'Co-Ass Aktif' : 'Dokter Muda'}</span>
+                </div>
+                <div class="cmf-fields">
+                  <div class="cmf-fields-top">
+                    <span class="cmf-meta-chip">${d.npmVal ? `NPM ${escHtml(d.npmVal)}` : 'DOKTER MUDA'}</span>
+                    ${CMF_CHIP_SVG}
+                  </div>
+                  <div>
+                    <span class="cmf-lbl">Nama Lengkap</span>
+                    <span class="cmf-name">${escHtml(d.displayName)}</span>
+                  </div>
+                  <div>
+                    <span class="cmf-lbl">Stase / Rumah Sakit</span>
+                    <span class="cmf-sub">${escHtml(d.staseLine)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="cmf-foot">
+                <span class="cmf-foot-left">${CMF_BARCODE_SVG}<span>${escHtml(d.serial)}</span></span>
+                <span>PROFESI DOKTER</span>
+              </div>
+              <div class="cmf-sheen cmf-anim" aria-hidden="true"></div>
             </div>
-            <div class="cmf-foot">
-              <span>${escHtml(d.serial)}</span>
-              <span>CLINED CO-ASS</span>
-            </div>
-            <div class="cmf-sheen" aria-hidden="true"></div>
           </div>
         </div>
+        <div class="cmf-shadow cmf-anim" aria-hidden="true"></div>
       </div>
-      <div class="cmf-caption">
+      <div class="cmf-caption cmf-anim">
         <span class="cmf-caption-dot" aria-hidden="true"></span>
         <span>${isToCoass ? 'Memasuki Mode Co-Ass · Dokter Muda' : 'Kembali ke Mode Pre-Klinik'}</span>
       </div>
+      <div class="cmf-skip-hint">Ketuk layar untuk lewati</div>
     `;
 
     document.body.appendChild(overlay);
@@ -690,16 +719,16 @@
           overlay.remove();
           modeFlipBusy = false;
           Promise.resolve(midPromise).finally(resolve);
-        }, 210);
+        }, 260);
       };
 
       overlay.addEventListener('click', finish, { once: true });
 
       requestAnimationFrame(() => {
         overlay.classList.add('is-visible');
-        timers.push(setTimeout(() => overlay.classList.add('is-flipping'), 110));
-        timers.push(setTimeout(triggerMid, 380));
-        timers.push(setTimeout(finish, 1020));
+        timers.push(setTimeout(() => overlay.classList.add('is-playing'), 60));
+        timers.push(setTimeout(triggerMid, 540));
+        timers.push(setTimeout(finish, 2320));
       });
     });
   }

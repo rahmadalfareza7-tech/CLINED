@@ -964,6 +964,7 @@ test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + De
   const dsCss = fs.readFileSync(path.join(ROOT, 'css/design-system.css'), 'utf8');
   assert.match(dsCss, /@keyframes cmfFlipToCoass/);
   assert.match(dsCss, /@keyframes cmfFlipToPre/);
+  assert.match(dsCss, /@keyframes cmfCameraChoreo/);
 
   // Strict CSP: zero inline handlers in js/coass-calculators.js
   const calcSrc = fs.readFileSync(path.join(ROOT, 'js/coass-calculators.js'), 'utf8');
