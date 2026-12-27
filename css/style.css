@@ -354,8 +354,8 @@ button:not(.icon-btn):not(.character-open):not(.uab-node):not(.uab-walker){borde
 button:not(.icon-btn):not(.character-open):not(.uab-node):not(.uab-walker):active{transform:scale(.975) translateY(3px)}
 .answer,.answer-btn,.option,.choice,.answer-option{min-height:48px;border-radius:16px!important;border:1px solid var(--ios-line)!important;background:rgba(255,255,255,.78)!important;box-shadow:0 2px 8px rgba(0,0,0,.035)!important}
 .answer:active,.answer-btn:active,.option:active,.choice:active,.answer-option:active{background:rgba(0,122,255,.08)!important}
-input,select,textarea{border-radius:13px!important;border:2px solid var(--line)!important;background:var(--card)!important;min-height:42px;box-sizing:border-box!important;color:var(--text)!important;box-shadow:none!important;max-width:100%!important;min-width:0!important;font-size:16px!important}
-input:focus,select:focus,textarea:focus{outline:3px solid rgba(0,122,255,.15);border-color:rgba(0,122,255,.45)!important}
+input:not(.coass-input),select:not(.coass-select),textarea:not(.coass-textarea){border-radius:13px!important;border:2px solid var(--line)!important;background:var(--card)!important;min-height:42px;box-sizing:border-box!important;color:var(--text)!important;box-shadow:none!important;max-width:100%!important;min-width:0!important;font-size:16px!important}
+input:not(.coass-input):focus,select:not(.coass-select):focus,textarea:not(.coass-textarea):focus{outline:3px solid rgba(0,122,255,.15);border-color:rgba(0,122,255,.45)!important}
 .small-btn,.primary-btn,.secondary-btn,.action-btn{min-height:42px;border-radius:13px!important}
 .primary-btn,button.primary,.btn-primary{background:var(--ios-blue)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 5px 14px rgba(0,122,255,.18)!important}
 .secondary-btn,button.secondary,.btn-secondary{background:rgba(118,118,128,.12)!important;color:var(--ios-text)!important;border-color:transparent!important}
@@ -1422,7 +1422,7 @@ html.dark .upi-block-copy small{color:#aab7bd!important}
 
 
 
-input,textarea,select{font-size:16px!important}
+input:not(.coass-input),textarea:not(.coass-textarea),select:not(.coass-select){font-size:16px!important}
 
 
 

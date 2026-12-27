@@ -1,4 +1,4 @@
-const SW_VERSION = 'v409-coass-dx-status';
+const SW_VERSION = 'v410-coass-form-align';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

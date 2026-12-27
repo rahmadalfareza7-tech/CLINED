@@ -1941,17 +1941,27 @@
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
-/* ── Grids & Form Controls ──────────────────────────────────────────────── */
+/* ── Grids & Form Controls (Uniform Height + Razor-Straight Row Baseline) ─ */
 .coass-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 11px 12px;
+  margin-bottom: 11px;
+  align-items: stretch;
 }
 
 .coass-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 11px 10px;
+  margin-bottom: 11px;
+  align-items: stretch;
+}
+
+.coass-grid-2:last-child,
+.coass-grid-3:last-child,
+.coass-grid-6:last-child {
+  margin-bottom: 0;
 }
 
 .coass-field {
@@ -1959,35 +1969,74 @@
   flex-direction: column;
   gap: 5px;
   margin-bottom: 11px;
+  min-width: 0;
+}
+
+.coass-field:last-child {
+  margin-bottom: 0;
+}
+
+.coass-grid-2 > .coass-field,
+.coass-grid-3 > .coass-field,
+.coass-grid-6 > .coass-field {
+  margin-bottom: 0;
+  height: 100%;
+  justify-content: flex-end;
 }
 
 .coass-field label {
   font-size: 12px;
   font-weight: 800;
+  line-height: 1.3;
   color: var(--muted, #60727a);
+}
+
+.coass-grid-2 > .coass-field > label,
+.coass-grid-3 > .coass-field > label,
+.coass-grid-6 > .coass-field > label {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: flex-end;
 }
 
 .coass-input,
 .coass-select,
 .coass-textarea {
   width: 100%;
-  min-height: 40px;
+  min-width: 0;
+  max-width: 100%;
   box-sizing: border-box;
-  padding: 8px 12px;
+  margin: 0;
+  padding: 8px 11px;
   border-radius: 12px;
   border: 1.5px solid var(--line, #dfe6e2);
-  background: var(--surface-2, #f5f8f6);
+  background: var(--card, #ffffff);
   color: var(--text, #182429);
   font: inherit;
   font-size: 13.5px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
+  box-shadow: none;
   transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.coass-input,
+.coass-select {
+  height: 42px;
+  min-height: 42px;
+}
+
 .coass-textarea {
-  min-height: 68px;
+  min-height: 70px;
   resize: vertical;
+}
+
+:root.dark .coass-input,
+:root.dark .coass-select,
+:root.dark .coass-textarea {
+  background: var(--surface, #1d262b);
+  border-color: var(--line, rgba(255, 255, 255, 0.14));
+  color: var(--text, #edf5f1);
 }
 
 .coass-input:focus,
@@ -1997,6 +2046,20 @@
   border-color: var(--sky, #1cb0f6);
   background: var(--card, #ffffff);
   box-shadow: 0 0 0 3px var(--sky-soft, rgba(28, 176, 246, 0.15));
+}
+
+:root.dark .coass-input:focus,
+:root.dark .coass-select:focus,
+:root.dark .coass-textarea:focus {
+  background: var(--card, #222d33);
+}
+
+@media (max-width: 640px) {
+  .coass-input,
+  .coass-select,
+  .coass-textarea {
+    font-size: 16px;
+  }
 }
 
 /* ── Clean Buttons ──────────────────────────────────────────────────────── */
@@ -2927,6 +2990,8 @@ details.coass-list-item[open] > summary::after {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
+  margin-bottom: 11px;
+  align-items: stretch;
 }
 
 .coass-badge-blue {
@@ -5355,7 +5420,7 @@ button.coass-pulse-stat:hover {
 
 .coass-dx-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -5506,8 +5571,6 @@ button.coass-pulse-stat:hover {
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  position: sticky;
-  top: 12px;
 }
 
 .coass-dx-banner {
@@ -5630,12 +5693,17 @@ button.coass-pulse-stat:hover {
 }
 
 .coass-sg-auto-box {
-  padding: 8px 10px;
-  border-radius: 10px;
+  min-height: 42px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 12px;
   border: 1.5px solid rgba(28, 176, 246, 0.35);
   background: rgba(28, 176, 246, 0.08);
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .coass-sg-auto-box small {

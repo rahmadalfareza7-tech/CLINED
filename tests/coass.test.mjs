@@ -1486,10 +1486,16 @@ test('Co-Ass v409: 6-Stase Exam Status Generator (IPD/Bedah, Anak, Obgyn, Neuro,
     assert.match(print2, /page-break/);
   }
 
-  // Wiring & CSS zero-!important check
+  // Wiring & CSS zero-!important + uniform form baseline alignment check
   const css = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
   assert.equal((css.match(/!important/g) || []).length, 0, 'css/coass.css must keep 0 !important');
+  assert.match(css, /\.coass-grid-2 > \.coass-field > label[\s\S]*?align-items:\s*flex-end/);
+  assert.match(css, /\.coass-input,\s*\.coass-select\s*\{[\s\S]*?height:\s*42px/);
+  const styleCss = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+  const dsCss = fs.readFileSync(path.join(ROOT, 'css/design-system.css'), 'utf8');
+  assert.match(styleCss, /input:not\(\.coass-input\),select:not\(\.coass-select\),textarea:not\(\.coass-textarea\)/);
+  assert.match(dsCss, /html body select:not\(\.coass-select\)/);
   const lazy = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
   assert.match(lazy, /coass-diagnostics\.js\?v=1/);
-  assert.match(lazy, /coass-status-gen\.js\?v=1/);
+  assert.match(lazy, /coass-status-gen\.js\?v=2/);
 });

@@ -853,12 +853,11 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
             ${fieldText('rr', 'RR')}
             ${fieldText('suhu', 'Suhu')}
             ${fieldText('spo2', 'SpO₂')}
-            <div class="coass-field"><label>BB (kg) / TB (cm)</label>
+            <div class="coass-field"><label>BB (kg) / TB (cm)${bmi ? ` · IMT ${bmi.bmi}` : ''}</label>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
                 <input class="coass-input" type="number" step="0.5" data-sg-inp="bb" value="${esc(f.bb)}" placeholder="BB">
                 <input class="coass-input" type="number" step="0.5" data-sg-inp="tb" value="${esc(f.tb)}" placeholder="TB">
               </div>
-              ${bmi ? `<small style="color:var(--muted)">IMT: <b>${bmi.bmi}</b> (${bmi.cat})</small>` : ''}
             </div>
           </div>
           ${fieldText('pfKepala', 'Kepala & Leher')}

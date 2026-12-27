@@ -486,17 +486,17 @@ html body .back-link:active {
 }
 
 /* ───────── 5. Unified Form Controls (Inputs, Selects, Textareas) ───────── */
-html body input[type="text"],
-html body input[type="password"],
-html body input[type="email"],
-html body input[type="url"],
-html body input[type="search"],
-html body input[type="number"],
-html body input[type="date"],
-html body input[type="time"],
-html body input[type="datetime-local"],
-html body select,
-html body textarea {
+html body input[type="text"]:not(.coass-input),
+html body input[type="password"]:not(.coass-input),
+html body input[type="email"]:not(.coass-input),
+html body input[type="url"]:not(.coass-input),
+html body input[type="search"]:not(.coass-input),
+html body input[type="number"]:not(.coass-input),
+html body input[type="date"]:not(.coass-input),
+html body input[type="time"]:not(.coass-input),
+html body input[type="datetime-local"]:not(.coass-input),
+html body select:not(.coass-select),
+html body textarea:not(.coass-textarea) {
   min-height: 46px;
   border-radius: var(--r-md) !important;
   border: 2px solid var(--line) !important;
@@ -508,9 +508,9 @@ html body textarea {
   transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
 }
 
-html body input:focus,
-html body select:focus,
-html body textarea:focus {
+html body input:not(.coass-input):focus,
+html body select:not(.coass-select):focus,
+html body textarea:not(.coass-textarea):focus {
   outline: none !important;
   border-color: var(--sky) !important;
   background: var(--card) !important;
