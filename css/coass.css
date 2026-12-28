@@ -8265,9 +8265,10 @@ button.coass-pulse-stat:hover {
 
 .coass-shell .coass-ecg-anat-fig {
   margin: 0;
-  padding: 10px;
-  border-radius: 14px;
-  border: 1.5px solid var(--line, #dbe4de);
+  padding: 12px;
+  border-radius: 18px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
   background: #ffffff;
   text-align: center;
 }
@@ -8278,13 +8279,13 @@ button.coass-pulse-stat:hover {
   max-height: 310px;
   object-fit: contain;
   margin: 0 auto;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .coass-shell .coass-ecg-anat-fig figcaption {
   margin-top: 8px;
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 800;
   color: #475569;
   line-height: 1.4;
 }
@@ -8292,16 +8293,17 @@ button.coass-pulse-stat:hover {
 .coass-shell .coass-ecg-anat-steps {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .coass-shell .coass-ecg-step-card {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 13px;
-  border: 1.5px solid var(--line, #dbe4de);
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
   background: #f8fafc;
 }
 
@@ -8309,7 +8311,7 @@ button.coass-pulse-stat:hover {
   display: block;
   font-size: 13px;
   font-weight: 900;
-  color: #0f172a;
+  color: #1c282e;
 }
 
 .coass-shell .coass-ecg-step-card small {
@@ -8317,57 +8319,63 @@ button.coass-pulse-stat:hover {
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.45;
-  color: #334155;
+  color: #3c4d57;
 }
 
 .coass-shell .coass-ecg-step-dot {
-  flex: 0 0 26px;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   color: #ffffff;
-  background: #0284c7;
+  background: #1cb0f6;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
 }
 
 .coass-shell .coass-ecg-step-card.is-amber {
   background: #fffbeb;
-  border-color: #fcd34d;
+  border-color: #ffc800;
+  border-bottom-color: #e5a400;
 }
-.coass-shell .coass-ecg-step-card.is-amber .coass-ecg-step-dot { background: #d97706; }
+.coass-shell .coass-ecg-step-card.is-amber .coass-ecg-step-dot { background: #ff9600; }
 
 .coass-shell .coass-ecg-step-card.is-sky {
   background: #f0f9ff;
-  border-color: #7dd3fc;
+  border-color: #1cb0f6;
+  border-bottom-color: #1690cb;
 }
-.coass-shell .coass-ecg-step-card.is-sky .coass-ecg-step-dot { background: #0284c7; }
+.coass-shell .coass-ecg-step-card.is-sky .coass-ecg-step-dot { background: #1cb0f6; }
 
 .coass-shell .coass-ecg-step-card.is-green {
-  background: #f0fdf4;
-  border-color: #86efac;
+  background: #f2fde8;
+  border-color: #58cc02;
+  border-bottom-color: #46a302;
 }
-.coass-shell .coass-ecg-step-card.is-green .coass-ecg-step-dot { background: #16a34a; }
+.coass-shell .coass-ecg-step-card.is-green .coass-ecg-step-dot { background: #58cc02; }
 
 .coass-shell .coass-ecg-step-card.is-violet {
   background: #faf5ff;
-  border-color: #d8b4fe;
+  border-color: #ce82ff;
+  border-bottom-color: #a855f7;
 }
-.coass-shell .coass-ecg-step-card.is-violet .coass-ecg-step-dot { background: #9333ea; }
+.coass-shell .coass-ecg-step-card.is-violet .coass-ecg-step-dot { background: #ce82ff; }
 
 .coass-shell .coass-ecg-lead-legend {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: 13px;
-  border: 1.5px solid var(--line, #dbe4de);
-  background: #f8fafc;
+  gap: 7px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  background: #ffffff;
   font-size: 12.5px;
-  color: #1e293b;
+  color: #1c282e;
 }
 
 .coass-shell .coass-ecg-lead-legend > div {
@@ -8377,8 +8385,8 @@ button.coass-pulse-stat:hover {
 }
 
 .coass-shell .coass-ecg-dot {
-  flex: 0 0 28px;
-  height: 22px;
+  flex: 0 0 30px;
+  height: 24px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -8386,26 +8394,33 @@ button.coass-pulse-stat:hover {
   font-size: 10.5px;
   font-weight: 900;
   color: #ffffff;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
 }
 
 .coass-shell .coass-ecg-coronary-mini {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 13px;
-  border: 1.5px solid #fecdd3;
-  background: #fff5f7;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 2px solid #ffb3b3;
+  border-bottom-width: 4px;
+  border-bottom-color: #ff4b4b;
+  background: #fff5f5;
   font-size: 12px;
-  line-height: 1.45;
-  color: #1e293b;
+  line-height: 1.48;
+  color: #1c282e;
 }
 
 .coass-shell .coass-ecg-coronary-mini img {
-  flex: 0 0 66px;
-  width: 66px;
-  height: 66px;
+  flex: 0 0 74px;
+  width: 74px;
+  height: 74px;
   object-fit: contain;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 3px;
+  border: 1.5px solid #fecdd3;
 }
 
 .coass-shell .coass-ecg-sheet-box {

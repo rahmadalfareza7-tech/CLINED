@@ -537,7 +537,7 @@
     if (kind === 'conduction') {
       return `<div class="coass-ecg-anat-grid">
         <figure class="coass-ecg-anat-fig">
-          <img class="coass-ecg-anat-img" src="assets/ecg/ecg_anat_conduction.jpg" alt="Ilustrasi Anatomi Sistem Konduksi Listrik Jantung">
+          <img class="coass-ecg-anat-img" src="assets/ecg/ecg_anat_conduction.jpg?v=2" alt="Ilustrasi Anatomi Sistem Konduksi Listrik Jantung">
           <figcaption>Sistem Konduksi Listrik Jantung (SA Node → AV Node → Berkas His → Cabang Berkas → Serabut Purkinje)</figcaption>
         </figure>
         <div class="coass-ecg-anat-steps">
@@ -682,7 +682,7 @@
     if (kind === 'leads') {
       return `<div class="coass-ecg-anat-grid">
         <figure class="coass-ecg-anat-fig">
-          <img class="coass-ecg-anat-img" src="assets/ecg/ecg_anat_chest_leads.jpg" alt="Ilustrasi Posisi Elektroda Dada V1 sampai V6">
+          <img class="coass-ecg-anat-img" src="assets/ecg/ecg_anat_chest_leads.jpg?v=2" alt="Ilustrasi Posisi Elektroda Dada V1 sampai V6">
           <figcaption>Posisi 6 Elektroda Dada (V1–V6) + 4 Elektroda Ekstremitas (RA Merah, LA Kuning, LL Hijau, RL Hitam)</figcaption>
         </figure>
         <div class="coass-ecg-anat-steps">
@@ -695,12 +695,12 @@
             <div><span class="coass-ecg-dot" style="background:#9333EA">V6</span> Sejajar V4, garis aksila <b>TENGAH</b></div>
           </div>
           <div class="coass-ecg-coronary-mini">
-            <img src="assets/ecg/heart-vascularization.svg" alt="Arteri Koroner Jantung" width="66" height="66">
+            <img src="assets/ecg/ecg_anat_coronary.jpg?v=2" alt="Arteri Koroner Jantung" width="74" height="74">
             <div>
               <b>Peta Teritori Koroner:</b><br>
-              <small>• <b>RCA</b>: II, III, aVF (Inferior → cek V3R–V4R!)<br>
-              • <b>LAD</b>: V1–V2 (Septal), V3–V4 (Anterior)<br>
-              • <b>LCx</b>: I, aVL (High Lat), V5–V6 (Low Lat)</small>
+              <small>• <b style="color:#D97706">RCA (Oranye)</b>: II, III, aVF (Inferior → cek V3R–V4R!)<br>
+              • <b style="color:#0284C7">LAD (Biru)</b>: V1–V2 (Septal), V3–V4 (Anterior)<br>
+              • <b style="color:#9333EA">LCx (Ungu)</b>: I, aVL (High Lat), V5–V6 (Low Lat)</small>
             </div>
           </div>
         </div>

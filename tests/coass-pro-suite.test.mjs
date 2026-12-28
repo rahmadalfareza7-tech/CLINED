@@ -198,8 +198,8 @@ test('ECG Mastery Guide covers 8 chapters (incl. Ganong/Harrison electrophysiolo
   assert.equal(ecg.PATTERNS.length, 24);
   assert.equal(ecg.DRILL_QS.length, 18);
 
-  // Verify anatomical illustrations & every referenced ECG strip image physically exist on disk
-  for (const rel of ['assets/ecg/ecg_anat_conduction.jpg', 'assets/ecg/ecg_anat_chest_leads.jpg', 'assets/ecg/heart-vascularization.svg']) {
+  // Verify Duolingo anatomical illustrations & every referenced ECG strip image physically exist on disk
+  for (const rel of ['assets/ecg/ecg_anat_conduction.jpg', 'assets/ecg/ecg_anat_chest_leads.jpg', 'assets/ecg/ecg_anat_coronary.jpg']) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing ECG anatomical asset: ${rel}`);
   }
   for (const p of ecg.PATTERNS) {

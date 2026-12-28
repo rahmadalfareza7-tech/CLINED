@@ -1,4 +1,4 @@
-const SW_VERSION = 'v428-ecg-electrophys-ganong-harrison';
+const SW_VERSION = 'v429-ecg-duolingo-illustrations';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
