@@ -1493,9 +1493,12 @@
       if (key === 'clined_coass_ausc_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
         const total = Math.max(Number(loc.quizTotal) || 0, Number(srv.quizTotal) || 0);
         const score = Math.min(total, Math.max(Number(loc.quizScore) || 0, Number(srv.quizScore) || 0));
+        const lmTotal = Math.max(Number(loc.lmTotal) || 0, Number(srv.lmTotal) || 0);
+        const lmScore = Math.min(lmTotal, Math.max(Number(loc.lmScore) || 0, Number(srv.lmScore) || 0));
         const merged = {
           quizScore: score,
           quizTotal: total,
+          ...(lmTotal > 0 || loc.lmTotal != null || srv.lmTotal != null ? { lmScore, lmTotal } : {}),
           updatedAt: Math.max(Number(loc.updatedAt) || 0, Number(srv.updatedAt) || 0)
         };
         return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };

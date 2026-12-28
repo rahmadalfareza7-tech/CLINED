@@ -273,7 +273,7 @@ test('Frontend datasets completeness (144 Knowledge Hub cases across 19 official
   assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length >= 38, 'Flash-Drills must cover official stases (>=38 cards)');
 
   assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 15);
-  assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 12);
+  assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 16);
   assert.ok(wData.CLINED_COASS_DATA.FORNAS_DRUGS.length >= 30);
   assert.ok(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length >= 32);
   assert.equal(wData.CLINED_COASS_DATA.KIE_VISUALS.length, 8);
@@ -1047,7 +1047,7 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   assert.equal(D.PENUNJANG_DRILLS.length, 32);
   assert.equal(D.PENUNJANG_DRILLS.filter(d => d.type === 'RADIOLOGI').length, 6);
   assert.equal(D.OSCE_STATIONS.length, 14);
-  assert.equal(R.FLASH_DRILLS.length, 57);
+  assert.equal(R.FLASH_DRILLS.length, 90);
 
   // 2. Flash-Drill persistence & 3-level active recall rating
   R.handleAction('rot-drill-rate', { dataset: { id: 'fd01', level: 'hafal' } }, () => {});
@@ -1055,7 +1055,7 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   const drillSum = R.getDrillSummary();
   assert.equal(drillSum.mastered, 1);
   assert.equal(drillSum.review, 1);
-  assert.equal(drillSum.total, 57);
+  assert.equal(drillSum.total, 90);
   const savedDrill = JSON.parse(mockStorage.getItem('clined_coass_drill_prog_v1'));
   assert.equal(savedDrill.items.fd01.level, 'hafal');
   assert.equal(savedDrill.items.fd02.level, 'ragu');
@@ -1796,4 +1796,116 @@ test('Co-Ass v418: Complete UX fixes, 11 deduplicated scores + transfusion, 12 C
   ).value);
   assert.deepEqual(mFav.ids, ['oma', 'cap']);
 });
+
+test('Co-Ass v419: rad_efusi/rad_sdh SVGs, sticky/modal clearance, dark mode + a11y, Quick-Switcher, offline media, 54 pedi Rx, 36 interactions, 36 PF, Landmark Quiz, 90 Drills, 16 SBAR & OSCE Circuit', async () => {
+  const lsMap = new Map();
+  const mockStorage = {
+    getItem(k) { return lsMap.has(k) ? lsMap.get(k) : null; },
+    setItem(k, v) { lsMap.set(k, String(v)); },
+    removeItem(k) { lsMap.delete(k); }
+  };
+  const makeWin = () => ({ localStorage: mockStorage, CLINED_ONLINE_SYNC: { schedulePush() {} }, showToast() {} });
+
+  // 1. CSS fixes: sticky bar clears floating nav, modal z-index > nav, style.css hides nav on .coass-modal-backdrop, dark mode parity, :focus-visible, 0 !important
+  const coassCss = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.equal((coassCss.match(/!important/g) || []).length, 0, 'css/coass.css must remain strictly 0 !important');
+  assert.match(coassCss, /\.coass-sticky-bar[\s\S]*?bottom:\s*calc\(76px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(coassCss, /\.coass-modal-backdrop[\s\S]*?z-index:\s*2147483100/);
+  assert.match(coassCss, /:root\.dark \.coass-chart-sheet/);
+  assert.match(coassCss, /:root\.dark \.coass-sig-pad-wrap/);
+  assert.match(coassCss, /:root\.dark \.coass-aplus-tip/);
+  assert.match(coassCss, /:root\.dark \.coass-empty-cta/);
+  assert.match(coassCss, /:focus-visible/);
+  const styleCss = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+  assert.match(styleCss, /body:has\([^\n]*\.coass-modal-backdrop[^\n]*\)\s*#floatingDashboardNav/);
+
+  // 2. Quick-Switcher, Compact ID Card, & True 100% Offline Jaga IGD (normal-values + SW COASS_OFFLINE_MEDIA)
+  const appSrc = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  assert.match(appSrc, /coass-quick-switch/);
+  assert.match(appSrc, /toggle-id-compact/);
+  assert.match(appSrc, /coass-dl-compact-bar/);
+  assert.match(appSrc, /WARM_COASS_MEDIA/);
+  const ogSrc = fs.readFileSync(path.join(ROOT, 'js/online-guard.js'), 'utf8');
+  assert.match(ogSrc, /'normal-values'/);
+  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.match(swSrc, /COASS_OFFLINE_MEDIA/);
+  assert.match(swSrc, /h_normal\.mp3/);
+  assert.match(swSrc, /ekg_pro_afib\.jpg/);
+
+  // 3. Buku Saku Resep 4A pediatric expansion: 100% of Anak (IKA) + >=50 total pedi recipes
+  const wRx = loadBrowserScript('js/coass-resep-buku.js', { localStorage: mockStorage, window: makeWin() });
+  const RX = wRx.CLINED_COASS_RESEP_BUKU;
+  const anakItems = RX.FORMULARY.filter(r => r.dept === 'Anak (IKA)');
+  assert.equal(anakItems.filter(r => !r.pedi).length, 0, 'All Anak (IKA) recipes must have pediatric dosing');
+  assert.ok(RX.FORMULARY.filter(r => r.pedi).length >= 50, 'At least 50 recipes must have pediatric dosing');
+  const konjPedi = RX.calcPediDose(RX.FORMULARY.find(r => r.id === 'konj_bakteri').pedi, 12);
+  assert.equal(konjPedi.perDoseMg, 150);
+
+  // 4. Bedside v419: 40 drugs / 36 interactions (OAT Rifampisin, Triple Whammy, Allopurinol-Azatioprin) & 36 PF maneuvers (+6 Kulit, +3 Mata, +3 THT-KL)
+  const wBed = loadBrowserScript('js/coass-bedside.js', { localStorage: mockStorage, window: makeWin() });
+  const B = wBed.CLINED_COASS_BEDSIDE;
+  assert.equal(B.DRUG_CATALOG.length, 40);
+  assert.equal(B.INTERACTIONS.length, 36);
+  assert.ok(B.INTERACTIONS.some(i => i.pair.includes('rifampisin') && i.pair.includes('warfarin')));
+  assert.ok(B.INTERACTIONS.some(i => i.pair.includes('allopurinol') && i.pair.includes('azatioprin')));
+  assert.equal(B.PF_MANEUVERS.length, 36);
+  assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Kulit').length, 6);
+  assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Mata').length, 4);
+  assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'THT-KL').length, 4);
+
+  // 5. Auscultation Landmark Quiz (11 questions) + persistent lmScore CRDT merge
+  const wAusc = loadBrowserScript('js/coass-auscultation.js', { localStorage: mockStorage, document: { getElementById: () => null, querySelector: () => null }, window: makeWin() });
+  const A = wAusc.CLINED_COASS_AUSCULTATION;
+  assert.equal(A.LANDMARK_QUIZ.length, 11);
+  A.handleAction('ausc-cat', { dataset: { cat: 'landmark' } }, () => {});
+  const lmHtml = A.renderPanel();
+  assert.match(lmHtml, /Kuis Landmark Anatomi/);
+  A.handleAction('ausc-lmpick', { dataset: { code: 'A' } }, () => {});
+  const savedAusc = JSON.parse(mockStorage.getItem('clined_coass_ausc_v1'));
+  assert.equal(savedAusc.lmScore, 1);
+  assert.equal(savedAusc.lmTotal, 1);
+  const { mergeJsonKey } = await import('../lib/sync-merge.mjs');
+  const mergedLm = JSON.parse(mergeJsonKey(
+    'clined_coass_ausc_v1',
+    JSON.stringify({ quizScore: 2, quizTotal: 4, lmScore: 3, lmTotal: 4, updatedAt: 100 }),
+    JSON.stringify({ quizScore: 5, quizTotal: 6, lmScore: 1, lmTotal: 2, updatedAt: 200 })
+  ).value);
+  assert.equal(mergedLm.lmScore, 3);
+  assert.equal(mergedLm.lmTotal, 4);
+
+  // 6. Clinical drills rad_efusi & rad_sdh SVGs + 16 SBAR + 90 Flash-Drills + Multi-Station OSCE Circuit
+  const sharedWin = makeWin();
+  const sbox = { window: sharedWin, localStorage: mockStorage, document: { querySelector: () => null, getElementById: () => null }, setTimeout, clearTimeout, setInterval: () => 1, clearInterval: () => {} };
+  for (const rel of ['js/coass-data.js', 'js/coass-rotation.js', 'js/coass-clinical.js']) loadBrowserScript(rel, sbox);
+  const D = sharedWin.CLINED_COASS_DATA;
+  const R = sharedWin.CLINED_COASS_ROTATION;
+  const C = sharedWin.CLINED_COASS_CLINICAL_UI;
+  assert.equal(D.SBAR_SCENARIOS.length, 16);
+  assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'Psikiatri'));
+  assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'Mata'));
+  assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'THT-KL'));
+  assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'Anestesi'));
+  assert.equal(R.FLASH_DRILLS.length, 90);
+
+  // Verify rad_efusi & rad_sdh actually render SVGs in renderMod03!
+  C.handleClinicalAction('drill-cat', { dataset: { cat: 'RADIOLOGI' } }, () => {});
+  let sawEfusiSvg = false, sawSdhSvg = false;
+  for (let step = 0; step < 6; step++) {
+    const h = C.renderMod03();
+    if (/Meniscus Sign/.test(h)) sawEfusiSvg = true;
+    if (/SDH Bulan Sabit/.test(h)) sawSdhSvg = true;
+    C.handleClinicalAction('drill-next', { dataset: {} }, () => {});
+  }
+  assert.equal(sawEfusiSvg, true, 'drill-rad-efusi must render CXR Meniscus Sign SVG');
+  assert.equal(sawSdhSvg, true, 'drill-rad-sdh must render CT SDH Bulan Sabit SVG');
+
+  // Verify OSCE Circuit 2-station flow & final summary report
+  C.handleClinicalAction('osce-circuit-start', { dataset: { count: '2' } }, () => {});
+  assert.match(C.renderMod11(), /Circuit OSCE Aktif — Stasiun 1 \/ 2/);
+  C.handleClinicalAction('osce-circuit-next', { dataset: {} }, () => {});
+  assert.match(C.renderMod11(), /Circuit OSCE Aktif — Stasiun 2 \/ 2/);
+  C.handleClinicalAction('osce-circuit-next', { dataset: {} }, () => {});
+  assert.match(C.renderMod11(), /Rapor Akhir Simulasi Circuit OSCE \(2 Stasiun\)/);
+});
+
 

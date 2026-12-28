@@ -1,4 +1,4 @@
-const SW_VERSION = 'v418-coass-complete';
+const SW_VERSION = 'v419-coass-polish';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
@@ -180,6 +180,51 @@ self.addEventListener('activate', e => {
   })());
 });
 
+const COASS_OFFLINE_MEDIA = [
+  './assets/audio/auscultation/h_normal.mp3',
+  './assets/audio/auscultation/h_s3.mp3',
+  './assets/audio/auscultation/h_s4.mp3',
+  './assets/audio/auscultation/h_as.mp3',
+  './assets/audio/auscultation/h_mr.mp3',
+  './assets/audio/auscultation/h_ar.mp3',
+  './assets/audio/auscultation/h_ms.mp3',
+  './assets/audio/auscultation/h_pda.mp3',
+  './assets/audio/auscultation/h_af.mp3',
+  './assets/audio/auscultation/l_vesicular.mp3',
+  './assets/audio/auscultation/l_bronchial.mp3',
+  './assets/audio/auscultation/l_wheeze.mp3',
+  './assets/audio/auscultation/l_fine_crackle.mp3',
+  './assets/audio/auscultation/l_coarse_crackle.mp3',
+  './assets/audio/auscultation/l_rhonchi.mp3',
+  './assets/audio/auscultation/l_stridor.mp3',
+  './assets/audio/auscultation/l_pleural_rub.mp3',
+  './assets/audio/auscultation/l_diminished.mp3',
+  './assets/flashcards/ekg_pro_afib.jpg',
+  './assets/flashcards/ekg_pro_avb_3rd.jpg',
+  './assets/flashcards/ekg_pro_hyperk.jpg',
+  './assets/flashcards/ekg_pro_hypok.jpg',
+  './assets/flashcards/ekg_pro_rbbb.jpg',
+  './assets/flashcards/ekg_pro_tdp.jpg',
+  './assets/flashcards/ekg_pro_vf.jpg',
+  './assets/flashcards/ekg_pro_vt_mono.jpg',
+  './assets/flashcards/ekg_pro_wpw.jpg'
+];
+
+async function warmCoassOfflineMedia() {
+  try {
+    if (typeof self.navigator !== 'undefined' && self.navigator.onLine === false) return;
+    const c = await caches.open(ASSET_CACHE);
+    for (const rel of COASS_OFFLINE_MEDIA) {
+      try {
+        const hit = await c.match(rel, { ignoreSearch: true });
+        if (hit) continue;
+        const res = await fetchWithTimeout(rel, { credentials: 'same-origin' }, 8000);
+        if (res && res.ok) await c.put(rel, res);
+      } catch {}
+    }
+  } catch {}
+}
+
 self.addEventListener('message', e => {
   if (e.data === 'SKIP_WAITING' || e.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
@@ -187,6 +232,10 @@ self.addEventListener('message', e => {
   }
   if (e.data?.type === 'GET_SW_VERSION') {
     try { e.source?.postMessage?.({ type: 'SW_VERSION', version: SW_VERSION }); } catch {}
+    return;
+  }
+  if (e.data?.type === 'WARM_COASS_MEDIA') {
+    e.waitUntil(warmCoassOfflineMedia());
     return;
   }
   if (e.data?.type === 'WARM_COASS_OFFLINE' && Array.isArray(e.data.urls)) {

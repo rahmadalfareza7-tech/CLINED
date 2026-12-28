@@ -10,7 +10,7 @@
   const JAGA_PILL_ID = 'clinedJagaOfflinePill';
   const OFFLINE_SAFE_COASS_VIEWS = new Set([
     'home', 'mod06', 'code-cards', 'lab-interp', 'dx-reader',
-    'status-gen', 'resep-buku', 'auscultation', 'exam-atlas', 'mod08'
+    'status-gen', 'resep-buku', 'auscultation', 'exam-atlas', 'mod08', 'normal-values'
   ]);
 
   let banner = null;

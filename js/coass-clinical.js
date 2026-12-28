@@ -104,7 +104,8 @@
     osceShowPatient: false,
     osceShowHist: false,
     osceChecked: {},
-    osceRedFlags: {}
+    osceRedFlags: {},
+    osceCircuit: null // { queue: number[], pos: number, results: [], done: boolean }
   };
 
   function buildWaUrl(text) {
@@ -203,6 +204,37 @@
         <text x="22" y="122" font-size="10.5" fill="#cbd5e1">(Lentiform · Dibatasi Sutura)</text>
         <text x="392" y="114" font-size="11.5" font-weight="800" fill="#38bdf8">Midline Shift →</text>
         <text x="392" y="130" font-size="10.5" fill="#cbd5e1">Kompresi Ventrikel</text>
+      </svg>`;
+    }
+    if (item.svgType === 'rad_efusi') {
+      return `<svg viewBox="0 0 560 220" class="coass-drill-img" role="img" aria-label="Skema Foto Toraks Efusi Pleura Masif dengan Meniscus Sign">
+        <rect width="560" height="220" fill="#0f172a"/>
+        <text x="14" y="22" font-size="12" font-weight="800" fill="#94a3b8">CXR PA ERECT (SKEMA) · Perselubungan Homogen + Meniscus Sign</text>
+        <text x="24" y="48" font-size="15" font-weight="900" fill="#f8fafc">R</text>
+        <text x="522" y="48" font-size="15" font-weight="900" fill="#f8fafc">L</text>
+        <ellipse cx="168" cy="120" rx="102" ry="76" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+        <path d="M68 118 Q145 142 268 102 L268 196 L68 196 Z" fill="#e2e8f0" opacity="0.88"/>
+        <path d="M68 118 Q145 142 268 102" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <text x="84" y="168" font-size="11.5" font-weight="900" fill="#0f172a">Perselubungan Homogen</text>
+        <text x="84" y="183" font-size="10" font-weight="700" fill="#1e293b">Sinus Kostofrenikus Tumpul</text>
+        <text x="82" y="96" font-size="11" font-weight="800" fill="#38bdf8">Meniscus Sign (Ellis-Damoiseau)</text>
+        <path d="M282 36 Q298 92 310 132" fill="none" stroke="#f59e0b" stroke-width="5.5" stroke-linecap="round"/>
+        <ellipse cx="406" cy="122" rx="88" ry="74" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+        <text x="278" y="206" font-size="11" font-weight="800" fill="#fbbf24">Mediastinum Terdorong Kontralateral →</text>
+      </svg>`;
+    }
+    if (item.svgType === 'rad_sdh') {
+      return `<svg viewBox="0 0 560 220" class="coass-drill-img" role="img" aria-label="Skema CT Kepala Non-Kontras Subdural Hematoma Akut">
+        <rect width="560" height="220" fill="#0f172a"/>
+        <text x="14" y="22" font-size="12" font-weight="800" fill="#94a3b8">CT KEPALA NON-KONTRAS (SKEMA) · Lesi Hiperdens Bulan Sabit (Konkaf)</text>
+        <ellipse cx="280" cy="118" rx="92" ry="84" fill="#334155" stroke="#e2e8f0" stroke-width="7"/>
+        <line x1="280" y1="36" x2="298" y2="198" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/>
+        <path d="M222 46 C178 86, 178 152, 224 190 C206 150, 206 88, 222 46 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="16" y="102" font-size="12" font-weight="900" fill="#38bdf8">SDH Bulan Sabit</text>
+        <text x="16" y="118" font-size="10.5" fill="#cbd5e1">(Konkaf · Melewati Sutura)</text>
+        <text x="16" y="134" font-size="10" fill="#94a3b8">Ruptur Bridging Veins</text>
+        <text x="392" y="114" font-size="11.5" font-weight="800" fill="#fbbf24">Midline Shift →</text>
+        <text x="392" y="130" font-size="10.5" fill="#cbd5e1">Sulci Menipis &amp; Efesemen</text>
       </svg>`;
     }
     const entries = Object.entries(item.labPanel || {});
@@ -1232,6 +1264,45 @@
       </div>
 
       ${osceTab === 'interview15' && rot ? rot.renderInterview15Panel() : `
+      ${(() => {
+        const cir = uiState.osceCircuit;
+        if (cir && cir.done) {
+          const avg = cir.results.length ? Math.round(cir.results.reduce((a, r) => a + r.pct, 0) / cir.results.length) : 0;
+          const passCnt = cir.results.filter(r => r.status === 'LULUS').length;
+          const rfCnt = cir.results.filter(r => r.status === 'RED FLAG').length;
+          return `<div class="coass-result-box" style="margin-bottom:12px">
+            <div class="coass-card-head" style="margin-bottom:6px">
+              <b>${duoIco('medal-badge', 18)} Rapor Akhir Simulasi Circuit OSCE (${cir.results.length} Stasiun)</b>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-circuit-stop">Tutup Rapor</button>
+            </div>
+            <div style="font-size:13px;margin-bottom:8px">Rata-rata Skor: <b>${avg}%</b> · Lulus: <b>${passCnt}/${cir.results.length}</b> · Red Flag: <b class="coass-txt-danger">${rfCnt}</b></div>
+            <div class="coass-table-wrap"><table class="coass-table">
+              <thead><tr><th>#</th><th>Stasiun</th><th>Skor</th><th>Status</th></tr></thead>
+              <tbody>${cir.results.map((r, idx) => `<tr><td>${idx + 1}</td><td><span class="coass-badge">${esc(r.dept)}</span> ${esc(r.title)}</td><td><b>${r.pct}%</b> (${r.done}/${r.total})</td><td><span class="coass-badge ${r.status === 'LULUS' ? 'coass-badge-green' : (r.status === 'RED FLAG' ? 'coass-badge-red' : 'coass-badge-amber')}">${esc(r.status)}</span></td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>`;
+        }
+        if (cir && !cir.done) {
+          return `<div class="coass-osce-circuit-bar">
+            <div style="font-size:12.5px">
+              <b>Circuit OSCE Aktif — Stasiun ${cir.pos + 1} / ${cir.queue.length}</b>
+              <div style="font-size:11.5px;color:var(--muted)">Selesai dicatat: ${cir.results.length} stasiun · Centang rubrik lalu klik Pindah Stasiun!</div>
+            </div>
+            <div class="coass-row-actions">
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-circuit-next">${cir.pos + 1 < cir.queue.length ? 'Catat &amp; Stasiun Berikutnya ›' : 'Catat &amp; Lihat Rapor Circuit ›'}</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="osce-circuit-stop">Batal</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="coass-osce-circuit-bar">
+          <div style="font-size:12px"><b>Mode Simulasi Circuit OSCE (Beruntun Lintas Stase):</b> Uji ketahanan ujian beruntun + rapor rata-rata otomatis!</div>
+          <div class="coass-row-actions">
+            <button type="button" class="coass-pill-btn" data-coass-act="osce-circuit-start" data-count="4">Circuit 4 Stasiun</button>
+            <button type="button" class="coass-pill-btn" data-coass-act="osce-circuit-start" data-count="6">Circuit 6 Stasiun</button>
+            <button type="button" class="coass-pill-btn" data-coass-act="osce-circuit-start" data-count="10">Circuit 10 Stasiun</button>
+          </div>
+        </div>`;
+      })()}
       ${isFinal3 ? `<div class="coass-alert-amber" style="margin-bottom:10px">${duoIco('alert-siren', 16)} <b>3 Menit Terakhir (Menit ke-12)!</b> Selesaikan penulisan resep/tatalaksana, edukasi tanda bahaya, &amp; penutupan konsultasi!</div>` : ''}
       ${isEnded ? `<div class="coass-alert-red" style="margin-bottom:10px">${duoIco('timer-clock', 16)} <b>Waktu 15 Menit Habis!</b> Evaluasi skor checklist di bawah &amp; simpan ke Riwayat OSCE.</div>` : ''}
 
@@ -1260,7 +1331,7 @@
           }).join('')}
         </div>
         <div class="coass-list-item">
-          <b style="color:#dc2626">${duoIco('alert-siren')} Deteksi Kesalahan Fatal / Red Flags (${redCount})</b>
+          <b class="coass-txt-danger">${duoIco('alert-siren')} Deteksi Kesalahan Fatal / Red Flags (${redCount})</b>
           ${cur.redFlags.map((rf, i) => {
             const k = `${cur.id}_${i}`;
             return `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:12.5px;cursor:pointer">
@@ -1883,6 +1954,74 @@
       saveOsceHist(hist);
       uiState.osceShowHist = true;
       window.showToast?.(`Rapor OSCE (${pct}% · ${status}) tersimpan di Riwayat!`);
+      rerender();
+      return true;
+    }
+    if (act === 'osce-circuit-start') {
+      const stations = data.OSCE_STATIONS || [];
+      const count = Math.max(2, Math.min(stations.length, Number(el?.dataset?.count) || 4));
+      const idxs = stations.map((_, i) => i).slice(0, count);
+      if (uiState.osceTimerId) clearInterval(uiState.osceTimerId);
+      uiState.osceTimerId = null;
+      uiState.osceSec = 900;
+      uiState.osceWarned12 = false;
+      uiState.osceShowPatient = false;
+      uiState.osceChecked = {};
+      uiState.osceRedFlags = {};
+      uiState.osceIdx = idxs[0] || 0;
+      uiState.osceCircuit = { queue: idxs, pos: 0, results: [], done: false };
+      window.showToast?.(`Circuit OSCE ${count} Stasiun dimulai — Stasiun 1/${count}!`);
+      rerender();
+      return true;
+    }
+    if (act === 'osce-circuit-next') {
+      const cir = uiState.osceCircuit;
+      const stations = data.OSCE_STATIONS || [];
+      if (!cir || cir.done) return true;
+      const cur = stations[uiState.osceIdx];
+      if (cur) {
+        const total = cur.checklist.length;
+        const done = cur.checklist.filter((_, i) => uiState.osceChecked[`${cur.id}_${i}`]).length;
+        const redCount = cur.redFlags.filter((_, i) => uiState.osceRedFlags[`${cur.id}_${i}`]).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const status = redCount > 0 ? 'RED FLAG' : (pct >= 75 ? 'LULUS' : 'BORDERLINE');
+        const rec = {
+          id: `${cur.id}_${Date.now()}`,
+          stationId: cur.id,
+          dept: cur.dept,
+          title: cur.title,
+          done,
+          total,
+          pct,
+          redCount,
+          status,
+          date: new Date().toISOString()
+        };
+        cir.results.push(rec);
+        const hist = readOsceHist();
+        hist.unshift(rec);
+        saveOsceHist(hist);
+      }
+      if (uiState.osceTimerId) clearInterval(uiState.osceTimerId);
+      uiState.osceTimerId = null;
+      uiState.osceSec = 900;
+      uiState.osceWarned12 = false;
+      uiState.osceShowPatient = false;
+      if (cir.pos + 1 < cir.queue.length) {
+        cir.pos += 1;
+        uiState.osceIdx = cir.queue[cir.pos];
+        playBellTone(980);
+        window.showToast?.(`Pindah ke Stasiun ${cir.pos + 1}/${cir.queue.length}!`);
+      } else {
+        cir.done = true;
+        playBellTone(1040);
+        window.showToast?.(`Circuit OSCE selesai (${cir.results.length} stasiun)!`);
+      }
+      rerender();
+      return true;
+    }
+    if (act === 'osce-circuit-stop') {
+      uiState.osceCircuit = null;
       rerender();
       return true;
     }

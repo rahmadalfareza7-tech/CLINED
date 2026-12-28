@@ -2641,7 +2641,7 @@ details.coass-list-item[open] > summary::after {
 .coass-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: 2147483100;
   background: rgba(15, 21, 19, 0.62);
   backdrop-filter: blur(4px);
   display: flex;
@@ -5904,8 +5904,8 @@ button.coass-pulse-stat:hover {
 /* ── Sticky Action Bar for Long Bedside Forms ───────────────────────────── */
 .coass-sticky-bar {
   position: sticky;
-  bottom: 10px;
-  z-index: 20;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
   margin-top: 14px;
   padding: 9px 12px;
   border-radius: 14px;
@@ -6174,6 +6174,241 @@ button.coass-pulse-stat:hover {
   border-color: #fbbf24;
   color: #fde68a;
 }
+
+/* ── Dark Mode Contrast Parity & Accessibility (:focus-visible) (v419) ──── */
+:root.dark .coass-chart-sheet {
+  background: #111b24;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+}
+
+:root.dark .coass-chart-tab {
+  background: #17232e;
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #cbd5e1;
+}
+
+:root.dark .coass-chart-tab.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+:root.dark .coass-sig-pad-wrap {
+  background: #142029;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+
+:root.dark .coass-sig-pad-bar {
+  background: #101920;
+  border-top-color: rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+
+:root.dark .coass-aplus-tip,
+:root.dark .coass-alert-amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fef3c7;
+}
+
+:root.dark .coass-empty-cta {
+  background: #132028;
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #e2e8f0;
+}
+
+:root.dark .coass-empty-cta p {
+  color: #94a3b8;
+}
+
+.coass-txt-danger {
+  color: var(--danger-text, #b91c1c);
+}
+
+.coass-txt-warn {
+  color: #b45309;
+}
+
+.coass-txt-ok {
+  color: var(--ok-text, #15803d);
+}
+
+:root.dark .coass-txt-danger {
+  color: #fca5a5;
+}
+
+:root.dark .coass-txt-warn {
+  color: #fcd34d;
+}
+
+:root.dark .coass-txt-ok {
+  color: #86efac;
+}
+
+.coass-shell button:focus-visible,
+.coass-shell a:focus-visible,
+.coass-shell input:focus-visible,
+.coass-shell select:focus-visible,
+.coass-shell textarea:focus-visible,
+.coass-shell summary:focus-visible {
+  outline: 2.5px solid var(--sky, #1cb0f6);
+  outline-offset: 2px;
+}
+
+/* ── Subpage Active Title + Quick-Switcher Strip (1-Tap Jaga Jump) ──────── */
+.coass-subpage-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--text, #182429);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.coass-quick-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.3) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.coass-qs-btn {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--muted, #60727a);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-qs-btn:hover {
+  border-color: var(--sky, #1cb0f6);
+  color: var(--text, #182429);
+}
+
+.coass-qs-btn.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  color: #ffffff;
+}
+
+:root.dark .coass-qs-btn {
+  background: var(--card, #111b23);
+  border-color: var(--line, #2a3946);
+  color: #94a3b8;
+}
+
+:root.dark .coass-qs-btn.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  color: #ffffff;
+}
+
+/* ── Compact ID Card Bar (Mobile 1-Tap Collapse) ────────────────────────── */
+.coass-dl-compact-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.coass-dl-compact-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.coass-dl-compact-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid var(--line, #dfe6e2);
+  flex: none;
+}
+
+.coass-dl-compact-meta {
+  min-width: 0;
+}
+
+.coass-dl-compact-meta b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--text, #182429);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.coass-dl-compact-meta small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted, #60727a);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root.dark .coass-dl-compact-bar {
+  background: var(--card, #111b23);
+  border-color: var(--line, #2a3946);
+}
+
+/* ── Auscultation Landmark Quiz & OSCE Circuit Progress ─────────────────── */
+.coass-ausc-lm-box {
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f8f6);
+  margin-bottom: 10px;
+}
+
+:root.dark .coass-ausc-lm-box {
+  background: #142029;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.coass-osce-circuit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(28, 176, 246, 0.35);
+  background: rgba(28, 176, 246, 0.08);
+}
+
+:root.dark .coass-osce-circuit-bar {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
 
 
 

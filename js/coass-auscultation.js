@@ -236,11 +236,27 @@
       return (parsed && typeof parsed === 'object') ? parsed : {};
     } catch { return {}; }
   }
+  const LANDMARK_QUIZ = [
+    { id: 'lm_as', cat: 'heart', ans: 'A', prompt: 'Pria 68 th sinkop & angina saat aktivitas. Dicari murmur ejeksi sistolik crescendo-decrescendo yang menjalar ke arteri karotis (Stenosis Aorta). Di titik manakah stetoskop diletakkan?', why: 'Katup Aorta (A): ICS 2 garis parasternal kanan (Right Upper Sternal Border).' },
+    { id: 'lm_pda', cat: 'heart', ans: 'P', prompt: 'Bayi dengan nadi bounding & murmur kontinu seperti suara mesin (machinery murmur — PDA / Stenosis Pulmonal). Di titik katup manakah suara paling keras terdengar?', why: 'Katup Pulmonal (P): ICS 2 garis parasternal kiri (Left Upper Sternal Border).' },
+    { id: 'lm_ar', cat: 'heart', ans: 'E', prompt: 'Pasien tekanan nadi melebar (150/50 mmHg) dengan murmur diastolik dini decrescendo (Regurgitasi Aorta). Minta pasien duduk condong ke depan ekspirasi penuh & dengarkan di titik...', why: 'Erb\'s Point (E): ICS 3 garis parasternal kiri — titik terbaik untuk Regurgitasi Aorta & Pericardial Friction Rub!' },
+    { id: 'lm_tr', cat: 'heart', ans: 'T', prompt: 'Pasien gagal jantung kanan + JVP meningkat + murmur holosistolik yang MENGERAS saat inspirasi (Carvallo sign — Regurgitasi Trikuspid). Dimanakah lokasi auskultasi terbaik?', why: 'Katup Trikuspid (T): ICS 4–5 garis parasternal kiri bawah.' },
+    { id: 'lm_mr', cat: 'heart', ans: 'M', prompt: 'Pasien sesak + riwayat demam rematik, dicari murmur holosistolik menjalar ke aksila kiri (MR) atau murmur diastolik rumbling dengan sisi BELL (MS) & gallop S3. Titik auskultasi utama?', why: 'Katup Mitral / Apeks (M): ICS 5 garis midklavikula kiri (miring kiri / left lateral decubitus memperkuat MS & S3!).' },
+    { id: 'lm_stridor', cat: 'lung', ans: 'Trakea', prompt: 'Anak 3 th batuk menggonggong (barking cough) curiga Croup — dicari bunyi inspirasi nada tinggi keras (Stridor). Di zona manakah stetoskop diletakkan?', why: 'Zona Trakea / Laring (anterior leher di atas suprasternal notch): lokasi paling jelas mendengar stridor obstruksi saluran napas atas.' },
+    { id: 'lm_tb', cat: 'lung', ans: 'Apeks', prompt: 'Pria 42 th batuk berdarah 1 bulan + keringat malam curiga TB Paru reaktivasi. Di zona paru manakah ronki basah kasar / amforik paling sering ditemukan?', why: 'Zona Apeks Paru (supraklavikula & infraklavikula): daerah tinggi oksigen (V/Q tinggi) yang menjadi predileksi klasik TB paru post-primer!' },
+    { id: 'lm_bronkial', cat: 'lung', ans: 'Bronkial', prompt: 'Pasien demam tinggi + batuk produktif curiga Pneumonia Lobaris konsolidasi — dicari suara napas bronkial patologis (ekspirasi panjang & keras) di luar area fisiologisnya. Dimanakah suara bronkial/bronkovesikuler NORMALNYA terdengar?', why: 'Zona Sentral / Interskapula & Parastemal Atas (Bronkial/Bronkovesikuler): bila terdengar di perifer paru → menandakan konsolidasi pneumonia!' },
+    { id: 'lm_asma', cat: 'lung', ans: 'Mid', prompt: 'Wanita 24 th sesak napas mendadak terpicu debu malam hari (Asma Eksaserbasi). Dimanakah wheezing ekspirasi polifonik paling difus dievaluasi?', why: 'Lapang Paru Tengah (Mid-Lung Fields bilateral): evaluasi wheezing ekspirasi difus & rasio I:E memanjang.' },
+    { id: 'lm_edema', cat: 'lung', ans: 'Basal', prompt: 'Pasien 65 th ortopnea + PND + edema tungkai (Gagal Jantung Kongestif / Edema Paru Akut). Dimanakah ronki basah halus (fine crackles) pertama kali muncul?', why: 'Basal Paru Bilateral (posterior bawah): kongesti hidrostatik pertama kali menumpuk di basal paru akibat gravitasi!' },
+    { id: 'lm_efusi', cat: 'lung', ans: 'Pleura', prompt: 'Pasien nyeri dada tajam pleuritik saat tarik napas dalam & perkusi redup di dasar lateral (Pleuritis / Efusi Pleura). Dimanakah Pleural Friction Rub atau suara napas melemah paling jelas terdengar?', why: 'Zona Lateral Bawah / Kostofrenikus (Pleura): gesekan pleura viseral-parietal paling besar amplitudonya di regio lateral bawah.' }
+  ];
+
   function saveAuscStore() {
     try {
       window.localStorage?.setItem(AUSC_LS_KEY, JSON.stringify({
         quizScore: ui.quizScore,
         quizTotal: ui.quizTotal,
+        lmScore: ui.lmScore,
+        lmTotal: ui.lmTotal,
         updatedAt: Date.now()
       }));
       window.CLINED_ONLINE_SYNC?.schedulePush?.();
@@ -249,7 +265,7 @@
   const _savedAusc = readAuscStore();
 
   const ui = {
-    cat: 'heart',          // 'heart' | 'lung' | 'quiz'
+    cat: 'heart',          // 'heart' | 'lung' | 'quiz' | 'landmark'
     selectedId: 'h_normal',
     playingId: null,
     loadingId: null,
@@ -263,7 +279,12 @@
     quizChoices: [],
     quizPicked: null,
     quizScore: Math.max(0, Number(_savedAusc.quizScore) || 0),
-    quizTotal: Math.max(0, Number(_savedAusc.quizTotal) || 0)
+    quizTotal: Math.max(0, Number(_savedAusc.quizTotal) || 0),
+    // Anatomy landmark quiz state
+    lmIdx: 0,
+    lmPicked: null,
+    lmScore: Math.max(0, Number(_savedAusc.lmScore) || 0),
+    lmTotal: Math.max(0, Number(_savedAusc.lmTotal) || 0)
   };
 
   function ensureAudio() {
@@ -1246,10 +1267,57 @@
       <div class="coass-seg-tabs" role="tablist">
         <button type="button" class="coass-seg-btn ${ui.cat === 'heart' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="heart">${duo('heart-organ', 14, 'coass-ico coass-ico-sm')} Jantung (${heartCount})</button>
         <button type="button" class="coass-seg-btn ${ui.cat === 'lung' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="lung">${duo('lungs-organ', 14, 'coass-ico coass-ico-sm')} Paru (${lungCount})</button>
-        <button type="button" class="coass-seg-btn ${ui.cat === 'quiz' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="quiz">Kuis Tebak Suara</button>
+        <button type="button" class="coass-seg-btn ${ui.cat === 'quiz' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="quiz">Kuis Suara</button>
+        <button type="button" class="coass-seg-btn ${ui.cat === 'landmark' ? 'active' : ''}" data-coass-act="ausc-cat" data-cat="landmark">Kuis Landmark</button>
       </div>
 
-      ${ui.cat === 'quiz' && quizTarget ? `
+      ${ui.cat === 'landmark' ? (() => {
+        const curLm = LANDMARK_QUIZ[ui.lmIdx % LANDMARK_QUIZ.length];
+        const opts = curLm.cat === 'heart'
+          ? [
+              ['A', 'Katup Aorta (ICS 2 Parasternal Kanan)'],
+              ['P', 'Katup Pulmonal (ICS 2 Parasternal Kiri)'],
+              ['E', 'Erb\'s Point (ICS 3 Parasternal Kiri)'],
+              ['T', 'Katup Trikuspid (ICS 4–5 Parasternal Kiri Bawah)'],
+              ['M', 'Katup Mitral / Apeks (ICS 5 Midklavikula Kiri)']
+            ]
+          : [
+              ['Trakea', 'Trakea / Laring (Suprasternal Anterior)'],
+              ['Apeks', 'Apeks Paru (Supraklavikula / Infraklavikula)'],
+              ['Bronkial', 'Sentral / Interskapula (Bronkial)'],
+              ['Mid', 'Lapang Paru Tengah (Mid-Lung Fields)'],
+              ['Basal', 'Basal Paru Bilateral (Posterior Bawah)'],
+              ['Pleura', 'Lateral Bawah / Sudut Kostofrenikus (Pleura)']
+            ];
+        return `<div class="coass-drill-card">
+          <div class="coass-card-head" style="margin-bottom:8px">
+            <span class="coass-badge ${curLm.cat === 'heart' ? 'coass-badge-red' : 'coass-badge-blue'}">Kuis Landmark Anatomi · ${curLm.cat === 'heart' ? '5 Katup Jantung' : '6 Zona Paru'} (${(ui.lmIdx % LANDMARK_QUIZ.length) + 1}/${LANDMARK_QUIZ.length})</span>
+            <span class="coass-badge coass-badge-green">Skor Landmark: ${ui.lmScore}/${ui.lmTotal}</span>
+          </div>
+          <div class="coass-ausc-lm-box">
+            <div style="font-size:13.5px;font-weight:800;line-height:1.5">${esc(curLm.prompt)}</div>
+          </div>
+          <div style="display:grid;gap:7px">
+            ${opts.map(([code, lbl]) => {
+              let cls = 'coass-uk-opt';
+              if (ui.lmPicked) {
+                if (code === curLm.ans) cls += ' is-correct';
+                else if (code === ui.lmPicked) cls += ' is-wrong';
+              }
+              return `<button type="button" class="${cls}" data-coass-act="ausc-lmpick" data-code="${esc(code)}">
+                <b>${esc(code)}</b> <span>${esc(lbl)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${ui.lmPicked ? `<div class="coass-result-box" style="margin-top:10px">
+            <b>${ui.lmPicked === curLm.ans ? 'Tepat Sekali!' : 'Kurang Tepat —'} Jawaban: ${esc(curLm.ans)}</b>
+            <div style="margin-top:4px;font-size:12.5px">${esc(curLm.why)}</div>
+          </div>` : ''}
+          <div class="coass-row-actions" style="margin-top:10px">
+            <button type="button" class="coass-btn coass-btn-sm" data-coass-act="ausc-lmnext">Soal Landmark Berikutnya ›</button>
+          </div>
+        </div>`;
+      })() : ui.cat === 'quiz' && quizTarget ? `
         <div class="coass-drill-card">
           <div class="coass-card-head" style="margin-bottom:8px">
             <div class="coass-row-actions">
@@ -1436,6 +1504,22 @@
       rerender();
       return true;
     }
+    if (act === 'ausc-lmpick') {
+      if (ui.lmPicked) return true;
+      const curLm = LANDMARK_QUIZ[ui.lmIdx % LANDMARK_QUIZ.length];
+      ui.lmPicked = btn.dataset.code;
+      ui.lmTotal += 1;
+      if (ui.lmPicked === curLm.ans) ui.lmScore += 1;
+      saveAuscStore();
+      rerender();
+      return true;
+    }
+    if (act === 'ausc-lmnext') {
+      ui.lmIdx = (ui.lmIdx + 1) % LANDMARK_QUIZ.length;
+      ui.lmPicked = null;
+      rerender();
+      return true;
+    }
     return false;
   }
 
@@ -1457,6 +1541,7 @@
     COMPARE_PAIRS,
     CHEST_VALVES,
     LUNG_ZONES,
+    LANDMARK_QUIZ,
     play,
     stop,
     renderPanel,

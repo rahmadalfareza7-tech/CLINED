@@ -253,6 +253,66 @@
         A: 'TD 76/44, N 138, RR 32 dengan stridor dan wheezing, SpO2 89%, urtikaria generalisata. Sudah posisi supinasi tungkai elevasi dan O2 NRM 15 Lpm.',
         R: 'Mohon konfirmasi pemberian segera Epinefrin 1:1000 0.3-0.5 mg IM mid-anterolateral paha (ulang tiap 5-15 menit bila perlu), bolus NaCl 0.9% 1000 mL, Difenhidramin/Metilprednisolon ajuvan, dan kesiapan airway.'
       }
+    },
+    {
+      id: 'sbar-agitasi-psikiatri',
+      dept: 'Psikiatri',
+      title: 'Gaduh Gelisah Akut + Halusinasi Perintah Bunuh Diri (PANSS-EC 24)',
+      vignette: 'Tn. B (28 th), Ruang Isolasi IGD, mengamuk, melempar barang, mengaku mendengar suara yang menyuruhnya melompat dari lantai atas. Riwayat Skizofrenia putus obat 2 bulan.',
+      vitals: 'TD 142/88 mmHg, N 116x/m, RR 24x/m, S 36.8°C, GDS 104 mg/dL, SpO2 98% RA, PANSS-EC 24/35.',
+      labs: 'De-eskalasi verbal sudah dicoba 10 menit namun pasien tetap berupaya melukai diri & petugas; tidak ada cedera kepala atau tanda intoksikasi alkohol.',
+      required: ['panss_ec', 'risiko_bunuh_diri', 'eksklusi_organik', 'trankuilasi_im', 'pengamanan'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien Ruang Isolasi IGD, Tn. B (28 th), gaduh gelisah psikotik berat (PANSS-EC 24) dengan halusinasi perintah bunuh diri aktif.',
+        B: 'Riwayat Skizofrenia putus obat 2 bulan, datang diantar keluarga karena mengamuk dan mencoba melukai diri.',
+        A: 'TTV stabil (TD 142/88, N 116, S 36.8°C, GDS 104, SpO2 98%), tanda organik/trauma kepala tersingkir. De-eskalasi verbal gagal, risiko tinggi membahayakan diri dan lingkungan.',
+        R: 'Mohon advis trankuilasi cepat Haloperidol 5 mg IM (+ Diazepam 5-10 mg IM / Lorazepam bila tersedia), pengamanan/fiksasi mekanik sementara sesuai protokol etik dengan observasi TTV tiap 15 menit, dan rencana rawat inap psikiatri.'
+      }
+    },
+    {
+      id: 'sbar-glaukoma-akut',
+      dept: 'Mata',
+      title: 'Mata Merah Nyeri Hebat + Halo + TIO Keras (Glaukoma Akut)',
+      vignette: 'Ny. R (59 th), Bed 5 IGD, mata kanan merah mendadak 4 jam lalu disertai nyeri kepala kanan berdenyut, mual muntah 2x, melihat pelangi di sekitar lampu.',
+      vitals: 'TD 154/92 mmHg, N 96x/m, Visus OD 1/60 (OS 6/9), TIO palpasi OD keras seperti papan (N+3).',
+      labs: 'Kornea OD edema keruh, bilik mata depan dangkal, pupil OD mid-dilatasi 6 mm tidak bereaksi cahaya, injeksi siliar (+).',
+      required: ['visus', 'tio_keras', 'pupil_kornea', 'asetazolamid', 'kontraindikasi_midriatik'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien Bed 5 IGD, Ny. R (59 th), suspek Glaukoma Akut Sudut Tertutup (PACG) OD onset 4 jam.',
+        B: 'Mendadak nyeri mata kanan hebat menjalar ke kepala, mual muntah, dan melihat halo di sekitar cahaya.',
+        A: 'Visus OD turun ke 1/60, injeksi siliar, kornea edema, COA dangkal, pupil OD mid-dilatasi non-reaktif, TIO palpasi N+3 keras. Belum diberikan tetes midriatik apapun.',
+        R: 'Mohon advis terapi penurun TIO segera: Asetazolamid 500 mg PO loading, Timolol 0.5% ED OD, Pilokarpin 2% ED (setelah TIO mulai turun), antiemetik/analgetik IV, dan rencana LPI / rujuk Sp.M cito.'
+      }
+    },
+    {
+      id: 'sbar-epistaksis-posterior',
+      dept: 'THT-KL',
+      title: 'Epistaksis Masif Posterior + Hipertensi Berat (TD 200/110)',
+      vignette: 'Tn. W (66 th), Bed 2 IGD, mimisan deras dari kedua lubang hidung & mengalir terus ke tenggorokan sejak 1 jam lalu. Riwayat hipertensi & minum Aspirin rutin.',
+      vitals: 'TD 200/110 mmHg, N 114x/m, RR 22x/m, SpO2 97% RA, pasien gelisah batuk-batuk menelan darah.',
+      labs: 'Kompresi cuping hidung 15 menit & tampon anterior kapas efedrin-lidokain sudah dilakukan namun darah tetap mengalir deras ke orofaring posterior.',
+      required: ['td_aspirin', 'perdarahan_posterior', 'tampon_gagal', 'bellocq_foley', 'kontrol_td'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien Bed 2 IGD, Tn. W (66 th), epistaksis masif suspek posterior (A. Sfenopalatina) refrakter terhadap tampon anterior.',
+        B: 'Mimisan deras 1 jam SMRS mengalir ke tenggorokan, riwayat hipertensi tidak terkontrol dan konsumsi Aspirin rutin.',
+        A: 'TD 200/110 mmHg, N 114x/m, perdarahan aktif masih mengalir di dinding faring posterior meski tampon anterior sudah terpasang. Sudah pasang IV line, cek DPL/PT/APTT, dan proteksi jalan napas (posisi duduk condong ke depan).',
+        R: 'Mohon advis pemasangan Tampon Posterior (Bellocq / Foley catheter) + tampon anterior bilateral, penurunan TD terkontrol (Nikardipin IV titrasi), Asam Traneksamat IV, profilaksis antibiotik, dan rencana rawat inap THT-KL.'
+      }
+    },
+    {
+      id: 'sbar-syok-refrakter-icu',
+      dept: 'Anestesi',
+      title: 'Desaturasi Progresif (SpO2 84%) & Syok Septik Refrakter Cairan',
+      vignette: 'Tn. G (61 th), HCU Bed 3, pasca-laparotomi perforasi gaster hari ke-1. Dalam 30 menit terakhir napas makin cepat, gelisah, TD anjlok meski sudah loading kristaloid 30 mL/kg.',
+      vitals: 'GCS E3V4M5 (12), TD 74/42 mmHg (MAP 53), N 134x/m, RR 34x/m retraksi (+), SpO2 84% pada NRM 15 Lpm, UO 10 mL/2 jam.',
+      labs: 'AGD: pH 7.21, PaO2 54 mmHg (P/F ratio ~60), PaCO2 48, HCO3 16, Laktat 5.2 mmol/L.',
+      required: ['map_oliguria', 'agd_pf_ratio', 'cairan_gagal', 'norepinefrin', 'intubasi_icu'],
+      modelAnswer: {
+        S: 'Izin melapor cito Dok, pasien HCU Bed 3, Tn. G (61 th), syok septik refrakter cairan disertai gagal napas akut hipoksemik berat (ARDS berat, P/F ratio 60) pasca-laparotomi H+1.',
+        B: 'Pasca-operasi perforasi gaster kemarin, sudah mendapat antibiotik spektrum luas dan resusitasi kristaloid 30 mL/kg namun hemodinamik dan oksigenasi terus memburuk.',
+        A: 'GCS 12, MAP 53 (TD 74/42), N 134, RR 34 dengan retraksi, SpO2 84% NRM 15 Lpm, oliguria 5 mL/jam. AGD pH 7.21, PaO2 54, Laktat 5.2 mmol/L.',
+        R: 'Mohon advis segera memulai Norepinefrin drip via syringe pump (target MAP ≥65 mmHg), persiapan intubasi endotrakeal & ventilasi mekanik lung-protective (Vt 6 mL/kg PBW), pemasangan CVC/arterial line, dan transfer segera ke ICU.'
+      }
     }
   ];
 
@@ -873,7 +933,7 @@
     },
     {
       id: 'drill-rad-efusi', type: 'RADIOLOGI', title: 'Kasus Radiologi #5 — Sesak Progresif + Perselubungan Basal (Meniscus Sign)',
-      svgType: 'rad_ptx',
+      svgType: 'rad_efusi',
       vignette: 'Ny. E (48 th) sesak makin berat saat berbaring, perkusi redup di basal paru kanan, suara napas vesikuler & fremitus taktil menurun di kanan bawah.',
       question: 'Gambaran klasik Foto Toraks PA tegak pada Efusi Pleura adalah:',
       options: [
@@ -887,7 +947,7 @@
     },
     {
       id: 'drill-rad-sdh', type: 'RADIOLOGI', title: 'Kasus Radiologi #6 — Lansia Terjatuh + CT Kepala Lesi Bulan Sabit',
-      svgType: 'rad_edh',
+      svgType: 'rad_sdh',
       vignette: 'Tn. W (74 th) riwayat jatuh terpeleset 2 minggu lalu, minum aspirin rutin, kini makin mengantuk, bicara melantur, & hemiparesis ringan kiri.',
       question: 'Lesi berbentuk bulan sabit (konkaf/crescentic) yang MELEWATI garis sutura sepanjang hemisfer kanan pada CT Kepala Non-Kontras adalah:',
       options: [

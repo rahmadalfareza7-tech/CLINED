@@ -13,6 +13,7 @@
     view: 'home',       // 'home' | 'mod06' | 'mod04' | 'mod01' | 'mod02' | 'mod03' | 'mod05' | 'mod08' | 'mod09' | 'mod07' | 'rooms' | 'handover' | 'mod10' | 'radar' | 'mod11'
     homeTab: 'jaga',    // 'jaga' | 'belajar' | 'stase' | 'osce'
     homeSearch: '',
+    idCompact: (() => { try { return localStorage.getItem('clined_coass_id_compact_v1') === '1'; } catch { return false; } })(),
 
     me: null,
     hospitals: [],
@@ -1484,14 +1485,14 @@
       { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '18 alat: WHO/CDC, Pedz, GIR, MAP/CO, Transfusi, Skor & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss mdcalc cairan elektrolit dosis anak' },
       { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'warning-triangle', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
       { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
-      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop jantung/paru asli, rate & kuis tersimpan', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor' },
+      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop asli, Kuis Suara & Kuis Landmark Anatomi', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
       // Tab 2: Belajar & Soal (1 Hero + 4 cards — 2x2 symmetrical)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
       { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
       { tab: 'belajar', view: 'mod09', title: 'Panduan Kasus & KIE', desc: `${totalTopics} kasus klinis 19 stase · Active Recall & KIE`, icon: 'cbt-stethoscope', tint: 'violet', kw: 'panduan kasus klinis penyakit obat kie edukasi pasien protap active recall' },
-      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '24 special tests, 12 CN & 12 checklist prosedur SKDI 4A', icon: 'clipboard', tint: 'amber', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig saraf kranial cn prosedur infus kateter ngt agd nrp apn' },
+      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '36 special tests (+Kulit/Mata/THT), 12 CN & 12 prosedur SKDI 4A', icon: 'clipboard', tint: 'amber', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig nikolsky auspitz fluorescein saraf kranial cn prosedur infus kateter ngt agd nrp apn' },
       { tab: 'belajar', view: 'pearls', title: 'Clinical Pearls', desc: 'Catatan 1 Kasus 1 Hari + spaced recall H+3/7/21', icon: 'lightbulb', tint: 'amber', kw: 'clinical pearls catatan dpjp recall spaced repetition' },
 
       // Tab 3: Stase & Logbook (4 cards — 2x2 symmetrical)
@@ -1501,13 +1502,13 @@
       { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & Starter Pack H-7', icon: 'calendar-exam', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
 
       // Tab 4: Latihan OSCE & Klinik (1 Hero + 6 cards — 2x3 symmetrical)
-      { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: '14 Stasiun · 15 Mnt', title: 'Simulasi OSCE & Wawancara 15 Mnt', desc: '14 stasiun OSCE lintas bidang, bel otomatis menit-12, riwayat rapor & 12 poin status mental', icon: 'timer-clock', tint: 'sky', kw: 'osce simulasi wawancara 15 menit timer status mental psikiatri rubrik riwayat' },
+      { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: '14 Stasiun · Circuit', title: 'Simulasi OSCE & Circuit 15 Mnt', desc: '14 stasiun OSCE, Mode Circuit beruntun (4/6/10 stasiun), bel menit-12 & rapor otomatis', icon: 'timer-clock', tint: 'sky', kw: 'osce simulasi circuit wawancara 15 menit timer status mental psikiatri rubrik riwayat' },
       { tab: 'osce', view: 'mod04', title: 'Alur Diagnosis (DDx)', desc: '15 keluhan utama IGD/poli, pohon DDx & tanda bahaya', icon: 'study-lab-brain', tint: 'violet', kw: 'ddx alur diagnosis banding gejala red flags tanda bahaya ikterus edema mata merah perdarahan ruam' },
-      { tab: 'osce', view: 'mod01', title: 'Latihan Konsul (SBAR)', desc: 'Susun laporan telepon ke DPJP dalam 2–3 menit', icon: 'phone-wa', tint: 'green', kw: 'sbar konsul dpjp laporan telepon komunikasi' },
+      { tab: 'osce', view: 'mod01', title: 'Latihan Konsul (SBAR)', desc: '16 skenario konsul DPJP 10 stase (+Psikiatri/Mata/THT/ICU)', icon: 'phone-wa', tint: 'green', kw: 'sbar konsul dpjp laporan telepon komunikasi psikiatri mata tht icu anestesi' },
       { tab: 'osce', view: 'mod02', title: 'Latihan Resep BPJS', desc: '12 tantangan kasus OSCE Fornas & cek kontraindikasi', icon: 'pill-capsule', tint: 'amber', kw: 'resep bpjs fornas skdi 4a obat interaksi farmasi kasus osce' },
-      { tab: 'osce', view: 'mod03', title: 'Kuis EKG, AGD, Lab & Radio', desc: '32 kasus baca cepat 60 detik + progres tersimpan', icon: 'xp-bolt', tint: 'rose', kw: 'kuis ekg agd stemi lab radiologi rontgen ct bno fraktur baca cepat penunjang drill' },
+      { tab: 'osce', view: 'mod03', title: 'Kuis EKG, AGD, Lab & Radio', desc: '32 kasus baca cepat 60 detik + skema SVG & progres tersimpan', icon: 'xp-bolt', tint: 'rose', kw: 'kuis ekg agd stemi lab radiologi rontgen ct bno fraktur baca cepat penunjang drill' },
       { tab: 'osce', view: 'mod07', title: 'Bedah Jurnal & Penguji', desc: 'Template PICO/VIA & bank pertanyaan penguji', icon: 'bookmark-ribbon', tint: 'sky', kw: 'bedah jurnal pico via critical appraisal penguji referat' },
-      { tab: 'osce', view: 'drill', title: 'Flash-Drill Kriteria & Obat', desc: '57 kartu 19 stase · Lupa/Ragu/Hafal tersimpan', icon: 'flashcards-deck', tint: 'amber', kw: 'flash drill kriteria ppdgj psikofarmaka antidotum skor cepat hafalan' }
+      { tab: 'osce', view: 'drill', title: 'Flash-Drill Kriteria & Obat', desc: '90 kartu seimbang 19 stase · Lupa/Ragu/Hafal tersimpan', icon: 'flashcards-deck', tint: 'amber', kw: 'flash drill kriteria ppdgj psikofarmaka antidotum skor cepat hafalan' }
     ];
   }
 
@@ -1650,7 +1651,7 @@
         ${activeTabId === 'jaga' ? `<div class="coass-home-quickbar">
           <span class="coass-home-quickbar-lbl">Akses cepat:</span>
           <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="ukmppd">Bank Soal UKMPPD ›</button>
-          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="drill">Flash-Drill 57 ›</button>
+          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="drill">Flash-Drill 90 ›</button>
           <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="mod08">Logbook SKDI ›</button>
           <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="guidelines">Guideline Resmi ›</button>
         </div>` : ''}
@@ -1666,7 +1667,18 @@
         </div>
       </nav>
 
-      <section class="coass-idcard coass-dl-card" aria-label="Kartu Tanda Dokter Muda">
+      ${state.idCompact ? `<section class="coass-dl-compact-bar" aria-label="Kartu Tanda Dokter Muda (Ringkas)">
+        <div class="coass-dl-compact-left">
+          ${cardPhotoSrc ? `<img class="coass-dl-compact-avatar" src="${esc(cardPhotoSrc)}" alt="Dokter Muda">` : ''}
+          <div class="coass-dl-compact-meta">
+            <b>${esc(displayName)} ${state.me?.isCoassVerified ? '✓' : ''}</b>
+            <small>${esc(staseLine)} · SKDI ${uniqueSkills}/${catalog.length} (${skdiPct}%)</small>
+          </div>
+        </div>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-id-compact">Kartu ID ▾</button>
+        </div>
+      </section>` : `<section class="coass-idcard coass-dl-card" aria-label="Kartu Tanda Dokter Muda">
         <div class="coass-dl-holo-band" aria-hidden="true"></div>
         <div class="coass-dl-holo-gloss" aria-hidden="true"></div>
         <header class="coass-dl-head">
@@ -1780,10 +1792,11 @@
             <span>${esc(serialCode)}</span>
           </div>
           <div class="coass-id-foot-actions">
+            <button type="button" class="coass-id-link" data-coass-act="toggle-id-compact" title="Ringkas kartu ID untuk akses cepat Jaga IGD">Ringkas ▴</button>
             <button type="button" class="coass-id-link" data-coass-act="open-verify">Pas Foto &amp; Filter ›</button>
           </div>
         </div>
-      </section>
+      </section>`}
 
       <section class="coass-stase-bar" aria-label="Room Stase Aktif">
         <div class="coass-stase-lead">
@@ -1941,19 +1954,56 @@
         else if (state.view === 'mod10') modHtml = ui.renderMod10(ctx);
         else if (state.view === 'mod11') modHtml = ui.renderMod11();
       }
+      const VIEW_TITLES = {
+        'resep-buku': 'Buku Saku Resep 4A',
+        'dx-reader': 'Baca Penunjang (Jaga)',
+        'status-gen': 'Status Pasien & Ujian',
+        'mod06': 'Kalkulator Jaga',
+        'code-cards': 'Code Cards IGD',
+        'lab-interp': 'Lab & AGD',
+        'auscultation': 'Auskultasi Audio',
+        'ukmppd': 'Bank Soal UKMPPD',
+        'guidelines': 'Guideline Resmi',
+        'mod09': 'Panduan Kasus & KIE',
+        'exam-atlas': 'PF-Guide & 12 CN',
+        'pearls': 'Clinical Pearls',
+        'mod08': 'Logbook SKDI 2026',
+        'tasks': 'Tugas & PR Stase',
+        'roadmap': 'Peta 19 Stase',
+        'mod11': 'Simulasi OSCE',
+        'mod04': 'Alur DDx',
+        'mod01': 'Konsul SBAR',
+        'mod02': 'Latihan Resep BPJS',
+        'mod03': 'Kuis Penunjang',
+        'mod07': 'Bedah Jurnal',
+        'drill': 'Flash-Drill'
+      };
+      const QUICK_JAGA_VIEWS = [
+        ['resep-buku', 'Resep 4A'],
+        ['dx-reader', 'Penunjang'],
+        ['status-gen', 'Status'],
+        ['mod06', 'Kalkulator'],
+        ['code-cards', 'Code Blue'],
+        ['lab-interp', 'Lab & AGD'],
+        ['auscultation', 'Auskultasi'],
+        ['normal-values', 'Nilai Normal']
+      ];
+      const showQuickJaga = !inActiveRoom && QUICK_JAGA_VIEWS.some(([v]) => v === state.view);
+      const curTitle = VIEW_TITLES[state.view] || '';
       contentHtml = `
         <div class="coass-subpage-bar">
           <div class="coass-row-actions">
             ${inActiveRoom
               ? `<button type="button" class="coass-back-btn" data-coass-act="go" data-view="rooms-list">‹ Daftar Room</button>
                  <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="go" data-view="home">Beranda</button>`
-              : `<button type="button" class="coass-back-btn" data-coass-act="go" data-view="home">‹ Beranda</button>`}
+              : `<button type="button" class="coass-back-btn" data-coass-act="go" data-view="home">‹ Beranda</button>${curTitle ? `<span class="coass-subpage-title">${esc(curTitle)}</span>` : ''}`}
           </div>
           <div class="coass-row-actions">
             ${showSyncPill ? `<span class="coass-sync-badge ${syncCls}" id="coassSyncBadge">● ${esc(state.syncStatus.label)}</span>` : ''}
             <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sync-now" title="Sinkronkan data">↻ Sync</button>
           </div>
         </div>
+        ${showQuickJaga ? `<nav class="coass-quick-switch" aria-label="Pindah cepat alat jaga IGD">${QUICK_JAGA_VIEWS.map(([v, lbl]) => `<button type="button" class="coass-qs-btn ${state.view === v ? 'active' : ''}" data-coass-act="go" data-view="${v}">${lbl}</button>`).join('')}</nav>` : ''}
         ${inActiveRoom ? `${renderRoomTopBar()}<div class="coass-room-tabs" role="tablist">${roomTabs.map(([v, l]) => `<button type="button" class="coass-room-tab ${state.view === v ? 'active' : ''}" data-coass-act="go" data-view="${v}">${l}</button>`).join('')}</div>` : ''}
         ${modHtml}
       `;
@@ -2308,6 +2358,12 @@
         return;
       }
       if (act === 'toggle-night') { state.nightShiftMode = !state.nightShiftMode; render(); return; }
+      if (act === 'toggle-id-compact') {
+        state.idCompact = !state.idCompact;
+        try { localStorage.setItem('clined_coass_id_compact_v1', state.idCompact ? '1' : '0'); } catch {}
+        render();
+        return;
+      }
       if (act === 'open-verify') {
         state.photoDraft = null;
         state.photoDraftCleared = false;
@@ -3773,6 +3829,7 @@
           .map(el => el.getAttribute('href') || el.getAttribute('src'))
           .filter(Boolean);
         if (loadedUrls.length) swCtrl.postMessage({ type: 'WARM_COASS_OFFLINE', urls: loadedUrls });
+        swCtrl.postMessage({ type: 'WARM_COASS_MEDIA' });
       }
     } catch {}
     store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'coass' } }).catch(() => {});

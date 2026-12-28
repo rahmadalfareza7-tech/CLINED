@@ -945,6 +945,38 @@
       null)
   ];
 
+  /* ── PEDIATRIC DOSING SUPPLEMENTS (IDAI / WHO — 100% Anak + lintas stase) ── */
+  const PEDI_SUPPLEMENTS = {
+    bronkiolitis: { drug: 'Parasetamol sirup/drop 120 mg/5 mL (prn demam)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Utama: NaCl 0,9% tetes hidung + suction lembut & hidrasi. Hindari salbutamol/steroid rutin!' },
+    kandidiasis_oral_bayi: { drug: 'Nistatin suspensi oral 100.000 IU/mL', mgKgDose: 20, freq: 4, maxDose: 200, maxDay: 800, concMg5ml: 500, note: 'Praktis: Neonatus 1 mL (100.000 IU) 4×/hari; Bayi/Anak 2 mL (200.000 IU) 4×/hari tetes mukosa mulut 7–14 hari.' },
+    def_vit_a: { drug: 'Vitamin A Kapsul (Suplementasi/Xeroftalmia)', mgKgDose: 10, freq: 1, maxDose: 200, maxDay: 200, concMg5ml: 100, note: 'Dosis berbasis usia (Kemenkes/WHO): 6–11 bln = 100.000 IU (Kapsul Biru); ≥12 bln = 200.000 IU (Kapsul Merah). Xeroftalmia/Campak: Hari 1, 2, & 15!' },
+    otitis_eksterna: { drug: 'Parasetamol sirup 120 mg/5 mL (+ Ofloksasin 0,3% ear drop)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Tetes telinga Ofloksasin 0,3% 5 tetes 2×/hari aman anak (termasuk bila perforasi MT).' },
+    dispepsia_gastritis: { drug: 'Omeprazol anak (1 mg/kg/hari · maks 20–40 mg)', mgKgDay: 1, freq: 1, maxDay: 40, concMg5ml: 10, note: '1 mg/kg/hari 1×1 ac pagi (kapsul/pellet enterik dibuka di jus/makanan lunak; jangan digerus!).' },
+    gerd: { drug: 'Omeprazol anak (1 mg/kg/hari · GERD simtomatik)', mgKgDay: 1, freq: 1, maxDay: 40, concMg5ml: 10, note: 'Edukasi porsi kecil-sering & tegak 30 mnt pasca-makan; PPI 1 mg/kg/hari selama 4–8 minggu.' },
+    konstipasi: { drug: 'Laktulosa sirup 3,33 g/5 mL (1–3 mL/kg/hari)', mgKgDay: 1000, freq: 2, maxDay: 20000, concMg5ml: 3330, note: 'Praktis: 1–3 mL/kg/hari dibagi 1–2 dosis (titrasi hingga feses lunak Bristol 4).' },
+    hep_a: { drug: 'Parasetamol sirup 120 mg/5 mL (prn demam tinggi saja)', mgKgDose: 10, freq: 3, maxDose: 500, maxDay: 1500, concMg5ml: 120, note: 'Batasi Parasetamol maks 40–60 mg/kg/hari saat hepatitis akut; fokus rehidrasi oral & nutrisi.' },
+    isk_bawah: { drug: 'Sefiksim sirup 100 mg/5 mL (ISK Anak)', mgKgDay: 8, freq: 2, maxDay: 400, concMg5ml: 100, note: '8 mg/kg/hari dibagi 2 dosis 7–10 hari (alternatif: Amoksisilin-Klavulanat 25–45 mg/kg/hari).' },
+    malaria_vivax: { drug: 'Primakuin (pendamping DHP 3 hari · usia >6 bln)', mgKgDay: 0.25, freq: 1, maxDay: 15, concMg5ml: 15, note: 'DHP 3 hari sesuai tabel BB Kemenkes + Primakuin 0,25 mg/kg/hari selama 14 hari (kontraindikasi bayi <6 bln & defisiensi G6PD berat!).' },
+    malaria_falciparum: { drug: 'Dihidroartemisinin (DHP 4 mg/kg/hari × 3 hari)', mgKgDay: 4, freq: 1, maxDay: 160, concMg5ml: 40, note: 'DHP 1×/hari selama 3 hari + Primakuin dosis tunggal 0,25 mg/kg Hari 1 (usia >6 bln).' },
+    cacing_soil: { drug: 'Albendazol suspensi 200 mg/5 mL (STH Anak)', mgKgDose: 15, freq: 1, maxDose: 400, maxDay: 400, concMg5ml: 200, note: 'Praktis WHO/IDAI: Usia 1–2 th = 200 mg dosis tunggal; Usia ≥2 th = 400 mg dosis tunggal (Trikuriasis: 3 hari).' },
+    enterobiasis: { drug: 'Pirantel Pamoat suspensi 125 mg/5 mL (Cacing Kremi)', mgKgDose: 10, freq: 1, maxDose: 1000, maxDay: 1000, concMg5ml: 125, note: '10 mg/kg dosis tunggal (maks 1 g), ulangi 2 minggu kemudian + obati seluruh anggota serumah!' },
+    demam_viral: { drug: 'Parasetamol sirup 120 mg/5 mL (Demam Viral/Chikungunya)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Hindari Aspirin (Sindrom Reye) & tunda NSAID sampai DBD benar-benar disingkirkan!' },
+    tth: { drug: 'Parasetamol sirup 120 mg/5 mL (Nyeri Kepala Anak)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Alternatif: Ibuprofen 10 mg/kg/kali tiap 6–8 jam (usia ≥6 bln).' },
+    migrain: { drug: 'Ibuprofen sirup 100 mg/5 mL (Migrain Akut Anak)', mgKgDose: 10, freq: 3, maxDose: 400, maxDay: 1200, concMg5ml: 100, note: 'Berikan segera saat nyeri kepala dimulai + istirahat di ruang gelap tenang.' },
+    bells_palsy: { drug: 'Prednison (Bell\'s Palsy Anak <72 Jam)', mgKgDay: 1.5, freq: 1, maxDay: 60, concMg5ml: 5, note: '1–2 mg/kg/hari (maks 60 mg) selama 5–7 hari lalu tapering off + artificial tears proteksi kornea!' },
+    epilepsi_rumatan: { drug: 'Asam Valproat sirup 250 mg/5 mL (Rumatan Epilepsi)', mgKgDay: 20, freq: 2, maxDay: 1500, concMg5ml: 250, note: 'Dosis awal 10–15 mg/kg/hari → rumatan 20–30 mg/kg/hari dibagi 2 dosis; kontrol rutin Sp.A(K).' },
+    luka_tetanus: { drug: 'Parasetamol sirup 120 mg/5 mL (Analgetik Luka Anak)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Cek buku KIA/imunisasi DPT/Td: bila <3 dosis atau luka kotor >5 th sejak booster → beri Td/DPT ± HTIG 250 IU IM.' },
+    dka_dki: { drug: 'Setirizin sirup 5 mg/5 mL (+ Hidrokortison 1% krim)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: '2–5 th: 2,5–5 mg 1×1; ≥6 th: 5–10 mg 1×1. Gunakan steroid topikal potensi rendah (Hidrokortison 1%) pada anak!' },
+    tinea_korporis: { drug: 'Griseofulvin (bila tinea luas/kapitis · + Mikonazol 2% topikal)', mgKgDay: 15, freq: 1, maxDay: 500, concMg5ml: 125, note: 'Lesi terbatas cukup topikal Mikonazol/Ketokonazol 2% 2×1 selama 2–4 mgg; Griseofulvin 10–20 mg/kg/hari bersama makanan berlemak.' },
+    skabies: { drug: 'Setirizin sirup 5 mg/5 mL (+ Permetrin 5% krim ≥2 bln)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Permetrin 5% aman anak ≥2 bln (oles seluruh badan termasuk wajah/kepala pada bayi <2 th, bilas 8–12 jam); bayi <2 bln: Sulfur presipitatum 5–10%!' },
+    konj_bakteri: { drug: 'Parasetamol sirup 120 mg/5 mL (+ Kloramfenikol 0,5% / Tobramisin 0,3% ED)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Tetes mata antibiotik 1 tetes 4–6×/hari pada mata sakit + kompres hangat bersihkan sekret. Neonatus (<28 hr) dengan sekret purulen masif = curiga Gonore (rujuk/Seftriakson IV/IM CITO!).' },
+    konj_alergi: { drug: 'Setirizin sirup 5 mg/5 mL (Konjungtivitis Alergi Anak)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Kompres dingin + tetes air mata buatan bebas pengawet; Olopatadin tetes aman usia ≥3 tahun.' },
+    hordeolum: { drug: 'Parasetamol sirup 120 mg/5 mL (bila nyeri + kompres hangat)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Kompres hangat 10–15 mnt 3–4×/hari + salep mata Kloramfenikol 1% / Eritromisin 0,5% 3×/hari. JANGAN dipencet!' }
+  };
+  FORMULARY.forEach(item => {
+    if (!item.pedi && PEDI_SUPPLEMENTS[item.id]) item.pedi = PEDI_SUPPLEMENTS[item.id];
+  });
+
   const RX_FAV_LS_KEY = 'clined_coass_rx_fav_v1';
   function readRxFavs() {
     try {
