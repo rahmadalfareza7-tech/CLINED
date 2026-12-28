@@ -980,7 +980,10 @@
           <h3>${duo('coass-roadmap-19', 26, 'coass-ico coass-ico-lg')} Peta Rotasi 19 Stase Profesi (${TOTAL_SKS} SKS)</h3>
           <small>Sesuai kurikulum resmi kepaniteraan klinik (1–19): lacak status lulus, SKS, RS jejaring, countdown ujian, &amp; Starter Pack H-7.</small>
         </div>
-        <span class="coass-badge coass-badge-green">${completedCnt}/19 Stase · ${completedSks}/${TOTAL_SKS} SKS</span>
+        <div class="coass-row-actions">
+          <span class="coass-badge coass-badge-green">${completedCnt}/19 Stase · ${completedSks}/${TOTAL_SKS} SKS</span>
+          ${saved.length ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-reset-all" title="Reset semua jadwal & status 19 stase">↺ Reset Semua</button>` : ''}
+        </div>
       </div>
 
       <div class="coass-list-item" style="margin-bottom:10px">
@@ -1012,6 +1015,7 @@
         </div>
         <div class="coass-row-actions">
           <button type="submit" class="coass-btn coass-btn-sm">${duo('save-disk', 14, 'coass-ico coass-ico-sm')} Simpan Jadwal Stase</button>
+          ${editRow ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-reset-one" data-dept="${esc(editMeta.dept)}" data-raw-dept="${esc(editRow.department || editMeta.dept)}">↺ Reset Stase Ini</button>` : ''}
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-rot-cancel">Batal</button>
         </div>
       </form>` : ''}
@@ -1039,6 +1043,7 @@
             <div class="coass-row-actions" style="margin-top:8px">
               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="lrn-rot-edit" data-dept="${esc(st.dept)}">Atur</button>
               <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="lrn-prep-open" data-dept="${esc(st.dept)}">Persiapan H-7</button>
+              ${row ? `<button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rot-reset-one" data-dept="${esc(st.dept)}" data-raw-dept="${esc(row.department || st.dept)}" title="Reset status & jadwal stase ini">↺ Reset</button>` : ''}
             </div>
           </div>`;
         }).join('')}

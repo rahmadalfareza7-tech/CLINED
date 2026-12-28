@@ -177,3 +177,15 @@ test('Co-Ass Pro Suite #6: IDAI 2024 Catch-Up, Wells DVT, PERC Rule, MELD-Na & G
   assert.match(html, /Glasgow-Blatchford Score \(UGIB\): 12 \/ 23/);
   assert.match(html, /RISIKO TINGGI/);
 });
+
+test('Rotation 19 Stase supports per-stase reset and reset-all on frontend & backend DELETE /rotations', () => {
+  const { win } = loadScripts(['js/coass-learning.js']);
+  const lrn = win.CLINED_COASS_LEARNING;
+  const html = lrn.renderRoadmapView({
+    coassRotations: [{ department: 'Ilmu Penyakit Dalam', status: 'completed', hospital_name: 'RSUP', reflection: 'Mantap' }]
+  });
+  assert.match(html, /data-coass-act="rot-reset-one" data-dept="Ilmu Penyakit Dalam"/);
+  assert.match(html, /data-coass-act="rot-reset-all"/);
+  const coassBackend = fs.readFileSync(path.join(ROOT, 'lib/coass.mjs'), 'utf8');
+  assert.match(coassBackend, /subPath === '\/rotations' && method === 'DELETE'/);
+});

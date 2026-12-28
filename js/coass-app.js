@@ -2209,6 +2209,36 @@
       if (wardUI()?.handleAction?.(act, btn, render)) return;
       if (vpUI()?.handleAction?.(act, btn, render, v => { state.view = v; window.scrollTo(0, 0); render(); })) return;
 
+      if (act === 'rot-reset-one') {
+        const dept = String(btn.dataset.dept || '').trim();
+        const rawDept = String(btn.dataset.rawDept || dept).trim();
+        if (!dept) return;
+        if (typeof window.confirm === 'function' && !window.confirm(`Reset status, RS, jadwal ujian, & refleksi untuk stase "${dept}"?`)) return;
+        try {
+          await store().apiFetch(`/api/coass/rotations?department=${encodeURIComponent(rawDept)}`, { method: 'DELETE' });
+          if (rawDept !== dept) {
+            await store().apiFetch(`/api/coass/rotations?department=${encodeURIComponent(dept)}`, { method: 'DELETE' }).catch(() => {});
+          }
+          state.coassRotations = (state.coassRotations || []).filter(r => normDept(r.department) !== normDept(dept));
+          lrnUI()?.closeForm?.('rot');
+          window.showToast?.(`Rotasi stase ${dept} berhasil direset!`);
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+
+      if (act === 'rot-reset-all') {
+        if (typeof window.confirm === 'function' && !window.confirm('Reset SEMUA jadwal, status lulus, & refleksi pada Peta 19 Stase? Tindakan ini tidak bisa dibatalkan.')) return;
+        try {
+          await store().apiFetch('/api/coass/rotations', { method: 'DELETE' });
+          state.coassRotations = [];
+          lrnUI()?.closeForm?.('rot');
+          window.showToast?.('Semua rotasi 19 stase berhasil direset!');
+          render();
+        } catch (err) { window.showToast?.(`${err.message}`); }
+        return;
+      }
+
       if (act === 'lrn-lapjag-doc') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
         if (entry) lrnUI()?.downloadStatusDoc?.(entry, { me: state.me, activeHospital: activeHospital() });

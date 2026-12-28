@@ -1,4 +1,4 @@
-const SW_VERSION = 'v424-coass-pro-suite';
+const SW_VERSION = 'v425-rotation-reset';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
