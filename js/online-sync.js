@@ -71,6 +71,10 @@
     'clined_coass_bedside_v1',
     'clined_coass_ausc_v1',
     'clined_coass_rx_fav_v1',
+    'clined_coass_ward_v1',
+    'clined_coass_skills_v1',
+    'clined_coass_spot_v1',
+    'clined_coass_planner_v1',
     'clined_exam_plan_v1',
     'alpha5_block_stat_reset_v1',
   ]);
@@ -1516,6 +1520,12 @@
         const ids = [...new Set([...(Array.isArray(srv.ids) ? srv.ids : []), ...(Array.isArray(loc.ids) ? loc.ids : [])].filter(x => typeof x === 'string' && x))];
         const merged = { ids, updatedAt: Math.max(lt, st) };
         return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
+      }
+      if (['clined_coass_ward_v1', 'clined_coass_skills_v1', 'clined_coass_spot_v1', 'clined_coass_planner_v1'].includes(key) && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+        const lt = Number(loc.updatedAt) || 0, st = Number(srv.updatedAt) || 0;
+        if (lt > st) return { value: JSON.stringify(loc), dirty: !jsonDeepEqual(loc, srv) };
+        if (st > lt) return { value: JSON.stringify(srv), dirty: false };
+        return { value: JSON.stringify(loc), dirty: !jsonDeepEqual(loc, srv) };
       }
       if (key === 'clined_exam_plan_v1' && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
         const lt = Number(loc.updatedAt) || 0, st = Number(srv.updatedAt) || 0;

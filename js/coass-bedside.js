@@ -375,6 +375,10 @@
       hasbled: { h: false, renal: false, liver: false, s: false, b: false, l: false, e: false, d1: false, d2: false },
       heart: { hist: '1', ecg: '1', age: '1', risk: '1', trop: '0' },
       nihss: { loc: '0', locQ: '0', locC: '0', gaze: '0', vis: '0', face: '1', armL: '2', armR: '0', legL: '1', legR: '0', ataxia: '0', sens: '0', lang: '1', dys: '0', neglect: '0' },
+      wellsdvt: { cancer: false, paral: false, bed: false, tend: false, leg: false, calf: false, pit: false, collat: false, prev: false, alt: false },
+      perc: { age50: false, hr100: false, spo2: false, hemo: false, estro: false, surg: false, prev: false, leg: false },
+      meld: { bili: '2.2', inr: '1.6', cr: '1.5', na: '132', hd: false },
+      gbs: { ur: '45', hb: '9.5', sex: 'M', sbp: '105', hr100: true, melena: true, syncope: false, liver: false, hf: false },
       panss: { p4: '3', p7: '3', g4: '3', g8: '3', g14: '3' },
       transfuse: { prod: 'prc', kg: '60', hbNow: '6.8', hbTarget: '10', be: '-10', neoDay: '1', neoKg: '3.0' },
       labAgd: { ph: '7.22', paco2: '24', hco3: '10', na: '138', cl: '102', alb: '3.2' },
@@ -432,7 +436,11 @@
           ['bishop', 'Bishop (Obgyn)'],
           ['hasbled', 'HAS-BLED (AF)'],
           ['heart', 'HEART (Nyeri Dada)'],
-          ['nihss', 'NIHSS (Stroke)'],
+          ['nihss', 'NIHSS (Stroke 0–42)'],
+          ['wellsdvt', 'Wells DVT'],
+          ['perc', 'PERC Rule (PE)'],
+          ['meld', 'MELD-Na (Sirosis)'],
+          ['gbs', 'Glasgow-Blatchford (UGIB)'],
           ['panss', 'PANSS-EC (Jiwa)']
         ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${t === id ? 'active' : ''}" data-coass-act="bed-score-tab" data-tab="${id}">${lbl}</button>`).join('')}
       </div>
@@ -567,6 +575,68 @@
           <div class="coass-field"><label>11. Extinction / Neglect (0–2)</label><select name="neglect" class="coass-select"><option value="0" ${optSel(f.nihss.neglect || '0', '0')}>0 · Tidak ada</option><option value="1" ${optSel(f.nihss.neglect || '0', '1')}>1 · Neglect 1 modalitas</option><option value="2" ${optSel(f.nihss.neglect || '0', '2')}>2 · Hemineglect berat (&gt;1 modalitas)</option></select></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Hitung NIHSS Penuh (0–42)</button>
+      </form>` : ''}
+
+      ${t === 'wellsdvt' ? `<form data-coass-submit="bed-score-wellsdvt">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px"><b>Wells Score untuk DVT:</b> Two-tier ≥2 = DVT Likely (langsung USG Doppler kompresi) · ≤1 = Unlikely (cek D-dimer).</div>
+        <div class="coass-chip-bar" style="margin-bottom:10px">
+          <label class="coass-chip"><input type="checkbox" name="cancer" value="1" ${f.wellsdvt.cancer ? 'checked' : ''}> Kanker aktif / terapi &lt;6 bln (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="paral" value="1" ${f.wellsdvt.paral ? 'checked' : ''}> Paralisis / paresis / gips tungkai (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="bed" value="1" ${f.wellsdvt.bed ? 'checked' : ''}> Tirah baring &gt;3 hr / operasi besar &lt;12 mgg (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="tend" value="1" ${f.wellsdvt.tend ? 'checked' : ''}> Nyeri tekan sepanjang vena dalam (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="leg" value="1" ${f.wellsdvt.leg ? 'checked' : ''}> Bengkak seluruh tungkai (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="calf" value="1" ${f.wellsdvt.calf ? 'checked' : ''}> Lingkar betis &gt;3 cm dibanding sisi sehat (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="pit" value="1" ${f.wellsdvt.pit ? 'checked' : ''}> Pitting edema lebih dominan sisi sakit (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="collat" value="1" ${f.wellsdvt.collat ? 'checked' : ''}> Vena superfisial kolateral non-varises (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="prev" value="1" ${f.wellsdvt.prev ? 'checked' : ''}> Riwayat DVT terdokumentasi sebelumnya (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="alt" value="-2" ${f.wellsdvt.alt ? 'checked' : ''}> Diagnosis alternatif sama/lebih mungkin (−2)</label>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Wells DVT</button>
+      </form>` : ''}
+
+      ${t === 'perc' ? `<form data-coass-submit="bed-score-perc">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px"><b>PERC Rule (Pulmonary Embolism Rule-Out Criteria):</b> Berlaku HANYA bila probabilitas pra-uji RENDAH (&lt;15%). Jika 0/8 → PE tersingkirkan tanpa perlu D-dimer!</div>
+        <div class="coass-chip-bar" style="margin-bottom:10px">
+          <label class="coass-chip"><input type="checkbox" name="age50" value="1" ${f.perc.age50 ? 'checked' : ''}> Usia ≥50 tahun</label>
+          <label class="coass-chip"><input type="checkbox" name="hr100" value="1" ${f.perc.hr100 ? 'checked' : ''}> Heart Rate ≥100 x/mnt</label>
+          <label class="coass-chip"><input type="checkbox" name="spo2" value="1" ${f.perc.spo2 ? 'checked' : ''}> SpO2 &lt;95% (udara ruang)</label>
+          <label class="coass-chip"><input type="checkbox" name="hemo" value="1" ${f.perc.hemo ? 'checked' : ''}> Hemoptisis</label>
+          <label class="coass-chip"><input type="checkbox" name="estro" value="1" ${f.perc.estro ? 'checked' : ''}> Penggunaan Estrogen / Pil KB</label>
+          <label class="coass-chip"><input type="checkbox" name="surg" value="1" ${f.perc.surg ? 'checked' : ''}> Operasi / Trauma &lt;4 minggu</label>
+          <label class="coass-chip"><input type="checkbox" name="prev" value="1" ${f.perc.prev ? 'checked' : ''}> Riwayat DVT / PE sebelumnya</label>
+          <label class="coass-chip"><input type="checkbox" name="leg" value="1" ${f.perc.leg ? 'checked' : ''}> Bengkak tungkai unilateral</label>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Evaluasi PERC Rule</button>
+      </form>` : ''}
+
+      ${t === 'meld' ? `<form data-coass-submit="bed-score-meld">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px"><b>MELD-Na Score (UNOS / AASLD):</b> Prediksi mortalitas 90 hari sirosis lanjut &amp; prioritas transplantasi hati (skor 6–40).</div>
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Bilirubin Total (mg/dL)</label><input name="bili" type="number" step="0.1" min="0.1" class="coass-input" value="${esc(f.meld.bili)}"></div>
+          <div class="coass-field"><label>INR</label><input name="inr" type="number" step="0.1" min="0.5" class="coass-input" value="${esc(f.meld.inr)}"></div>
+          <div class="coass-field"><label>Kreatinin (mg/dL)</label><input name="cr" type="number" step="0.1" min="0.1" class="coass-input" value="${esc(f.meld.cr)}"></div>
+          <div class="coass-field"><label>Natrium Serum (mEq/L)</label><input name="na" type="number" step="1" min="100" max="160" class="coass-input" value="${esc(f.meld.na)}"></div>
+          <div class="coass-field" style="grid-column:span 2;display:flex;align-items:flex-end"><label class="coass-chip" style="width:100%"><input type="checkbox" name="hd" value="1" ${f.meld.hd ? 'checked' : ''}> Hemodialisis ≥2× dalam 1 minggu terakhir (Cr dihitung 4,0)</label></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung MELD-Na</button>
+      </form>` : ''}
+
+      ${t === 'gbs' ? `<form data-coass-submit="bed-score-gbs">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px"><b>Glasgow-Blatchford Score (GBS · UGIB):</b> Triase perdarahan saluran cerna atas di IGD (skor 0–23; skor 0–1 kandidat rawat jalan aman per ACG/ESGE).</div>
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Ureum Serum (mg/dL)</label><input name="ur" type="number" step="1" min="1" class="coass-input" value="${esc(f.gbs.ur)}"></div>
+          <div class="coass-field"><label>Hemoglobin (g/dL)</label><input name="hb" type="number" step="0.1" min="2" class="coass-input" value="${esc(f.gbs.hb)}"></div>
+          <div class="coass-field"><label>Jenis Kelamin</label><select name="sex" class="coass-select"><option value="M" ${optSel(f.gbs.sex, 'M')}>Laki-laki</option><option value="F" ${optSel(f.gbs.sex, 'F')}>Perempuan</option></select></div>
+          <div class="coass-field"><label>TD Sistolik (mmHg)</label><input name="sbp" type="number" step="1" min="40" class="coass-input" value="${esc(f.gbs.sbp)}"></div>
+        </div>
+        <div class="coass-chip-bar" style="margin-bottom:10px">
+          <label class="coass-chip"><input type="checkbox" name="hr100" value="1" ${f.gbs.hr100 ? 'checked' : ''}> Nadi ≥100 x/mnt (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="melena" value="1" ${f.gbs.melena ? 'checked' : ''}> Melena (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="syncope" value="2" ${f.gbs.syncope ? 'checked' : ''}> Sinkop (+2)</label>
+          <label class="coass-chip"><input type="checkbox" name="liver" value="2" ${f.gbs.liver ? 'checked' : ''}> Penyakit Hati (+2)</label>
+          <label class="coass-chip"><input type="checkbox" name="hf" value="2" ${f.gbs.hf ? 'checked' : ''}> Gagal Jantung (+2)</label>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Glasgow-Blatchford</button>
       </form>` : ''}
 
       ${t === 'panss' ? `<form data-coass-submit="bed-score-panss">
@@ -1174,6 +1244,73 @@
         : (s <= 20 ? 'Stroke Sedang–Berat (16–20 · waspada LVO / evaluasi trombektomi mekanik + trombolisis IV)'
         : 'Stroke Berat (21–42 · risiko tinggi LVO/edema serebri → trombektomi + ICU)')));
       ui.scoreOut = `<b>NIHSS Penuh: ${s} / 42</b> → <b>${cls}</b>.`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-wellsdvt') {
+      const posKeys = ['cancer', 'paral', 'bed', 'tend', 'leg', 'calf', 'pit', 'collat', 'prev'];
+      posKeys.forEach(k => { ui.forms.wellsdvt[k] = Boolean(fd.get(k)); });
+      ui.forms.wellsdvt.alt = Boolean(fd.get('alt'));
+      const s = posKeys.reduce((a, k) => a + (ui.forms.wellsdvt[k] ? 1 : 0), 0) - (ui.forms.wellsdvt.alt ? 2 : 0);
+      const rec = s >= 2
+        ? 'DVT LIKELY (≥2): Risiko tinggi → lakukan USG Doppler Kompresi Vena segera (bila negatif & D-dimer +, ulang USG 1 minggu).'
+        : 'DVT UNLIKELY (≤1): Cek D-dimer dulu! Bila D-dimer negatif, DVT tersingkirkan aman tanpa USG.';
+      ui.scoreOut = `<b>Wells Score DVT: ${s} poin</b> → <b>${rec}</b>`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-perc') {
+      const keys = ['age50', 'hr100', 'spo2', 'hemo', 'estro', 'surg', 'prev', 'leg'];
+      keys.forEach(k => { ui.forms.perc[k] = Boolean(fd.get(k)); });
+      const hits = keys.filter(k => ui.forms.perc[k]).length;
+      const rec = hits === 0
+        ? 'PERC NEGATIF (0/8): Bila probabilitas klinis pra-uji RENDAH (&lt;15%), Emboli Paru tersingkirkan (&lt;2% risiko) — TIDAK perlu D-dimer atau CTPA!'
+        : `PERC POSITIF (${hits}/8): Tidak dapat menyingkirkan PE dengan PERC → lanjutkan evaluasi Wells PE + D-dimer / CTPA.`;
+      ui.scoreOut = `<b>PERC Rule: ${hits}/8 kriteria terpenuhi</b> → <b>${rec}</b>`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-meld') {
+      ui.forms.meld = {
+        bili: String(fd.get('bili') ?? '2.2'), inr: String(fd.get('inr') ?? '1.6'),
+        cr: String(fd.get('cr') ?? '1.5'), na: String(fd.get('na') ?? '132'), hd: Boolean(fd.get('hd'))
+      };
+      const bili = Math.max(1.0, Number(fd.get('bili')) || 1.0);
+      const inr = Math.max(1.0, Number(fd.get('inr')) || 1.0);
+      const rawCr = ui.forms.meld.hd ? 4.0 : (Number(fd.get('cr')) || 1.0);
+      const cr = Math.max(1.0, Math.min(4.0, rawCr));
+      const na = Math.max(125, Math.min(137, Number(fd.get('na')) || 137));
+      const meldRaw = 9.57 * Math.log(cr) + 3.78 * Math.log(bili) + 11.2 * Math.log(inr) + 6.43;
+      const meld = Math.max(6, Math.min(40, Math.round(meldRaw)));
+      const meldNa = meld > 11
+        ? Math.max(6, Math.min(40, Math.round(meld + 1.32 * (137 - na) - (0.033 * meld * (137 - na)))))
+        : meld;
+      const mort = meldNa <= 9 ? '~1,9%' : (meldNa <= 19 ? '~6%' : (meldNa <= 29 ? '~19,6%' : (meldNa <= 39 ? '~52,6%' : '>71%')));
+      ui.scoreOut = `<b>MELD-Na Score: ${meldNa}</b> (MELD dasar: ${meld}) · Estimasi Mortalitas 90 Hari: <b>${mort}</b>.${meldNa >= 15 ? ' Skor ≥15 → indikasi evaluasi rujukan hepatologi / transplantasi hati.' : ''}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-gbs') {
+      ui.forms.gbs = {
+        ur: String(fd.get('ur') ?? '45'), hb: String(fd.get('hb') ?? '9.5'), sex: String(fd.get('sex') || 'M'),
+        sbp: String(fd.get('sbp') ?? '105'), hr100: Boolean(fd.get('hr100')), melena: Boolean(fd.get('melena')),
+        syncope: Boolean(fd.get('syncope')), liver: Boolean(fd.get('liver')), hf: Boolean(fd.get('hf'))
+      };
+      const urMg = Number(fd.get('ur')) || 20;
+      const bunMmol = urMg / 6.006; // Ureum mg/dL -> mmol/L (MW Urea 60.06)
+      const hb = Number(fd.get('hb')) || 12;
+      const isF = ui.forms.gbs.sex === 'F';
+      const sbp = Number(fd.get('sbp')) || 120;
+      const pUr = bunMmol >= 25 ? 6 : (bunMmol >= 10 ? 4 : (bunMmol >= 8 ? 3 : (bunMmol >= 6.5 ? 2 : 0)));
+      const pHb = isF
+        ? (hb < 10 ? 6 : (hb < 12 ? 1 : 0))
+        : (hb < 10 ? 6 : (hb < 12 ? 3 : (hb < 13 ? 1 : 0)));
+      const pBp = sbp < 90 ? 3 : (sbp < 100 ? 2 : (sbp < 110 ? 1 : 0));
+      const s = pUr + pHb + pBp + (ui.forms.gbs.hr100 ? 1 : 0) + (ui.forms.gbs.melena ? 1 : 0) + (ui.forms.gbs.syncope ? 2 : 0) + (ui.forms.gbs.liver ? 2 : 0) + (ui.forms.gbs.hf ? 2 : 0);
+      const rec = s <= 1
+        ? 'RISIKO SANGAT RENDAH (0–1 · ACG/ESGE): Kandidat rawat jalan aman + PPI oral & jadwal endoskopi poliklinik.'
+        : (s >= 6 ? 'RISIKO TINGGI (≥6): Kemungkinan besar butuh transfusi / endoskopi terapeutik (<24 jam, atau <12 jam bila tidak stabil) + PPI IV!' : 'RISIKO SEDANG (2–5): Rawat inap observasi, puasa, PPI IV, & endoskopi dalam 24 jam.');
+      ui.scoreOut = `<b>Glasgow-Blatchford Score (UGIB): ${s} / 23</b> (Ureum ${bunMmol.toFixed(1)} mmol/L) → <b>${rec}</b>`;
       rerender();
       return true;
     }

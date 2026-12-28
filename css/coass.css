@@ -7757,6 +7757,363 @@ button.coass-pulse-stat:hover {
   border-color: rgba(255, 75, 75, 0.45);
 }
 
+/* ==========================================================================
+   CLINED Co-Ass Pro Suite Styles (Visite, IV Guide, Skills, Spot Atlas, Planner)
+   ========================================================================== */
+.coass-shell .coass-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 780px) {
+  .coass-shell .coass-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .coass-shell .coass-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coass-shell .coass-pre-script {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text, #1f2933);
+}
+
+.coass-shell .coass-study-box.is-rose {
+  background: #fff1f2;
+  border-color: #fecdd3;
+}
+
+.coass-shell .coass-study-box.is-rose .coass-study-lbl {
+  color: #be123c;
+}
+
+/* SKDI Clinical Skills Logbook */
+.coass-shell .coass-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coass-shell .coass-skill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 2px solid var(--line, #e2e8f0);
+  background: var(--card, #ffffff);
+  box-shadow: 0 3px 0 var(--line, #e2e8f0);
+}
+
+.coass-shell .coass-skill-row.is-met {
+  background: #f0fdf4;
+  border-color: #58cc02;
+  box-shadow: 0 3px 0 #46a302;
+}
+
+.coass-shell .coass-skill-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coass-shell .coass-skill-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text, #1f2933);
+}
+
+.coass-shell .coass-skill-counters {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.coass-shell .coass-skill-ctr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dbe4ea);
+  background: var(--surface, #f8fafc);
+}
+
+.coass-shell .coass-skill-ctr.is-primary {
+  background: #ecfdf5;
+  border-color: #86efac;
+}
+
+.coass-shell .coass-skill-ctr small {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--muted, #64748b);
+}
+
+.coass-shell .coass-skill-ctr > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.coass-shell .coass-skill-ctr b {
+  min-width: 18px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.coass-shell .coass-ctr-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: var(--card, #ffffff);
+  box-shadow: 0 2px 0 var(--line, #cbd5e1);
+  color: var(--text, #1f2933);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coass-shell .coass-ctr-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--line, #cbd5e1);
+}
+
+@media (max-width: 720px) {
+  .coass-shell .coass-skill-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .coass-shell .coass-skill-counters {
+    justify-content: space-between;
+  }
+  .coass-shell .coass-skill-ctr {
+    flex: 1;
+  }
+}
+
+/* Visual Spot-Diagnosis Atlas & Quiz */
+.coass-shell .coass-spot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .coass-shell .coass-spot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coass-shell .coass-spot-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border: 2px solid var(--line, #e2e8f0);
+  background: var(--card, #ffffff);
+  box-shadow: 0 4px 0 var(--line, #e2e8f0);
+  overflow: hidden;
+}
+
+.coass-shell .coass-spot-card.is-mastered {
+  border-color: #58cc02;
+  box-shadow: 0 4px 0 #46a302;
+}
+
+.coass-shell .coass-spot-art {
+  padding: 10px 10px 0;
+  background: var(--surface, #f8fafc);
+}
+
+.coass-shell .coass-spot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.coass-shell .coass-spot-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.coass-shell .coass-spot-clue {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text, #1f2933);
+}
+
+.coass-shell .coass-spot-ans {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+}
+
+.coass-shell .coass-spot-ans b {
+  color: #15803d;
+}
+
+.coass-shell .coass-spot-quiz-wrap {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .coass-shell .coass-spot-quiz-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coass-shell .coass-spot-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .coass-shell .coass-spot-opts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coass-shell .coass-spot-opt {
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 2px solid var(--line, #dbe4ea);
+  background: var(--card, #ffffff);
+  box-shadow: 0 3px 0 var(--line, #dbe4ea);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text, #1f2933);
+  text-align: left;
+  cursor: pointer;
+}
+
+.coass-shell .coass-spot-opt:hover:not(:disabled) {
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 3px 0 var(--sky, #1cb0f6);
+}
+
+.coass-shell .coass-spot-opt.is-ok {
+  background: #dcfce7;
+  border-color: #58cc02;
+  box-shadow: 0 3px 0 #46a302;
+  color: #14532d;
+}
+
+.coass-shell .coass-spot-opt.is-bad {
+  background: #fee2e2;
+  border-color: #ff4b4b;
+  box-shadow: 0 3px 0 #dc2626;
+  color: #991b1b;
+}
+
+/* UKMPPD Planner Rows */
+.coass-shell .coass-plan-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Dark Mode for Pro Suite */
+:root.dark .coass-shell .coass-pre-script {
+  background: rgba(15, 23, 20, 0.65);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-study-box.is-rose {
+  background: rgba(255, 75, 75, 0.14);
+  border-color: rgba(255, 75, 75, 0.36);
+}
+
+:root.dark .coass-shell .coass-study-box.is-rose .coass-study-lbl {
+  color: #fca5a5;
+}
+
+:root.dark .coass-shell .coass-skill-row,
+:root.dark .coass-shell .coass-spot-card,
+:root.dark .coass-shell .coass-spot-opt {
+  background: #17201d;
+  border-color: #2c3c35;
+  box-shadow: 0 3px 0 #0f1714;
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-skill-row.is-met,
+:root.dark .coass-shell .coass-spot-card.is-mastered {
+  background: rgba(88, 204, 2, 0.13);
+  border-color: #58cc02;
+  box-shadow: 0 3px 0 #3a8a00;
+}
+
+:root.dark .coass-shell .coass-skill-ctr,
+:root.dark .coass-shell .coass-spot-art {
+  background: #1f2b27;
+  border-color: #2f4039;
+}
+
+:root.dark .coass-shell .coass-skill-ctr.is-primary {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: rgba(88, 204, 2, 0.45);
+}
+
+:root.dark .coass-shell .coass-ctr-btn {
+  background: #17201d;
+  border-color: #3a4f46;
+  box-shadow: 0 2px 0 #0f1714;
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-spot-ans {
+  background: rgba(88, 204, 2, 0.15);
+  border-color: rgba(88, 204, 2, 0.42);
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-spot-ans b {
+  color: #86ef60;
+}
+
+
 
 
 

@@ -236,6 +236,8 @@
   function dxUI() { return window.CLINED_COASS_DIAGNOSTICS; }
   function sgUI() { return window.CLINED_COASS_STATUS_GEN; }
   function rxUI() { return window.CLINED_COASS_RESEP_BUKU; }
+  function wardUI() { return window.CLINED_COASS_WARD; }
+  function vpUI() { return window.CLINED_COASS_VP; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -400,7 +402,8 @@
   ];
 
   const CALC_CATALOG = [
-    { id: 'growth', cat: 'pedi', title: 'BB/TB WHO & CDC', desc: 'Z-Score, Persentil, Waterlow & Kurva SVG', icon: 'analytics-chart', tint: 'sky', kw: 'who cdc antropometri anak gizi stunting wasting kurva bbi rda' },
+    { id: 'growth', cat: 'pedi', title: 'BB/TB WHO & CDC', desc: 'Z-Score, Persentil, Waterlow IDAI & Kurva SVG', icon: 'analytics-chart', tint: 'sky', kw: 'who cdc antropometri anak gizi stunting wasting kurva bbi rda waterlow' },
+    { id: 'imunisasi', cat: 'pedi', title: 'Imunisasi & Catch-Up IDAI 2024', desc: 'Jadwal wajib 0–18 th & aturan kejar vaksin otomatis', icon: 'shield-safe', tint: 'green', kw: 'imunisasi vaksin idai 2024 catch up kejar bcg mantoux dtp tdap pcv rotavirus mr mmr dengue hpv anak' },
     { id: 'pedz', cat: 'pedi', title: 'Pedz Scale (TD Anak)', desc: 'Grading Hipertensi 1–17 th · AAP/IDAI', icon: 'heart-organ', tint: 'rose', kw: 'pedz hipertensi tekanan darah anak remaja aap idai sistolik diastolik' },
     { id: 'gir', cat: 'pedi', title: 'GIR & Campur Dekstrosa', desc: 'NICU/PICU & Resep D10%+D40% otomatis', icon: 'iv-drop', tint: 'green', kw: 'gir glucose infusion rate neonatus nicu picu dekstrosa d10 d40 d5 campur' },
     { id: 'pedi', cat: 'pedi', title: 'Dosis Obat Anak', desc: 'Parasetamol, Amox, Ceftriaxone, Kejang', icon: 'pill-capsule', tint: 'amber', kw: 'dosis obat anak sirup parasetamol amoksisilin ceftriaxone diazepam fenitoin kejang' },
@@ -408,11 +411,12 @@
 
     { id: 'hemo', cat: 'igd', title: 'MAP & Cardiac Output', desc: 'Animasi Jantung Real-Time, CI, SVR & Syok', icon: 'energy-heart', tint: 'rose', kw: 'map cardiac output co ci svr syok jantung animasi stroke volume echo lvot vti' },
     { id: 'pump', cat: 'igd', title: 'Syringe Pump & Tetesan', desc: '14 obat ICU/IGD: NE, Epi, Amiodaron, Furosemid, KCl, Heparin (mL/jam)', icon: 'ambulance-igd', tint: 'sky', kw: 'syringe pump vasopresor norepinefrin epinefrin dopamin dobutamin amiodaron furosemid midazolam fentanyl heparin kcl titrasi mcg kg menit icu' },
-    { id: 'fluid', cat: 'igd', title: 'Cairan Infus & Luka Bakar', desc: 'Parkland TBSA & Holliday-Segar tpm', icon: 'blood-drop', tint: 'sky', kw: 'cairan infus parkland luka bakar tbsa holliday segar rumatan tpm tetes' },
+    { id: 'fluid', cat: 'igd', title: 'Cairan Infus & Luka Bakar', desc: 'Parkland/ATLS TBSA & Holliday-Segar tpm', icon: 'blood-drop', tint: 'sky', kw: 'cairan infus parkland atls luka bakar tbsa holliday segar rumatan tpm tetes' },
+    { id: 'balance', cat: 'igd', title: 'Balance Cairan 24j, IWL & Diuresis', desc: 'Input–Output, IWL demam & deteksi oliguria mL/kg/jam', icon: 'coass-ward-visite', tint: 'sky', kw: 'balance cairan 24 jam iwl insensible water loss diuresis oliguria anuria urin input output demam' },
     { id: 'transfuse', cat: 'igd', title: 'Transfusi, Bikarbonat & Neonatus', desc: 'PRC/WB/TC dari ΔHb, Meylon BE & Cairan Hari 1–7', icon: 'blood-drop', tint: 'rose', kw: 'transfusi darah prc wb tc trombosit hb bikarbonat meylon base excess cairan neonatus hari 1 7' },
-    { id: 'elec', cat: 'igd', title: 'Koreksi Natrium & Kalium', desc: 'Defisit Aman & Batas ODS 24 jam', icon: 'lab-flask', tint: 'violet', kw: 'elektrolit natrium kalium hiponatremia hipokalemia nacl 3% ods defisit' },
+    { id: 'elec', cat: 'igd', title: 'Koreksi Natrium & Kalium', desc: 'Adrogué-Madias NaCl 3% & Batas ODS 24 jam', icon: 'lab-flask', tint: 'violet', kw: 'elektrolit natrium kalium hiponatremia hipokalemia adrogue madias nacl 3% ods defisit' },
     { id: 'scores', cat: 'igd', title: 'GCS · CURB-65 · Wells PE', desc: 'Skor Kegawatan & Triase IGD Cepat', icon: 'alert-siren', tint: 'amber', kw: 'gcs curb65 pneumonia wells emboli paru igd kesadaran skor' },
-    { id: 'adv', cat: 'igd', title: 'Skor Lintas Stase', desc: 'eGFR, qSOFA, NEWS2, Alvarado, Centor, APGAR, Bishop, HAS-BLED, HEART, NIHSS', icon: 'clipboard', tint: 'green', kw: 'egfr kdigo qsofa sepsis news2 alvarado apendisitis centor mcisaac faringitis apgar bishop obgyn hasbled heart nyeri dada nihss stroke panss' },
+    { id: 'adv', cat: 'igd', title: 'Skor Lintas Stase (15 Skor)', desc: 'eGFR, qSOFA, NEWS2, NIHSS 0–42, Wells DVT, PERC, MELD-Na, GBS, HEART, dll.', icon: 'clipboard', tint: 'green', kw: 'egfr kdigo qsofa sepsis news2 alvarado apendisitis centor mcisaac faringitis apgar bishop obgyn hasbled heart nyeri dada nihss stroke wells dvt perc meld na sirosis glasgow blatchford gbs ugib panss' },
 
     { id: 'md:obs', cat: 'mdcalc', title: 'HPL & Usia Kehamilan', desc: 'Rumus Naegele + Trimester Obgyn', icon: 'calendar-exam', tint: 'rose', kw: 'hpl hpht naegele kehamilan obgyn trimester persalinan' },
     { id: 'md:corr', cat: 'mdcalc', title: 'Kalsium & Natrium Koreksi', desc: 'Hipoalbumin & KAD/Hiperglikemia', icon: 'scale-balance', tint: 'violet', kw: 'kalsium natrium koreksi albumin hipoalbumin kad hhs katz glukosa' },
@@ -492,6 +496,8 @@
       </div>
 
       ${id === 'growth' ? (calcUI()?.renderGrowthTab?.() || '') : ''}
+      ${id === 'imunisasi' ? (calcUI()?.renderImunisasiTab?.() || '') : ''}
+      ${id === 'balance' ? (calcUI()?.renderBalanceTab?.() || '') : ''}
       ${id === 'pedz' ? (calcUI()?.renderPedzTab?.() || '') : ''}
       ${id === 'gir' ? (calcUI()?.renderGirTab?.() || '') : ''}
       ${id === 'hemo' ? (calcUI()?.renderHemoTab?.() || '') : ''}
@@ -1485,25 +1491,30 @@
 
   function getHomeMenuItems(totalGuidelines, totalTopics) {
     return [
-      // Tab 1: Jaga IGD (8 cards — 2x4 symmetrical, 100% Offline-Safe saat sinyal RS hilang)
+      // Tab 1: Jaga IGD (10 cards — 2x5 symmetrical, 100% Offline-Safe saat sinyal RS hilang)
       { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit (62 dosis anak): R/, cetak blanko, puyer, bumil & CKD', icon: 'coass-rx-book', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup puyer racikan favorit cetak blanko mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
+      { tab: 'jaga', view: 'iv-guide', title: 'Oplos Obat IV & Y-Site', desc: '24 obat injeksi IGD/bangsal: pelarut, kecepatan bolus/drip & cek Y-site', icon: 'coass-iv-drip', tint: 'rose', kw: 'oplos rekonstitusi obat injeksi iv y-site kompatibilitas pelarut ceftriaxone fenitoin amiodaron omeprazole furosemide kcl mgso4 albumin drip bolus bangsal' },
+      { tab: 'jaga', view: 'ward-visite', title: 'Visite & Balance Cairan', desc: 'Follow-up SOAP multi-hari, IWL/diuresis & skrip visite DPJP 90 dtk', icon: 'coass-ward-visite', tint: 'sky', kw: 'visite bangsal harian soap follow up multi hari balance cairan iwl insensible water loss diuresis oliguria skrip presentasi dpjp morning report' },
       { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: '7 alat: EKG, CXR/CTR, CT Kepala, BNO, Fraktur, CTG & Cairan', icon: 'coass-dx-ecg', tint: 'sky', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich bno polos abdomen ileus fraktur gustilo ctg partograf light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
       { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 10 stase (incl. Mata, THT, IGD, Visum) · Cetak & Sync', icon: 'coass-status-chart', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri mata visus tht otoskopi igd anestesi asa forensik visum et repertum cetak pdf word sync' },
-      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '18 alat + 14 Syringe Pump ICU: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'coass-calc-med', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss mdcalc cairan elektrolit dosis anak' },
+      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga (20 Alat)', desc: 'WHO/CDC, Imunisasi IDAI, IWL, 14 Syringe Pump, MELD-Na, Wells DVT, PERC & GBS', icon: 'coass-calc-med', tint: 'green', kw: 'kalkulator who cdc imunisasi idai catch up balance iwl pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss wells dvt perc meld na glasgow blatchford mdcalc cairan elektrolit dosis anak' },
       { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'coass-code-blue', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
-      { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
+      { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, kompensasi AGD, Anion Gap, Mentzer, KDIGO & R-Factor', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati r-factor' },
       { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop asli, Kuis Suara & Kuis Landmark Anatomi', icon: 'coass-ausc-wave', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
-      // Tab 2: Belajar & Soal (1 Hero + 4 cards — 2x2 symmetrical)
+      // Tab 2: Belajar & Soal (1 Hero + 6 cards — 2x3 symmetrical)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
+      { tab: 'belajar', view: 'ukmppd-planner', title: 'Planner UKMPPD H-90', desc: 'Jadwal otomatis berbasis stase terlemah & prediksi lulus CBT ≥66%', icon: 'coass-study-plan', tint: 'green', kw: 'ukmppd study planner jadwal belajar otomatis h-90 passing grade cbt osce target soal kelemahan' },
+      { tab: 'belajar', view: 'spot-atlas', title: 'Atlas Visual Spot-Dx', desc: '24 ilustrasi khas Kulit, Funduskopi, Otoskopi & Mikroskopi PK + Kuis', icon: 'coass-spot-atlas', tint: 'violet', kw: 'atlas visual spot diagnosis kulit efloresensi psoriasis zoster tinea mata funduskopi papiledema glaukoma crao tht otoskopi oma omsk mikroskopi pk silinder malaria aml' },
       { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
       { tab: 'belajar', view: 'mod09', title: 'Panduan Kasus & KIE', desc: `${totalTopics} kasus klinis 19 stase · Active Recall & 13 KIE Visual`, icon: 'cbt-stethoscope', tint: 'violet', kw: 'panduan kasus klinis penyakit obat kie edukasi pasien protap active recall stroke kejang demam gout' },
       { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '46 special tests (+Anak/Obgyn/Psikiatri/Kulit/Mata/THT), 12 CN & 12 prosedur', icon: 'coass-pf-guide', tint: 'rose', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig nikolsky auspitz fluorescein leopold bishop mmse panss moro saraf kranial cn prosedur infus kateter ngt agd nrp apn' },
       { tab: 'belajar', view: 'pearls', title: 'Clinical Pearls', desc: 'Catatan 1 Kasus 1 Hari + spaced recall H+3/7/21', icon: 'lightbulb', tint: 'amber', kw: 'clinical pearls catatan dpjp recall spaced repetition' },
 
-      // Tab 3: Stase & Logbook (4 cards — 2x2 symmetrical)
-      { tab: 'stase', view: 'mod08', title: 'Logbook SKDI 2026 & Poli', desc: 'Quick-Log 15 dtk, daftar SKDI 19 stase & TTD', icon: 'coass-skdi-logbook', tint: 'green', kw: 'logbook skdi 2026 kompetensi hands on poli ttd dpjp' },
+      // Tab 3: Stase & Logbook (1 Hero + 4 cards — 2x2 symmetrical)
+      { tab: 'stase', view: 'mod08', featured: true, cta: 'Buka Logbook ›', badge: 'SKDI 2026 · 19 Stase', title: 'Logbook Penyakit SKDI 2026 & Poli', desc: 'Quick-Log 15 detik, daftar penyakit SKDI 19 stase, jadwal poli & verifikasi TTD DPJP', icon: 'coass-skdi-logbook', tint: 'green', kw: 'logbook skdi 2026 kompetensi hands on poli ttd dpjp penyakit' },
+      { tab: 'stase', view: 'skills-log', title: 'Keterampilan SKDI & Alat', desc: '36 prosedur 4A (Obs/Asst/Mandiri) + ukuran benang, Foley, Abocath & ETT', icon: 'coass-skills-kit', tint: 'rose', kw: 'keterampilan klinis prosedur skdi 4a hecting jahit luka kateter foley ngt abocath ett lma ukuran benang angkat jahitan' },
       { tab: 'stase', view: 'tasks', title: 'Tugas & PR Stase', desc: 'Checklist Minggu 1–4, referat & berkas ujian', icon: 'check-circle', tint: 'sky', kw: 'tugas pr stase checklist minggu referat lapkas jurding berkas ujian' },
       { tab: 'stase', view: 'aplus', title: 'Buku Aplusan RS', desc: 'Panduan Day-1, profil DPJP, jadwal poli & PJJ', icon: 'coass-aplusan', tint: 'amber', kw: 'aplusan rs day 1 dpjp profil poli pjj orientasi' },
       { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & Starter Pack H-7', icon: 'coass-roadmap-19', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
@@ -1995,6 +2006,11 @@
       else if (state.view === 'dx-reader') modHtml = dxUI()?.renderView?.() || '';
       else if (state.view === 'status-gen') modHtml = sgUI()?.renderView?.(ctx) || '';
       else if (state.view === 'resep-buku') modHtml = rxUI()?.renderView?.() || '';
+      else if (state.view === 'ward-visite') modHtml = wardUI()?.renderWardVisiteView?.() || '';
+      else if (state.view === 'iv-guide') modHtml = wardUI()?.renderIvGuideView?.() || '';
+      else if (state.view === 'skills-log') modHtml = wardUI()?.renderSkillsLogView?.() || '';
+      else if (state.view === 'spot-atlas') modHtml = vpUI()?.renderSpotAtlasView?.() || '';
+      else if (state.view === 'ukmppd-planner') modHtml = vpUI()?.renderUkmppdPlannerView?.() || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
@@ -2023,6 +2039,11 @@
       }
       const VIEW_TITLES = {
         'resep-buku': 'Buku Saku Resep 4A',
+        'iv-guide': 'Oplos Obat IV & Y-Site',
+        'ward-visite': 'Visite & Balance Cairan',
+        'skills-log': 'Keterampilan SKDI & Alat',
+        'spot-atlas': 'Atlas Visual Spot-Dx',
+        'ukmppd-planner': 'Planner UKMPPD H-90',
         'dx-reader': 'Baca Penunjang (Jaga)',
         'status-gen': 'Status Pasien & Ujian',
         'mod06': 'Kalkulator Jaga',
@@ -2047,6 +2068,8 @@
       };
       const QUICK_JAGA_VIEWS = [
         ['resep-buku', 'Resep 4A'],
+        ['iv-guide', 'Obat IV'],
+        ['ward-visite', 'Visite/IWL'],
         ['dx-reader', 'Penunjang'],
         ['status-gen', 'Status'],
         ['mod06', 'Kalkulator'],
@@ -2183,6 +2206,8 @@
       if (dxUI()?.handleAction?.(act, btn, render)) return;
       if (sgUI()?.handleAction?.(act, btn, render, { me: state.me, activeHospital: activeHospital(), activeRoom: activeRoom() })) return;
       if (rxUI()?.handleAction?.(act, btn, render)) return;
+      if (wardUI()?.handleAction?.(act, btn, render)) return;
+      if (vpUI()?.handleAction?.(act, btn, render, v => { state.view = v; window.scrollTo(0, 0); render(); })) return;
 
       if (act === 'lrn-lapjag-doc') {
         const entry = state.lapjagEntries.find(x => String(x.id) === String(btn.dataset.id));
@@ -2993,6 +3018,8 @@
       dxUI()?.handleInput?.(el, render);
       sgUI()?.handleInput?.(el, render);
       rxUI()?.handleInput?.(el, render);
+      wardUI()?.handleInput?.(el, render);
+      vpUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -3094,6 +3121,8 @@
       dxUI()?.handleInput?.(el, render);
       sgUI()?.handleInput?.(el, render);
       rxUI()?.handleInput?.(el, render);
+      wardUI()?.handleInput?.(el, render);
+      vpUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;
@@ -3121,6 +3150,7 @@
       const fd = new FormData(form);
 
       if (bedUI()?.handleSubmit(kind, fd, render)) return;
+      if (wardUI()?.handleSubmit?.(kind, fd, render)) return;
 
       if (kind === 'pearl-add') {
         try {

@@ -987,7 +987,9 @@
     body: { weightKg: 68, heightCm: 168, age: 25, sex: 'M' },
     cha2: { c: false, h: true, a75: false, d: true, s: false, v: false, a65: false },
     cp: { bili: 2.4, alb: 3.0, inr: 1.8, ascites: 2, enceph: 1 },
-    downes: { rr: 1, cyan: 0, retr: 1, grunt: 1, air: 0 }
+    downes: { rr: 1, cyan: 0, retr: 1, grunt: 1, air: 0 },
+    bal: { ageType: 'adult', weightKg: 60, ageYears: 30, tempC: 37.2, inIv: 1500, inOral: 600, inOther: 0, outUrine: 1200, outDrain: 0, hours: 24 },
+    imun: { ageMonths: 14, done: { hb0: true, bcg: true, polio: true, dtp: false, pcv: false, rota: false, mr: false, je: false, flu: false, hepa: false, varisela: false, tifoid: false, dengue: false, hpv: false } }
   };
 
   function toneBadge(tone, text) {
@@ -1461,6 +1463,160 @@
     return renderMdcalcTab(MDCALC_META[sub] ? sub : 'obs');
   }
 
+  /* ── 6. FLUID BALANCE & IWL + IDAI 2024 IMMUNIZATION CATCH-UP ─────────── */
+  function calcFluidBalance(inp = ui.bal) {
+    if (window.CLINED_COASS_WARD?.calcFluidBalance) return window.CLINED_COASS_WARD.calcFluidBalance(inp);
+    const w = Math.max(1, Number(inp.weightKg) || 60);
+    const hrs = Math.max(1, Math.min(24, Number(inp.hours) || 24));
+    const temp = Number(inp.tempC) || 37.0;
+    const isPedi = inp.ageType === 'pedi';
+    const ageY = Math.max(0, Number(inp.ageYears) || (isPedi ? 5 : 30));
+    const baseIwlPerKg = isPedi ? Math.max(15, 30 - Math.min(15, ageY)) : 15;
+    const feverDiff = Math.max(0, temp - 37.5);
+    const baseIwl24 = baseIwlPerKg * w;
+    const iwl24 = feverDiff > 0 ? Math.round(baseIwl24 * (1 + 0.12 * feverDiff)) : Math.round(baseIwl24);
+    const iwlPeriod = Math.round(iwl24 * (hrs / 24));
+    const totalIn = Math.max(0, (Number(inp.inIv) || 0) + (Number(inp.inOral) || 0) + (Number(inp.inOther) || 0));
+    const urine = Math.max(0, Number(inp.outUrine) || 0);
+    const drain = Math.max(0, Number(inp.outDrain) || 0);
+    const totalOut = urine + drain + iwlPeriod;
+    const balance = Math.round(totalIn - totalOut);
+    const diuresis = +(urine / (w * hrs)).toFixed(2);
+    const minTarget = isPedi ? 1.0 : 0.5;
+    const diuresisTone = diuresis < minTarget ? 'red' : (diuresis > 3.0 ? 'amber' : 'green');
+    const diuresisStatus = diuresis < 0.1 ? 'ANURIA (<0,1 mL/kg/jam) — Cek kateter / AKI Stage 3!'
+      : (diuresis < minTarget ? `OLIGURIA (<${minTarget} mL/kg/jam) — Waspada hipoperfusi / AKI!`
+      : (diuresis > 3.0 ? 'POLIURIA (>3,0 mL/kg/jam)' : 'Diuresis Adekuat'));
+    const balTone = Math.abs(balance) > 1000 ? 'amber' : 'green';
+    const balStatus = balance > 1000 ? 'Positif Bermakna (>+1000 mL · waspada overload)' : (balance < -1000 ? 'Negatif Bermakna (<-1000 mL · waspada defisit)' : 'Balance Seimbang');
+    return { ageType: inp.ageType, weightKg: w, ageYears: ageY, tempC: temp, hours: hrs, baseIwl24: Math.round(baseIwl24), iwl24, iwlPeriod, feverDiff: +feverDiff.toFixed(1), totalIn: Math.round(totalIn), urine: Math.round(urine), drain: Math.round(drain), totalOut: Math.round(totalOut), balance, diuresis, diuresisStatus, diuresisTone, balStatus, balTone };
+  }
+
+  const IDAI_2024_VACCINES = [
+    { id: 'hb0', name: 'Hepatitis B (HB0)', dueMo: 0, maxCatchMo: 216, rule: () => 'Wajib <24 jam pascalahir (+ HBIG bila ibu HBsAg+). Bila tertinggal → kejar dalam seri 3 dosis (0-1-6 bln).' },
+    { id: 'bcg', name: 'BCG (Tuberkulosis)', dueMo: 1, maxCatchMo: 216, rule: m => m >= 3 ? 'Usia ≥3 bulan: WAJIB uji tuberkulin (Mantoux) dulu! Berikan BCG 0,05–0,1 mL IC hanya bila Mantoux negatif.' : 'Usia <3 bulan: dapat langsung diberikan 0,05 mL IC deltoid kanan tanpa uji tuberkulin.' },
+    { id: 'polio', name: 'Polio (bOPV & IPV)', dueMo: 2, maxCatchMo: 216, rule: () => 'IDAI 2024: OPV0 lahir + OPV/IPV pada 2-3-4 bln (minimal 2 dosis IPV sebelum 1 th) + booster 18 bln. Catch-up: lengkapi tanpa mengulang dari awal.' },
+    { id: 'dtp', name: 'DTP-HB-Hib / Tdap', dueMo: 2, maxCatchMo: 216, rule: m => m >= 84 ? 'Usia ≥7 tahun (≥84 bln): JANGAN pakai DTP! Ganti ke Tdap/Td (dosis 1 Tdap, lanjut Td 0-1-6 bln + booster tiap 10 th).' : 'Usia <7 tahun: seri primer 2-3-4 bln + booster 18 bln & 5–7 th. Catch-up minimal interval 4 minggu antar dosis primer.' },
+    { id: 'pcv', name: 'PCV (Pneumokokus)', dueMo: 2, maxCatchMo: 60, rule: m => m < 12 ? 'Usia <12 bln: seri 2, 4, 6 bln + booster 12–15 bln (program Kemenkes: 2, 3, 12 bln).' : (m < 24 ? 'Catch-up 12–23 bln: berikan 2 dosis interval minimal 2 bulan.' : 'Catch-up 2–5 tahun (24–59 bln): cukup 1 dosis PCV (anak sehat).') },
+    { id: 'rota', name: 'Rotavirus (RV1 / RV5)', dueMo: 2, maxCatchMo: 8, rule: m => m >= 4 ? 'PERHATIAN BATAS USIA IDAI 2024: Dosis 1 maksimal usia <15 minggu (3,5 bln); dosis terakhir maksimal 24 minggu (RV1) / 32 minggu (RV5). Jangan mulai baru bila >15 minggu!' : 'Berikan oral 2 dosis (2 & 4 bln untuk RV1) atau 3 dosis (2, 4, 6 bln untuk RV5).' },
+    { id: 'flu', name: 'Influenza (Tahunan)', dueMo: 6, maxCatchMo: 216, rule: m => m < 108 ? 'Usia 6 bln–8 th: pemberian pertama kali 2 dosis interval 4 minggu, lalu ulang 1× tiap tahun.' : 'Usia ≥9 th: cukup 1 dosis setiap tahun.' },
+    { id: 'mr', name: 'MR / MMR (Campak-Rubela)', dueMo: 9, maxCatchMo: 216, rule: m => m < 12 ? 'Dosis 1 MR usia 9 bulan → booster 18 bulan & 5–7 tahun (kelas 1 SD).' : 'Catch-up ≥12 bulan: berikan MMR (atau MR) 2 dosis dengan interval minimal 4 minggu.' },
+    { id: 'je', name: 'Japanese Encephalitis (JE)', dueMo: 9, maxCatchMo: 216, rule: () => 'Daerah endemis (Bali, Kalbar, dll.): mulai usia 9 bulan (1 dosis), booster 1–2 tahun kemudian.' },
+    { id: 'varisela', name: 'Varisela (Cacar Air)', dueMo: 12, maxCatchMo: 216, rule: m => m >= 156 ? 'Usia ≥13 tahun: berikan 2 dosis interval 4–8 minggu.' : 'Mulai usia 12–18 bulan: 2 dosis interval 6 minggu–3 bulan.' },
+    { id: 'hepa', name: 'Hepatitis A', dueMo: 12, maxCatchMo: 216, rule: () => 'Mulai usia 12 bulan: 2 dosis dengan interval 6–12 bulan (proteksi jangka panjang).' },
+    { id: 'tifoid', name: 'Tifoid Polisakarida (Vi)', dueMo: 24, maxCatchMo: 216, rule: () => 'Mulai usia ≥24 bulan (2 tahun): 1 dosis IM, ulang setiap 3 tahun (usia 2–18 tahun).' },
+    { id: 'dengue', name: 'Dengue (TAK-003 / Qdenga)', dueMo: 72, maxCatchMo: 216, rule: () => 'IDAI 2024: Usia 6–18 tahun (sesuai BPOM 6–45 th), 2 dosis interval 3 bulan (0 & 3 bln) tanpa wajib skrining serologi sebelumnya.' },
+    { id: 'hpv', name: 'HPV (Kanker Serviks)', dueMo: 108, maxCatchMo: 216, rule: m => m < 180 ? 'Usia 9–14 tahun (kelas 5–6 SD): cukup 2 dosis dengan interval 6–12 bulan.' : 'Usia ≥15 tahun: wajib 3 dosis (jadwal 0, 1–2, dan 6 bulan).' }
+  ];
+
+  function calcIdaiCatchUp({ ageMonths = 14, done = {} }) {
+    const m = Math.max(0, Math.min(216, Number(ageMonths) || 0));
+    const dueNow = [];
+    const catchUp = [];
+    const expired = [];
+    const upcoming = [];
+    for (const v of IDAI_2024_VACCINES) {
+      const isDone = Boolean(done[v.id]);
+      if (isDone) continue;
+      if (m < v.dueMo) {
+        upcoming.push({ ...v, advice: `Jadwal mulai usia ${v.dueMo >= 12 ? `${+(v.dueMo / 12).toFixed(1)} tahun` : `${v.dueMo} bulan`}.` });
+      } else if (m > v.maxCatchMo) {
+        expired.push({ ...v, advice: v.rule(m) });
+      } else if (m <= v.dueMo + 2) {
+        dueNow.push({ ...v, advice: v.rule(m) });
+      } else {
+        catchUp.push({ ...v, advice: v.rule(m) });
+      }
+    }
+    return { ageMonths: m, dueNow, catchUp, expired, upcoming };
+  }
+
+  function renderBalanceTab() {
+    const b = ui.bal;
+    const res = calcFluidBalance(b);
+    return `<div class="coass-list-item">
+      <div class="coass-card-head" style="margin-bottom:8px">
+        <div>
+          <b>Kalkulator Balance Cairan 24 Jam, IWL &amp; Diuresis</b>
+          <div style="font-size:12px;color:var(--muted)">Hitung IWL basal + koreksi demam (+12%/°C &gt;37,5°C), balance Input–Output, &amp; diuresis mL/kg/jam (deteksi oliguria/anuria).</div>
+        </div>
+        ${toneBadge(res.diuresisTone, `Diuresis ${res.diuresis} mL/kg/jam`)}
+      </div>
+      <div class="coass-grid-3">
+        <div class="coass-field"><label>Kelompok Pasien</label>
+          <select class="coass-select" data-coass-calc="bal.ageType">
+            <option value="adult" ${b.ageType === 'adult' ? 'selected' : ''}>Dewasa (IWL 15 mL/kg/24j)</option>
+            <option value="pedi" ${b.ageType === 'pedi' ? 'selected' : ''}>Anak ((30 − usia) × BB)</option>
+          </select>
+        </div>
+        <div class="coass-field"><label>Berat Badan (kg)</label><input type="number" step="0.5" min="1" class="coass-input" data-coass-calc="bal.weightKg" value="${esc(b.weightKg)}"></div>
+        <div class="coass-field"><label>${b.ageType === 'pedi' ? 'Usia Anak (Tahun)' : 'Periode Evaluasi (Jam)'}</label>
+          ${b.ageType === 'pedi'
+            ? `<input type="number" step="1" min="0" max="17" class="coass-input" data-coass-calc="bal.ageYears" value="${esc(b.ageYears)}">`
+            : `<input type="number" step="1" min="1" max="24" class="coass-input" data-coass-calc="bal.hours" value="${esc(b.hours)}">`}
+        </div>
+        <div class="coass-field"><label>Suhu Tubuh (°C)</label><input type="number" step="0.1" min="34" max="42" class="coass-input" data-coass-calc="bal.tempC" value="${esc(b.tempC)}"></div>
+        <div class="coass-field"><label>Input IV / Infus (mL)</label><input type="number" step="50" min="0" class="coass-input" data-coass-calc="bal.inIv" value="${esc(b.inIv)}"></div>
+        <div class="coass-field"><label>Input Oral / NGT (mL)</label><input type="number" step="50" min="0" class="coass-input" data-coass-calc="bal.inOral" value="${esc(b.inOral)}"></div>
+        <div class="coass-field"><label>Input Transfusi/Obat (mL)</label><input type="number" step="50" min="0" class="coass-input" data-coass-calc="bal.inOther" value="${esc(b.inOther)}"></div>
+        <div class="coass-field"><label>Output Urin (mL)</label><input type="number" step="50" min="0" class="coass-input" data-coass-calc="bal.outUrine" value="${esc(b.outUrine)}"></div>
+        <div class="coass-field"><label>Output Drain/Muntah/Diare (mL)</label><input type="number" step="50" min="0" class="coass-input" data-coass-calc="bal.outDrain" value="${esc(b.outDrain)}"></div>
+      </div>
+      <div class="coass-calc-metrics" style="margin-top:8px">
+        <div class="coass-calc-metric">
+          <small>Balance Cairan (${res.hours} Jam)</small>
+          <b>${res.balance >= 0 ? '+' : ''}${res.balance} mL</b>
+          <span>${esc(res.balStatus)}</span>
+        </div>
+        <div class="coass-calc-metric">
+          <small>Total Input vs Total Output</small>
+          <b>${res.totalIn} vs ${res.totalOut} mL</b>
+          <span>IWL ${res.iwlPeriod} mL${res.feverDiff > 0 ? ` (+demam ${res.feverDiff}°C)` : ''} · Urin ${res.urine} mL</span>
+        </div>
+        <div class="coass-calc-metric">
+          <small>Diuresis (${res.ageType === 'pedi' ? 'Target ≥1,0' : 'Target ≥0,5'} mL/kg/jam)</small>
+          <b>${res.diuresis} mL/kg/jam</b>
+          <span>${esc(res.diuresisStatus)}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderImunisasiTab() {
+    const im = ui.imun;
+    const res = calcIdaiCatchUp(im);
+    return `<div class="coass-list-item">
+      <div class="coass-card-head" style="margin-bottom:8px">
+        <div>
+          <b>Kalkulator Jadwal Imunisasi &amp; Catch-Up IDAI 2024</b>
+          <div style="font-size:12px;color:var(--muted)">Masukkan usia anak &amp; centang vaksin yang SUDAH diterima → otomatis tampil jadwal wajib &amp; aturan kejar (catch-up).</div>
+        </div>
+        <span class="coass-badge coass-badge-blue">Usia: ${res.ageMonths >= 24 ? `${(res.ageMonths / 12).toFixed(1)} th (${res.ageMonths} bln)` : `${res.ageMonths} bln`}</span>
+      </div>
+      <div class="coass-field" style="margin-bottom:10px">
+        <label>Usia Anak (Bulan · 0–216 bln / 0–18 tahun)</label>
+        <input type="number" min="0" max="216" step="1" class="coass-input" data-coass-calc="imun.ageMonths" value="${esc(im.ageMonths)}">
+      </div>
+      <div style="font-size:12px;font-weight:800;margin-bottom:6px">Centang Vaksin yang SUDAH Lengkap Diterima Anak:</div>
+      <div class="coass-chip-bar" style="margin-bottom:12px">
+        ${IDAI_2024_VACCINES.map(v => `<label class="coass-chip"><input type="checkbox" data-coass-calc="imun.done.${esc(v.id)}" ${im.done?.[v.id] ? 'checked' : ''}> ${esc(v.name)}</label>`).join('')}
+      </div>
+      ${res.catchUp.length ? `<div class="coass-alert-amber" style="margin-bottom:10px">
+        <b>Vaksin Tertinggal / Catch-Up IDAI 2024 (${res.catchUp.length}):</b>
+        ${res.catchUp.map(v => `<div style="margin-top:5px;font-size:12.5px">• <b>${esc(v.name)}:</b> ${esc(v.advice)}</div>`).join('')}
+      </div>` : ''}
+      ${res.dueNow.length ? `<div class="coass-result-box" style="margin-bottom:10px">
+        <b>Jadwal Wajib Sesuai Usia Sekarang (${res.dueNow.length}):</b>
+        ${res.dueNow.map(v => `<div style="margin-top:5px;font-size:12.5px">• <b>${esc(v.name)}:</b> ${esc(v.advice)}</div>`).join('')}
+      </div>` : ''}
+      ${res.expired.length ? `<div class="coass-alert-red" style="margin-bottom:10px">
+        <b>Melewati Batas Usia Pemberian (${res.expired.length}):</b>
+        ${res.expired.map(v => `<div style="margin-top:5px;font-size:12.5px">• <b>${esc(v.name)}:</b> ${esc(v.advice)}</div>`).join('')}
+      </div>` : ''}
+      ${res.upcoming.length ? `<div style="font-size:12px;color:var(--muted)"><b>Jadwal Berikutnya:</b> ${res.upcoming.map(v => `${esc(v.name)} (${esc(v.advice)})`).join(' · ')}</div>` : ''}
+    </div>`;
+  }
+
   function handleAction(act, btn, rerender) {
     if (act === 'calc-growth-chart') { ui.growth.chartKind = btn.dataset.kind || 'wfa'; rerender(); return true; }
     if (act === 'calc-md-sub') { ui.mdSub = btn.dataset.sub || 'obs'; rerender(); return true; }
@@ -1484,6 +1640,9 @@
     const parts = key.split('.');
     if (parts.length === 1) {
       ui[parts[0]] = val;
+    } else if (parts.length === 3 && parts[0] === 'imun' && parts[1] === 'done') {
+      ui.imun.done = ui.imun.done || {};
+      ui.imun.done[parts[2]] = Boolean(val);
     } else if (parts.length === 2 && ui[parts[0]]) {
       ui[parts[0]][parts[1]] = val;
       if (parts[0] === 'cha2' && val === true) {
@@ -1517,6 +1676,11 @@
     calcBodyMetrics,
     calcChildPugh,
     calcDownes,
+    calcFluidBalance,
+    calcIdaiCatchUp,
+    IDAI_2024_VACCINES,
+    renderBalanceTab,
+    renderImunisasiTab,
     renderGrowthTab,
     renderPedzTab,
     renderGirTab,
