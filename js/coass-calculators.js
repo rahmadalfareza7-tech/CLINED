@@ -735,7 +735,7 @@
     };
   }
 
-  function renderAnimatedHemoSvg(h) {
+  function buildHemoVisualState(h) {
     const beatSec = +(60 / Math.max(30, Math.min(200, h.hr))).toFixed(3);
     const flowSec = +(Math.max(0.55, Math.min(2.8, 6.2 / Math.max(1.5, h.co)))).toFixed(2);
     const scaleAmp = +(1.025 + Math.min(0.085, (h.sv / 130) * 0.08)).toFixed(3);
@@ -775,11 +775,22 @@
     const pQx = qx(h.svr);
     const pQy = qy(h.ci);
 
-    return `<div class="coass-hemo-stage" style="--beat-dur:${beatSec}s;--flow-dur:${flowSec}s;--beat-scale:${scaleAmp};--vessel-col:${statusCol}">
+    return {
+      beatSec, flowSec, scaleAmp, rrMs, statusCol,
+      ecgPath: ecgSegs.join(' '), abpPath: abpSegs.join(' '), yMap65,
+      QW, QH, qL, qR, qT, qB, qPW, qPH, qx, qy, pQx, pQy
+    };
+  }
+
+  function renderAnimatedHemoSvg(h) {
+    const v = buildHemoVisualState(h);
+    const { beatSec, flowSec, scaleAmp, rrMs, statusCol, ecgPath, abpPath, yMap65, QW, QH, qL, qT, qPW, qPH, qx, qy, pQx, pQy } = v;
+
+    return `<div class="coass-hemo-stage" data-hemo-stage style="--beat-dur:${beatSec}s;--flow-dur:${flowSec}s;--beat-scale:${scaleAmp};--vessel-col:${statusCol}">
       <div class="coass-icu-monitor">
         <div class="coass-icu-top">
-          <span class="coass-icu-title"><span class="coass-icu-led" style="background:${statusCol}"></span> ICU HEMODYNAMIC MONITOR · LIVE</span>
-          <span class="coass-icu-meta">RR ${rrMs} ms · BSA ${h.bsa} m² · SI ${h.shockIdx}</span>
+          <span class="coass-icu-title"><span class="coass-icu-led" data-hemo-led style="background:${statusCol}"></span> ICU HEMODYNAMIC MONITOR · LIVE</span>
+          <span class="coass-icu-meta" data-hemo-meta>RR ${rrMs} ms · BSA ${h.bsa} m² · SI ${h.shockIdx}</span>
         </div>
 
         <div class="coass-icu-body">
@@ -801,8 +812,8 @@
 
               <g clip-path="url(#coassIcuWaveClip)">
                 <g class="coass-hemo-flow">
-                  <path d="${ecgSegs.join(' ')}" fill="none" stroke="#22C55E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
-                  <path d="${abpSegs.join(' ')}" fill="none" stroke="#FB7185" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="${ecgPath}" fill="none" stroke="#22C55E" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path data-hemo-abp d="${abpPath}" fill="none" stroke="#FB7185" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
                 </g>
               </g>
               <rect x="342" y="${(yMap65 - 12).toFixed(1)}" width="72" height="13" rx="3" fill="#07111B" opacity="0.88"/>
@@ -817,19 +828,19 @@
               </div>
               <div>
                 <small>HR (bpm)</small>
-                <b>${h.hr}</b>
-                <span>SV ${h.sv} mL</span>
+                <b data-hemo-readout="hr">${h.hr}</b>
+                <span data-hemo-readout="sv">SV ${h.sv} mL</span>
               </div>
             </div>
             <div class="coass-icu-readout is-abp">
               <small>ABP · MAP (mmHg)</small>
-              <b>${h.sbp}/${h.dbp}</b>
-              <span>MAP ${h.map} · PP ${h.pp}</span>
+              <b data-hemo-readout="bp">${h.sbp}/${h.dbp}</b>
+              <span data-hemo-readout="mappp">MAP ${h.map} · PP ${h.pp}</span>
             </div>
             <div class="coass-icu-readout is-co">
               <small>CO · CI · SVR</small>
-              <b>${h.co} <span class="coass-icu-unit">L/m</span></b>
-              <span>CI ${h.ci} · SVR ${h.svr} · CVP ${h.cvp}</span>
+              <b data-hemo-readout="co">${h.co} <span class="coass-icu-unit">L/m</span></b>
+              <span data-hemo-readout="cisvr">CI ${h.ci} · SVR ${h.svr} · CVP ${h.cvp}</span>
             </div>
           </div>
         </div>
@@ -865,10 +876,10 @@
           ${[1.0, 2.2, 3.0, 4.2, 5.0].map(v => `<text x="${qL - 6}" y="${(qy(v) + 3).toFixed(1)}" text-anchor="end" font-size="8.8" font-weight="700" fill="#475569">${v.toFixed(1)}</text>`).join('')}
 
           <!-- Patient Plot Marker -->
-          <line x1="${pQx.toFixed(1)}" y1="${qT}" x2="${pQx.toFixed(1)}" y2="${qT + qPH}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.45"/>
-          <line x1="${qL}" y1="${pQy.toFixed(1)}" x2="${qL + qPW}" y2="${pQy.toFixed(1)}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.45"/>
-          <circle cx="${pQx.toFixed(1)}" cy="${pQy.toFixed(1)}" r="8.5" fill="${statusCol}" opacity="0.22"/>
-          <circle cx="${pQx.toFixed(1)}" cy="${pQy.toFixed(1)}" r="5" fill="${statusCol}" stroke="#FFFFFF" stroke-width="2"/>
+          <line data-hemo-qx x1="${pQx.toFixed(1)}" y1="${qT}" x2="${pQx.toFixed(1)}" y2="${qT + qPH}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.45"/>
+          <line data-hemo-qy x1="${qL}" y1="${pQy.toFixed(1)}" x2="${qL + qPW}" y2="${pQy.toFixed(1)}" stroke="#0F172A" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.45"/>
+          <circle data-hemo-dot-halo cx="${pQx.toFixed(1)}" cy="${pQy.toFixed(1)}" r="8.5" fill="${statusCol}" opacity="0.22"/>
+          <circle data-hemo-dot cx="${pQx.toFixed(1)}" cy="${pQy.toFixed(1)}" r="5" fill="${statusCol}" stroke="#FFFFFF" stroke-width="2"/>
 
           <rect x="${qL}" y="${qT}" width="${qPW}" height="${qPH}" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
           <text x="${qL + qPW / 2}" y="${QH - 7}" text-anchor="middle" font-size="9.2" font-weight="800" fill="#334155">SVR (dyn·s·cm⁻⁵)</text>
@@ -1155,17 +1166,105 @@
     </div>`;
   }
 
+  function renderHemoMetricsInner(res) {
+    return `<div class="coass-calc-metric">
+          <small>MAP · Pulse Pressure</small>
+          <b>${res.map} mmHg (PP ${res.pp})</b>
+          <span>${esc(res.mapStatus)}</span>
+        </div>
+        <div class="coass-calc-metric">
+          <small>Cardiac Output · Index</small>
+          <b>CO ${res.co} L/mnt · CI ${res.ci}</b>
+          <span>BSA ${res.bsa} m² · Normal CI 2,5–4,0</span>
+        </div>
+        <div class="coass-calc-metric">
+          <small>SVR · Shock Index</small>
+          <b>${res.svr} dyn·s·cm⁻⁵ · SI ${res.shockIdx}</b>
+          <span>Normal SVR 800–1200 · SI &gt;0,9 waspada syok</span>
+        </div>`;
+  }
+
+  function patchHemoLiveDom(card) {
+    if (!card || typeof card.querySelector !== 'function') return false;
+    const res = calcHemodynamics(ui.hemo);
+    const v = buildHemoVisualState(res);
+
+    const stage = card.querySelector('[data-hemo-stage]');
+    if (stage && stage.style) {
+      stage.style.setProperty('--beat-dur', `${v.beatSec}s`);
+      stage.style.setProperty('--flow-dur', `${v.flowSec}s`);
+      stage.style.setProperty('--beat-scale', String(v.scaleAmp));
+      stage.style.setProperty('--vessel-col', v.statusCol);
+    }
+
+    const led = card.querySelector('[data-hemo-led]');
+    if (led && led.style) led.style.background = v.statusCol;
+
+    const meta = card.querySelector('[data-hemo-meta]');
+    if (meta) meta.textContent = `RR ${v.rrMs} ms · BSA ${res.bsa} m² · SI ${res.shockIdx}`;
+
+    const abp = card.querySelector('[data-hemo-abp]');
+    if (abp && typeof abp.setAttribute === 'function') abp.setAttribute('d', v.abpPath);
+
+    const setText = (sel, txt) => {
+      const node = card.querySelector(sel);
+      if (node) node.textContent = txt;
+    };
+    setText('[data-hemo-readout="hr"]', String(res.hr));
+    setText('[data-hemo-readout="sv"]', `SV ${res.sv} mL`);
+    setText('[data-hemo-readout="bp"]', `${res.sbp}/${res.dbp}`);
+    setText('[data-hemo-readout="mappp"]', `MAP ${res.map} · PP ${res.pp}`);
+    const coEl = card.querySelector('[data-hemo-readout="co"]');
+    if (coEl) coEl.innerHTML = `${res.co} <span class="coass-icu-unit">L/m</span>`;
+    setText('[data-hemo-readout="cisvr"]', `CI ${res.ci} · SVR ${res.svr} · CVP ${res.cvp}`);
+
+    const qxLine = card.querySelector('[data-hemo-qx]');
+    if (qxLine && typeof qxLine.setAttribute === 'function') {
+      const xStr = v.pQx.toFixed(1);
+      qxLine.setAttribute('x1', xStr);
+      qxLine.setAttribute('x2', xStr);
+    }
+    const qyLine = card.querySelector('[data-hemo-qy]');
+    if (qyLine && typeof qyLine.setAttribute === 'function') {
+      const yStr = v.pQy.toFixed(1);
+      qyLine.setAttribute('y1', yStr);
+      qyLine.setAttribute('y2', yStr);
+    }
+    for (const sel of ['[data-hemo-dot-halo]', '[data-hemo-dot]']) {
+      const dot = card.querySelector(sel);
+      if (dot && typeof dot.setAttribute === 'function') {
+        dot.setAttribute('cx', v.pQx.toFixed(1));
+        dot.setAttribute('cy', v.pQy.toFixed(1));
+        dot.setAttribute('fill', v.statusCol);
+      }
+    }
+
+    setText('[data-hemo-label="hr"]', String(res.hr));
+    setText('[data-hemo-label="sv"]', String(res.sv));
+
+    const badge = card.querySelector('[data-hemo-badge]');
+    if (badge) badge.innerHTML = toneBadge(res.profTone, res.profile.split('(')[0].trim());
+
+    const metrics = card.querySelector('[data-hemo-metrics]');
+    if (metrics) metrics.innerHTML = renderHemoMetricsInner(res);
+
+    const resultBox = card.querySelector('[data-hemo-result]');
+    if (resultBox) resultBox.innerHTML = `<b>${esc(res.profile)}:</b> ${esc(res.profHint)}`;
+
+    return true;
+  }
+
   function renderHemoTab() {
     const h = ui.hemo;
     const res = calcHemodynamics(h);
 
-    return `<div class="coass-list-item">
+    return `<div class="coass-list-item" data-hemo-card>
       <div class="coass-card-head" style="margin-bottom:8px">
         <div>
           <b>MAP &amp; Cardiac Output (CO / CI / SVR) — Simulasi Animasi Real-Time</b>
           <div style="font-size:12px;color:var(--muted)">Geser HR, SV, &amp; TD — detak jantung &amp; aliran darah langsung menyesuaikan!</div>
         </div>
-        ${toneBadge(res.profTone, res.profile.split('(')[0].trim())}
+        <span data-hemo-badge>${toneBadge(res.profTone, res.profile.split('(')[0].trim())}</span>
       </div>
 
       ${renderAnimatedHemoSvg(res)}
@@ -1186,13 +1285,13 @@
         <div class="coass-field"><label>TD Diastolik (mmHg)</label>
           <input type="number" min="20" max="160" step="2" class="coass-input" data-coass-calc="hemo.dbp" value="${esc(h.dbp)}">
         </div>
-        <div class="coass-field"><label>Heart Rate (bpm): <b>${res.hr}</b></label>
+        <div class="coass-field"><label>Heart Rate (bpm): <b class="coass-range-val" data-hemo-label="hr">${res.hr}</b></label>
           <input type="range" min="35" max="180" step="1" class="coass-range" data-coass-calc="hemo.hr" value="${esc(h.hr)}">
         </div>
         ${h.mode === 'echo'
           ? `<div class="coass-field"><label>Diameter LVOT (cm)</label><input type="number" min="1.2" max="3.5" step="0.1" class="coass-input" data-coass-calc="hemo.lvotD" value="${esc(h.lvotD)}"></div>
              <div class="coass-field"><label>LVOT VTI (cm)</label><input type="number" min="5" max="40" step="0.5" class="coass-input" data-coass-calc="hemo.vti" value="${esc(h.vti)}"></div>`
-          : `<div class="coass-field"><label>Stroke Volume (mL): <b>${res.sv}</b></label><input type="range" min="20" max="130" step="1" class="coass-range" data-coass-calc="hemo.sv" value="${esc(h.sv)}"></div>
+          : `<div class="coass-field"><label>Stroke Volume (mL): <b class="coass-range-val" data-hemo-label="sv">${res.sv}</b></label><input type="range" min="20" max="130" step="1" class="coass-range" data-coass-calc="hemo.sv" value="${esc(h.sv)}"></div>
              <div class="coass-field"><label>CVP (mmHg)</label><input type="number" min="0" max="30" step="1" class="coass-input" data-coass-calc="hemo.cvp" value="${esc(h.cvp)}"></div>`}
         <div class="coass-field"><label>BB (kg) / TB (cm)</label>
           <div style="display:flex;gap:6px">
@@ -1202,25 +1301,11 @@
         </div>
       </div>
 
-      <div class="coass-calc-metrics">
-        <div class="coass-calc-metric">
-          <small>MAP · Pulse Pressure</small>
-          <b>${res.map} mmHg (PP ${res.pp})</b>
-          <span>${esc(res.mapStatus)}</span>
-        </div>
-        <div class="coass-calc-metric">
-          <small>Cardiac Output · Index</small>
-          <b>CO ${res.co} L/mnt · CI ${res.ci}</b>
-          <span>BSA ${res.bsa} m² · Normal CI 2,5–4,0</span>
-        </div>
-        <div class="coass-calc-metric">
-          <small>SVR · Shock Index</small>
-          <b>${res.svr} dyn·s·cm⁻⁵ · SI ${res.shockIdx}</b>
-          <span>Normal SVR 800–1200 · SI &gt;0,9 waspada syok</span>
-        </div>
+      <div class="coass-calc-metrics" data-hemo-metrics>
+        ${renderHemoMetricsInner(res)}
       </div>
 
-      <div class="coass-result-box" style="margin-top:10px">
+      <div class="coass-result-box" data-hemo-result style="margin-top:10px">
         <b>${esc(res.profile)}:</b> ${esc(res.profHint)}
       </div>
     </div>`;
@@ -1368,6 +1453,10 @@
       ui[parts[0]] = val;
     } else if (parts.length === 2 && ui[parts[0]]) {
       ui[parts[0]][parts[1]] = val;
+    }
+    if (parts[0] === 'hemo') {
+      const card = typeof el.closest === 'function' ? el.closest('[data-hemo-card]') : null;
+      if (card && patchHemoLiveDom(card)) return true;
     }
     const sel = `[data-coass-calc="${key}"]`;
     const isTextLike = el.type === 'number' || el.type === 'text' || el.type === 'date';

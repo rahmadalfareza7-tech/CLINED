@@ -916,11 +916,42 @@ test('Pro Clinical Calculators Suite: WHO/CDC growth, Pedz AAP 2017 BP, GIR + De
   const hemoCardio = C.calcHemodynamics({ sbp: 80, dbp: 54, hr: 118, sv: 28, cvp: 18, weightKg: 65, heightCm: 168 });
   assert.match(hemoCardio.profile, /Kardiogenik/);
   const hemoHtml = C.renderHemoTab();
+  assert.match(hemoHtml, /data-hemo-card/);
   assert.match(hemoHtml, /coass-icu-monitor/);
   assert.match(hemoHtml, /servier_heart-vascularization\.svg/);
   assert.match(hemoHtml, /coass-hemo-heart/);
   assert.match(hemoHtml, /coass-hemo-flow/);
   assert.match(hemoHtml, /Kuadran Hemodinamik/);
+
+  // Live in-place DOM patching on hemo range slider drag (never calls rerender mid-drag!)
+  const mockNodes = new Map();
+  const makeNode = () => ({
+    textContent: '',
+    innerHTML: '',
+    attrs: {},
+    style: { vars: {}, setProperty(k, v) { this.vars[k] = v; } },
+    setAttribute(k, v) { this.attrs[k] = v; }
+  });
+  for (const sel of [
+    '[data-hemo-stage]', '[data-hemo-led]', '[data-hemo-meta]', '[data-hemo-abp]',
+    '[data-hemo-readout="hr"]', '[data-hemo-readout="sv"]', '[data-hemo-readout="bp"]',
+    '[data-hemo-readout="mappp"]', '[data-hemo-readout="co"]', '[data-hemo-readout="cisvr"]',
+    '[data-hemo-qx]', '[data-hemo-qy]', '[data-hemo-dot-halo]', '[data-hemo-dot]',
+    '[data-hemo-label="hr"]', '[data-hemo-label="sv"]', '[data-hemo-badge]',
+    '[data-hemo-metrics]', '[data-hemo-result]'
+  ]) mockNodes.set(sel, makeNode());
+  const mockHemoCard = { querySelector: sel => mockNodes.get(sel) || null };
+  let hemoRerenderCalls = 0;
+  C.handleInput({ type: 'range', dataset: { coassCalc: 'hemo.hr' }, value: '112', closest: sel => (sel === '[data-hemo-card]' ? mockHemoCard : null) }, () => { hemoRerenderCalls++; });
+  C.handleInput({ type: 'range', dataset: { coassCalc: 'hemo.sv' }, value: '55', closest: sel => (sel === '[data-hemo-card]' ? mockHemoCard : null) }, () => { hemoRerenderCalls++; });
+  assert.equal(hemoRerenderCalls, 0, 'Dragging HR/SV sliders must patch DOM in-place without calling rerender()');
+  assert.equal(mockNodes.get('[data-hemo-label="hr"]').textContent, '112');
+  assert.equal(mockNodes.get('[data-hemo-label="sv"]').textContent, '55');
+  assert.equal(mockNodes.get('[data-hemo-readout="hr"]').textContent, '112');
+  assert.equal(mockNodes.get('[data-hemo-readout="sv"]').textContent, 'SV 55 mL');
+  assert.ok(mockNodes.get('[data-hemo-stage]').style.vars['--beat-dur'], 'Beat duration CSS var updates live');
+  assert.ok(mockNodes.get('[data-hemo-dot]').attrs.cx, 'Forrester quadrant marker updates live');
+  assert.match(mockNodes.get('[data-hemo-metrics]').innerHTML, /CO 6\.16 L\/mnt/);
 
   // Authentic WHO Z-score (+3/+2/0/-2/-3) & CDC Percentile (95th/85th/50th/5th) charts + AAP 2017 Pedz chart
   const whoHtml = C.renderGrowthTab();

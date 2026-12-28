@@ -367,13 +367,13 @@ hr{border:0;border-top:1px solid var(--ios-line)}
 body.dark,[data-theme="dark"]{--ios-bg:#000;--ios-card:rgba(28,28,30,.78);--ios-line:rgba(235,235,245,.16);--ios-text:#f2f2f7;--ios-secondary:#98989f;background:#000}
 body.dark .header,[data-theme="dark"] .header{background:rgba(0,0,0,.72)}
 body.dark .hero,[data-theme="dark"] .hero{background:linear-gradient(145deg,rgba(28,28,30,.92),rgba(28,28,30,.72))}
-body.dark input,body.dark select,body.dark textarea,[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{background:rgba(44,44,46,.82)!important;color:#f2f2f7}
+body.dark input:not([type="range"]),body.dark select,body.dark textarea,[data-theme="dark"] input:not([type="range"]),[data-theme="dark"] select,[data-theme="dark"] textarea{background:rgba(44,44,46,.82)!important;color:#f2f2f7}
 :root.dark body,:root.dark .app{background:transparent;color:var(--text)}
 :root.dark .header{background:rgba(0,0,0,.72);border-bottom-color:rgba(255,255,255,.10);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px)}
 :root.dark .logo{background:linear-gradient(145deg,#0a84ff,#007aff)}
 :root.dark .hero{background:linear-gradient(145deg,rgba(28,28,30,.96),rgba(28,28,30,.78));border-color:rgba(255,255,255,.08)}
 :root.dark .card,:root.dark .player-card,:root.dark .character-widget,:root.dark .study-tool,:root.dark .library-result,:root.dark .flashcard,:root.dark .question-card,:root.dark .question-nav-wrap{background:var(--card);border-color:var(--line);color:var(--text)}
-:root.dark .choice,:root.dark .answer,:root.dark .bookmark,:root.dark .secondary,:root.dark .bank-choice,:root.dark .stats:not(.home-stats-compact) .stat,:root.dark .option-review,:root.dark .library-result,:root.dark .question-nav-toggle,:root.dark input,:root.dark select,:root.dark textarea{background:var(--solid)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root.dark .choice,:root.dark .answer,:root.dark .bookmark,:root.dark .secondary,:root.dark .bank-choice,:root.dark .stats:not(.home-stats-compact) .stat,:root.dark .option-review,:root.dark .library-result,:root.dark .question-nav-toggle,:root.dark input:not([type="range"]),:root.dark select,:root.dark textarea{background:var(--solid)!important;color:var(--text)!important;border-color:var(--line)!important}
 :root.dark .choice.selected,:root.dark .bank-choice.selected{background:rgba(0,122,255,.18)!important;border-color:var(--blue)!important;color:#fff!important}
 :root.dark .primary{color:#fff!important}
 :root.dark .question-nav{background:transparent}
