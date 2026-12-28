@@ -50,11 +50,13 @@
 /* ── 2. Decluttered Home Polish ─────────────────────────────────────────── */
 /* Compact single-bar stats strip beneath HUD instead of 4 competing bulky boxes */
 html body #home .stats.home-stats-compact {
-  background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 16px;
+  background: var(--card, #ffffff);
+  border: 2px solid var(--line, #e2e8e4);
+  border-radius: 18px;
   padding: 6px 4px;
   gap: 0;
+  overflow: hidden;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.06);
 }
 html body #home .stats.home-stats-compact .stat {
   background: transparent;
@@ -70,7 +72,23 @@ html body #home .stats.home-stats-compact .stat + .stat::before {
   top: 22%;
   bottom: 22%;
   width: 1px;
-  background: var(--line);
+  background: var(--line, #e2e8e4);
+}
+:root.dark html body #home .stats.home-stats-compact,
+html.dark body #home .stats.home-stats-compact {
+  background: rgba(28, 28, 30, 0.92);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+:root.dark html body #home .stats.home-stats-compact .stat,
+html.dark body #home .stats.home-stats-compact .stat {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+:root.dark html body #home .stats.home-stats-compact .stat + .stat::before,
+html.dark body #home .stats.home-stats-compact .stat + .stat::before {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* Menu declutter toggle ("Lihat pintasan lainnya") */
@@ -965,5 +983,69 @@ html body #home .stats.home-stats-compact .stat + .stat::before {
   }
   .gs-kbd {
     display: none;
+  }
+}
+
+/* Admin Panel 4-Category Segmented Group Bar */
+#adminContentWorkspace .acm-group-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 12px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--surface, #eef2f0);
+  border: 2px solid var(--line, #dce4e0);
+}
+#adminContentWorkspace .acm-group-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--muted, #55666e);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+#adminContentWorkspace .acm-group-btn:hover {
+  color: var(--text, #182429);
+  background: rgba(255, 255, 255, 0.55);
+}
+#adminContentWorkspace .acm-group-btn.selected {
+  background: var(--card, #ffffff);
+  color: #2f7d00;
+  border-color: rgba(88, 204, 2, 0.45);
+  box-shadow: 0 2px 0 rgba(88, 204, 2, 0.2), 0 3px 8px rgba(15, 23, 42, 0.06);
+}
+:root.dark #adminContentWorkspace .acm-group-bar {
+  background: #141d24;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+:root.dark #adminContentWorkspace .acm-group-btn {
+  color: #94a3b8;
+}
+:root.dark #adminContentWorkspace .acm-group-btn:hover {
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.06);
+}
+:root.dark #adminContentWorkspace .acm-group-btn.selected {
+  background: #20303b;
+  color: #a3e635;
+  border-color: rgba(163, 230, 53, 0.4);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+@media (max-width: 560px) {
+  #adminContentWorkspace .acm-group-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

@@ -27,7 +27,7 @@ html:not(.uab-river-open) .header{display:grid!important;align-items:center;just
 .secondary{width:100%;border:2px solid var(--clined-border)!important;background:#fff!important;color:var(--text);border-radius:18px!important;padding:13px 16px;font-weight:700;cursor:pointer;border-bottom-width:4px!important;border-bottom:4px solid var(--clined-shadow)!important;box-shadow:0 4px 0 rgba(31,42,35,.10)}
 .secondary.small-btn{width:auto;padding:11px 15px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px;overflow:hidden;border-radius:17px;border:1px solid var(--line);background:var(--line)}
-.stat{background:var(--surface)!important;border:2px solid var(--line)!important;border-radius:16px;padding:13px 10px;box-shadow:0 3px 0 rgba(0,0,0,.12)!important}
+.stat{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:13px 10px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .stat b{font-size:20px;letter-spacing:-.5px}
 .stat span{display:block;font-size:10px;color:var(--muted);margin-top:4px}
 .menu-grid{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
@@ -373,7 +373,7 @@ body.dark input,body.dark select,body.dark textarea,[data-theme="dark"] input,[d
 :root.dark .logo{background:linear-gradient(145deg,#0a84ff,#007aff)}
 :root.dark .hero{background:linear-gradient(145deg,rgba(28,28,30,.96),rgba(28,28,30,.78));border-color:rgba(255,255,255,.08)}
 :root.dark .card,:root.dark .player-card,:root.dark .character-widget,:root.dark .study-tool,:root.dark .library-result,:root.dark .flashcard,:root.dark .question-card,:root.dark .question-nav-wrap{background:var(--card);border-color:var(--line);color:var(--text)}
-:root.dark .choice,:root.dark .answer,:root.dark .bookmark,:root.dark .secondary,:root.dark .bank-choice,:root.dark .stat,:root.dark .option-review,:root.dark .library-result,:root.dark .question-nav-toggle,:root.dark input,:root.dark select,:root.dark textarea{background:var(--solid)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root.dark .choice,:root.dark .answer,:root.dark .bookmark,:root.dark .secondary,:root.dark .bank-choice,:root.dark .stats:not(.home-stats-compact) .stat,:root.dark .option-review,:root.dark .library-result,:root.dark .question-nav-toggle,:root.dark input,:root.dark select,:root.dark textarea{background:var(--solid)!important;color:var(--text)!important;border-color:var(--line)!important}
 :root.dark .choice.selected,:root.dark .bank-choice.selected{background:rgba(0,122,255,.18)!important;border-color:var(--blue)!important;color:#fff!important}
 :root.dark .primary{color:#fff!important}
 :root.dark .question-nav{background:transparent}
@@ -392,10 +392,10 @@ body.dark input,body.dark select,body.dark textarea,[data-theme="dark"] input,[d
 :root.dark,:root.dark html,:root.dark body{background:#000!important;color:var(--text)!important}
 :root.dark body:before{background:radial-gradient(circle at 8% 0%,rgba(10,127,120,.12),transparent 34%),radial-gradient(circle at 100% 20%,rgba(0,122,255,.08),transparent 30%)!important}
 :root.dark .app,:root.dark .view,:root.dark #home{background:transparent!important;color:var(--text)!important}
-:root.dark .card,:root.dark .player-card,:root.dark .bank-card,:root.dark .menu-card,:root.dark .resume-card,:root.dark .daily-home-card,:root.dark .stats .stat,:root.dark .home-clinical-dashboard,:root.dark .dashboard-card,:root.dark .study-tools-card,:root.dark .study-tool,:root.dark .library-result,:root.dark .flashcard,:root.dark .question-card,:root.dark .analytics-stat,:root.dark .result-grid>div,:root.dark .character-widget,:root.dark .character-modal,:root.dark .dashboard-stat,:root.dark .recommend-card{background:rgba(28,28,30,.92)!important;color:var(--text)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:0 14px 40px rgba(0,0,0,.30)!important}
+:root.dark .card,:root.dark .player-card,:root.dark .bank-card,:root.dark .menu-card,:root.dark .resume-card,:root.dark .daily-home-card,:root.dark .stats:not(.home-stats-compact) .stat,:root.dark .home-clinical-dashboard,:root.dark .dashboard-card,:root.dark .study-tools-card,:root.dark .study-tool,:root.dark .library-result,:root.dark .flashcard,:root.dark .question-card,:root.dark .analytics-stat,:root.dark .result-grid>div,:root.dark .character-widget,:root.dark .character-modal,:root.dark .dashboard-stat,:root.dark .recommend-card{background:rgba(28,28,30,.92)!important;color:var(--text)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:0 14px 40px rgba(0,0,0,.30)!important}
 :root.dark .study-hero,:root.dark .dashboard-hero,:root.dark .medical-battle,:root.dark .main-explain,:root.dark .clinical-note{background:rgba(44,44,46,.82)!important;color:var(--text)!important}
 :root.dark .character-preview{background:linear-gradient(180deg,rgba(255,255,255,.06),transparent)!important}
-:root.dark .bank-choice,:root.dark .choice,:root.dark .answer,:root.dark .bookmark,:root.dark .secondary,:root.dark .stat,:root.dark .option-review,:root.dark .gender-choice,:root.dark .library-search,:root.dark .library-select,:root.dark .character-name-input,:root.dark .qnav-btn{background:#1c1c1e!important;color:#f5f5f7!important;border-color:rgba(255,255,255,.13)!important}
+:root.dark .bank-choice,:root.dark .choice,:root.dark .answer,:root.dark .bookmark,:root.dark .secondary,:root.dark .stats:not(.home-stats-compact) .stat,:root.dark .option-review,:root.dark .gender-choice,:root.dark .library-search,:root.dark .library-select,:root.dark .character-name-input,:root.dark .qnav-btn{background:#1c1c1e!important;color:#f5f5f7!important;border-color:rgba(255,255,255,.13)!important}
 :root.dark .bank-choice.selected,:root.dark .choice.selected{background:rgba(10,132,255,.20)!important;border-color:#0a84ff!important}
 :root.dark .bank-icon,:root.dark .gear-chip,:root.dark .character-status span{background:rgba(255,255,255,.07)!important;color:var(--text)!important}
 :root.dark .section-title,:root.dark h1,:root.dark h2,:root.dark h3,:root.dark b,:root.dark strong,:root.dark label{color:#f5f5f7}
@@ -616,10 +616,10 @@ button,.choice,.answer,.exam-launch-card,.block-card,.study-tool{touch-action:ma
 .menu-grid .menu-item:nth-child(8){background:linear-gradient(90deg,#fff9dc,var(--card))!important;border-color:#e4c34d!important}
 .menu-grid .menu-item:hover{filter:brightness(1.12)}
 .menu-grid .menu-item:active{filter:brightness(.94);transform:translateY(3px)!important;box-shadow:0 1px 0 var(--line)!important}
-.stats .stat:nth-child(1){background:rgba(0,122,255,.055)}
-.stats .stat:nth-child(2){background:rgba(175,82,222,.055)}
-.stats .stat:nth-child(3){background:rgba(52,199,89,.055)}
-.stats .stat:nth-child(4){background:rgba(255,159,10,.055)}
+.stats:not(.home-stats-compact) .stat:nth-child(1){background:rgba(0,122,255,.055)}
+.stats:not(.home-stats-compact) .stat:nth-child(2){background:rgba(175,82,222,.055)}
+.stats:not(.home-stats-compact) .stat:nth-child(3){background:rgba(52,199,89,.055)}
+.stats:not(.home-stats-compact) .stat:nth-child(4){background:rgba(255,159,10,.055)}
 .exam-launch-card:disabled{opacity:.58;cursor:not-allowed}
 .exam-launch-card:disabled:active{transform:none;opacity:.58}
 .app-loading{position:fixed;inset:0;z-index:99999;display:block;place-items:center;padding:24px;box-sizing:border-box;overflow:hidden;background:#f7f7f2;color:#6f452f;opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
