@@ -482,11 +482,17 @@ test('Official Guidelines & Consensus dataset covers all 19 official stases with
     assert.ok(item.title && item.org && item.year, `Missing metadata in ${item.id}`);
     assert.ok(Array.isArray(item.keyUpdates) && item.keyUpdates.length >= 3, `Need >=3 keyUpdates in ${item.id}`);
     assert.match(item.sourceUrl, /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i, `Official HTTPS URL required in ${item.id}`);
-    assert.match(item.pdfUrl, /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/, `Valid Google Drive PDF URL required in ${item.id}`);
+    if (item.pdfUrl) {
+      assert.equal(item.isOfficialPdf, true, `Generated/non-official PDF fallback forbidden in ${item.id}`);
+      assert.doesNotMatch(item.pdfLabel || '', /Buku Saku/i, `Generated Buku Saku fallback forbidden in ${item.id}`);
+      assert.match(item.pdfUrl, /^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/, `Valid Google Drive PDF URL required in ${item.id}`);
+    }
   }
+  const officialCount = gl.ITEMS.filter(i => i.isOfficialPdf && i.pdfUrl).length;
+  assert.ok(officialCount >= 60, `Expected >=60 items backed by genuine publisher PDFs, got ${officialCount}`);
   for (const dept of gl.DEPARTMENTS) {
     assert.match(gl.DRIVE_STASE[dept]?.folderUrl || '', /^https:\/\/drive\.google\.com\/drive\/folders\//, `Drive folder URL required for ${dept}`);
-    assert.match(gl.DRIVE_STASE[dept]?.pocketPdfUrl || '', /^https:\/\/drive\.google\.com\/file\/d\//, `Pocket PDF URL required for ${dept}`);
+    assert.equal(gl.DRIVE_STASE[dept]?.pocketPdfUrl, undefined, `Generated pocketPdfUrl must be removed for ${dept}`);
   }
   assert.equal(gl.normalizeDept('IGD'), 'Ilmu Anestesi');
   assert.equal(gl.normalizeDept('Jiwa'), 'Ilmu Kedokteran Jiwa');

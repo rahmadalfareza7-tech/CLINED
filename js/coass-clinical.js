@@ -662,11 +662,10 @@
 
       ${folderHref ? `<div class="coass-drive-strip">
         <div style="font-size:12.5px">
-          <b>Perpustakaan PDF Google Drive${curDept !== 'ALL' ? ` — ${esc(curDept)}` : ''}</b>
-          <div style="font-size:11.5px;color:var(--muted)">Baca langsung PDF resmi &amp; Buku Saku Ringkasan per stase.</div>
+          <b>Perpustakaan PDF Resmi Google Drive${curDept !== 'ALL' ? ` — ${esc(curDept)}` : ''}</b>
+          <div style="font-size:11.5px;color:var(--muted)">100% file PDF resmi asli dari penerbit (Kemenkes PNPK, KDIGO, WHO, GINA, GOLD, NICE, ACR, IDAI, PERKENI, CDC).</div>
         </div>
         <div class="coass-row-actions">
-          ${pocketHref ? `<a class="coass-btn coass-btn-sm" href="${esc(pocketHref)}" target="_blank" rel="noopener noreferrer">Buku Saku PDF ↗</a>` : ''}
           <a class="coass-btn coass-btn-blue coass-btn-sm" href="${esc(folderHref)}" target="_blank" rel="noopener noreferrer">Buka Folder Drive ↗</a>
         </div>
       </div>` : ''}

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v414-ui-polish-stats-admin-tabs';
+const SW_VERSION = 'v415-official-guideline-pdfs-only';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

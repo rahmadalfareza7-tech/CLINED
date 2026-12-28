@@ -16,25 +16,25 @@
   };
 
   const DRIVE_STASE = {
-    'Kepaniteraan Umum Dasar': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
-    'Ilmu Penyakit Dalam': { folderUrl: 'https://drive.google.com/drive/folders/1oOsNmZQC5lwPeaBaXXs0DtY874jq0qAK', pocketPdfUrl: 'https://drive.google.com/file/d/1NqdbQSEp7xUOHjM8eGRm9mSxTvBUfsA7/view' },
-    'Ilmu Penyakit Saraf': { folderUrl: 'https://drive.google.com/drive/folders/1fsunWHebPRcpiE74UqWzS7-TOab956D6', pocketPdfUrl: 'https://drive.google.com/file/d/1-iXxwBn73ZI40YeE0ZKHW1dQzBatw-nG/view' },
-    'Ilmu Kedokteran Jiwa': { folderUrl: 'https://drive.google.com/drive/folders/1wQM6I66oWzcM6lflwsDToqn__JngxxP5', pocketPdfUrl: 'https://drive.google.com/file/d/1ZW8ySNTS9F64zWgVGdImcS34bD8A3Scd/view' },
-    'Ilmu Kesehatan Anak': { folderUrl: 'https://drive.google.com/drive/folders/1iHmMwuTreRQvKIqOyUhJ8b0OWpeRUMal', pocketPdfUrl: 'https://drive.google.com/file/d/1425sIg6dIl5WGOslTVzzB12pVg5vshHy/view' },
-    'Ilmu Kesehatan Kulit dan Kelamin': { folderUrl: 'https://drive.google.com/drive/folders/11V1nmwp7l8DAHINBXAQYJTWg9Ph6juCQ', pocketPdfUrl: 'https://drive.google.com/file/d/1PfdaXusD5NzxYFqhIyE6lGtM2S2HnBpz/view' },
-    'Ilmu Radiologi': { folderUrl: 'https://drive.google.com/drive/folders/148n_9Jn87sKg8Svuzfg7SnJvam9rfx6M', pocketPdfUrl: 'https://drive.google.com/file/d/1IxW8FLkTC1zypfw1gT4R3eogvjqbD26u/view' },
-    'Ilmu Penyakit Bedah': { folderUrl: 'https://drive.google.com/drive/folders/1HNQ0MMx71n6aVSzHPdVxLdKECjNgHwKq', pocketPdfUrl: 'https://drive.google.com/file/d/1fFBI9PYgmvxhhjDECvp0CXvlovnAr5IR/view' },
-    'Ilmu Kesehatan Mata': { folderUrl: 'https://drive.google.com/drive/folders/1izw8QxaHH5eaGu3cPWt2fEgV7mmu84PC', pocketPdfUrl: 'https://drive.google.com/file/d/1iWAveeQSAhSp81FgtYWwPL-G8uDSjC4d/view' },
-    'Ilmu Kes Telinga Hidung & Tenggorokan': { folderUrl: 'https://drive.google.com/drive/folders/1G9NzuwPiUDqOfZciZERgf1oHhE4oyEUI', pocketPdfUrl: 'https://drive.google.com/file/d/1rycwOCYX-93GEYT-EtgNWWSqVTD9jGFp/view' },
-    'Ilmu Obstetri dan Ginekologi': { folderUrl: 'https://drive.google.com/drive/folders/1wzupZOOj2sogh2UIS3aySXdcYpwWjR10', pocketPdfUrl: 'https://drive.google.com/file/d/14PEopd1EpyemtLrVi45jdtkguDlsKSh8/view' },
-    'Ilmu Anestesi': { folderUrl: 'https://drive.google.com/drive/folders/1wZAA4SEISZz9MhhE_WQMw7GgoB2pO94G', pocketPdfUrl: 'https://drive.google.com/file/d/1puMxIKBAjIE96xG7dHbfdctNhZ_8nKT1/view' },
-    'Ilmu Kedokteran Forensik': { folderUrl: 'https://drive.google.com/drive/folders/1lyLi1Rl0E4p49BL9EGmPCuYoCRUj0rf6', pocketPdfUrl: 'https://drive.google.com/file/d/1zpipU2Us09phRPyR9RYZ0IZRHlGbdvjL/view' },
-    'Ilmu Kesehatan Masyarakat': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI', pocketPdfUrl: 'https://drive.google.com/file/d/1CoLz2Rr4Das4nz4Czyd4CGTpHz9UxRHK/view' },
-    'Ilmu Kedokteran Keluarga': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI', pocketPdfUrl: 'https://drive.google.com/file/d/1CoLz2Rr4Das4nz4Czyd4CGTpHz9UxRHK/view' },
-    'Elektif': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
-    'Tugas Akhir': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
-    'Ruhul Islam': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' },
-    'Kepaniteraan Umum Komprehensif': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf', pocketPdfUrl: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view' }
+    'Kepaniteraan Umum Dasar': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf' },
+    'Ilmu Penyakit Dalam': { folderUrl: 'https://drive.google.com/drive/folders/1oOsNmZQC5lwPeaBaXXs0DtY874jq0qAK' },
+    'Ilmu Penyakit Saraf': { folderUrl: 'https://drive.google.com/drive/folders/1fsunWHebPRcpiE74UqWzS7-TOab956D6' },
+    'Ilmu Kedokteran Jiwa': { folderUrl: 'https://drive.google.com/drive/folders/1wQM6I66oWzcM6lflwsDToqn__JngxxP5' },
+    'Ilmu Kesehatan Anak': { folderUrl: 'https://drive.google.com/drive/folders/1iHmMwuTreRQvKIqOyUhJ8b0OWpeRUMal' },
+    'Ilmu Kesehatan Kulit dan Kelamin': { folderUrl: 'https://drive.google.com/drive/folders/11V1nmwp7l8DAHINBXAQYJTWg9Ph6juCQ' },
+    'Ilmu Radiologi': { folderUrl: 'https://drive.google.com/drive/folders/148n_9Jn87sKg8Svuzfg7SnJvam9rfx6M' },
+    'Ilmu Penyakit Bedah': { folderUrl: 'https://drive.google.com/drive/folders/1HNQ0MMx71n6aVSzHPdVxLdKECjNgHwKq' },
+    'Ilmu Kesehatan Mata': { folderUrl: 'https://drive.google.com/drive/folders/1izw8QxaHH5eaGu3cPWt2fEgV7mmu84PC' },
+    'Ilmu Kes Telinga Hidung & Tenggorokan': { folderUrl: 'https://drive.google.com/drive/folders/1G9NzuwPiUDqOfZciZERgf1oHhE4oyEUI' },
+    'Ilmu Obstetri dan Ginekologi': { folderUrl: 'https://drive.google.com/drive/folders/1wzupZOOj2sogh2UIS3aySXdcYpwWjR10' },
+    'Ilmu Anestesi': { folderUrl: 'https://drive.google.com/drive/folders/1wZAA4SEISZz9MhhE_WQMw7GgoB2pO94G' },
+    'Ilmu Kedokteran Forensik': { folderUrl: 'https://drive.google.com/drive/folders/1lyLi1Rl0E4p49BL9EGmPCuYoCRUj0rf6' },
+    'Ilmu Kesehatan Masyarakat': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI' },
+    'Ilmu Kedokteran Keluarga': { folderUrl: 'https://drive.google.com/drive/folders/1feLzwl-fDuP9JYaieBO-Nmt8ilSpWwnI' },
+    'Elektif': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf' },
+    'Tugas Akhir': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf' },
+    'Ruhul Islam': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf' },
+    'Kepaniteraan Umum Komprehensif': { folderUrl: 'https://drive.google.com/drive/folders/1wAAjJhV2XHki63Ra3t5mXb7_YpYfyflf' }
   };
 
   const OFFICIAL_PDF_BY_ID = {
@@ -90,7 +90,17 @@
     'gl-ikm-kki-skd-2026': { url: 'https://drive.google.com/file/d/1loEnEV53zIneRKTvuXKcrIF-ap6m33oV/view', label: 'PDF SKD KKI 2026' },
     'gl-ikm-nice-vaccine': { url: 'https://drive.google.com/file/d/1PScGm-VK3GSRmCYBH4GNZmAp7gPYPWRS/view', label: 'PDF NICE NG218 Vaccine Uptake' },
     'gl-rad-acr-contrast': { url: 'https://drive.google.com/file/d/1nWWqMVk-g9pnzq9K4KB0QzaRdFgY5FGD/view', label: 'PDF ACR Contrast Manual', url2: 'https://drive.google.com/file/d/124rITIhgeHm9LyQgphMAhVbUzJ2NNPDb/view', label2: 'PDF Contrast Reaction Card' },
-    'gl-rad-birads-fleischner': { url: 'https://drive.google.com/file/d/1CbFh8K0_1Z7TNdnA4H2vrQHf6euBEAKU/view', label: 'PDF ACR BI-RADS v2025', url2: 'https://drive.google.com/file/d/1N9cPeV0kCBye0n85xOWWcVrJNAyaGWFF/view', label2: 'PDF BI-RADS Whats New' }
+    'gl-rad-birads-fleischner': { url: 'https://drive.google.com/file/d/1CbFh8K0_1Z7TNdnA4H2vrQHf6euBEAKU/view', label: 'PDF ACR BI-RADS v2025', url2: 'https://drive.google.com/file/d/1N9cPeV0kCBye0n85xOWWcVrJNAyaGWFF/view', label2: 'PDF BI-RADS Whats New' },
+    'gl-anak-dengue-pnpk': { url: 'https://drive.google.com/file/d/1tFHj8glr9SRwcbuCcnwEZ-E9L95dSXvb/view', label: 'PDF PNPK Dengue Anak' },
+    'gl-anak-idai-imunisasi-2024': { url: 'https://drive.google.com/file/d/1bUwGV5td-9SOkCc83vDlFVzjwF3EIOCR/view', label: 'PDF Jadwal Imunisasi IDAI 2024' },
+    'gl-obgyn-who-pph-emotive': { url: 'https://drive.google.com/file/d/1Y899vFyeHr5MNpmR_mTH2qJwo2gTJSlO/view', label: 'PDF WHO PPH Consolidated' },
+    'gl-obgyn-who-intrapartum': { url: 'https://drive.google.com/file/d/1e1PvBYQShJtF7KOiqr_ZTGopm09OK7i9/view', label: 'PDF WHO Labour Care Guide' },
+    'gl-psik-who-mhgap-2023': { url: 'https://drive.google.com/file/d/1YpOGCIjwoVMGkHwd4eiZqx5j94UJdOea/view', label: 'PDF WHO mhGAP 2023' },
+    'gl-kulit-who-mpox-2024': { url: 'https://drive.google.com/file/d/17JQgr6dHfpwSla6-TLB6MTCU1OonZrLN/view', label: 'PDF WHO Mpox Clinical' },
+    'gl-kud-who-ppi': { url: 'https://drive.google.com/file/d/1j-j1bZF6U9IHmAw8jBO9C4jfMvxXVul8/view', label: 'PDF WHO Hand Hygiene IPC' },
+    'gl-kud-skdi-2026': { url: 'https://drive.google.com/file/d/1YG0JI8GgcoMn_dp-Nl9nUGwJFcQJxPxL/view', label: 'PDF SKD KKI 2026' },
+    'gl-kk-kemenkes-ilp': { url: 'https://drive.google.com/file/d/1Z36DY0LU_xoJrUm4zSapQEWS4eXrxwUC/view', label: 'PDF PPK FKTP Kemenkes' },
+    'gl-ri-fiqih-pasien': { url: 'https://drive.google.com/file/d/1Ox3c-PNPW1jMqK5peGHtLeGfLZPdMDLi/view', label: 'PDF IDF-DAR Ramadan DM' }
   };
 
   const ITEMS = [
@@ -1994,8 +2004,8 @@
     const off = OFFICIAL_PDF_BY_ID[item.id] || null;
     const stDrive = DRIVE_STASE[item.dept] || null;
     return Object.assign({}, item, {
-      pdfUrl: off ? off.url : (stDrive ? stDrive.pocketPdfUrl : ''),
-      pdfLabel: off ? off.label : `Buku Saku PDF ${item.dept}`,
+      pdfUrl: off ? off.url : '',
+      pdfLabel: off ? off.label : '',
       isOfficialPdf: Boolean(off),
       pdfUrl2: off?.url2 || '',
       pdfLabel2: off?.label2 || '',
