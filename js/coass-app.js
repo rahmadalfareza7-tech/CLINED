@@ -1472,42 +1472,42 @@
   const HOME_TABS = [
     { id: 'jaga', label: 'Jaga IGD', icon: 'ambulance-igd', hint: 'Alat cepat saat jaga IGD, bangsal, & poli — siap dipakai 100% offline.' },
     { id: 'belajar', label: 'Belajar & Soal', icon: 'medal-badge', hint: 'Bank soal UKMPPD, guideline resmi, panduan kasus, & catatan belajar.' },
-    { id: 'stase', label: 'Stase & Logbook', icon: 'analytics-chart', hint: 'Pantau target SKDI 2026, tugas mingguan, aplusan RS, & peta 19 stase.' },
-    { id: 'osce', label: 'Latihan OSCE', icon: 'timer-clock', hint: 'Simulasi OSCE 15 menit, konsul SBAR, resep BPJS, EKG/AGD & bedah jurnal.' }
+    { id: 'stase', label: 'Stase & Logbook', icon: 'coass-skdi-logbook', hint: 'Pantau target SKDI 2026, tugas mingguan, aplusan RS, & peta 19 stase.' },
+    { id: 'osce', label: 'Latihan OSCE', icon: 'coass-osce-station', hint: 'Simulasi OSCE 15 menit, konsul SBAR, resep BPJS, EKG/AGD & bedah jurnal.' }
   ];
 
   function getHomeMenuItems(totalGuidelines, totalTopics) {
     return [
       // Tab 1: Jaga IGD (8 cards — 2x4 symmetrical, 100% Offline-Safe saat sinyal RS hilang)
-      { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit (62 dosis anak): R/, cetak blanko, puyer, bumil & CKD', icon: 'pill-capsule', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup puyer racikan favorit cetak blanko mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
-      { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: '7 alat: EKG, CXR/CTR, CT Kepala, BNO, Fraktur, CTG & Cairan', icon: 'xp-bolt', tint: 'violet', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich bno polos abdomen ileus fraktur gustilo ctg partograf light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
-      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 10 stase (incl. Mata, THT, IGD, Visum) · Cetak & Sync', icon: 'pen-write', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri mata visus tht otoskopi igd anestesi asa forensik visum et repertum cetak pdf word sync' },
-      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '18 alat + 14 Syringe Pump ICU: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss mdcalc cairan elektrolit dosis anak' },
-      { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'warning-triangle', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
+      { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit (62 dosis anak): R/, cetak blanko, puyer, bumil & CKD', icon: 'coass-rx-book', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup puyer racikan favorit cetak blanko mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
+      { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: '7 alat: EKG, CXR/CTR, CT Kepala, BNO, Fraktur, CTG & Cairan', icon: 'coass-dx-ecg', tint: 'sky', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich bno polos abdomen ileus fraktur gustilo ctg partograf light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
+      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 10 stase (incl. Mata, THT, IGD, Visum) · Cetak & Sync', icon: 'coass-status-chart', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri mata visus tht otoskopi igd anestesi asa forensik visum et repertum cetak pdf word sync' },
+      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '18 alat + 14 Syringe Pump ICU: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'coass-calc-med', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss mdcalc cairan elektrolit dosis anak' },
+      { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'coass-code-blue', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
       { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
-      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop asli, Kuis Suara & Kuis Landmark Anatomi', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
+      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop asli, Kuis Suara & Kuis Landmark Anatomi', icon: 'coass-ausc-wave', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
       // Tab 2: Belajar & Soal (1 Hero + 4 cards — 2x2 symmetrical)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
       { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
       { tab: 'belajar', view: 'mod09', title: 'Panduan Kasus & KIE', desc: `${totalTopics} kasus klinis 19 stase · Active Recall & 13 KIE Visual`, icon: 'cbt-stethoscope', tint: 'violet', kw: 'panduan kasus klinis penyakit obat kie edukasi pasien protap active recall stroke kejang demam gout' },
-      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '46 special tests (+Anak/Obgyn/Psikiatri/Kulit/Mata/THT), 12 CN & 12 prosedur', icon: 'clipboard', tint: 'amber', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig nikolsky auspitz fluorescein leopold bishop mmse panss moro saraf kranial cn prosedur infus kateter ngt agd nrp apn' },
+      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '46 special tests (+Anak/Obgyn/Psikiatri/Kulit/Mata/THT), 12 CN & 12 prosedur', icon: 'coass-pf-guide', tint: 'rose', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig nikolsky auspitz fluorescein leopold bishop mmse panss moro saraf kranial cn prosedur infus kateter ngt agd nrp apn' },
       { tab: 'belajar', view: 'pearls', title: 'Clinical Pearls', desc: 'Catatan 1 Kasus 1 Hari + spaced recall H+3/7/21', icon: 'lightbulb', tint: 'amber', kw: 'clinical pearls catatan dpjp recall spaced repetition' },
 
       // Tab 3: Stase & Logbook (4 cards — 2x2 symmetrical)
-      { tab: 'stase', view: 'mod08', title: 'Logbook SKDI 2026 & Poli', desc: 'Quick-Log 15 dtk, daftar SKDI 19 stase & TTD', icon: 'analytics-chart', tint: 'green', kw: 'logbook skdi 2026 kompetensi hands on poli ttd dpjp' },
+      { tab: 'stase', view: 'mod08', title: 'Logbook SKDI 2026 & Poli', desc: 'Quick-Log 15 dtk, daftar SKDI 19 stase & TTD', icon: 'coass-skdi-logbook', tint: 'green', kw: 'logbook skdi 2026 kompetensi hands on poli ttd dpjp' },
       { tab: 'stase', view: 'tasks', title: 'Tugas & PR Stase', desc: 'Checklist Minggu 1–4, referat & berkas ujian', icon: 'check-circle', tint: 'sky', kw: 'tugas pr stase checklist minggu referat lapkas jurding berkas ujian' },
-      { tab: 'stase', view: 'aplus', title: 'Buku Aplusan RS', desc: 'Panduan Day-1, profil DPJP, jadwal poli & PJJ', icon: 'compass-radar', tint: 'amber', kw: 'aplusan rs day 1 dpjp profil poli pjj orientasi' },
-      { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & Starter Pack H-7', icon: 'calendar-exam', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
+      { tab: 'stase', view: 'aplus', title: 'Buku Aplusan RS', desc: 'Panduan Day-1, profil DPJP, jadwal poli & PJJ', icon: 'coass-aplusan', tint: 'amber', kw: 'aplusan rs day 1 dpjp profil poli pjj orientasi' },
+      { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & Starter Pack H-7', icon: 'coass-roadmap-19', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
 
       // Tab 4: Latihan OSCE & Klinik (1 Hero + 6 cards — 2x3 symmetrical)
-      { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: '22 Stasiun · Circuit', title: 'Simulasi OSCE & Circuit 15 Mnt', desc: '22 stasiun OSCE, Mode Circuit beruntun (4/6/10 stasiun), bel menit-12 & rapor otomatis', icon: 'timer-clock', tint: 'sky', kw: 'osce simulasi circuit wawancara 15 menit timer status mental psikiatri rubrik riwayat' },
-      { tab: 'osce', view: 'mod04', title: 'Alur Diagnosis (DDx)', desc: '15 keluhan utama IGD/poli, pohon DDx & tanda bahaya', icon: 'study-lab-brain', tint: 'violet', kw: 'ddx alur diagnosis banding gejala red flags tanda bahaya ikterus edema mata merah perdarahan ruam' },
-      { tab: 'osce', view: 'mod01', title: 'Latihan Konsul (SBAR)', desc: '16 skenario konsul DPJP 10 stase (+Psikiatri/Mata/THT/ICU)', icon: 'phone-wa', tint: 'green', kw: 'sbar konsul dpjp laporan telepon komunikasi psikiatri mata tht icu anestesi' },
-      { tab: 'osce', view: 'mod02', title: 'Latihan Resep BPJS', desc: '17 tantangan kasus OSCE Fornas lintas 10 stase & cek kontraindikasi', icon: 'pill-capsule', tint: 'amber', kw: 'resep bpjs fornas skdi 4a obat interaksi farmasi kasus osce' },
-      { tab: 'osce', view: 'mod03', title: 'Kuis EKG, AGD, Lab & Radio', desc: '32 kasus baca cepat 60 detik + skema SVG & progres tersimpan', icon: 'xp-bolt', tint: 'rose', kw: 'kuis ekg agd stemi lab radiologi rontgen ct bno fraktur baca cepat penunjang drill' },
-      { tab: 'osce', view: 'mod07', title: 'Bedah Jurnal & Penguji', desc: 'Template PICO/VIA & bank pertanyaan penguji', icon: 'bookmark-ribbon', tint: 'sky', kw: 'bedah jurnal pico via critical appraisal penguji referat' },
+      { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: '22 Stasiun · Circuit', title: 'Simulasi OSCE & Circuit 15 Mnt', desc: '22 stasiun OSCE, Mode Circuit beruntun (4/6/10 stasiun), bel menit-12 & rapor otomatis', icon: 'coass-osce-station', tint: 'sky', kw: 'osce simulasi circuit wawancara 15 menit timer status mental psikiatri rubrik riwayat' },
+      { tab: 'osce', view: 'mod04', title: 'Alur Diagnosis (DDx)', desc: '15 keluhan utama IGD/poli, pohon DDx & tanda bahaya', icon: 'coass-ddx-tree', tint: 'violet', kw: 'ddx alur diagnosis banding gejala red flags tanda bahaya ikterus edema mata merah perdarahan ruam' },
+      { tab: 'osce', view: 'mod01', title: 'Latihan Konsul (SBAR)', desc: '16 skenario konsul DPJP 10 stase (+Psikiatri/Mata/THT/ICU)', icon: 'coass-sbar-call', tint: 'green', kw: 'sbar konsul dpjp laporan telepon komunikasi psikiatri mata tht icu anestesi' },
+      { tab: 'osce', view: 'mod02', title: 'Latihan Resep BPJS', desc: '17 tantangan kasus OSCE Fornas lintas 10 stase & cek kontraindikasi', icon: 'coass-resep-bpjs', tint: 'amber', kw: 'resep bpjs fornas skdi 4a obat interaksi farmasi kasus osce' },
+      { tab: 'osce', view: 'mod03', title: 'Kuis EKG, AGD, Lab & Radio', desc: '32 kasus baca cepat 60 detik + skema SVG & progres tersimpan', icon: 'coass-xray-quiz', tint: 'rose', kw: 'kuis ekg agd stemi lab radiologi rontgen ct bno fraktur baca cepat penunjang drill' },
+      { tab: 'osce', view: 'mod07', title: 'Bedah Jurnal & Penguji', desc: 'Template PICO/VIA & bank pertanyaan penguji', icon: 'coass-journal-ebm', tint: 'sky', kw: 'bedah jurnal pico via critical appraisal penguji referat' },
       { tab: 'osce', view: 'drill', title: 'Flash-Drill Kriteria & Obat', desc: '115 kartu seimbang 19 stase · Lupa/Ragu/Hafal tersimpan', icon: 'flashcards-deck', tint: 'amber', kw: 'flash drill kriteria ppdgj psikofarmaka antidotum skor cepat hafalan' }
     ];
   }
@@ -1609,7 +1609,7 @@
   function renderHomeMenuCard(it) {
     if (it.featured) {
       return `<button type="button" class="coass-home-hero is-${esc(it.tint)}" data-coass-act="go" data-view="${esc(it.view)}">
-        <span class="coass-home-hero-ico is-${esc(it.tint)}"><img src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="28" height="28"></span>
+        <span class="coass-home-hero-ico is-${esc(it.tint)}"><img class="duo-ico" src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="34" height="34"></span>
         <span class="coass-home-hero-body">
           <span class="coass-home-hero-top">
             <b>${esc(it.title)}</b>
@@ -1620,8 +1620,8 @@
         <span class="coass-home-hero-cta">${esc(it.cta || 'Buka ›')}</span>
       </button>`;
     }
-    return `<button type="button" class="coass-home-card" data-coass-act="go" data-view="${esc(it.view)}">
-      <span class="coass-calc-card-ico is-${esc(it.tint)}"><img src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="22" height="22"></span>
+    return `<button type="button" class="coass-home-card is-tint-${esc(it.tint)}" data-coass-act="go" data-view="${esc(it.view)}">
+      <span class="coass-calc-card-ico is-${esc(it.tint)}"><img class="duo-ico" src="assets/icons/duo/${esc(it.icon)}.svg" alt="" width="28" height="28"></span>
       <span class="coass-home-card-txt">
         <b>${esc(it.title)}</b>
         <small>${esc(it.desc)}</small>
@@ -1905,7 +1905,7 @@
 
       ${q ? '' : `<div class="coass-home-tabs" role="tablist" aria-label="Kategori Menu Co-Ass">
         ${HOME_TABS.map(t => `<button type="button" role="tab" aria-selected="${activeTabId === t.id ? 'true' : 'false'}" class="coass-home-tab ${activeTabId === t.id ? 'active' : ''}" data-coass-act="home-tab" data-tab="${esc(t.id)}">
-          <img src="assets/icons/duo/${esc(t.icon)}.svg" alt="" width="17" height="17">
+          <img class="duo-ico" src="assets/icons/duo/${esc(t.icon)}.svg" alt="" width="22" height="22">
           <span>${esc(t.label)}</span>
         </button>`).join('')}
       </div>`}

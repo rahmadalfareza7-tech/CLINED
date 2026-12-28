@@ -6515,6 +6515,582 @@ button.coass-pulse-stat:hover {
 
 
 
+/* ==========================================================================
+   CLINED UNIFIED TACTILE DESIGN SYSTEM LAYER FOR MODE CO-ASS (v421)
+   Harmonizes every Co-Ass card, button, tab, search bar, icon well & modal
+   with Pre-Klinik css/design-system.css (2px border + 4px 3D bottom lip,
+   vibrant Duolingo semantic tints & bouncy press physics).
+   Preserves .coass-dl-card License Card untouched.
+   ========================================================================== */
+
+/* 1. Top Navigation & Back Buttons */
+.coass-shell .coass-back-btn,
+.coass-shell .coass-top-prof-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: var(--shadow-soft, 0 2px 8px rgba(20, 32, 26, 0.04));
+  transition: transform 0.1s var(--ease-ui, ease), border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.coass-shell .coass-back-btn:hover,
+.coass-shell .coass-top-prof-btn:hover {
+  border-color: var(--sky, #1cb0f6);
+  background: var(--surface-2, #f3f7f4);
+}
+
+.coass-shell .coass-back-btn:active,
+.coass-shell .coass-top-prof-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* 2. Active Room Bar & Exam Countdown Card */
+.coass-shell .coass-stase-bar,
+.coass-shell .coass-exam-cd {
+  padding: 14px 16px;
+  border-radius: var(--r-xl, 22px);
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  background: var(--card, #ffffff);
+  box-shadow: var(--depth, 0 2px 10px rgba(20, 32, 26, 0.045));
+}
+
+.coass-shell .coass-stase-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  border: 2px solid rgba(28, 176, 246, 0.34);
+  border-bottom-width: 3px;
+  background: rgba(28, 176, 246, 0.13);
+}
+
+.coass-shell .coass-exam-cd.is-urgent {
+  border-color: rgba(255, 75, 75, 0.52);
+  border-bottom-color: rgba(217, 54, 54, 0.62);
+  background: linear-gradient(180deg, rgba(255, 75, 75, 0.08), var(--card, #ffffff));
+}
+
+.coass-shell .coass-exam-cd.is-soon {
+  border-color: rgba(255, 150, 0, 0.52);
+  border-bottom-color: rgba(217, 124, 0, 0.62);
+  background: linear-gradient(180deg, rgba(255, 150, 0, 0.09), var(--card, #ffffff));
+}
+
+.coass-shell .coass-exam-cd.is-calm {
+  border-color: rgba(28, 176, 246, 0.45);
+  border-bottom-color: rgba(22, 144, 203, 0.55);
+  background: linear-gradient(180deg, rgba(28, 176, 246, 0.08), var(--card, #ffffff));
+}
+
+.coass-shell .coass-exam-cd-pill {
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.coass-shell .coass-exam-cd.is-urgent .coass-exam-cd-pill {
+  background: var(--danger, #ff4b4b);
+  border-color: var(--danger-dark, #d93636);
+  color: #ffffff;
+}
+
+.coass-shell .coass-exam-cd.is-soon .coass-exam-cd-pill {
+  background: var(--warn, #ff9600);
+  border-color: var(--warn-dark, #d97c00);
+  color: #ffffff;
+}
+
+.coass-shell .coass-exam-cd.is-calm .coass-exam-cd-pill {
+  background: var(--sky, #1cb0f6);
+  border-color: var(--sky-dark, #1690cb);
+  color: #ffffff;
+}
+
+/* 3. Search Bar — 1:1 with Pre-Klinik #home .home-question-search */
+.coass-shell .coass-search-bar {
+  padding: 5px 6px 5px 15px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  background: var(--card, #ffffff);
+  box-shadow: var(--depth, 0 2px 10px rgba(20, 32, 26, 0.045));
+}
+
+.coass-shell .coass-search-bar:focus-within {
+  border-color: var(--sky, #1cb0f6);
+  border-bottom-color: var(--sky-dark, #1690cb);
+}
+
+.coass-shell .coass-search-bar button {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 13px;
+  border: 2px solid var(--sky-dark, #1690cb);
+  border-bottom-width: 4px;
+  background: var(--sky, #1cb0f6);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  transition: transform 0.1s var(--ease-ui, ease), filter 0.15s ease;
+}
+
+.coass-shell .coass-search-bar button:hover {
+  filter: brightness(1.05);
+}
+
+.coass-shell .coass-search-bar button:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.coass-shell .coass-search-bar .coass-search-clr {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 11px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  background: var(--surface, #edf2ee);
+  color: var(--text, #1c282e);
+}
+
+/* 4. 4-Pillar Workspace Tabs — Tactile CLINED Pill Tray */
+.coass-shell .coass-home-tabs {
+  padding: 6px;
+  margin-bottom: 14px;
+  border-radius: 20px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  background: var(--surface, #edf2ee);
+  gap: 6px;
+}
+
+.coass-shell .coass-home-tab {
+  min-height: 46px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--muted, #5d6e75);
+  font-size: 13px;
+  font-weight: 800;
+  gap: 7px;
+  transition: transform 0.1s var(--ease-ui, ease), background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-shell .coass-home-tab img {
+  width: 22px;
+  height: 22px;
+}
+
+.coass-shell .coass-home-tab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text, #1c282e);
+}
+
+.coass-shell .coass-home-tab.active {
+  background: var(--card, #ffffff);
+  border-color: var(--brand, #58cc02);
+  border-bottom-width: 4px;
+  border-bottom-color: var(--brand-dark, #46a302);
+  color: var(--ok-text, #2f7d00);
+  box-shadow: 0 4px 12px rgba(88, 204, 2, 0.14);
+}
+
+.coass-shell .coass-home-tab:active {
+  transform: translateY(1px);
+}
+
+/* 5. Feature Cards & Featured Hero Banner — Tactile Duolingo Tiles */
+.coass-shell .coass-home-hero {
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  border-radius: var(--r-xl, 22px);
+  border: 2px solid var(--brand, #58cc02);
+  border-bottom-width: 5px;
+  border-bottom-color: var(--brand-dark, #46a302);
+  background: linear-gradient(135deg, rgba(88, 204, 2, 0.11) 0%, var(--card, #ffffff) 62%);
+  box-shadow: var(--depth, 0 2px 10px rgba(20, 32, 26, 0.045));
+  transition: transform 0.12s var(--ease-ui, ease), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.coass-shell .coass-home-hero.is-sky {
+  border-color: var(--sky, #1cb0f6);
+  border-bottom-color: var(--sky-dark, #1690cb);
+  background: linear-gradient(135deg, rgba(28, 176, 246, 0.12) 0%, var(--card, #ffffff) 62%);
+}
+
+.coass-shell .coass-home-hero:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(20, 32, 26, 0.08);
+}
+
+.coass-shell .coass-home-hero:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.coass-shell .coass-home-hero-ico {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  border: 2px solid rgba(88, 204, 2, 0.36);
+  border-bottom-width: 3px;
+  background: #ffffff;
+}
+
+.coass-shell .coass-home-hero-ico.is-sky {
+  border-color: rgba(28, 176, 246, 0.38);
+}
+
+.coass-shell .coass-home-hero-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand, #58cc02);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.coass-shell .coass-home-hero.is-sky .coass-home-hero-badge {
+  background: var(--sky, #1cb0f6);
+}
+
+.coass-shell .coass-home-hero-cta {
+  padding: 9px 15px;
+  border-radius: 13px;
+  border: 2px solid var(--brand-dark, #46a302);
+  border-bottom-width: 4px;
+  background: var(--brand, #58cc02);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.coass-shell .coass-home-hero.is-sky .coass-home-hero-cta {
+  background: var(--sky, #1cb0f6);
+  border-color: var(--sky-dark, #1690cb);
+}
+
+.coass-shell .coass-home-grid {
+  gap: 11px;
+}
+
+.coass-shell .coass-home-card {
+  padding: 14px 15px;
+  gap: 13px;
+  border-radius: 19px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  background: var(--card, #ffffff);
+  box-shadow: var(--shadow-soft, 0 2px 8px rgba(20, 32, 26, 0.04));
+  transition: transform 0.12s var(--ease-ui, ease), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.coass-shell .coass-home-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 6px 16px rgba(28, 176, 246, 0.12);
+}
+
+.coass-shell .coass-home-card.is-tint-green:hover { border-color: var(--brand, #58cc02); }
+.coass-shell .coass-home-card.is-tint-rose:hover { border-color: var(--danger, #ff4b4b); }
+.coass-shell .coass-home-card.is-tint-amber:hover { border-color: var(--warn, #ff9600); }
+.coass-shell .coass-home-card.is-tint-violet:hover { border-color: #ce82ff; }
+
+.coass-shell .coass-home-card:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.coass-shell .coass-calc-card-ico {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  border: 2px solid rgba(28, 176, 246, 0.34);
+  border-bottom-width: 3px;
+  background: rgba(28, 176, 246, 0.13);
+}
+
+.coass-shell .coass-calc-card-ico.is-green {
+  background: rgba(88, 204, 2, 0.14);
+  border-color: rgba(88, 204, 2, 0.38);
+}
+
+.coass-shell .coass-calc-card-ico.is-sky {
+  background: rgba(28, 176, 246, 0.14);
+  border-color: rgba(28, 176, 246, 0.38);
+}
+
+.coass-shell .coass-calc-card-ico.is-rose {
+  background: rgba(255, 75, 75, 0.13);
+  border-color: rgba(255, 75, 75, 0.38);
+}
+
+.coass-shell .coass-calc-card-ico.is-amber {
+  background: rgba(255, 150, 0, 0.15);
+  border-color: rgba(255, 150, 0, 0.42);
+}
+
+.coass-shell .coass-calc-card-ico.is-violet {
+  background: rgba(206, 130, 255, 0.16);
+  border-color: rgba(156, 77, 204, 0.38);
+}
+
+.coass-shell .coass-home-card:hover .coass-calc-card-ico img,
+.coass-shell .coass-home-hero:hover .coass-home-hero-ico img {
+  transform: scale(1.08);
+}
+
+.coass-shell .coass-home-quickbar {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 16px;
+  border: 2px dashed var(--line, #cbd8d0);
+  background: var(--surface-2, #f3f7f4);
+}
+
+.coass-shell .coass-home-qchip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-shell .coass-home-qchip:hover {
+  border-color: var(--sky, #1cb0f6);
+  color: var(--sky-text, #0b7bb3);
+}
+
+.coass-shell .coass-home-qchip:active {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+/* 6. All Inside-Module Cards, Buttons, Pills, Tabs & Inputs */
+.coass-shell .coass-card,
+.coass-shell .coass-card-night,
+.coass-shell .coass-pulse-card,
+.coass-shell .coass-modal-card {
+  border-radius: var(--r-xl, 22px);
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  box-shadow: var(--depth, 0 2px 10px rgba(20, 32, 26, 0.045));
+}
+
+.coass-shell .coass-list-item,
+.coass-shell .coass-rx-card,
+.coass-shell .coass-dx-step,
+.coass-shell .coass-sg-sec,
+.coass-shell .coass-study-card,
+.coass-shell .coass-uk-quick-card,
+.coass-shell .coass-uk-stase-card,
+.coass-shell .coass-calc-card-item,
+.coass-shell .coass-pulse-stat {
+  border-radius: var(--r-lg, 18px);
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+}
+
+.coass-shell .coass-btn {
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 13px;
+  border: 2px solid var(--brand-dark, #46a302);
+  border-bottom-width: 4px;
+  font-weight: 800;
+  transition: transform 0.1s var(--ease-ui, ease), filter 0.15s ease;
+}
+
+.coass-shell .coass-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.coass-shell .coass-btn-blue {
+  background: var(--sky, #1cb0f6);
+  border-color: var(--sky-dark, #1690cb);
+}
+
+.coass-shell .coass-btn-wa {
+  background: #22c55e;
+  border-color: #15803d;
+}
+
+.coass-shell .coass-btn-danger {
+  background: var(--danger, #ff4b4b);
+  border-color: var(--danger-dark, #d93636);
+}
+
+.coass-shell .coass-btn-ghost {
+  background: var(--card, #ffffff);
+  border-color: var(--line, #dbe4de);
+  border-bottom-width: 4px;
+  color: var(--text, #1c282e);
+}
+
+.coass-shell .coass-btn-sm {
+  min-height: 35px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  border-bottom-width: 3px;
+  font-size: 12.2px;
+}
+
+.coass-shell .coass-pill-btn {
+  min-height: 36px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  font-weight: 800;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.coass-shell .coass-pill-btn.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  color: #ffffff;
+}
+
+.coass-shell .coass-pill-btn:active {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+.coass-shell .coass-seg-tabs {
+  padding: 5px;
+  border-radius: 16px;
+  border: 2px solid var(--line, #dbe4de);
+  background: var(--surface, #edf2ee);
+  gap: 5px;
+}
+
+.coass-shell .coass-seg-btn {
+  min-height: 38px;
+  border-radius: 11px;
+  border: 2px solid transparent;
+  font-weight: 800;
+}
+
+.coass-shell .coass-seg-btn.active {
+  background: var(--card, #ffffff);
+  border-color: var(--sky, #1cb0f6);
+  border-bottom-width: 3px;
+  border-bottom-color: var(--sky-dark, #1690cb);
+  color: var(--sky-text, #0b7bb3);
+}
+
+.coass-shell .coass-input,
+.coass-shell .coass-select,
+.coass-shell .coass-textarea {
+  border-radius: 14px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+}
+
+.coass-shell .coass-sticky-bar {
+  border-radius: 18px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 4px;
+}
+
+/* 7. Unified Deep Slate-Emerald Dark Mode Parity with design-system.css */
+:root.dark .coass-shell .coass-back-btn,
+:root.dark .coass-shell .coass-top-prof-btn,
+:root.dark .coass-shell .coass-stase-bar,
+:root.dark .coass-shell .coass-search-bar,
+:root.dark .coass-shell .coass-home-card,
+:root.dark .coass-shell .coass-home-qchip,
+:root.dark .coass-shell .coass-btn-ghost,
+:root.dark .coass-shell .coass-pill-btn:not(.active),
+:root.dark .coass-shell .coass-card,
+:root.dark .coass-shell .coass-pulse-card,
+:root.dark .coass-shell .coass-modal-card {
+  background: var(--card, #17201d);
+  border-color: var(--line, #2c3c35);
+  color: var(--text, #edf5f1);
+}
+
+:root.dark .coass-shell .coass-home-tabs,
+:root.dark .coass-shell .coass-seg-tabs,
+:root.dark .coass-shell .coass-home-quickbar {
+  background: var(--surface, #202c28);
+  border-color: var(--line, #2c3c35);
+}
+
+:root.dark .coass-shell .coass-home-tab.active {
+  background: var(--card, #17201d);
+  border-color: var(--brand, #58cc02);
+  border-bottom-color: var(--brand-dark, #46a302);
+  color: var(--ok-text, #86ef60);
+}
+
+:root.dark .coass-shell .coass-seg-btn.active {
+  background: var(--card, #17201d);
+  border-color: var(--sky, #1cb0f6);
+  border-bottom-color: var(--sky-dark, #1690cb);
+  color: var(--sky-text, #6fd0ff);
+}
+
+:root.dark .coass-shell .coass-home-hero {
+  background: linear-gradient(135deg, rgba(88, 204, 2, 0.16) 0%, var(--card, #17201d) 65%);
+}
+
+:root.dark .coass-shell .coass-home-hero.is-sky {
+  background: linear-gradient(135deg, rgba(28, 176, 246, 0.17) 0%, var(--card, #17201d) 65%);
+}
+
+:root.dark .coass-shell .coass-home-hero-ico {
+  background: var(--surface, #202c28);
+}
+
+:root.dark .coass-shell .coass-exam-cd {
+  background: var(--card, #17201d);
+  border-color: var(--line, #2c3c35);
+}
+
+:root.dark .coass-shell .coass-exam-cd.is-urgent {
+  background: linear-gradient(180deg, rgba(255, 75, 75, 0.18), var(--card, #17201d));
+  border-color: rgba(255, 75, 75, 0.52);
+}
+
+:root.dark .coass-shell .coass-exam-cd.is-soon {
+  background: linear-gradient(180deg, rgba(255, 150, 0, 0.18), var(--card, #17201d));
+  border-color: rgba(255, 150, 0, 0.52);
+}
+
+:root.dark .coass-shell .coass-exam-cd.is-calm {
+  background: linear-gradient(180deg, rgba(28, 176, 246, 0.18), var(--card, #17201d));
+  border-color: rgba(28, 176, 246, 0.5);
+}
+
+:root.dark .coass-shell .coass-input,
+:root.dark .coass-shell .coass-select,
+:root.dark .coass-shell .coass-textarea {
+  background: var(--surface, #202c28);
+  border-color: var(--line, #2c3c35);
+  color: var(--text, #edf5f1);
+}
 
 
 

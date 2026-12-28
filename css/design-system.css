@@ -532,7 +532,9 @@ html body .home-question-search {
   background: var(--card) !important;
   box-shadow: none !important;
 }
-html body .home-question-search input {
+html body .home-question-search input,
+html body .coass-search-bar input[type="search"],
+html body .coass-calc-search-inp[type="search"] {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;

@@ -977,7 +977,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('compass-radar', 22, 'coass-ico coass-ico-lg')} Peta Rotasi 19 Stase Profesi (${TOTAL_SKS} SKS)</h3>
+          <h3>${duo('coass-roadmap-19', 26, 'coass-ico coass-ico-lg')} Peta Rotasi 19 Stase Profesi (${TOTAL_SKS} SKS)</h3>
           <small>Sesuai kurikulum resmi kepaniteraan klinik (1–19): lacak status lulus, SKS, RS jejaring, countdown ujian, &amp; Starter Pack H-7.</small>
         </div>
         <span class="coass-badge coass-badge-green">${completedCnt}/19 Stase · ${completedSks}/${TOTAL_SKS} SKS</span>

@@ -697,7 +697,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('alert-siren', 22, 'coass-ico coass-ico-lg')} IGD Code Cards (15 Algoritma 1-Layar)</h3>
+          <h3>${duo('coass-code-blue', 26, 'coass-ico coass-ico-lg')} IGD Code Cards (15 Algoritma 1-Layar)</h3>
           <small>Langkah gawat darurat cepat &amp; dosis emergensi + timer siklus CPR / re-evaluasi 2 menit.</small>
         </div>
         <div class="coass-row-actions">
@@ -749,7 +749,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('cbt-stethoscope', 22, 'coass-ico coass-ico-lg')} PF-Guide &amp; Audio Auskultasi</h3>
+          <h3>${duo('coass-pf-guide', 26, 'coass-ico coass-ico-lg')} PF-Guide &amp; Audio Auskultasi</h3>
           <small>Panduan 3 poin (Cara → Hasil Positif → Arti Klinis): ${PF_MANEUVERS.length} special tests, 12 saraf kranial, ${auscCount} audio jantung/paru offline, &amp; ${PROCEDURES.length} prosedur bedside.</small>
         </div>
       </div>

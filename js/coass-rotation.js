@@ -314,7 +314,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('materials-books', 22, 'coass-ico coass-ico-lg')} Buku Aplusan RS — ${esc(hospName)} · ${esc(dept)}</h3>
+          <h3>${duo('coass-aplusan', 26, 'coass-ico coass-ico-lg')} Buku Aplusan RS — ${esc(hospName)} · ${esc(dept)}</h3>
           <small>Panduan serah-terima antar gelombang: Day-1, profil pembimbing/penguji, kuota poli, &amp; PJJ.</small>
         </div>
         <div class="coass-row-actions">

@@ -53,20 +53,20 @@
   ];
 
   const COASS_TOOL_CATALOG = [
-    { id: 'co_home', title: 'Beranda Mode Co-Ass', sub: 'Kartu Dokter Muda, H-X Countdown, & 3 Tab Kerja', view: 'home', kw: 'coass koas beranda dokter muda' },
-    { id: 'co_resep', title: 'Buku Saku Resep Cepat SKDI 4A', sub: '113 penyakit · Dosis anak mg/kg → mL + Bumil & CKD', view: 'resep-buku', kw: 'resep obat r/ skdi 4a dosis anak sirup bumil ckd formularium' },
-    { id: 'co_dx', title: 'Baca Penunjang Sistematis (EKG/Toraks/CT/Cairan)', sub: 'Checklist 8-langkah EKG, RIPE/ABCDE Toraks, CT Kepala, Light/SAAG/LCS', view: 'dx-reader', kw: 'ekg toraks rontgen ct kepala cairan pleura saag lcs urinalisis baca penunjang' },
-    { id: 'co_sg', title: 'Generator Status Pasien & Status Ujian (6 Stase)', sub: 'IPD/Bedah, Anak, Obgyn, Neuro, Kulit, Psikiatri + Sync & Print 2×', view: 'status-gen', kw: 'status ujian pasien soap lapor dpjp word pdf cetak stase' },
-    { id: 'co_calc', title: 'Kalkulator Klinis Co-Ass (16+ Rumus)', sub: 'Parkland, Holliday-Segar, Koreksi Na/K, WHO/CDC, Bishop, Wells, CURB-65', view: 'mod06', kw: 'kalkulator klinis parkland holliday segar zscore who cdc bishop wells curb65' },
-    { id: 'co_code', title: 'Code Cards IGD & Resusitasi', sub: 'ACLS, Anafilaksis, KAD, Status Epileptikus, Eklamsia, Sepsis', view: 'code-cards', kw: 'code blue igd acls anafilaksis kad kejang eklamsia sepsis darurat' },
-    { id: 'co_ausc', title: 'PF-Guide & Audio Auskultasi Asli', sub: 'Manuver PF + suara stetoskop jantung/paru asli', view: 'auscultation', kw: 'auskultasi stetoskop murmur ronki wheezing stridor pf pemeriksaan fisik' },
-    { id: 'co_ukmppd', title: 'Bank Soal UKMPPD + Spaced Repetition', sub: 'Ribuan soal terverifikasi + jadwal ulang otomatis soal salah', view: 'ukmppd', kw: 'ukmppd bank soal tryout stase spaced repetition' },
-    { id: 'co_mod09', title: 'Panduan Kasus Klinis SKDI (144 Topik)', sub: 'Ringkasan diagnosis, pemeriksaan, & tatalaksana per stase', view: 'mod09', kw: 'panduan kasus klinis skdi penyakit terapi' },
-    { id: 'co_gl', title: 'Guideline & Konsensus Resmi (95+ PDF)', sub: 'PNPK, KDIGO, AHA/ESC, ADA, IDAI, POGI, PERKENI, WHO', view: 'guidelines', kw: 'guideline konsensus pnpk kdigo aha esc ada idai pogi perkeni pdf' },
-    { id: 'co_pearls', title: 'Jurnal Clinical Pearls (1 Kasus 1 Hari)', sub: 'Catatan visite DPJP dengan review H+3 / H+7 / H+21', view: 'pearls', kw: 'pearls catatan visite dpjp recall' },
-    { id: 'co_roadmap', title: 'Peta Rotasi 19 Stase (48 SKS) & H-7', sub: 'Jadwal ujian stase, countdown H-X, & Starter Pack H-7', view: 'roadmap', kw: 'rotasi 19 stase roadmap jadwal ujian countdown sks' },
-    { id: 'co_osce', title: 'Simulasi OSCE 12 Stasion', sub: 'Timer 15 menit + rubrik penilaian objektif', view: 'mod01', kw: 'osce stasion rubrik latihan ujian' },
-    { id: 'co_skdi', title: 'Logbook SKDI 2026 & Hands-On', sub: 'Catat tindakan 4A & progres kelulusan stase', view: 'mod08', kw: 'logbook skdi hands on tindakan kompetensi' }
+    { id: 'co_home', icon: 'doctor-mascot', title: 'Beranda Mode Co-Ass', sub: 'Kartu Dokter Muda, H-X Countdown, & 4 Tab Kerja', view: 'home', kw: 'coass koas beranda dokter muda' },
+    { id: 'co_resep', icon: 'coass-rx-book', title: 'Buku Saku Resep Cepat SKDI 4A', sub: '113 penyakit · Dosis anak mg/kg → mL + Bumil & CKD', view: 'resep-buku', kw: 'resep obat r/ skdi 4a dosis anak sirup bumil ckd formularium' },
+    { id: 'co_dx', icon: 'coass-dx-ecg', title: 'Baca Penunjang Sistematis (EKG/Toraks/CT/Cairan)', sub: 'Checklist 8-langkah EKG, RIPE/ABCDE Toraks, CT Kepala, Light/SAAG/LCS', view: 'dx-reader', kw: 'ekg toraks rontgen ct kepala cairan pleura saag lcs urinalisis baca penunjang' },
+    { id: 'co_sg', icon: 'coass-status-chart', title: 'Generator Status Pasien & Status Ujian (6 Stase)', sub: 'IPD/Bedah, Anak, Obgyn, Neuro, Kulit, Psikiatri + Sync & Print 2×', view: 'status-gen', kw: 'status ujian pasien soap lapor dpjp word pdf cetak stase' },
+    { id: 'co_calc', icon: 'coass-calc-med', title: 'Kalkulator Klinis Co-Ass (17 Alat)', sub: 'Parkland, Holliday-Segar, Koreksi Na/K, WHO/CDC, Bishop, Wells, CURB-65', view: 'mod06', kw: 'kalkulator klinis parkland holliday segar zscore who cdc bishop wells curb65' },
+    { id: 'co_code', icon: 'coass-code-blue', title: 'Code Cards IGD & Resusitasi', sub: 'ACLS, Anafilaksis, KAD, Status Epileptikus, Eklamsia, Sepsis', view: 'code-cards', kw: 'code blue igd acls anafilaksis kad kejang eklamsia sepsis darurat' },
+    { id: 'co_ausc', icon: 'coass-ausc-wave', title: 'PF-Guide & Audio Auskultasi Asli', sub: 'Manuver PF + suara stetoskop jantung/paru asli', view: 'auscultation', kw: 'auskultasi stetoskop murmur ronki wheezing stridor pf pemeriksaan fisik' },
+    { id: 'co_ukmppd', icon: 'medal-badge', title: 'Bank Soal UKMPPD + Spaced Repetition', sub: 'Ribuan soal terverifikasi + jadwal ulang otomatis soal salah', view: 'ukmppd', kw: 'ukmppd bank soal tryout stase spaced repetition' },
+    { id: 'co_mod09', icon: 'cbt-stethoscope', title: 'Panduan Kasus Klinis SKDI (144 Topik)', sub: 'Ringkasan diagnosis, pemeriksaan, & tatalaksana per stase', view: 'mod09', kw: 'panduan kasus klinis skdi penyakit terapi' },
+    { id: 'co_gl', icon: 'materials-books', title: 'Guideline & Konsensus Resmi (71 PDF Asli)', sub: 'PNPK, KDIGO, AHA/ESC, ADA, IDAI, POGI, PERKENI, WHO', view: 'guidelines', kw: 'guideline konsensus pnpk kdigo aha esc ada idai pogi perkeni pdf' },
+    { id: 'co_pearls', icon: 'lightbulb', title: 'Jurnal Clinical Pearls (1 Kasus 1 Hari)', sub: 'Catatan visite DPJP dengan review H+3 / H+7 / H+21', view: 'pearls', kw: 'pearls catatan visite dpjp recall' },
+    { id: 'co_roadmap', icon: 'coass-roadmap-19', title: 'Peta Rotasi 19 Stase (48 SKS) & H-7', sub: 'Jadwal ujian stase, countdown H-X, & Starter Pack H-7', view: 'roadmap', kw: 'rotasi 19 stase roadmap jadwal ujian countdown sks' },
+    { id: 'co_osce', icon: 'coass-osce-station', title: 'Simulasi OSCE 14 Stasion', sub: 'Timer 15 menit + rubrik penilaian objektif', view: 'mod11', kw: 'osce stasion rubrik latihan ujian' },
+    { id: 'co_skdi', icon: 'coass-skdi-logbook', title: 'Logbook SKDI 2026 & Hands-On', sub: 'Catat tindakan 4A & progres kelulusan stase', view: 'mod08', kw: 'logbook skdi hands on tindakan kompetensi' }
   ];
 
   const CATS = [
@@ -139,7 +139,7 @@
         items.push({
           id: ct.id,
           cat: 'coass',
-          icon: 'cbt-stethoscope',
+          icon: ct.icon || 'cbt-stethoscope',
           title: ct.title,
           sub: ct.sub,
           badge: 'Co-Ass',
@@ -154,7 +154,7 @@
           items.push({
             id: `rx_${r.id}`,
             cat: 'coass',
-            icon: 'pill-med',
+            icon: 'coass-rx-book',
             title: `Resep: ${r.name}`,
             sub: `${r.group} · SKDI ${r.skdi} · ${(r.rx?.[0]?.[0] || '').slice(0, 56)}`,
             badge: `SKDI ${r.skdi}`,

@@ -1574,7 +1574,7 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
     return `<div class="coass-card" data-sg-card>
       <div class="coass-card-head">
         <div>
-          <h3>${duo('pen-write', 22, 'coass-ico coass-ico-lg')} Generator Status Pasien &amp; Status Ujian per Stase</h3>
+          <h3>${duo('coass-status-chart', 26, 'coass-ico coass-ico-lg')} Generator Status Pasien &amp; Status Ujian per Stase</h3>
           <small>Format resmi ${TEMPLATES.length} stase (IPD/Bedah, Anak, Obgyn, Neuro, Kulit, Psikiatri, Mata, THT-KL, IGD/Anestesi, Forensik VeR) · Zero-Patient-ID · Siap cetak 2 rangkap &amp; unduh Word (.doc).</small>
         </div>
         <div class="coass-row-actions">

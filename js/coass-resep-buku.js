@@ -1161,7 +1161,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('pill-capsule', 22, 'coass-ico coass-ico-lg')} Buku Saku Resep Cepat SKDI 4A (${FORMULARY.length} Penyakit)</h3>
+          <h3>${duo('coass-rx-book', 26, 'coass-ico coass-ico-lg')} Buku Saku Resep Cepat SKDI 4A (${FORMULARY.length} Penyakit)</h3>
           <small>Cari cepat diagnosis atau nama obat saat jaga poli/IGD → langsung tampil resep jadi <b>R/</b> generik, favorit jaga, puyer anak, dosis otomatis anak (mg/kg → mL), &amp; keamanan Hamil/CKD.</small>
         </div>
         <div class="coass-row-actions">

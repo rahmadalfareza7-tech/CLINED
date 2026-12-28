@@ -1641,7 +1641,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('xp-bolt', 22, 'coass-ico coass-ico-lg')} Alat Bantu Baca Penunjang Sistematis (7 Modalitas)</h3>
+          <h3>${duo('coass-dx-ecg', 26, 'coass-ico coass-ico-lg')} Alat Bantu Baca Penunjang Sistematis (7 Modalitas)</h3>
           <small>Checklist klinis saat jaga IGD, bangsal, &amp; VK (bukan kuis) — langsung menghasilkan kalimat bacaan resmi siap lapor DPJP.</small>
         </div>
         <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="dx-reset">Reset Form</button>
