@@ -1292,6 +1292,19 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
           </div>
         </aside>
       </div>
+
+      <div class="coass-sticky-bar" role="region" aria-label="Aksi cepat status ujian">
+        <div class="coass-sticky-meta">
+          <b>${esc(f.initial || 'Pasien')}</b>
+          <small>${piiWarn ? 'Hapus identitas pasien!' : `${ui.copies} rangkap siap ekspor`}</small>
+        </div>
+        <div class="coass-sticky-btns">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Sync Draf</button>
+          <button type="button" class="coass-btn coass-btn-wa coass-btn-sm" data-coass-act="sg-copy" ${piiWarn ? 'disabled' : ''}>Salin</button>
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="sg-word" ${piiWarn ? 'disabled' : ''}>Word</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="sg-print" ${piiWarn ? 'disabled' : ''}>PDF (${ui.copies}×)</button>
+        </div>
+      </div>
     </div>`;
   }
 

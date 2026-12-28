@@ -79,19 +79,25 @@
       const box=document.createElement('section'); box.id='adminContentWorkspace'; box.className='account-auth-card admin-content-workspace';
       box.innerHTML=`
         <div class="account-auth-top"><div><span class="account-auth-kicker">${isAdmin?'ADMIN':'HELPER'} • CONTENT MANAGER</span><h3>Kelola Konten</h3><p>UAB dan UPI dipisahkan supaya alur input sesuai jenis kontennya.</p></div><span class="account-security-badge secure">${isAdmin?'ADMIN':'HELPER'}</span></div>
+        <div class="acm-group-bar" role="tablist" aria-label="Kategori Panel Admin">
+          <button type="button" class="acm-group-btn selected" role="tab" aria-selected="true" data-admin-group="soal">Bank &amp; Materi</button>
+          <button type="button" class="acm-group-btn" role="tab" aria-selected="false" data-admin-group="kualitas">Kualitas Soal</button>
+          <button type="button" class="acm-group-btn" role="tab" aria-selected="false" data-admin-group="analitik">Analitik &amp; Info</button>
+          ${isAdmin ? '<button type="button" class="acm-group-btn" role="tab" aria-selected="false" data-admin-group="coass">Mode Co-Ass</button>' : ''}
+        </div>
         <div class="admin-content-tabs" role="tablist" aria-label="Jenis konten admin">
-          <button type="button" class="admin-panel-tab selected" role="tab" data-content-tab="uab">Import UAB</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="manage">Kelola soal</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="latihan">Latihan Materi</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="upi">UPI</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="materi">Materi</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="ninja">Ninja Nerd</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="reports">Laporan Soal</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="glossary">Glosarium</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="usage">Statistik</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="ann">Pengumuman</button>
-          <button type="button" class="admin-panel-tab" role="tab" data-content-tab="items">Analisis Soal</button>
-          ${isAdmin ? '<button type="button" class="admin-panel-tab" role="tab" data-content-tab="coass">Mode Co-Ass</button>' : ''}
+          <button type="button" class="admin-panel-tab selected" role="tab" data-tab-group="soal" data-content-tab="uab">Import UAB</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="soal" data-content-tab="manage">Kelola soal</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="soal" data-content-tab="latihan">Latihan Materi</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="soal" data-content-tab="upi">UPI</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="soal" data-content-tab="materi">Materi</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="soal" data-content-tab="ninja">Ninja Nerd</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="soal" data-content-tab="glossary">Glosarium</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="kualitas" data-content-tab="reports" hidden>Laporan Soal</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="kualitas" data-content-tab="items" hidden>Analisis Soal</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="analitik" data-content-tab="usage" hidden>Statistik</button>
+          <button type="button" class="admin-panel-tab" role="tab" data-tab-group="analitik" data-content-tab="ann" hidden>Pengumuman</button>
+          ${isAdmin ? '<button type="button" class="admin-panel-tab" role="tab" data-tab-group="coass" data-content-tab="coass" hidden>Mode Co-Ass</button>' : ''}
         </div>
 
         <div class="acm-panel" data-content-panel="glossary" hidden></div>
@@ -928,7 +934,29 @@
       box.querySelectorAll('[data-items-min],[data-items-source]').forEach(el=>el.addEventListener('change',renderItemsList));
       box.querySelector('[data-items-search]')?.addEventListener('input',renderItemsView);
       box.querySelector('[data-items-sort]')?.addEventListener('change',renderItemsView);
+      const showAdminGroup = (grp, autoClickFirst = true) => {
+        box.querySelectorAll('[data-admin-group]').forEach(g => {
+          const on = g.dataset.adminGroup === grp;
+          g.classList.toggle('selected', on);
+          g.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        const tabsInGrp = [];
+        box.querySelectorAll('[data-content-tab]').forEach(t => {
+          const match = (t.dataset.tabGroup || 'soal') === grp;
+          t.hidden = !match;
+          if (match) tabsInGrp.push(t);
+        });
+        const tabBar = box.querySelector('.admin-content-tabs');
+        if (tabBar) tabBar.hidden = tabsInGrp.length <= 1;
+        if (autoClickFirst && tabsInGrp.length) {
+          const already = tabsInGrp.find(t => t.classList.contains('selected'));
+          (already || tabsInGrp[0]).click();
+        }
+      };
+      box.querySelectorAll('[data-admin-group]').forEach(g => g.addEventListener('click', () => showAdminGroup(g.dataset.adminGroup, true)));
       box.querySelectorAll('[data-content-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+        const grp = tab.dataset.tabGroup || 'soal';
+        showAdminGroup(grp, false);
         box.querySelectorAll('[data-content-tab]').forEach(x=>{x.classList.toggle('selected',x===tab);x.setAttribute('aria-selected',x===tab?'true':'false');});
         try{tab.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch{}
         box.querySelectorAll('[data-content-panel]').forEach(p=>p.hidden=p.dataset.contentPanel!==tab.dataset.contentTab);

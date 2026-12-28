@@ -2131,6 +2131,15 @@
         render();
         return;
       }
+      if (act === 'pulse-due-uk') {
+        auscUI()?.stop?.();
+        state.view = 'ukmppd';
+        lrnUI()?.ensureBankLoaded?.(() => render());
+        lrnUI()?.startUkmppdSession?.({ dept: 'ALL', filter: 'due', count: 0, shuffle: true, mode: 'study', label: 'Wajib Ulang Hari Ini (Spaced Repetition)', rerender: render });
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
       if (act === 'pulse-wrong-uk') {
         auscUI()?.stop?.();
         state.view = 'ukmppd';
@@ -3742,6 +3751,16 @@
       } catch {}
     }
     render();
+    lrnUI()?.checkDailyReminders?.({ coassRotations: state.coassRotations, clinicalPearls: state.clinicalPearls, activeRoom: activeRoom() });
+    try {
+      const swCtrl = navigator.serviceWorker?.controller;
+      if (swCtrl) {
+        const loadedUrls = [...document.querySelectorAll('link[rel="stylesheet"][href*="coass"], script[src*="coass"], link[rel="stylesheet"][href*="dist/"], script[src*="dist/"]')]
+          .map(el => el.getAttribute('href') || el.getAttribute('src'))
+          .filter(Boolean);
+        if (loadedUrls.length) swCtrl.postMessage({ type: 'WARM_COASS_OFFLINE', urls: loadedUrls });
+      }
+    } catch {}
     store()?.apiFetch('/api/coass/profile', { method: 'PATCH', body: { modePreference: 'coass' } }).catch(() => {});
   }
 
@@ -3806,8 +3825,22 @@
     }
   }
 
+  function openView(view) {
+    if (!view) return;
+    auscUI()?.stop?.();
+    if (view === 'ukmppd') {
+      lrnUI()?.openUkmppdLobby?.();
+      lrnUI()?.ensureBankLoaded?.(() => render());
+    }
+    state.view = String(view);
+    render();
+    window.scrollTo?.(0, 0);
+  }
+
   window.CLINED_COASS = {
     open,
+    openView,
+    getMode: () => (document.getElementById('coassPage')?.classList.contains('active') ? 'coass' : 'preklinik'),
     setMode,
     getCardMeta,
     render,

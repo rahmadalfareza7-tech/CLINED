@@ -1496,9 +1496,9 @@ test('Co-Ass v409: 6-Stase Exam Status Generator (IPD/Bedah, Anak, Obgyn, Neuro,
   assert.match(styleCss, /input:not\(\.coass-input\),select:not\(\.coass-select\),textarea:not\(\.coass-textarea\)/);
   assert.match(dsCss, /html body select:not\(\.coass-select\)/);
   const lazy = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
-  assert.match(lazy, /coass-diagnostics\.js\?v=1/);
-  assert.match(lazy, /coass-status-gen\.js\?v=3/);
-  assert.match(lazy, /coass-resep-buku\.js\?v=1/);
+  assert.match(lazy, /coass-diagnostics\.js\?v=\d+/);
+  assert.match(lazy, /coass-status-gen\.js\?v=\d+/);
+  assert.match(lazy, /coass-resep-buku\.js\?v=\d+/);
 });
 
 test('Co-Ass v412: Buku Saku Resep 100+ SKDI 4A, CRDT Draft Sync (HP<->Laptop), & Offline-Safe Jaga IGD Guard', async () => {

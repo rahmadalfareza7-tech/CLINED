@@ -5881,6 +5881,201 @@ button.coass-pulse-stat:hover {
   background: rgba(245, 158, 11, 0.13);
 }
 
+/* ── Sticky Action Bar for Long Bedside Forms ───────────────────────────── */
+.coass-sticky-bar {
+  position: sticky;
+  bottom: 10px;
+  z-index: 20;
+  margin-top: 14px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #d4e0da);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coass-sticky-meta {
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.coass-sticky-meta b {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--text, #182429);
+}
+
+.coass-sticky-meta small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted, #60727a);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.coass-sticky-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ── Complete Dark Mode Harmonization Across All Co-Ass Modules ─────────── */
+:root.dark .coass-card,
+:root.dark .coass-card-night,
+:root.dark .coass-modal-card,
+:root.dark .coass-stase-bar,
+:root.dark .coass-pulse-card,
+:root.dark .coass-dx-report-box,
+:root.dark .coass-rx-pad,
+:root.dark .coass-cohort-chip,
+:root.dark .coass-access-pill,
+:root.dark .coass-calc-card-item,
+:root.dark .coass-uk-stase-card,
+:root.dark .coass-uk-opt,
+:root.dark .coass-uk-quick-card,
+:root.dark .coass-drill-card,
+:root.dark .coass-ausc-card {
+  background: var(--card, #182227);
+  border-color: var(--line, rgba(255, 255, 255, 0.12));
+  color: var(--text, #edf5f1);
+}
+
+:root.dark .coass-dx-step,
+:root.dark .coass-rx-card,
+:root.dark .coass-dx-pre,
+:root.dark .coass-admin-access-box,
+:root.dark .coass-exam-cd,
+:root.dark .coass-list-item,
+:root.dark .coass-empty-box {
+  background: var(--surface, #1d282e);
+  border-color: var(--line, rgba(255, 255, 255, 0.12));
+  color: var(--text, #edf5f1);
+}
+
+:root.dark .coass-sticky-bar {
+  background: rgba(20, 29, 34, 0.94);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+:root.dark .coass-dx-brush,
+:root.dark .coass-dx-lead-btn,
+:root.dark .coass-sg-chip,
+:root.dark .coass-pill-btn,
+:root.dark .coass-back-btn,
+:root.dark .coass-top-prof-btn,
+:root.dark .coass-calc-chip {
+  background: var(--surface-2, #223038);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text, #edf5f1);
+}
+
+:root.dark .coass-pill-btn.active,
+:root.dark .coass-sg-chip.active,
+:root.dark .coass-calc-chip.active {
+  background: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  color: #ffffff;
+}
+
+:root.dark .coass-dx-banner.is-ok {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.4);
+  color: #bbf7d0;
+}
+
+:root.dark .coass-dx-banner.is-warn {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+:root.dark .coass-dx-banner.is-danger {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+:root.dark .coass-dx-brush.is-ste.active,
+:root.dark .coass-dx-lead-btn.is-ste {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+:root.dark .coass-dx-brush.is-std.active,
+:root.dark .coass-dx-lead-btn.is-std {
+  background: rgba(245, 158, 11, 0.24);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+:root.dark .coass-dx-brush.is-tinv.active,
+:root.dark .coass-dx-lead-btn.is-tinv {
+  background: rgba(167, 139, 250, 0.24);
+  border-color: #a78bfa;
+  color: #ddd6fe;
+}
+
+:root.dark .coass-dx-brush.is-qpat.active,
+:root.dark .coass-dx-lead-btn.is-qpat {
+  background: rgba(148, 163, 184, 0.25);
+  border-color: #94a3b8;
+  color: #f1f5f9;
+}
+
+:root.dark .coass-rx-title,
+:root.dark .coass-rx-notes,
+:root.dark .coass-dx-step-title,
+:root.dark .coass-dx-check {
+  color: var(--text, #edf5f1);
+}
+
+:root.dark .coass-rx-r {
+  color: #38bdf8;
+}
+
+:root.dark .coass-rx-sig,
+:root.dark .coass-rx-pedi-box small,
+:root.dark .coass-sg-auto-box small {
+  color: var(--muted, #94a3b8);
+}
+
+:root.dark .coass-rx-pedi-box,
+:root.dark .coass-sg-auto-box {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #e0f2fe;
+}
+
+:root.dark .coass-sg-priv-bar {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(74, 222, 128, 0.35);
+  color: #dcfce7;
+}
+
+:root.dark .coass-gir-zone.is-crit,
+:root.dark .coass-alert-red {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+}
+
+:root.dark .coass-cohort-chip code {
+  color: #38bdf8;
+}
+
+
 
 
 

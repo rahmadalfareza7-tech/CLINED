@@ -1302,6 +1302,11 @@
   }
 
   function renderView() {
+    const activeRep = getActiveReport();
+    const shortKesan = (activeRep?.impressions && activeRep.impressions[0])
+      || activeRep?.kind
+      || activeRep?.pattern
+      || (activeRep?.saag != null ? `SAAG ${activeRep.saag}` : 'Siap salin bacaan');
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
@@ -1322,6 +1327,17 @@
       ${ui.tab === 'cxr' ? renderCxrTab() : ''}
       ${ui.tab === 'ct' ? renderCtTab() : ''}
       ${ui.tab === 'fluid' ? renderFluidTab() : ''}
+
+      <div class="coass-sticky-bar" role="region" aria-label="Aksi cepat baca penunjang">
+        <div class="coass-sticky-meta">
+          <b>Kesan Aktif</b>
+          <small>${esc(shortKesan)}</small>
+        </div>
+        <div class="coass-sticky-btns">
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="dx-copy-report">Salin Bacaan</button>
+          ${ui.tab === 'ecg' ? '<button type="button" class="coass-btn coass-btn-wa coass-btn-sm" data-coass-act="dx-copy-dpjp">Lapor DPJP</button>' : ''}
+        </div>
+      </div>
     </div>`;
   }
 

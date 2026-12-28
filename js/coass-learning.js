@@ -109,11 +109,25 @@
   function saveBankProg(prog) {
     try { localStorage.setItem(PROG_KEY, JSON.stringify(prog)); } catch {}
   }
+  const SR_INTERVALS_DAYS = [1, 3, 7, 14];
+  const DAY_MS = 86_400_000;
+  const REMINDER_KEY = 'clined_coass_reminder_day_v1';
+
   function isFlagged(progMap, qid) {
     return Boolean(progMap && progMap[qid] && progMap[qid].flagged);
   }
   function hasAnswered(progMap, qid) {
     return Boolean(progMap && progMap[qid] && typeof progMap[qid].ok === 'boolean');
+  }
+  function isDueReview(progMap, qid, nowMs = Date.now()) {
+    const p = progMap && progMap[qid];
+    if (!p) return false;
+    if (Number(p.dueAt) > 0) return Number(p.dueAt) <= nowMs;
+    return p.ok === false;
+  }
+  function getDueUkmppdIds(nowMs = Date.now()) {
+    const prog = readBankProg().items || {};
+    return getAllUkmppdQuestions().filter(q => isDueReview(prog, q.id, nowMs)).map(q => q.id);
   }
   function fmtTimer(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
@@ -234,6 +248,7 @@
 
     let list = curDept === 'ALL' ? all : all.filter(v => v.dept === curDept);
     if (filter === 'todo') list = list.filter(v => !hasAnswered(prog, v.id));
+    else if (filter === 'due') list = list.filter(v => isDueReview(prog, v.id));
     else if (filter === 'wrong') list = list.filter(v => hasAnswered(prog, v.id) && !prog[v.id].ok);
     else if (filter === 'img') list = list.filter(v => Boolean(v.img));
     else if (filter === 'flagged') list = list.filter(v => isFlagged(prog, v.id));
@@ -311,7 +326,27 @@
     }
     const prog = readBankProg();
     const prev = prog.items[qid] || {};
-    prog.items[qid] = { ...prev, ok: isOk, at: Date.now() };
+    const now = Date.now();
+    let srStage = Number.isFinite(Number(prev.srStage)) ? Number(prev.srStage) : undefined;
+    let dueAt = Number(prev.dueAt) || 0;
+    if (!isOk) {
+      srStage = 0;
+      dueAt = now + SR_INTERVALS_DAYS[0] * DAY_MS;
+    } else if (dueAt > 0 || srStage !== undefined || prev.ok === false) {
+      const nextStage = (srStage ?? 0) + 1;
+      if (nextStage < SR_INTERVALS_DAYS.length) {
+        srStage = nextStage;
+        dueAt = now + SR_INTERVALS_DAYS[nextStage] * DAY_MS;
+      } else {
+        srStage = SR_INTERVALS_DAYS.length;
+        dueAt = 0;
+      }
+    }
+    const nextRec = { ...prev, ok: isOk, at: now };
+    if (srStage !== undefined) nextRec.srStage = srStage;
+    if (dueAt > 0) nextRec.dueAt = dueAt;
+    else delete nextRec.dueAt;
+    prog.items[qid] = nextRec;
     saveBankProg(prog);
     return isOk;
   }
@@ -504,15 +539,17 @@
 
     // Aggregate global & per-stase stats
     const staseStats = new Map();
-    let totalDone = 0, totalOk = 0, totalWrong = 0, totalImg = 0, totalFlagged = 0;
+    const nowMs = Date.now();
+    let totalDone = 0, totalOk = 0, totalWrong = 0, totalDue = 0, totalImg = 0, totalFlagged = 0;
     for (const v of all) {
       let s = staseStats.get(v.dept);
-      if (!s) { s = { total: 0, img: 0, done: 0, ok: 0, wrong: 0, flagged: 0 }; staseStats.set(v.dept, s); }
+      if (!s) { s = { total: 0, img: 0, done: 0, ok: 0, wrong: 0, due: 0, flagged: 0 }; staseStats.set(v.dept, s); }
       s.total++;
       if (v.img) { s.img++; totalImg++; }
       const p = progMap[v.id];
       if (p) {
         if (p.flagged) { s.flagged++; totalFlagged++; }
+        if (isDueReview(progMap, v.id, nowMs)) { s.due++; totalDue++; }
         if (typeof p.ok === 'boolean') {
           s.done++; totalDone++;
           if (p.ok) { s.ok++; totalOk++; } else { s.wrong++; totalWrong++; }
@@ -769,13 +806,13 @@
           <small>Simulasi realistis 1 menit/soal lintas 19 stase + peta analitik kelemahan.</small>
         </button>
 
-        <button type="button" class="coass-uk-quick-card is-amber" data-coass-act="lrn-uk-quick" data-preset="wrong" ${totalWrong ? '' : 'disabled'}>
+        <button type="button" class="coass-uk-quick-card is-amber" data-coass-act="lrn-uk-quick" data-preset="due" ${totalDue ? '' : 'disabled'}>
           <div class="coass-uk-quick-top">
-            <span class="coass-badge coass-badge-amber">${totalWrong} Soal</span>
+            <span class="coass-badge coass-badge-amber">${totalDue} Jatuh Tempo</span>
             <span class="coass-uk-quick-chev">›</span>
           </div>
-          <b>Ulangi Soal Salah</b>
-          <small>${totalWrong ? 'Fokus perbaiki soal yang sebelumnya masih keliru.' : 'Belum ada soal salah — mulai latihan dulu!'}</small>
+          <b>Wajib Ulang (Spaced Repetition)</b>
+          <small>${totalDue ? 'Soal salah terjadwal otomatis H+1 → H+3 → H+7 → H+14.' : 'Belum ada soal jatuh tempo hari ini — mantap!'}</small>
         </button>
 
         <button type="button" class="coass-uk-quick-card" data-coass-act="lrn-uk-quick" data-preset="img" ${totalImg ? '' : 'disabled'}>
@@ -807,6 +844,7 @@
           <div class="coass-uk-filters">
             <button type="button" class="coass-pill-btn ${ui.ukFilter === 'all' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="all">Semua</button>
             <button type="button" class="coass-pill-btn ${ui.ukFilter === 'todo' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="todo">Belum</button>
+            <button type="button" class="coass-pill-btn ${ui.ukFilter === 'due' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="due">Wajib Ulang (${totalDue})</button>
             <button type="button" class="coass-pill-btn ${ui.ukFilter === 'wrong' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="wrong">Salah (${totalWrong})</button>
             <button type="button" class="coass-pill-btn ${ui.ukFilter === 'flagged' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="flagged">★ Ditandai (${totalFlagged})</button>
             <button type="button" class="coass-pill-btn ${ui.ukFilter === 'img' ? 'active' : ''}" data-coass-act="lrn-uk-filter" data-filter="img">Bergambar</button>
@@ -1013,12 +1051,14 @@
     const daily = readDailyStats();
     const progMap = readBankProg().items || {};
     const all = getAllUkmppdQuestions();
-    let ukDone = 0, ukOk = 0, ukWrong = 0, ukFlagged = 0;
+    const nowMs = Date.now();
+    let ukDone = 0, ukOk = 0, ukWrong = 0, ukDue = 0, ukFlagged = 0;
     const deptAcc = new Map();
     for (const v of all) {
       const p = progMap[v.id];
       if (!p) continue;
       if (p.flagged) ukFlagged++;
+      if (isDueReview(progMap, v.id, nowMs)) ukDue++;
       if (typeof p.ok === 'boolean') {
         ukDone++;
         if (p.ok) ukOk++; else ukWrong++;
@@ -1034,7 +1074,6 @@
       .sort((a, b) => a.pct - b.pct || b.done - a.done)[0] || null;
 
     const pearls = Array.isArray(ctx.clinicalPearls) ? ctx.clinicalPearls : [];
-    const nowMs = Date.now();
     const pearlsDue = pearls.filter(p => Date.parse(p.next_review_at || 0) <= nowMs && Number(p.review_stage || 0) < 4).length;
 
     let casesDone = 0, glDone = 0;
@@ -1059,6 +1098,12 @@
         cta: 'Review Pearls ›',
         act: 'go',
         view: 'pearls'
+      };
+    } else if (ukDue > 0) {
+      focusAction = {
+        title: `${ukDue} soal UKMPPD wajib ulang hari ini (Spaced Repetition)`,
+        cta: 'Ulang Sekarang ›',
+        act: 'pulse-due-uk'
       };
     } else if (ukWrong >= 3) {
       focusAction = {
@@ -1090,6 +1135,7 @@
       ukDone,
       ukOk,
       ukWrong,
+      ukDue,
       ukFlagged,
       ukAcc: ukDone ? Math.round((ukOk / ukDone) * 100) : 0,
       pearlsTotal: pearls.length,
@@ -1158,6 +1204,8 @@
       } else if (p === 'img') {
         const cnt = ui.ukCount > 0 ? ui.ukCount : 0;
         startUkmppdSession({ dept: 'ALL', filter: 'img', count: cnt, shuffle: ui.ukShuffle, mode: ui.ukMode, label: `Khusus Soal Bergambar · ${cnt ? `${cnt} Soal` : 'Semua'}`, rerender });
+      } else if (p === 'due') {
+        startUkmppdSession({ dept: 'ALL', filter: 'due', count: 0, shuffle: true, mode: 'study', label: 'Wajib Ulang Hari Ini (Spaced Repetition)', rerender });
       } else if (p === 'wrong') {
         startUkmppdSession({ dept: 'ALL', filter: 'wrong', count: 0, shuffle: true, mode: 'study', label: 'Ulangi Soal Salah', rerender });
       } else if (p === 'tryout50') {
@@ -1334,12 +1382,56 @@
     return false;
   }
 
+  function checkDailyReminders(ctx = {}) {
+    const today = todayIso();
+    try {
+      if (localStorage.getItem(REMINDER_KEY) === today) return null;
+    } catch {}
+    const parts = [];
+    const nearest = getNearestExam(ctx.coassRotations || [], ctx.activeRoom || null);
+    if (nearest && nearest.daysLeft !== null && nearest.daysLeft >= 0 && nearest.daysLeft <= 7) {
+      const tag = nearest.daysLeft === 0 ? 'HARI INI' : `H-${nearest.daysLeft}`;
+      parts.push(`Ujian ${nearest.dept} ${tag}`);
+    }
+    const pulse = getLearningPulse(ctx);
+    if (pulse.pearlsDue > 0) parts.push(`${pulse.pearlsDue} Clinical Pearls jatuh tempo`);
+    if (pulse.ukDue > 0) parts.push(`${pulse.ukDue} soal UKMPPD wajib ulang`);
+    if (!parts.length) return null;
+
+    const msg = `Pengingat Co-Ass: ${parts.join(' · ')}`;
+    try { localStorage.setItem(REMINDER_KEY, today); } catch {}
+    window.showToast?.(msg);
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        if (navigator.serviceWorker?.ready) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg?.showNotification?.('Pengingat Co-Ass CLINED', {
+              body: parts.join(' · '),
+              tag: 'clined-coass-daily',
+              icon: './icon-192.png',
+              badge: './favicon-32.png',
+              data: { url: './app.html' }
+            });
+          }).catch(() => {});
+        } else {
+          new Notification('Pengingat Co-Ass CLINED', { body: parts.join(' · '), icon: './icon-192.png' });
+        }
+      }
+    } catch {}
+    return { message: msg, nearest, pearlsDue: pulse.pearlsDue, ukDue: pulse.ukDue };
+  }
+
   window.CLINED_COASS_LEARNING = {
     STASE_19,
     STASE_13: STASE_19,
     TOTAL_SKS,
+    SR_INTERVALS_DAYS,
     UKMPPD_VIGNETTES,
     getAllUkmppdQuestions,
+    getDueUkmppdIds,
+    isDueReview,
+    recordUkAnswer,
+    checkDailyReminders,
     ensureBankLoaded,
     getLearningPulse,
     startUkmppdSession,

@@ -26,3 +26,11 @@
 .ob-foot .ob-prev ~ .ob-skip{margin-right:auto}
 .ob-foot .ob-next{min-height:48px;max-width:none;flex:1 1 130px}
 .ob-step p{font-size:14px}
+.ob-track-row{display:flex;gap:8px;margin-top:12px}
+.ob-track-btn{flex:1;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line,#cbd5e1);background:var(--bg,#f8fafc);color:var(--text,#1f2d33);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.ob-track-btn.active{background:#58cc02;border-color:#46a302;color:#fff}
+.ob-focus-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:132px;overflow-y:auto}
+.ob-chip{padding:5px 11px;border-radius:999px;border:1.5px solid var(--line,#cbd5e1);background:var(--card,#fff);color:var(--text,#334155);font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.ob-chip.active{background:rgba(28,176,246,.16);border-color:#1cb0f6;color:#0284c7}
+:root.dark .ob-chip.active{background:rgba(56,189,248,.22);border-color:#38bdf8;color:#7dd3fc}
+.ob-tour-btn{min-height:44px;padding:0 14px;border-radius:14px;font-size:13px;font-weight:800}

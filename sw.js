@@ -1,4 +1,4 @@
-const SW_VERSION = 'v412-coass-resep-lab-sync-offline';
+const SW_VERSION = 'v413-dark-admin-search-sr-offline';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
@@ -49,6 +49,7 @@ const CORE = [
   './js/blok-lysis.js',
   './js/cbt-tryout.js',
   './js/exam-toolkit.js',
+  './js/global-search.js',
   './js/uab-river.js',
   './js/coass-data.js',
   './js/coass-skdi-2026.js',
@@ -186,6 +187,29 @@ self.addEventListener('message', e => {
   }
   if (e.data?.type === 'GET_SW_VERSION') {
     try { e.source?.postMessage?.({ type: 'SW_VERSION', version: SW_VERSION }); } catch {}
+    return;
+  }
+  if (e.data?.type === 'WARM_COASS_OFFLINE' && Array.isArray(e.data.urls)) {
+    const urls = e.data.urls.slice(0, 32).filter(u => typeof u === 'string' && u.length < 220);
+    e.waitUntil((async () => {
+      try {
+        const assetCache = await caches.open(ASSET_CACHE);
+        const shellCache = await caches.open(CACHE);
+        const hasShell = await shellCache.match('./app.html');
+        if (!hasShell) {
+          const r = await fetchWithTimeout(new Request('./app.html', { cache: 'no-cache' }), undefined, 6000).catch(() => null);
+          if (r && r.ok) await shellCache.put('./app.html', r);
+        }
+        for (const u of urls) {
+          try {
+            const req = new Request(u, { credentials: 'same-origin' });
+            if (await assetCache.match(req)) continue;
+            const res = await fetchWithTimeout(req, { cache: 'default' }, 8000);
+            if (res && res.ok) await assetCache.put(req, res);
+          } catch {}
+        }
+      } catch {}
+    })());
   }
 });
 

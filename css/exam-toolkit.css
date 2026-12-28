@@ -740,3 +740,230 @@ html body #home .stats.home-stats-compact .stat + .stat::before {
     grid-column: 1 / -1;
   }
 }
+
+/* Global Command Search Modal (Ctrl+K) */
+.gs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12500;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 14px 20px;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(5px);
+}
+.gs-overlay[hidden] {
+  display: none;
+}
+.gs-dialog {
+  width: min(640px, 100%);
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+}
+:root.dark .gs-dialog {
+  background: #131c24;
+  border-color: #2c3a47;
+  color: #f1f5f9;
+}
+.gs-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1.5px solid #e2e8f0;
+}
+:root.dark .gs-head {
+  border-bottom-color: #24323f;
+}
+.gs-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+:root.dark .gs-input {
+  color: #f8fafc;
+}
+.gs-kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+:root.dark .gs-kbd {
+  background: #1e2933;
+  border-color: #334155;
+  color: #94a3b8;
+}
+.gs-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 900;
+  cursor: pointer;
+}
+:root.dark .gs-close {
+  background: #1e2933;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+.gs-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #eef2f6;
+  background: #f8fafc;
+}
+:root.dark .gs-cats {
+  background: #0f171e;
+  border-bottom-color: #1f2c38;
+}
+.gs-cat-btn {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gs-cat-btn.active {
+  background: #58cc02;
+  border-color: #46a302;
+  color: #ffffff;
+}
+:root.dark .gs-cat-btn {
+  background: #18232d;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+.gs-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+}
+.gs-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: #0f172a;
+  cursor: pointer;
+}
+.gs-item:hover,
+.gs-item.is-active {
+  background: rgba(28, 176, 246, 0.1);
+  border-color: rgba(28, 176, 246, 0.35);
+}
+:root.dark .gs-item {
+  color: #f1f5f9;
+}
+:root.dark .gs-item:hover,
+:root.dark .gs-item.is-active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+.gs-item-ico {
+  flex-shrink: 0;
+}
+.gs-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gs-item-body b {
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gs-item-body small {
+  font-size: 11.5px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root.dark .gs-item-body small {
+  color: #94a3b8;
+}
+.gs-item-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(88, 204, 2, 0.14);
+  color: #2f7d00;
+}
+:root.dark .gs-item-badge {
+  background: rgba(88, 204, 2, 0.2);
+  color: #a3e635;
+}
+.gs-item-go {
+  color: #94a3b8;
+  font-weight: 800;
+  font-size: 12px;
+}
+.gs-empty {
+  padding: 26px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+.gs-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-top: 1px solid #eef2f6;
+  background: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+:root.dark .gs-foot {
+  background: #0f171e;
+  border-top-color: #1f2c38;
+  color: #94a3b8;
+}
+@media (max-width: 560px) {
+  .gs-overlay {
+    padding: 18px 10px 14px;
+  }
+  .gs-kbd {
+    display: none;
+  }
+}
