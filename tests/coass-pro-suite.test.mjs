@@ -190,13 +190,13 @@ test('Rotation 19 Stase supports per-stase reset and reset-all on frontend & bac
   assert.match(coassBackend, /subPath === '\/rotations' && method === 'DELETE'/);
 });
 
-test('ECG Mastery Guide covers 7 chapters, 12-lead hospital sheet, 12 Sinus/Asinus rhythms, 24 patterns, 16 drills, and medical art', () => {
+test('ECG Mastery Guide covers 8 chapters (incl. Ganong/Harrison electrophysiology), 12-lead hospital sheet, 12 Sinus/Asinus rhythms, 24 patterns, 18 drills, and medical art', () => {
   const { win, store } = loadScripts(['js/coass-ecg-guide.js']);
   const ecg = win.CLINED_COASS_ECG_GUIDE;
-  assert.equal(ecg.CHAPTERS.length, 7);
+  assert.equal(ecg.CHAPTERS.length, 8);
   assert.equal(ecg.SINUS_RHYTHMS.length, 12);
   assert.equal(ecg.PATTERNS.length, 24);
-  assert.equal(ecg.DRILL_QS.length, 16);
+  assert.equal(ecg.DRILL_QS.length, 18);
 
   // Verify anatomical illustrations & every referenced ECG strip image physically exist on disk
   for (const rel of ['assets/ecg/ecg_anat_conduction.jpg', 'assets/ecg/ecg_anat_chest_leads.jpg', 'assets/ecg/heart-vascularization.svg']) {
@@ -230,10 +230,16 @@ test('ECG Mastery Guide covers 7 chapters, 12-lead hospital sheet, 12 Sinus/Asin
   assert.match(ecg.calcAxis('neg', 'pos', 'pos').label, /RAD|Right Axis/i);
   assert.match(ecg.calcAxis('neg', 'neg', 'neg').label, /Ekstrem|Extreme/i);
 
-  // Render & state persistence to clined_coass_ecg_mastery_v1
+  // Render & state persistence to clined_coass_ecg_mastery_v1 + Bab 2 Ganong/Harrison electrophysiology
   let html = ecg.renderView();
   assert.match(html, /Belajar Baca EKG dari Nol/);
   assert.match(html, /ecg_anat_conduction\.jpg/);
+  ecg.handleAction('ecg-ch', { dataset: { id: 'ch2' } }, () => {});
+  const epHtml = ecg.renderView();
+  assert.match(epHtml, /Ganong/);
+  assert.match(epHtml, /Harrison/);
+  assert.match(epHtml, /Fast-Response/);
+  assert.match(epHtml, /Slow-Response/);
   ecg.handleAction('ecg-ch-done', { dataset: { id: 'ch1' } }, () => {});
   const saved = JSON.parse(store.get('clined_coass_ecg_mastery_v1') || '{}');
   assert.equal(saved.chapters.ch1, true);

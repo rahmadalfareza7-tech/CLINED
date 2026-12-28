@@ -8506,6 +8506,28 @@ button.coass-pulse-stat:hover {
   color: #edf5f1;
 }
 
+.coass-shell .coass-ecg-ep-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-ecg-ep-refs {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: var(--surface, #f8fafc);
+  font-size: 11.8px;
+  color: var(--muted, #475569);
+  line-height: 1.45;
+}
+
+:root.dark .coass-shell .coass-ecg-ep-refs {
+  background: #17201d;
+  border-color: #2c3c35;
+  color: #cbd5e1;
+}
+
 
 
 

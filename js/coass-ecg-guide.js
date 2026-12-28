@@ -561,6 +561,10 @@
       </div>`;
     }
 
+    if (kind === 'electrophys') {
+      return renderActionPotentialSvg();
+    }
+
     if (kind === 'paper') {
       const mm = 7; // crisp magnified millimeter grid! 1 small box = 7px, 1 large box = 35px
       const big = mm * 5;
@@ -748,6 +752,110 @@
   }
 
   /* ════════════════════════════════════════════════════════════════════════
+     4B. CARDIAC ELECTROPHYSIOLOGY SVG (GANONG 26th Ch.29 & HARRISON Ch.11/14)
+     ════════════════════════════════════════════════════════════════════════ */
+  function renderActionPotentialSvg() {
+    return `<div class="coass-ecg-ep-wrap">
+      <svg class="coass-ecg-svg" viewBox="0 0 680 316" role="img" aria-label="Potensial Aksi Sel Ventrikel (Fase 0-4) dan Sel Pacemaker SA Node serta Korelasi EKG">
+        <rect width="680" height="316" rx="14" fill="#FFFFFF"/>
+
+        <!-- LEFT PANEL: VENTRICULAR MYOCYTE (FAST RESPONSE) + ECG CORRELATION -->
+        <rect x="12" y="12" width="332" height="292" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="24" y="31" font-size="11" font-weight="900" fill="#0F172A">A. Sel Otot Ventrikel (Fast-Response · 200–400 ms)</text>
+        <text x="24" y="45" font-size="9.2" font-weight="700" fill="#475569">Korelasi langsung dengan Gelombang EKG (Harrison Ch.11 &amp; 14)</text>
+
+        <!-- Voltage axis left -->
+        <line x1="48" y1="62" x2="48" y2="196" stroke="#94A3B8" stroke-width="1.4"/>
+        <line x1="48" y1="90" x2="328" y2="90" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="44" y="72" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569">+20</text>
+        <text x="44" y="93" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569">0 mV</text>
+        <text x="44" y="182" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569">-90</text>
+
+        <!-- Ventricular Action Potential Curve (Phase 4 -> 0 -> 1 -> 2 -> 3 -> 4) -->
+        <path d="M 52 178 L 106 178 L 116 68 L 125 84 C 155 82 192 86 218 98 C 242 114 256 154 274 178 L 326 178"
+              fill="none" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Phase badges on ventricular AP -->
+        <circle cx="96" cy="120" r="9.5" fill="#DC2626"/><text x="96" y="123.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFF">0</text>
+        <circle cx="132" cy="68" r="9.5" fill="#D97706"/><text x="132" y="71.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFF">1</text>
+        <circle cx="174" cy="74" r="9.5" fill="#16A34A"/><text x="174" y="77.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFF">2</text>
+        <circle cx="256" cy="122" r="9.5" fill="#9333EA"/><text x="256" y="125.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFF">3</text>
+        <circle cx="74" cy="166" r="9.5" fill="#475569"/><text x="74" y="169.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFF">4</text>
+
+        <!-- Ionic current labels -->
+        <text x="86" y="139" text-anchor="middle" font-size="8.2" font-weight="900" fill="#B91C1C">INa masuk</text>
+        <text x="170" y="106" text-anchor="middle" font-size="8.2" font-weight="900" fill="#15803D">ICa-L masuk = IK keluar</text>
+        <text x="296" y="122" text-anchor="middle" font-size="8.2" font-weight="900" fill="#7E22CE">IKr/IKs</text>
+        <text x="296" y="133" text-anchor="middle" font-size="8.2" font-weight="900" fill="#7E22CE">K+ keluar</text>
+        <text x="76" y="191" text-anchor="middle" font-size="8" font-weight="800" fill="#475569">IK1 (-90mV)</text>
+
+        <!-- Vertical alignment guides to synchronized ECG below -->
+        <line x1="112" y1="180" x2="112" y2="274" stroke="#DC2626" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+        <line x1="216" y1="104" x2="216" y2="274" stroke="#9333EA" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"/>
+        <line x1="274" y1="180" x2="274" y2="274" stroke="#9333EA" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"/>
+
+        <!-- Synchronized Surface ECG Strip at bottom of Left Panel -->
+        <rect x="48" y="204" width="282" height="62" rx="8" fill="#FFF4F5" stroke="#F6C5CC" stroke-width="1.2"/>
+        <path d="M 52 246 L 68 246 Q 76 236 84 246 L 104 246 L 109 252 L 114 212 L 120 258 L 125 246 L 214 246 Q 244 218 272 246 L 326 246"
+              fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="76" y="232" text-anchor="middle" font-size="8.8" font-weight="900" fill="#D97706">P</text>
+        <text x="114" y="263" text-anchor="middle" font-size="8.5" font-weight="900" fill="#DC2626">QRS=F0</text>
+        <text x="170" y="238" text-anchor="middle" font-size="8.5" font-weight="900" fill="#15803D">ST = Fase 2</text>
+        <text x="246" y="218" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7E22CE">T = Fase 3</text>
+
+        <!-- QT interval bar -->
+        <path d="M 108 274 L 108 281 L 274 281 L 274 274" fill="none" stroke="#0F172A" stroke-width="1.8"/>
+        <text x="191" y="295" text-anchor="middle" font-size="9.2" font-weight="900" fill="#0F172A">Interval QT = Durasi Potensial Aksi Ventrikel (Fase 0–3)</text>
+
+        <!-- RIGHT PANEL: SA / AV NODE PACEMAKER (SLOW RESPONSE) + AUTONOMIC -->
+        <rect x="356" y="12" width="312" height="292" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+        <text x="368" y="31" font-size="11" font-weight="900" fill="#0F172A">B. Sel Pacemaker SA/AV Node (Slow-Response)</text>
+        <text x="368" y="45" font-size="9.2" font-weight="700" fill="#475569">Otomatisitas &amp; Kontrol Simpatis vs Vagal (Ganong Ch.29)</text>
+
+        <!-- Voltage axis right -->
+        <line x1="396" y1="62" x2="396" y2="200" stroke="#94A3B8" stroke-width="1.4"/>
+        <!-- Threshold -40 mV dashed line -->
+        <line x1="396" y1="138" x2="656" y2="138" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="392" y="82" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569">+10</text>
+        <text x="392" y="141" text-anchor="end" font-size="8.5" font-weight="900" fill="#D97706">-40</text>
+        <text x="392" y="182" text-anchor="end" font-size="8.5" font-weight="800" fill="#475569">-60</text>
+        <rect x="524" y="120" width="76" height="15" rx="4" fill="rgba(255,255,255,0.92)"/>
+        <text x="562" y="130.5" text-anchor="middle" font-size="8.2" font-weight="900" fill="#D97706">Ambang (-40 mV)</text>
+
+        <!-- Normal SA Node curve (2 cycles) -->
+        <path d="M 400 176 Q 436 160 462 138 Q 478 82 490 80 Q 504 82 524 176 Q 560 160 586 138 Q 602 82 614 80 Q 628 82 648 176"
+              fill="none" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round"/>
+
+        <!-- Sympathetic (faster slope) dashed red -->
+        <path d="M 400 176 Q 422 154 436 138 Q 449 84 460 82 Q 472 84 488 176"
+              fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="5 3"/>
+
+        <!-- Vagal / Parasympathetic (hyperpolarized & slower) dashed blue -->
+        <path d="M 524 176 Q 536 196 562 192 Q 598 174 624 138"
+              fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 3"/>
+
+        <!-- Phase badges on Pacemaker AP -->
+        <circle cx="436" cy="166" r="9" fill="#F59E0B"/><text x="436" y="169.5" text-anchor="middle" font-size="9" font-weight="900" fill="#FFF">4</text>
+        <circle cx="472" cy="108" r="9" fill="#16A34A"/><text x="472" y="111.5" text-anchor="middle" font-size="9" font-weight="900" fill="#FFF">0</text>
+        <circle cx="514" cy="112" r="9" fill="#9333EA"/><text x="514" y="115.5" text-anchor="middle" font-size="9" font-weight="900" fill="#FFF">3</text>
+
+        <!-- Compact Legend Boxes in Right Panel -->
+        <rect x="368" y="208" width="288" height="42" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+        <text x="377" y="222" font-size="8.8" font-weight="900" fill="#92400E">Fase 4 (Prepotential): If/Ih (Na+ masuk) + ICa-T → ambang</text>
+        <text x="377" y="236" font-size="8.8" font-weight="900" fill="#15803D">Fase 0 (Lambat): ICa-L (TANPA INa!) · Fase 3: IK keluar</text>
+
+        <rect x="368" y="256" width="288" height="39" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+        <text x="377" y="270" font-size="8.6" font-weight="900" fill="#DC2626">--- Simpatis (β1 · ↑cAMP): ↑If &amp; ICa-L → lereng curam (HR ↑)</text>
+        <text x="377" y="285" font-size="8.6" font-weight="900" fill="#0284C7">--- Vagal (M2 · ↑IKACh, ↓cAMP): hiperpolarisasi (HR ↓)</text>
+      </svg>
+
+      <div class="coass-ecg-ep-refs">
+        <b>Referensi Buku Ajar Resmi:</b> <i>Ganong’s Review of Medical Physiology, 26th Ed.</i> (Barrett et al., 2019), Bab 29 · <i>Harrison’s Cardiovascular Medicine</i> (Goldberger Bab 11; Tomaselli Bab 14).
+      </div>
+    </div>`;
+  }
+
+  /* ════════════════════════════════════════════════════════════════════════
      5. INTERACTIVE HR SIMULATOR & PRO HEXAXIAL 6-LIMB-LEAD AXIS COMPASS
      ════════════════════════════════════════════════════════════════════════ */
   function renderHrSimSvg(rrSmallBoxes) {
@@ -876,18 +984,29 @@
      ════════════════════════════════════════════════════════════════════════ */
   const CHAPTERS = [
     {
-      id: 'ch1', no: 1, title: 'Listrik Jantung & Prinsip Dasar Gelombang',
+      id: 'ch1', no: 1, title: 'Sistem Konduksi Listrik Jantung & Prinsip Dasar',
       visual: 'conduction',
-      summary: 'EKG merekam perjalanan impuls listrik jantung dari atas (atrium) ke bawah (ventrikel) dalam bentuk grafik naik-turun.',
+      summary: 'EKG merekam perjalanan impuls listrik jantung dari atas (atrium) ke bawah (ventrikel) melalui jaringan konduksi khusus.',
       points: [
-        'Pacemaker alami jantung adalah SA Node (60–100x/mnt). Impuls menyebar ke kedua atrium → menghasilkan Gelombang P.',
-        'Impuls berhenti sejenak di AV Node agar darah dari atrium sempat mengisi ventrikel → menghasilkan garis datar Interval PR.',
-        'Impuls melesat cepat lewat Berkas His & Serabut Purkinje memicu kontraksi ventrikel → menghasilkan Kompleks QRS yang tajam & sempit.',
-        'Aturan Emas Arah Gelombang: listrik MENUJU elektroda (+) digambar ke ATAS; MENJAUHI digambar ke BAWAH.'
+        'SA Node (pertemuan vena kava superior & atrium kanan) adalah pacemaker alami (60–100x/mnt). Impuls menyebar ke kedua atrium lewat traktus internodal & berkas Bachmann (~0,10 dtk) → Gelombang P.',
+        'AV Node (septum interatrial posterior kanan) menjadi SATU-SATUNYA jembatan listrik atrium–ventrikel normal. Konduksinya sengaja lambat (~0,05 m/s → jeda ~0,10 dtk = Interval PR) agar darah atrium sempat mengisi ventrikel.',
+        'Impuls melesat kilat lewat Berkas His → Cabang Berkas Kanan/Kiri → Serabut Purkinje (~4 m/s, 0,08–0,10 dtk) memicu depolarisasi ventrikel dari endokardium ke epikardium → Kompleks QRS sempit.',
+        'Aturan Emas Vektor (Harrison Ch.11 & Ganong Ch.29): karena tubuh adalah volume conductor, depolarisasi MENUJU kutub (+) sadapan digambar ke ATAS; MENJAUHI digambar ke BAWAH.'
       ]
     },
     {
-      id: 'ch2', no: 2, title: 'Membaca Kertas EKG & Cek Kalibrasi (Wajib Langkah 1!)',
+      id: 'ch2', no: 2, title: 'Fisiologi Kelistrikan Jantung: Potensial Aksi & Kanal Ion (Ganong & Harrison)',
+      visual: 'electrophys',
+      summary: 'Mengapa jantung bisa berdenyut spontan tanpa perintah otak, dan bagaimana fase potensial aksi sel membentuk gelombang P–QRS–T di EKG.',
+      points: [
+        'Potensial Aksi Otot Ventrikel (Fast-Response, istirahat -90 mV oleh IK1): Fase 0 (INa masuk cepat) = awal QRS; Fase 1 (Ito keluar singkat); Fase 2 Plateau (keseimbangan ICa-L masuk vs IK keluar) = Segmen ST & mencegah tetani; Fase 3 (IKr/IKs keluar dominan) = Gelombang T; durasi Fase 0–3 = Interval QT.',
+        'Kenapa Gelombang T Searah QRS? (Harrison Ch.11 & 14): depolarisasi berjalan dari endokardium → epikardium, tetapi sel epikardium punya potensial aksi lebih singkat sehingga repolarisasi berbalik dari epikardium → endokardium (arah berlawanan + muatan berlawanan = defleksi sama-sama positif!).',
+        'Otomatisitas SA/AV Node (Slow-Response, Ganong Ch.29): tidak punya fase istirahat datar! Di Fase 4 (prepotential), kanal "funny" (If/Ih, masuknya Na+) + kanal Ca2+ tipe-T (ICa-T) menaikkan voltase dari -60 mV ke ambang -40 mV, lalu Fase 0 dipicu murni ICa-L (TANPA INa → sebab AV Node melambat!).',
+        'Kontrol Otonom & Mekanisme Aritmia (Harrison Ch.14): Simpatis (β1 → ↑cAMP) mempercepat If & ICa-L (HR naik); Vagal (ACh → M2 → buka IKACh & ↓cAMP) memperlambat Fase 4 (HR turun & dasar manuver vagal). Aritmia timbul dari 3 mekanisme: Otomatisitas abnormal, Triggered Activity (EAD pada QT panjang → Torsades; DAD pada overload Ca2+/Digitalis), & Reentry (circus movement tersering pada SVT/AFlutter/VT).'
+      ]
+    },
+    {
+      id: 'ch3', no: 3, title: 'Membaca Kertas EKG & Cek Kalibrasi (Wajib Langkah 1!)',
       visual: 'paper',
       summary: 'Sebelum membaca kelainan apa pun, pastikan mesin EKG tidak salah setel dan elektroda tidak tertukar.',
       points: [
@@ -898,7 +1017,7 @@
       ]
     },
     {
-      id: 'ch3', no: 3, title: 'Anatomi Gelombang P–QRS–T & Angka Normal Wajib Hafal',
+      id: 'ch4', no: 4, title: 'Anatomi Gelombang P–QRS–T & Angka Normal Wajib Hafal',
       visual: 'waves',
       summary: 'Hafalkan 4 angka ajaib ini (PR, QRS, ST, QTc) — 80% diagnosis EKG di IGD bertumpu pada keempatnya.',
       points: [
@@ -909,18 +1028,18 @@
       ]
     },
     {
-      id: 'ch4', no: 4, title: 'Anatomi Lembar Cetak EKG 12-Sadapan Penuh (3×4 + Strip II)',
+      id: 'ch5', no: 5, title: 'Anatomi Lembar Cetak EKG 12-Sadapan Penuh (3×4 + Strip II)',
       visual: 'sheet12',
       summary: 'Kenapa di kertas cetak EKG rumah sakit ada banyak grafik? Ini cara membaca peta 12 sadapan sekaligus tanpa bingung!',
       points: [
         'Kertas EKG standar rumah sakit berisi 12 grafik yang disusun 4 KOLOM × 3 BARIS (masing-masing merekam 2,5 detik): Kolom 1 (I, II, III), Kolom 2 (aVR, aVL, aVF), Kolom 3 (V1–V3), Kolom 4 (V4–V6).',
         'Di BARIS PALING BAWAH selalu ada 1 garis panjang 10 detik penuh (50 kotak besar) = RHYTHM STRIP (biasanya Lead II) untuk menilai Irama (Sinus vs Asinus) & menghitung HR saat ireguler!',
-        'R-Wave Progression Normal: lihat V1 → V6! Di V1 gelombang R kecil & S dalam (rS); makin ke V3–V4 R dan S seimbang (zona transisi); di V5–V6 gelombang R tinggi dominan (qRs).',
+        'R-Wave Progression Normal (Harrison Ch.11): depolarisasi septum dari kiri ke kanan menciptakan r kecil di V1 & q kecil di V6; lalu dominasi ventrikel kiri membentuk S dalam di V1 → zona transisi RS di V3–V4 → R tinggi di V5–V6.',
         'Coba klik tombol teritori & kasus STEMI di atas kertas 12-lead di atas agar mata langsung terbiasa melacak ST elevasi & resiprokalnya!'
       ]
     },
     {
-      id: 'ch5', no: 5, title: 'Posisi Elektroda Dada (V1–V6) & Peta Teritori Koroner',
+      id: 'ch6', no: 6, title: 'Posisi Elektroda Dada (V1–V6) & Peta Teritori Koroner',
       visual: 'leads',
       summary: 'EKG 12-lead ibarat 12 kamera yang memotret jantung dari sudut berbeda untuk melacak arteri koroner yang tersumbat.',
       points: [
@@ -931,18 +1050,18 @@
       ]
     },
     {
-      id: 'ch6', no: 6, title: 'Irama Sinus vs Non-Sinus (Asinus): Cara Bedakan dalam 5 Detik',
+      id: 'ch7', no: 7, title: 'Irama Sinus vs Non-Sinus (Asinus): Cara Bedakan dalam 5 Detik',
       visual: 'sinus_flow',
       summary: 'Pertanyaan pertama saat pegang kertas EKG: "Apakah ini Irama Sinus atau Asinus?" Ikuti 4 syarat wajibnya.',
       points: [
         '4 SYARAT WAJIB IRAMA SINUS: (1) Gelombang P ada & bentuknya identik; (2) P positif di I, II, aVF & negatif di aVR; (3) Setiap 1 P diikuti 1 QRS (1:1); (4) Interval PR konstan (0,12–0,20 s).',
-        'Ragam Irama SINUS: Normal Sinus (60–100), Sinus Bradikardia (<60), Sinus Takikardia (>100), Sinus Aritmia (variasi napas, normal pada anak/remaja!), dan Sinus Pause/Arrest (jeda datar).',
+        'Ragam Irama SINUS: Normal Sinus (60–100), Sinus Bradikardia (<60), Sinus Takikardia (>100), Sinus Aritmia (variasi vagal saat napas — Ganong Fig.29-10, normal pada anak/remaja!), dan Sinus Pause/Arrest (jeda datar).',
         'Irama NON-SINUS (ASINUS) QRS Sempit: Asal Atrium (AFib tanpa P, AFlutter gigi gergaji, SVT cepat, WAP/MAT ≥3 bentuk P) atau Asal AV Junction (40–60 bpm, P hilang/terbalik retrograd).',
         'Irama NON-SINUS (ASINUS) QRS Lebar (≥0,12 s): Asal Ventrikel — Idioventricular (20–40 bpm, JANGAN diberi antiaritmia!), AIVR (40–100, tanda reperfusi), VT (>100), VF (kacau), & Asistol!'
       ]
     },
     {
-      id: 'ch7', no: 7, title: 'Algoritma 8-Langkah & Pembeda Emas IGD (STEMI, AV Blok, K+)',
+      id: 'ch8', no: 8, title: 'Algoritma 8-Langkah & Pembeda Emas IGD (STEMI, AV Blok, K+)',
       visual: 'stemi_vs_peri',
       summary: 'Urutan sistematis 8 langkah anti-panik plus 3 pembeda paling sering keluar di IGD, OSCE, dan UKMPPD.',
       points: [
@@ -1035,6 +1154,8 @@
   ];
 
   const DRILL_QS = [
+    { id: 'dq0a', lvl: 'Level 1 · Fisiologi', visual: 'electrophys', q: 'Menurut Ganong & Harrison, pada potensial aksi sel otot ventrikel, fase manakah yang berkorespondensi langsung dengan Kompleks QRS, Segmen ST, dan Gelombang T pada EKG permukaan?', hint: 'Depolarisasi cepat Na+ = QRS; Plateau Ca2+ = ST; Repolarisasi K+ = T.', opts: ['Fase 0 (QRS), Fase 2 Plateau (Segmen ST), & Fase 3 (Gelombang T)', 'Fase 4 (QRS), Fase 0 (Segmen ST), & Fase 1 (Gelombang T)', 'Fase 1 (QRS), Fase 3 (Segmen ST), & Fase 4 (Gelombang T)', 'Fase 2 (QRS), Fase 3 (Segmen ST), & Fase 0 (Gelombang T)'], ans: 0, exp: 'Sesuai Harrison Ch.11 & 14: Fase 0 (INa masuk cepat) = onset QRS, Fase 2 Plateau (keseimbangan ICa-L vs IK) = Segmen ST, dan Fase 3 (repolarisasi IKr/IKs) = Gelombang T!' },
+    { id: 'dq0b', lvl: 'Level 1 · Fisiologi', visual: 'electrophys', q: 'Arus ion apakah yang memulai depolarisasi diastolik spontan (Fase 4 / prepotential) di SA Node, dan kanal apa yang memicu upstroke Fase 0-nya (Ganong Bab 29)?', hint: 'SA Node adalah sel slow-response (tidak memakai kanal Na+ cepat untuk Fase 0!).', opts: ['Prepotential oleh arus funny (If/Ih) + ICa-T; Fase 0 oleh ICa-L (tanpa INa)', 'Prepotential oleh INa cepat; Fase 0 oleh IK1', 'Prepotential oleh IKr; Fase 0 oleh INa cepat (Nav1.5)', 'Prepotential oleh IKACh; Fase 0 oleh Ito'], ans: 0, exp: 'Ganong 26th Ch.29: Fase 4 SA Node diinisiasi arus funny (If/Ih) + Ca2+ tipe-T (ICa-T), dan Fase 0 dipicu murni kanal Ca2+ tipe-L (ICa-L) tanpa kontribusi INa!' },
     { id: 'dq1', lvl: 'Level 1 · Dasar', visual: 'paper', q: 'Pada kertas EKG kecepatan standar 25 mm/detik, berapa durasi waktu 1 KOTAK KECIL (1 mm) dan 1 KOTAK BESAR (5 mm)?', hint: 'Ingat: 5 kotak besar = 1 detik penuh (1,00 dtk). Bagi 5 untuk 1 kotak besar, lalu bagi 5 lagi untuk 1 kotak kecil.', opts: ['0,04 detik & 0,20 detik', '0,02 detik & 0,10 detik', '0,10 detik & 0,50 detik', '0,20 detik & 1,00 detik'], ans: 0, exp: '1 kotak kecil = 0,04 detik; 1 kotak besar (5 kotak kecil) = 0,20 detik; 5 kotak besar = 1,00 detik.' },
     { id: 'dq2', lvl: 'Level 1 · Dasar', visual: 'waves', q: 'Berapakah rentang nilai normal Interval PR dan durasi Kompleks QRS sempit pada orang dewasa?', hint: 'PR normal = 3–5 kotak kecil; QRS sempit < 3 kotak kecil.', opts: ['PR 0,12–0,20 dtk · QRS <0,12 dtk', 'PR 0,04–0,10 dtk · QRS 0,12–0,20 dtk', 'PR 0,20–0,30 dtk · QRS <0,20 dtk', 'PR 0,12–0,24 dtk · QRS <0,16 dtk'], ans: 0, exp: 'PR normal 0,12–0,20 dtk (3–5 kotak kecil). PR <0,12 dtk = pre-eksitasi (WPW), PR >0,20 dtk = AV Blok. QRS normal <0,12 dtk (<3 kotak kecil).' },
     { id: 'dq3', lvl: 'Level 1 · 12-Lead', rhythmId: 'nsr', q: 'Pada lembar cetak EKG 12-sadapan standar rumah sakit (format 3×4 + strip bawah), fungsi utama garis panjang 10 detik (Lead II) di bagian paling bawah adalah...', hint: '12 kotak di atas hanya merekam 2,5 detik per sadapan — terlalu pendek untuk menilai irama ireguler.', opts: ['Menilai irama (Sinus vs Asinus) & menghitung HR pada irama ireguler', 'Mengukur tekanan darah sistolik ventrikel kiri', 'Menggantikan posisi sadapan V1–V6 bila elektroda dada lepas', 'Mendeteksi pembesaran atrium kanan saja'], ans: 0, exp: 'Rhythm Strip Lead II (10 detik = 50 kotak besar) dipakai untuk mengecek keteraturan irama, hubungan P–QRS (Sinus vs Asinus), dan menghitung HR pada AFib.' },
@@ -1108,7 +1229,7 @@
       <div class="coass-card-head">
         <div>
           <h3>${duo('coass-ecg-guide', 26, 'coass-ico coass-ico-lg')} Belajar Baca EKG dari Nol (Basic → Pro)</h3>
-          <small>Kurikulum 7 bab dari nol, lembar cetak 12-lead rumah sakit, lab Sinus vs Non-Sinus (Asinus), HR &amp; Aksis, Atlas ${PATTERNS.length} pola, &amp; ${DRILL_QS.length} latihan.</small>
+          <small>Kurikulum ${CHAPTERS.length} bab dari nol (termasuk fisiologi Ganong &amp; Harrison), kertas 12-lead RS, lab Sinus vs Asinus, HR &amp; Aksis, Atlas ${PATTERNS.length} pola, &amp; ${DRILL_QS.length} latihan.</small>
         </div>
         <span class="coass-badge coass-badge-green">Dasar: ${chDone}/${CHAPTERS.length} · Atlas: ${ptDone}/${PATTERNS.length}</span>
       </div>
@@ -1156,7 +1277,7 @@
           <button type="button" class="coass-btn ${isDone ? 'coass-btn-sm' : 'coass-btn-ghost coass-btn-sm'}" data-coass-act="ecg-ch-done" data-id="${cur.id}">${isDone ? '✓ Sudah Paham' : 'Tandai Paham'}</button>
         </div>
 
-        <div class="coass-ecg-diagram-wrap ${cur.visual === 'conduction' || cur.visual === 'leads' || cur.visual === 'sinus_flow' ? 'is-clean' : ''}">${renderLessonVisual(cur.visual)}</div>
+        <div class="coass-ecg-diagram-wrap ${['conduction', 'electrophys', 'leads', 'sinus_flow'].includes(cur.visual) ? 'is-clean' : ''}">${renderLessonVisual(cur.visual)}</div>
 
         <div class="coass-ecg-points">
           ${cur.points.map((pt, i) => `<div class="coass-ecg-point">
@@ -1382,7 +1503,7 @@
         <span class="coass-badge coass-badge-green">Skor Latihan: ${st.quizCorrect}/${st.quizTotal}</span>
       </div>
 
-      <div class="coass-ecg-diagram-wrap ${q.visual === 'leads' ? 'is-clean' : ''}" style="margin-bottom:10px">${qVis}</div>
+      <div class="coass-ecg-diagram-wrap ${q.visual === 'leads' || q.visual === 'electrophys' ? 'is-clean' : ''}" style="margin-bottom:10px">${qVis}</div>
 
       <div style="font-size:14px;font-weight:800;line-height:1.5;margin-bottom:8px">${esc(q.q)}</div>
 
