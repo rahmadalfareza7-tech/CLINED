@@ -75,14 +75,14 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=45'],
+      styles: ['css/coass.css?v=46'],
       scripts: [
         'js/coass-data.js?v=9',
         'js/coass-skdi-2026.js?v=2',
         'js/coass-guidelines-data.js?v=5',
         'js/coass-data-clinical.js?v=3',
         'js/coass-store.js?v=4',
-        'js/coass-rotation.js?v=8',
+        'js/coass-rotation.js?v=9',
         'js/coass-auscultation.js?v=7',
         'js/coass-bedside.js?v=7',
         'js/coass-calculators.js?v=4',
@@ -90,8 +90,8 @@
         'js/coass-status-gen.js?v=6',
         'js/coass-resep-buku.js?v=5',
         'js/coass-learning.js?v=12',
-        'js/coass-clinical.js?v=22',
-        'js/coass-app.js?v=47'
+        'js/coass-clinical.js?v=23',
+        'js/coass-app.js?v=48'
       ]
     },
     admin: {

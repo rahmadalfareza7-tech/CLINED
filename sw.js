@@ -1,4 +1,4 @@
-const SW_VERSION = 'v421-coass-clined-ui-icons';
+const SW_VERSION = 'v422-coass-tactile-checklists';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

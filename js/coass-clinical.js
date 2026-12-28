@@ -1248,7 +1248,7 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3><img src="assets/icons/duo/timer-clock.svg" alt="" width="22" height="22"> Simulasi OSCE &amp; Wawancara (15 Menit)</h3>
+          <h3><img src="assets/icons/duo/coass-osce-station.svg" alt="" width="24" height="24"> Simulasi OSCE &amp; Wawancara (15 Menit)</h3>
           <small>${stations.length} stasiun OSCE UKMPPD (bel otomatis menit ke-12 + riwayat rapor) &amp; simulasi wawancara psikiatri 15 menit.</small>
         </div>
         ${osceTab === 'osce' ? `<div class="coass-row-actions">
@@ -1319,36 +1319,81 @@
         </div>
         ${uiState.osceShowPatient ? `<div class="coass-result-box" style="margin-top:8px"><b>Skrip Pasien Standar:</b> ${esc(cur.patientScript)}</div>` : ''}
       </div>
-      <div class="coass-grid-2">
-        <div class="coass-list-item">
-          <b>Rubrik Penilaian Penguji (${done}/${total} · ${pct}%)</b>
-          ${cur.checklist.map((c, i) => {
-            const k = `${cur.id}_${i}`;
-            return `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:12.5px;cursor:pointer">
-              <input type="checkbox" data-coass-osce-chk="${esc(k)}" ${uiState.osceChecked[k] ? 'checked' : ''}>
-              <span><span class="coass-badge">${esc(c.domain)}</span> ${esc(c.item)}</span>
-            </label>`;
-          }).join('')}
-        </div>
-        <div class="coass-list-item">
-          <b class="coass-txt-danger">${duoIco('alert-siren')} Deteksi Kesalahan Fatal / Red Flags (${redCount})</b>
-          ${cur.redFlags.map((rf, i) => {
-            const k = `${cur.id}_${i}`;
-            return `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:7px;font-size:12.5px;cursor:pointer">
-              <input type="checkbox" data-coass-osce-rf="${esc(k)}" ${uiState.osceRedFlags[k] ? 'checked' : ''}>
-              <span>${esc(rf)}</span>
-            </label>`;
-          }).join('')}
-          <div class="coass-result-box" style="margin-top:12px">
-            <b>Ringkasan Rapor Otomatis:</b><br>
-            Skor Checklist: <b>${pct}%</b> (${done}/${total})<br>
-            <div style="font-size:12px;margin:6px 0">${domainLines.map(l => `• ${esc(l)}`).join('<br>')}</div>
-            Status Global: <b>${redCount > 0 ? `${duoIco('warning-triangle')} TIDAK LULUS (Ada Red Flag Kritis)` : (pct >= 75 ? `${duoIco('check-circle')} KOMPETEN / LULUS` : `${duoIco('document-pdf')} BORDERLINE — Perlu Latihan Ulang`)}</b>
-            <div class="coass-row-actions" style="margin-top:8px">
-              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-save-hist">${duoIco('save-disk', 14)} Simpan ke Riwayat</button>
-              <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(osceWa))}" target="_blank" rel="noopener noreferrer">${duoIco('phone-wa')} Bagikan ke WA</a>
+      <div class="coass-grid-2 coass-osce-grid">
+        <div class="coass-list-item coass-check-panel">
+          <div class="coass-check-panel-head">
+            <div class="coass-check-panel-title">Rubrik Penilaian Penguji</div>
+            <div class="coass-check-panel-badges">
+              <span class="coass-check-count">${done}/${total}</span>
+              <span class="coass-check-pct ${pct >= 75 ? 'is-pass' : (pct > 0 ? 'is-mid' : '')}">${pct}%</span>
             </div>
           </div>
+          <div class="coass-prog-track coass-check-prog"><div class="coass-prog-fill" style="width:${pct}%"></div></div>
+          <div class="coass-check-list">
+            ${cur.checklist.map((c, i) => {
+              const k = `${cur.id}_${i}`;
+              const isDone = !!uiState.osceChecked[k];
+              const domLow = String(c.domain || '').toLowerCase();
+              const domTone = domLow.includes('pf') || domLow.includes('penunjang') ? 'purple'
+                : (domLow.includes('diag') ? 'amber'
+                : (domLow.includes('tata') || domLow.includes('terapi') ? 'green'
+                : (domLow.includes('komun') || domLow.includes('eduk') ? 'teal' : 'sky')));
+              return `<label class="coass-check-item ${isDone ? 'is-checked' : ''}">
+                <input type="checkbox" class="coass-check-box" data-coass-osce-chk="${esc(k)}" ${isDone ? 'checked' : ''}>
+                <span class="coass-check-body">
+                  <span class="coass-domain-pill is-${domTone}">${esc(c.domain)}</span>
+                  <span class="coass-check-text">${esc(c.item)}</span>
+                </span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="coass-list-item coass-check-panel coass-check-panel--danger">
+          <div class="coass-check-panel-head">
+            <div class="coass-check-panel-title coass-txt-danger">${duoIco('alert-siren', 18)} Deteksi Kesalahan Fatal / Red Flags</div>
+            <span class="coass-check-rf-count ${redCount > 0 ? 'is-active' : ''}">${redCount}</span>
+          </div>
+          <div class="coass-check-list">
+            ${cur.redFlags.map((rf, i) => {
+              const k = `${cur.id}_${i}`;
+              const isRf = !!uiState.osceRedFlags[k];
+              return `<label class="coass-check-item coass-check-item--danger ${isRf ? 'is-checked' : ''}">
+                <input type="checkbox" class="coass-check-box coass-check-box--danger" data-coass-osce-rf="${esc(k)}" ${isRf ? 'checked' : ''}>
+                <span class="coass-check-body">
+                  <span class="coass-check-text">${esc(rf)}</span>
+                </span>
+              </label>`;
+            }).join('')}
+          </div>
+          ${(() => {
+            const statusTone = redCount > 0 ? 'is-fail' : (pct >= 75 ? 'is-pass' : 'is-borderline');
+            const statusIco = redCount > 0 ? duoIco('warning-triangle', 18) : (pct >= 75 ? duoIco('check-circle', 18) : duoIco('document-pdf', 18));
+            const statusLabel = redCount > 0 ? 'TIDAK LULUS — Ada Red Flag Kritis' : (pct >= 75 ? 'KOMPETEN / LULUS' : 'BORDERLINE — Perlu Latihan Ulang');
+            const domainEntries = [...domainMap.entries()];
+            return `<div class="coass-osce-report ${statusTone}">
+              <div class="coass-osce-report-head">
+                <div>
+                  <div class="coass-osce-report-eyebrow">Ringkasan Rapor Otomatis</div>
+                  <div class="coass-osce-report-score"><strong>${pct}%</strong> <span>(${done}/${total} poin tercapai)</span></div>
+                </div>
+                <span class="coass-osce-status-pill ${statusTone}">${statusIco} ${statusLabel}</span>
+              </div>
+              <div class="coass-osce-domains">
+                ${domainEntries.map(([dom, v]) => {
+                  const dp = v.total ? Math.round((v.done * 100) / v.total) : 0;
+                  return `<div class="coass-osce-dom-row">
+                    <span class="coass-osce-dom-name">${esc(dom)}</span>
+                    <span class="coass-osce-dom-track"><span class="coass-osce-dom-fill" style="width:${dp}%"></span></span>
+                    <span class="coass-osce-dom-val">${v.done}/${v.total}</span>
+                  </div>`;
+                }).join('')}
+              </div>
+              <div class="coass-osce-report-actions">
+                <button type="button" class="coass-btn coass-btn-sm" data-coass-act="osce-save-hist">${duoIco('save-disk', 16)} Simpan ke Riwayat</button>
+                <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(buildWaUrl(osceWa))}" target="_blank" rel="noopener noreferrer">${duoIco('phone-wa', 16)} Bagikan ke WA</a>
+              </div>
+            </div>`;
+          })()}
         </div>
       </div>
 

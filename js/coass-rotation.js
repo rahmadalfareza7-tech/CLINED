@@ -925,22 +925,45 @@
       ${isFinal5 ? `<div class="coass-alert-amber" style="margin-bottom:10px">${duo('alert-siren', 16, 'coass-ico')} <b>5 Menit Terakhir!</b> Mulai rangkum temuan kunci (Resume), singkirkan DD utama, &amp; lakukan terminasi wawancara dengan empatik.</div>` : ''}
       ${isEnded ? `<div class="coass-alert-red" style="margin-bottom:10px">${duo('timer-clock', 16, 'coass-ico')} <b>Waktu 15 Menit Habis!</b> Evaluasi kelengkapan checklist Status Mental &amp; Hierarki Diagnosis di bawah.</div>` : ''}
 
-      <div class="coass-grid-2">
-        <div class="coass-list-item">
-          <b>Checklist 12 Poin Status Mental (${msDone}/12)</b>
-          <div class="coass-prog-track" style="margin:6px 0 8px"><div class="coass-prog-fill" style="width:${Math.round(msDone * 100 / 12)}%"></div></div>
-          ${MENTAL_STATUS_12.map(m => `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:12.5px;cursor:pointer">
-            <input type="checkbox" data-coass-rot-ms="${esc(m.id)}" ${ui.intChecks[m.id] ? 'checked' : ''}>
-            <span><b>${m.no}. ${esc(m.title)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(m.hint)}</div></span>
-          </label>`).join('')}
+      <div class="coass-grid-2 coass-osce-grid">
+        <div class="coass-list-item coass-check-panel">
+          <div class="coass-check-panel-head">
+            <div class="coass-check-panel-title">Checklist 12 Poin Status Mental</div>
+            <span class="coass-check-count">${msDone}/12</span>
+          </div>
+          <div class="coass-prog-track coass-check-prog"><div class="coass-prog-fill" style="width:${Math.round(msDone * 100 / 12)}%"></div></div>
+          <div class="coass-check-list">
+            ${MENTAL_STATUS_12.map(m => {
+              const checked = !!ui.intChecks[m.id];
+              return `<label class="coass-check-item ${checked ? 'is-checked' : ''}">
+                <input type="checkbox" class="coass-check-box" data-coass-rot-ms="${esc(m.id)}" ${checked ? 'checked' : ''}>
+                <span class="coass-check-body">
+                  <span class="coass-check-text"><strong>${m.no}. ${esc(m.title)}</strong></span>
+                  <span class="coass-check-hint">${esc(m.hint)}</span>
+                </span>
+              </label>`;
+            }).join('')}
+          </div>
         </div>
-        <div class="coass-list-item">
-          <b>Alur Hierarki Diagnosis F0–F5 (${hierDone}/6)</b>
-          <div style="font-size:11.5px;color:var(--muted);margin:4px 0 8px">Singkirkan diagnosis secara berurutan dari atas ke bawah agar tidak melompat:</div>
-          ${HIERARCHY_F0_F5.map(h => `<label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:12.5px;cursor:pointer">
-            <input type="checkbox" data-coass-rot-hier="${esc(h.code)}" ${ui.intHierChecks[h.code] ? 'checked' : ''}>
-            <span><span class="coass-badge coass-badge-blue">${esc(h.code)}</span> <b>${esc(h.label)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(h.q)}</div></span>
-          </label>`).join('')}
+        <div class="coass-list-item coass-check-panel">
+          <div class="coass-check-panel-head">
+            <div class="coass-check-panel-title">Alur Hierarki Diagnosis F0–F5</div>
+            <span class="coass-check-count">${hierDone}/6</span>
+          </div>
+          <div class="coass-check-hint" style="margin-bottom:8px">Singkirkan diagnosis secara berurutan dari atas ke bawah agar tidak melompat:</div>
+          <div class="coass-check-list">
+            ${HIERARCHY_F0_F5.map(h => {
+              const checked = !!ui.intHierChecks[h.code];
+              return `<label class="coass-check-item ${checked ? 'is-checked' : ''}">
+                <input type="checkbox" class="coass-check-box" data-coass-rot-hier="${esc(h.code)}" ${checked ? 'checked' : ''}>
+                <span class="coass-check-body">
+                  <span class="coass-domain-pill is-sky">${esc(h.code)}</span>
+                  <span class="coass-check-text"><strong>${esc(h.label)}</strong></span>
+                  <span class="coass-check-hint">${esc(h.q)}</span>
+                </span>
+              </label>`;
+            }).join('')}
+          </div>
         </div>
       </div>
     `;

@@ -540,21 +540,21 @@
         </div>
         <div style="font-size:12px;font-weight:800;margin:6px 0 4px">CURB-65 (Pneumonia):</div>
         <div class="coass-row-actions" style="font-size:12.5px;margin-bottom:8px">
-          <label><input type="checkbox" name="c_conf"> Confusion</label>
-          <label><input type="checkbox" name="c_urea"> Urea &gt;42</label>
-          <label><input type="checkbox" name="c_rr"> RR &ge;30</label>
-          <label><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
-          <label><input type="checkbox" name="c_age"> Usia &ge;65</label>
+          <label class="coass-chip"><input type="checkbox" name="c_conf"> Confusion</label>
+          <label class="coass-chip"><input type="checkbox" name="c_urea"> Urea &gt;42</label>
+          <label class="coass-chip"><input type="checkbox" name="c_rr"> RR &ge;30</label>
+          <label class="coass-chip"><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
+          <label class="coass-chip"><input type="checkbox" name="c_age"> Usia &ge;65</label>
         </div>
         <div style="font-size:12px;font-weight:800;margin:6px 0 4px">Wells Score (Emboli Paru):</div>
         <div class="coass-row-actions" style="font-size:12px;margin-bottom:8px">
-          <label><input type="checkbox" name="w_dvt"> Tanda DVT (+3)</label>
-          <label><input type="checkbox" name="w_alt"> PE Paling Mungkin (+3)</label>
-          <label><input type="checkbox" name="w_hr"> HR &gt;100 (+1.5)</label>
-          <label><input type="checkbox" name="w_immob"> Imobilisasi/Op (+1.5)</label>
-          <label><input type="checkbox" name="w_prev"> Riwayat DVT/PE (+1.5)</label>
-          <label><input type="checkbox" name="w_hemo"> Hemoptisis (+1)</label>
-          <label><input type="checkbox" name="w_malig"> Keganasan (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_dvt"> Tanda DVT (+3)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_alt"> PE Paling Mungkin (+3)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_hr"> HR &gt;100 (+1.5)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_immob"> Imobilisasi/Op (+1.5)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_prev"> Riwayat DVT/PE (+1.5)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_hemo"> Hemoptisis (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="w_malig"> Keganasan (+1)</label>
         </div>
         <button type="submit" class="coass-btn">Hitung Skor Klinis</button>
       </form>` : ''}

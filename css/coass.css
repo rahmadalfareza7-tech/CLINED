@@ -7092,6 +7092,672 @@ button.coass-pulse-stat:hover {
   color: var(--text, #edf5f1);
 }
 
+/* ==========================================================================
+   CLINED Tactile 3D Checklist, Custom Checkbox & OSCE Rubric System (v422)
+   ========================================================================== */
+
+/* Universal crisp tactile checkbox inside Mode Co-Ass (prevents flex-squish) */
+.coass-shell input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 1px 0 0;
+  padding: 0;
+  border-radius: 7px;
+  border: 2px solid #cbd5e1;
+  background-color: #ffffff;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 13px 13px;
+  box-shadow: 0 2px 0 #cbd5e1;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+}
+
+.coass-shell input[type="checkbox"]:hover {
+  border-color: var(--sky, #1cb0f6);
+  box-shadow: 0 2px 0 rgba(28, 176, 246, 0.45);
+}
+
+.coass-shell input[type="checkbox"]:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #cbd5e1;
+}
+
+.coass-shell input[type="checkbox"]:checked {
+  background-color: var(--brand, #58cc02);
+  border-color: var(--brand-dark, #46a302);
+  box-shadow: 0 2px 0 var(--brand-dark, #46a302);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.2 8.4L6.4 11.6L12.8 4.6' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.coass-shell input[type="checkbox"].coass-check-box--danger:hover {
+  border-color: #ff4b4b;
+  box-shadow: 0 2px 0 rgba(255, 75, 75, 0.42);
+}
+
+.coass-shell input[type="checkbox"].coass-check-box--danger:checked {
+  background-color: #ff4b4b;
+  border-color: #d92d20;
+  box-shadow: 0 2px 0 #d92d20;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.coass-shell .coass-chip,
+.coass-shell .coass-dx-check,
+.coass-shell .coass-calc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 9px;
+  border-radius: 12px;
+  border: 2px solid var(--line, #e2e8f0);
+  background: var(--card, #ffffff);
+  box-shadow: 0 2px 0 var(--line, #e2e8f0);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text, #1f2933);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.coass-shell .coass-chip:hover,
+.coass-shell .coass-dx-check:hover,
+.coass-shell .coass-calc-check:hover {
+  border-color: rgba(28, 176, 246, 0.55);
+}
+
+.coass-shell .coass-chip:has(input[type="checkbox"]:checked),
+.coass-shell .coass-dx-check:has(input[type="checkbox"]:checked),
+.coass-shell .coass-calc-check:has(input[type="checkbox"]:checked) {
+  background: #f0fdf4;
+  border-color: #58cc02;
+  box-shadow: 0 2px 0 #46a302;
+  color: #1e4620;
+}
+
+.coass-shell .coass-chip input[type="checkbox"],
+.coass-shell .coass-dx-check input[type="checkbox"],
+.coass-shell .coass-calc-check input[type="checkbox"] {
+  margin-top: 0;
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  min-height: 19px;
+  border-radius: 6px;
+  background-size: 11px 11px;
+}
+
+/* OSCE & Interview Checklist Panels */
+.coass-shell .coass-osce-grid {
+  align-items: start;
+  gap: 14px;
+}
+
+.coass-shell .coass-check-panel {
+  padding: 16px;
+  border-radius: 18px;
+}
+
+.coass-shell .coass-check-panel--danger {
+  border-color: #fecaca;
+  box-shadow: 0 4px 0 #fecaca;
+}
+
+.coass-shell .coass-check-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.coass-shell .coass-check-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--text, #1f2933);
+}
+
+.coass-shell .coass-check-panel-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.coass-shell .coass-check-count,
+.coass-shell .coass-check-pct,
+.coass-shell .coass-check-rf-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.coass-shell .coass-check-count {
+  background: var(--surface, #f1f5f9);
+  border: 1.5px solid var(--line, #dbe4ea);
+  color: var(--text, #334155);
+}
+
+.coass-shell .coass-check-pct {
+  background: #e0f2fe;
+  border: 1.5px solid #7dd3fc;
+  color: #0369a1;
+}
+
+.coass-shell .coass-check-pct.is-mid {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #b45309;
+}
+
+.coass-shell .coass-check-pct.is-pass {
+  background: #dcfce7;
+  border-color: #58cc02;
+  color: #2f7d00;
+}
+
+.coass-shell .coass-check-rf-count {
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  color: #64748b;
+}
+
+.coass-shell .coass-check-rf-count.is-active {
+  background: #fee2e2;
+  border-color: #ff4b4b;
+  color: #b91c1c;
+}
+
+.coass-shell .coass-check-prog {
+  height: 9px;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  background: #e6eef2;
+  overflow: hidden;
+}
+
+.coass-shell .coass-check-prog .coass-prog-fill {
+  background: linear-gradient(90deg, #58cc02, #7ce024);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.coass-shell .coass-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  box-shadow: 0 2px 0 #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.coass-shell .coass-check-item:hover {
+  background: #ffffff;
+  border-color: #7dd3fc;
+  box-shadow: 0 3px 0 #bae6fd;
+}
+
+.coass-shell .coass-check-item:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #cbd5e1;
+}
+
+.coass-shell .coass-check-item.is-checked {
+  background: #f0fdf4;
+  border-color: #58cc02;
+  box-shadow: 0 3px 0 #46a302;
+}
+
+.coass-shell .coass-check-item--danger {
+  background: #fffafa;
+  border-color: #fee2e2;
+  box-shadow: 0 2px 0 #fee2e2;
+}
+
+.coass-shell .coass-check-item--danger:hover {
+  background: #fff5f5;
+  border-color: #fca5a5;
+  box-shadow: 0 3px 0 #fca5a5;
+}
+
+.coass-shell .coass-check-item--danger.is-checked {
+  background: #fef2f2;
+  border-color: #ff4b4b;
+  box-shadow: 0 3px 0 #d92d20;
+}
+
+.coass-shell .coass-check-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.coass-shell .coass-domain-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.coass-shell .coass-domain-pill.is-sky {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.coass-shell .coass-domain-pill.is-purple {
+  background: #f3e8ff;
+  color: #7e22ce;
+  border: 1px solid #e9d5ff;
+}
+
+.coass-shell .coass-domain-pill.is-amber {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.coass-shell .coass-domain-pill.is-green {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.coass-shell .coass-domain-pill.is-teal {
+  background: #ccfbf1;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+}
+
+.coass-shell .coass-check-text {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text, #1f2933);
+}
+
+.coass-shell .coass-check-item.is-checked .coass-check-text {
+  color: #14532d;
+}
+
+.coass-shell .coass-check-item--danger.is-checked .coass-check-text {
+  color: #991b1b;
+}
+
+.coass-shell .coass-check-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted, #64748b);
+}
+
+/* OSCE Rapor Otomatis Card */
+.coass-shell .coass-osce-report {
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: 16px;
+  border: 2px solid #dbe4ea;
+  background: #f8fafc;
+  box-shadow: 0 3px 0 #dbe4ea;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.coass-shell .coass-osce-report.is-pass {
+  background: #f0fdf4;
+  border-color: #86efac;
+  box-shadow: 0 3px 0 #58cc02;
+}
+
+.coass-shell .coass-osce-report.is-borderline {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  box-shadow: 0 3px 0 #f59e0b;
+}
+
+.coass-shell .coass-osce-report.is-fail {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  box-shadow: 0 3px 0 #ff4b4b;
+}
+
+.coass-shell .coass-osce-report-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-osce-report-eyebrow {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #64748b);
+}
+
+.coass-shell .coass-osce-report-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.coass-shell .coass-osce-report-score strong {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text, #1f2933);
+  font-variant-numeric: tabular-nums;
+}
+
+.coass-shell .coass-osce-report-score span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted, #64748b);
+}
+
+.coass-shell .coass-osce-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.coass-shell .coass-osce-status-pill.is-pass {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1.5px solid #86efac;
+}
+
+.coass-shell .coass-osce-status-pill.is-borderline {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #fcd34d;
+}
+
+.coass-shell .coass-osce-status-pill.is-fail {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1.5px solid #fca5a5;
+}
+
+.coass-shell .coass-osce-domains {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(15, 23, 42, 0.07);
+}
+
+.coass-shell .coass-osce-dom-row {
+  display: grid;
+  grid-template-columns: minmax(92px, 118px) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.coass-shell .coass-osce-dom-name {
+  font-weight: 800;
+  color: var(--text, #334155);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.coass-shell .coass-osce-dom-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.09);
+  overflow: hidden;
+  display: block;
+}
+
+.coass-shell .coass-osce-dom-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #58cc02, #1cb0f6);
+  transition: width 0.25s ease;
+}
+
+.coass-shell .coass-osce-dom-val {
+  font-weight: 900;
+  color: var(--muted, #475569);
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+  text-align: right;
+}
+
+.coass-shell .coass-osce-report-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.coass-shell .coass-osce-report-actions .coass-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 480px) {
+  .coass-shell .coass-osce-report-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dark Mode for Tactile Checklists & OSCE Rubric */
+:root.dark .coass-shell input[type="checkbox"] {
+  background-color: #17201d;
+  border-color: #3f524a;
+  box-shadow: 0 2px 0 #0f1714;
+}
+
+:root.dark .coass-shell input[type="checkbox"]:checked {
+  background-color: #58cc02;
+  border-color: #46a302;
+  box-shadow: 0 2px 0 #2e6e00;
+}
+
+:root.dark .coass-shell input[type="checkbox"].coass-check-box--danger:checked {
+  background-color: #ff4b4b;
+  border-color: #b91c1c;
+  box-shadow: 0 2px 0 #7f1d1d;
+}
+
+:root.dark .coass-shell .coass-chip,
+:root.dark .coass-shell .coass-dx-check,
+:root.dark .coass-shell .coass-calc-check {
+  background: #1b2622;
+  border-color: #2f4039;
+  box-shadow: 0 2px 0 #0f1714;
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-chip:has(input[type="checkbox"]:checked),
+:root.dark .coass-shell .coass-dx-check:has(input[type="checkbox"]:checked),
+:root.dark .coass-shell .coass-calc-check:has(input[type="checkbox"]:checked) {
+  background: rgba(88, 204, 2, 0.16);
+  border-color: #58cc02;
+  box-shadow: 0 2px 0 #3a8a00;
+  color: #bef264;
+}
+
+:root.dark .coass-shell .coass-check-panel--danger {
+  border-color: rgba(255, 75, 75, 0.42);
+  box-shadow: 0 4px 0 rgba(185, 28, 28, 0.42);
+}
+
+:root.dark .coass-shell .coass-check-prog {
+  background: #22302b;
+}
+
+:root.dark .coass-shell .coass-check-item {
+  background: #1b2622;
+  border-color: #2c3d36;
+  box-shadow: 0 2px 0 #0f1714;
+}
+
+:root.dark .coass-shell .coass-check-item:hover {
+  background: #202e29;
+  border-color: rgba(28, 176, 246, 0.6);
+}
+
+:root.dark .coass-shell .coass-check-item.is-checked {
+  background: rgba(88, 204, 2, 0.15);
+  border-color: #58cc02;
+  box-shadow: 0 3px 0 #3a8a00;
+}
+
+:root.dark .coass-shell .coass-check-item.is-checked .coass-check-text {
+  color: #d9f99d;
+}
+
+:root.dark .coass-shell .coass-check-item--danger {
+  background: rgba(255, 75, 75, 0.08);
+  border-color: rgba(255, 75, 75, 0.28);
+  box-shadow: 0 2px 0 rgba(127, 29, 29, 0.35);
+}
+
+:root.dark .coass-shell .coass-check-item--danger.is-checked {
+  background: rgba(255, 75, 75, 0.2);
+  border-color: #ff4b4b;
+  box-shadow: 0 3px 0 #991b1b;
+}
+
+:root.dark .coass-shell .coass-check-item--danger.is-checked .coass-check-text {
+  color: #fecaca;
+}
+
+:root.dark .coass-shell .coass-domain-pill.is-sky {
+  background: rgba(28, 176, 246, 0.18);
+  color: #7dd3fc;
+  border-color: rgba(28, 176, 246, 0.36);
+}
+
+:root.dark .coass-shell .coass-domain-pill.is-purple {
+  background: rgba(206, 130, 255, 0.18);
+  color: #d8b4fe;
+  border-color: rgba(206, 130, 255, 0.36);
+}
+
+:root.dark .coass-shell .coass-domain-pill.is-amber {
+  background: rgba(255, 150, 0, 0.18);
+  color: #fcd34d;
+  border-color: rgba(255, 150, 0, 0.36);
+}
+
+:root.dark .coass-shell .coass-domain-pill.is-green {
+  background: rgba(88, 204, 2, 0.18);
+  color: #86ef60;
+  border-color: rgba(88, 204, 2, 0.36);
+}
+
+:root.dark .coass-shell .coass-domain-pill.is-teal {
+  background: rgba(20, 184, 166, 0.2);
+  color: #5eead4;
+  border-color: rgba(20, 184, 166, 0.38);
+}
+
+:root.dark .coass-shell .coass-osce-report {
+  background: #1b2622;
+  border-color: #2f4039;
+  box-shadow: 0 3px 0 #0f1714;
+}
+
+:root.dark .coass-shell .coass-osce-report.is-pass {
+  background: rgba(88, 204, 2, 0.14);
+  border-color: rgba(88, 204, 2, 0.55);
+  box-shadow: 0 3px 0 #3a8a00;
+}
+
+:root.dark .coass-shell .coass-osce-report.is-borderline {
+  background: rgba(255, 150, 0, 0.14);
+  border-color: rgba(255, 150, 0, 0.5);
+  box-shadow: 0 3px 0 #b45309;
+}
+
+:root.dark .coass-shell .coass-osce-report.is-fail {
+  background: rgba(255, 75, 75, 0.15);
+  border-color: rgba(255, 75, 75, 0.55);
+  box-shadow: 0 3px 0 #991b1b;
+}
+
+:root.dark .coass-shell .coass-osce-domains {
+  background: rgba(15, 23, 20, 0.55);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root.dark .coass-shell .coass-osce-dom-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root.dark .coass-shell .coass-osce-status-pill.is-pass {
+  background: rgba(88, 204, 2, 0.22);
+  color: #86ef60;
+  border-color: rgba(88, 204, 2, 0.45);
+}
+
+:root.dark .coass-shell .coass-osce-status-pill.is-borderline {
+  background: rgba(255, 150, 0, 0.22);
+  color: #fcd34d;
+  border-color: rgba(255, 150, 0, 0.45);
+}
+
+:root.dark .coass-shell .coass-osce-status-pill.is-fail {
+  background: rgba(255, 75, 75, 0.22);
+  color: #fca5a5;
+  border-color: rgba(255, 75, 75, 0.45);
+}
+
+
 
 
 

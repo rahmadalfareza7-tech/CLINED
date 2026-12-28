@@ -1530,7 +1530,7 @@ test('Co-Ass v409: 6-Stase Exam Status Generator (IPD/Bedah, Anak, Obgyn, Neuro,
   assert.match(css, /\.coass-input,\s*\.coass-select\s*\{[\s\S]*?height:\s*42px/);
   const styleCss = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
   const dsCss = fs.readFileSync(path.join(ROOT, 'css/design-system.css'), 'utf8');
-  assert.match(styleCss, /input:not\(\.coass-input\),select:not\(\.coass-select\),textarea:not\(\.coass-textarea\)/);
+  assert.match(styleCss, /input:not\(\.coass-input\):not\(\[type="checkbox"\]\):not\(\[type="radio"\]\),select:not\(\.coass-select\),textarea:not\(\.coass-textarea\)/);
   assert.match(dsCss, /html body select:not\(\.coass-select\)/);
   const lazy = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
   assert.match(lazy, /coass-diagnostics\.js\?v=\d+/);
