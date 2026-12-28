@@ -1,4 +1,4 @@
-const SW_VERSION = 'v415-official-guideline-pdfs-only';
+const SW_VERSION = 'v416-bank-card-rect';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

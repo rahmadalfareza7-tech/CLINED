@@ -56,3 +56,15 @@ test('Admin global bank reorder: migration 062, admin-only API, SSE broadcast, U
   assert.match(fixesCss, /\.bank-reorder-toggle/);
   assert.match(fixesCss, /\.bank-drag-handle/);
 });
+
+test('Clinical Case Bank cards: full-width rectangular layout without left-column icon squeeze', () => {
+  const appJs = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  const styleCss = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
+  const fixesCss = fs.readFileSync(path.join(ROOT, 'css/clined-ui-fixes.css'), 'utf8');
+
+  assert.match(appJs, /inline\.classList\.add\('has-bank-picker'\)/);
+  assert.match(appJs, /<div class="bank-picker-title"><span class="empty-bank-icon">🩺<\/span>/);
+  assert.match(fixesCss, /\.empty-bank-inline\.has-bank-picker\s*\{[^}]*flex-direction:\s*column;/);
+  assert.match(styleCss, /\.clinical-bank-row\s*>\s*\.bank-choice\s*\{[^}]*min-height:\s*46px;[^}]*padding:\s*10px 12px;/);
+});
+

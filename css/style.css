@@ -1039,7 +1039,7 @@ html,body,body *:not(.coass-dl-sig):not(.cmf-dl-sig),button,input,select,textare
 html,body,button,input,select,textarea{font-family:"Nunito","Inter",ui-rounded,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
 h1,h2,h3,h4,h5,h6,.hero h2,.section-title,.question,.brand h1,.primary,.secondary,.menu-item,.account-auth-card h3,.account-form label,.account-action,.account-security-btn,.dashboard-stat b,.recommend-card b,.achievement-card b{font-family:"Nunito","Inter",ui-rounded,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;font-weight:800!important}
 .card,.nested-card,.account-auth-card,.account-profile-hero,.menu-card,.quiz-card,.result-grid>div,.resume-card{border-radius:var(--clined-radius-xl)!important}
-.choice,.answer,.bank-choice,.library-result,.recommend-card,.dashboard-stat,.analytics-stat,.study-tool,.flashcard,.option-review{border-radius:var(--clined-radius-lg)!important}
+.choice,.answer,.library-result,.recommend-card,.dashboard-stat,.analytics-stat,.study-tool,.flashcard,.option-review{border-radius:var(--clined-radius-lg)!important}
 .primary,.secondary,.account-action,.account-security-btn{border-radius:20px!important}
 .account-data-tools{margin-top:12px;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--soft,rgba(127,127,127,.06))}
 .account-data-tools-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:11px}
@@ -2510,312 +2510,134 @@ textarea{line-height:1.4}
   line-height: 1.6;
 }
 
-@media (max-width: 480px) {
-  .clinical-bank-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-  }
-
-  .clinical-bank-row > .bank-choice {
-    padding: 10px 9px;
-    gap: 6px;
-  }
-
-  .clinical-bank-row .bank-name {
-    font-size: 12px;
-  }
-
-  .clinical-bank-row .bank-desc {
-    font-size: 10px;
-  }
-
-  .clinical-bank-review {
-    padding: 0 8px;
-    font-size: 11px;
-    border-radius: 10px;
-  }
-}
-
-
-/* Perbaikan struktur daftar bank di layar HP */
+/* Unified mobile layout: full-width sleek horizontal rectangular Clinical Case Bank cards */
 @media (max-width: 600px) {
-  .clinical-bank-row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 0 12px !important;
+  .nested-card.bank-card {
+    padding: 12px 10px;
   }
 
-  .clinical-bank-row > .bank-choice {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto auto !important;
-    align-items: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 64px !important;
-    box-sizing: border-box !important;
-    padding: 14px !important;
-  }
-
-  .clinical-bank-row .bank-name {
-    display: block !important;
-    min-width: 0 !important;
-    width: auto !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    word-break: normal !important;
-    line-height: 1.4 !important;
-    font-size: 14px !important;
-  }
-
-  .clinical-bank-row .bank-desc {
-    white-space: nowrap !important;
-    font-size: 11px !important;
-  }
-
-  .clinical-bank-row .bank-choice i {
-    flex: 0 0 auto !important;
-    margin-left: 0 !important;
-  }
-
-  .clinical-bank-row > .clinical-bank-review {
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 42px !important;
-    box-sizing: border-box !important;
-    padding: 10px 12px !important;
-    font-size: 12px !important;
-    text-align: center !important;
-    white-space: normal !important;
-  }
-
-  .bank-picker {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  .empty-bank-inline,
-  .empty-bank-inline > div,
-  .bank-picker-label {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-}
-
-/* Center alignment daftar bank pada layar HP */
-@media (max-width: 600px) {
   .empty-bank-inline {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
-  .empty-bank-inline > div {
-    width: 100% !important;
-    max-width: 520px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
+  .empty-bank-inline.has-bank-picker {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
   }
 
+  .empty-bank-inline > div,
+  .bank-picker-wrap,
   .bank-picker {
-    width: 100% !important;
-    max-width: 520px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .clinical-bank-row {
-    width: 100% !important;
-    max-width: 520px !important;
-    margin: 0 auto 14px !important;
-    box-sizing: border-box !important;
-  }
-
-  .clinical-bank-row > .bank-choice,
-  .clinical-bank-row > .clinical-bank-review {
-    width: 100% !important;
-    box-sizing: border-box !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .bank-picker-label {
-    text-align: center !important;
-  }
-}
-
-/* FINAL OVERRIDE: mobile bank picker */
-@media (max-width: 600px) {
-  .empty-bank-inline,
-  .empty-bank-inline > div,
-  .bank-picker {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
+    text-align: left;
   }
 
   .bank-picker {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 12px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .bank-picker > .bank-choice {
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 14px;
   }
 
   .clinical-bank-row {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    gap: 8px !important;
-    margin: 0 0 12px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    border-radius: 14px;
+    border: 1.5px solid var(--line, #e2e8f0);
+    border-bottom-width: 3px;
+    background: var(--card, #fff);
+    overflow: hidden;
+    box-sizing: border-box;
   }
 
   .clinical-bank-row > .bank-choice {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto auto !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    text-align: left;
+    box-sizing: border-box;
+  }
+
+  .clinical-bank-row > .bank-choice.selected {
+    background: rgba(28, 176, 246, .12);
+  }
+
+  .clinical-bank-row .bank-choice-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px;
   }
 
   .clinical-bank-row .bank-name {
-    min-width: 0 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere !important;
-    word-break: normal !important;
-  }
-
-  .clinical-bank-row > .clinical-bank-review {
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 44px !important;
-    box-sizing: border-box !important;
-  }
-}
-
-/* Pusatkan daftar bank pada layar HP */
-@media (max-width: 600px) {
-  .empty-bank-inline {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .empty-bank-inline > div {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .bank-picker {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-
-  .clinical-bank-row {
-    width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-}
-
-/* FINAL FIX: bank picker mobile layout */
-@media (max-width: 600px) {
-  .empty-bank-inline {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  .empty-bank-inline > div,
-  .bank-picker {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  .bank-picker {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 14px !important;
-  }
-
-  .clinical-bank-row {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 0 8px !important;
-    box-sizing: border-box !important;
-  }
-
-  .clinical-bank-row > .bank-choice {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    min-height: 64px !important;
-    padding: 14px !important;
-    box-sizing: border-box !important;
-  }
-
-  .clinical-bank-row .bank-name {
-    flex: 1 1 0 !important;
-    width: auto !important;
-    min-width: 0 !important;
-    white-space: normal !important;
-    overflow-wrap: break-word !important;
-    word-break: normal !important;
-    line-height: 1.4 !important;
-    font-size: 14px !important;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.32;
+    font-size: 13.5px;
   }
 
   .clinical-bank-row .bank-desc {
-    flex: 0 0 auto !important;
-    white-space: nowrap !important;
-    font-size: 11px !important;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 11.5px;
   }
 
   .clinical-bank-row .bank-choice i {
-    flex: 0 0 auto !important;
-    margin-left: 0 !important;
+    flex: 0 0 auto;
+    margin-left: 0;
   }
 
-  .clinical-bank-row > .clinical-bank-review {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    min-height: 44px !important;
-    padding: 10px 12px !important;
-    box-sizing: border-box !important;
-    white-space: normal !important;
-    text-align: center !important;
+  .clinical-bank-actions {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: flex-start;
+    padding: 6px 10px;
+    gap: 6px;
+    border-top: 1px solid var(--line, #e2e8f0);
+    background: var(--surface, #f8fafc);
+  }
+
+  .clinical-bank-actions > button {
+    min-height: 30px;
+    font-size: 11.5px;
+    padding: 4px 12px;
+    border-radius: 999px;
   }
 }
 

@@ -357,7 +357,7 @@
 }
 .nested-card {
   border-radius: var(--clined-radius-lg) !important;
-  padding: 14px !important;
+  padding: 14px;
 }
 .choice-grid {
   gap: 8px !important;
@@ -1024,34 +1024,70 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
    ═══════════════════════════════════════ */
 
 .empty-bank-inline {
-  display: flex !important;
-  align-items: flex-start !important;
-  gap: 14px !important;
-  padding: 18px !important;
-  border-radius: 18px !important;
-  background: var(--surface) !important;
-  border: 2px dashed var(--line) !important;
-  margin: 0 !important;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  margin: 0;
+}
+.empty-bank-inline.has-bank-picker {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px solid var(--line);
+}
+.empty-bank-inline.has-bank-picker > .bank-picker-wrap {
+  width: 100%;
+  min-width: 0;
+}
+.bank-picker-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .empty-bank-icon {
-  font-size: 32px !important;
-  flex-shrink: 0 !important;
-  line-height: 1 !important;
-  margin-top: 2px !important;
+  font-size: 32px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+}
+.empty-bank-inline.has-bank-picker .empty-bank-icon {
+  font-size: 22px;
+  margin-top: 0;
 }
 .empty-bank-inline b {
-  display: block !important;
-  font-size: 14px !important;
-  font-weight: 900 !important;
-  color: var(--text) !important;
-  margin-bottom: 5px !important;
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.empty-bank-inline.has-bank-picker .bank-picker-head b {
+  margin-bottom: 0;
 }
 .empty-bank-inline small {
-  display: block !important;
-  font-size: 12px !important;
-  color: var(--muted) !important;
-  line-height: 1.5 !important;
-  font-weight: 700 !important;
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  font-weight: 700;
+}
+.empty-bank-inline.has-bank-picker .bank-picker-label {
+  text-align: left;
+  margin: 4px 0 10px;
+}
+@media (max-width: 600px) {
+  .nested-card.bank-card {
+    padding: 12px 10px;
+  }
+  .empty-bank-inline.has-bank-picker {
+    padding: 10px;
+  }
 }
 /* CTA di empty bank */
 .empty-bank-cta {
@@ -1529,8 +1565,10 @@ button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.62}
 }
 .clinical-bank-row.is-reorder-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
+  padding: 4px 6px;
   cursor: grab;
   transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
 }

@@ -1424,7 +1424,7 @@ function renderEmptyBlockControls(key,blockOverride){
     timeBox.innerHTML=times.map(([label])=>`<button type="button" class="choice time-choice disabled-choice" disabled>${label}</button>`).join("");
     if(startBtn){startBtn.disabled=true;startBtn.textContent='Mulai Kuis';}
     if(note)note.textContent='Bank soal akan muncul setelah ditambahkan.';
-    if(inline)inline.innerHTML='<span class="empty-bank-icon">🩺</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div>';
+    if(inline){inline.classList.remove('has-bank-picker');inline.innerHTML='<span class="empty-bank-icon">🩺</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div>';}
     return;
   }
   if(!entries.some(([id])=>id===selectedBank)) selectedBank=entries[0][0];
@@ -1439,7 +1439,10 @@ function renderEmptyBlockControls(key,blockOverride){
     const hasBobot=!!window.CLINED_KEDKEL_2026_MATERI?.hasBobotForBank?.(id);
     return `<div class="clinical-bank-row"><button type="button" class="bank-choice block-bank-choice ${id===selectedBank?'selected':''} ${isDone?'is-done':''}" data-block-bank="${esc(id)}" aria-pressed="${id===selectedBank}"><div class="bank-choice-main"><span class="bank-name">${esc(b.name)}</span>${meta}</div><span class="bank-desc">${count} soal</span><i>${id===selectedBank?'✓':''}</i></button><div class="clinical-bank-actions">${sess?`<button type="button" class="clinical-bank-resume" data-resume-bank="${esc(id)}">▶ Lanjutkan</button>`:''}${hasBobot?`<button type="button" class="clinical-bank-bobot" data-bobot-bank="${esc(id)}">📊 Deskripsi Bobot Soal</button>`:''}<button type="button" class="clinical-bank-review" data-review-bank="${esc(id)}">Review Soal</button></div></div>`;
   };
-  if(inline)inline.innerHTML=`<span class="empty-bank-icon">🩺</span><div><b>${esc(entries.length===1?bank.name:`${entries.length} bank tersedia`)}</b><small class="bank-picker-label">Pilih bank soal yang ingin dikerjakan:</small><div class="bank-picker" role="group" aria-label="Pilih bank soal">${entries.map(([id,b])=>bankRowHTML(id,b)).join('')}</div></div>`;
+  if(inline){
+    inline.classList.add('has-bank-picker');
+    inline.innerHTML=`<div class="bank-picker-wrap"><div class="bank-picker-head"><div class="bank-picker-title"><span class="empty-bank-icon">🩺</span><b>${esc(entries.length===1?bank.name:`${entries.length} bank tersedia`)}</b></div></div><small class="bank-picker-label">Pilih bank soal yang ingin dikerjakan:</small><div class="bank-picker" role="group" aria-label="Pilih bank soal">${entries.map(([id,b])=>bankRowHTML(id,b)).join('')}</div></div>`;
+  }
   inline?.querySelectorAll('[data-block-bank]').forEach(btn=>btn.onclick=()=>{selectedBank=btn.dataset.blockBank;selectedCount=10;renderEmptyBlockControls(key);});
   inline?.querySelectorAll('[data-resume-bank]').forEach(btn=>btn.onclick=()=>resumeBankSession(btn.dataset.resumeBank));
   inline?.querySelectorAll('[data-bobot-bank]').forEach(btn=>btn.onclick=()=>window.CLINED_KEDKEL_2026_MATERI?.openBobotModal?.(btn.dataset.bobotBank));
@@ -1482,7 +1485,7 @@ function renderAvailableBlockControls(key,blockOverride,pageId){
     timeBox.innerHTML=[[0,'Tanpa batas'],[1800,'30 menit'],[3600,'60 menit'],[5400,'90 menit']].map(([sec,label])=>`<button type="button" class="choice time-choice disabled-choice" disabled>${label}</button>`).join("");
     if(startBtn){startBtn.disabled=true;startBtn.textContent='Mulai Kuis';}
     if(note)note.textContent='Bank soal akan muncul setelah ditambahkan.';
-    if(inline)inline.innerHTML='<span class="empty-bank-icon">🩺</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div>';
+    if(inline){inline.classList.remove('has-bank-picker');inline.innerHTML='<span class="empty-bank-icon">🩺</span><div><b>Bank soal belum tersedia</b><small>Bank soal akan aktif otomatis saat ditambahkan.</small></div>';}
     return;
   }
   if(!entries.some(([id])=>id===selectedBank))selectedBank=entries[0][0];
@@ -1495,6 +1498,7 @@ function renderAvailableBlockControls(key,blockOverride,pageId){
       const card=page?.querySelector('.bank-card');
       if(card)card.appendChild(inline); else page?.prepend(inline);
     }
+    inline.classList.add('has-bank-picker');
     const canAdminReorder=isAdminBankReorderAllowed() && entries.length>=2;
     const isReordering=canAdminReorder && adminBankReorder.block===block;
     const displayEntries=isReordering ? applyDraftReorderEntries(block, entries) : entries;
@@ -1506,7 +1510,7 @@ function renderAvailableBlockControls(key,blockOverride,pageId){
     const reorderBar=isReordering
       ? `<div class="bank-reorder-bar"><span class="bank-reorder-hint">Seret <b>⠿</b> atau tekan <b>▲▼</b> lalu simpan — berlaku untuk semua pengguna</span><div class="bank-reorder-btns"><button type="button" class="bank-reorder-save" data-admin-reorder-save ${adminBankReorder.saving?'disabled':''}>${adminBankReorder.saving?'Menyimpan…':'💾 Simpan Urutan'}</button><button type="button" class="bank-reorder-reset" data-admin-reorder-reset ${adminBankReorder.saving?'disabled':''}>↺ Reset</button><button type="button" class="bank-reorder-cancel" data-admin-reorder-cancel ${adminBankReorder.saving?'disabled':''}>Batal</button></div></div>`
       : '';
-    inline.innerHTML=`<span class="empty-bank-icon">🩺</span><div><div class="bank-picker-head"><b>Bank soal tersedia</b>${headerTools}</div><small class="bank-picker-label">${isReordering?'Pindahkan posisi bank soal sesuai urutan prioritas yang diinginkan:':'Pilih bank soal yang ingin dikerjakan:'}</small>${reorderBar}<div class="bank-picker ${isReordering?'is-reordering':''}" role="group" aria-label="Pilih bank soal">${displayEntries.map(([id,b], idx)=>{
+    inline.innerHTML=`<div class="bank-picker-wrap"><div class="bank-picker-head"><div class="bank-picker-title"><span class="empty-bank-icon">🩺</span><b>Bank soal tersedia</b></div>${headerTools}</div><small class="bank-picker-label">${isReordering?'Pindahkan posisi bank soal sesuai urutan prioritas yang diinginkan:':'Pilih bank soal yang ingin dikerjakan:'}</small>${reorderBar}<div class="bank-picker ${isReordering?'is-reordering':''}" role="group" aria-label="Pilih bank soal">${displayEntries.map(([id,b], idx)=>{
       const count=Number(b.count||b.data?.length||0);
       const sess=getBankSession(id);
       const isDone=Boolean(getBankBest(id));
