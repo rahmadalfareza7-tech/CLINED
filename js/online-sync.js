@@ -209,9 +209,15 @@
     suppress = true;
     try {
       for (const k of learningKeys()) localStorage.removeItem(k);
-      for (const extra of ['gaster_v22_question_ability_map', 'clined_xp_queue_v1', 'clined_xp_daily_flushed_v1', 'clined_xp_daily_blocks_v1', 'clined_coass_card_meta_v1', 'clined_xp', 'xp', 'gaster_v10_xp', 'gaster_v9_xp', 'gaster_v8_xp', 'medical_rpg_xp']) {
+      for (const extra of ['gaster_v22_question_ability_map', 'clined_xp_queue_v1', 'clined_xp_daily_flushed_v1', 'clined_xp_daily_blocks_v1', 'clined_coass_card_meta_v1', 'clined_coass_id_compact_v1', 'clined_coass_reminder_day_v1', 'clined_xp', 'xp', 'gaster_v10_xp', 'gaster_v9_xp', 'gaster_v8_xp', 'medical_rpg_xp']) {
         try { localStorage.removeItem(extra); } catch {}
       }
+      try {
+        for (const s of ['skdi_logs', 'handover_notes', 'appraise_notes', 'mutations', 'meta']) {
+          localStorage.removeItem('clined_coass_ls_v1_' + s);
+        }
+      } catch {}
+      try { window.CLINED_COASS_STORE?.clearLocalData?.(); } catch {}
       memQueue = [];
       lastSyncedValues.clear();
       hasInitialFullPull = false;

@@ -971,7 +971,15 @@
     skabies: { drug: 'Setirizin sirup 5 mg/5 mL (+ Permetrin 5% krim ≥2 bln)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Permetrin 5% aman anak ≥2 bln (oles seluruh badan termasuk wajah/kepala pada bayi <2 th, bilas 8–12 jam); bayi <2 bln: Sulfur presipitatum 5–10%!' },
     konj_bakteri: { drug: 'Parasetamol sirup 120 mg/5 mL (+ Kloramfenikol 0,5% / Tobramisin 0,3% ED)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Tetes mata antibiotik 1 tetes 4–6×/hari pada mata sakit + kompres hangat bersihkan sekret. Neonatus (<28 hr) dengan sekret purulen masif = curiga Gonore (rujuk/Seftriakson IV/IM CITO!).' },
     konj_alergi: { drug: 'Setirizin sirup 5 mg/5 mL (Konjungtivitis Alergi Anak)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Kompres dingin + tetes air mata buatan bebas pengawet; Olopatadin tetes aman usia ≥3 tahun.' },
-    hordeolum: { drug: 'Parasetamol sirup 120 mg/5 mL (bila nyeri + kompres hangat)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Kompres hangat 10–15 mnt 3–4×/hari + salep mata Kloramfenikol 1% / Eritromisin 0,5% 3×/hari. JANGAN dipencet!' }
+    hordeolum: { drug: 'Parasetamol sirup 120 mg/5 mL (bila nyeri + kompres hangat)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Kompres hangat 10–15 mnt 3–4×/hari + salep mata Kloramfenikol 1% / Eritromisin 0,5% 3×/hari. JANGAN dipencet!' },
+    pedikulosis: { drug: 'Setirizin sirup 5 mg/5 mL (+ Permetrin 1% losio ≥2 bln)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Permetrin 1% losio/krim bilas di kulit kepala 10 menit lalu sisir serit; ulangi hari ke-7–9 + rendam sisir/sprei air panas.' },
+    dermatitis_seboroik: { drug: 'Setirizin sirup 5 mg/5 mL (+ Hidrokortison 1% / Ketokonazol 2% topikal)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Bayi (Cradle Cap): lunakkan krusta dengan baby oil/mineral oil sebelum sampo lembut; bila meradang berat oles Hidrokortison 1% tipis jangka pendek.' },
+    kandidiasis_kutis: { drug: 'Setirizin sirup 5 mg/5 mL (+ Mikonazol 2% / Nistatin krim ruam popok)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Ruam popok kandida (lesi satelit + lipatan ikut merah): Nistatin/Mikonazol 2% krim 2–3×/hari + zinc oxide barrier + sering ganti popok.' },
+    panu: { drug: 'Setirizin sirup 5 mg/5 mL (+ Ketokonazol 2% sampo/krim topikal)', mgKgDay: 0.25, freq: 1, maxDay: 10, concMg5ml: 5, note: 'Topikal lini pertama anak: Ketokonazol 2% krim 1–2×/hari 2 minggu atau sampo Selenium Sulfida 2,5% diamkan 10 menit sebelum bilas.' },
+    konj_viral: { drug: 'Parasetamol sirup 120 mg/5 mL (prn demam/nyeri + artificial tears)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Self-limiting (7–14 hari): kompres dingin, air mata buatan bebas pengawet, edukasi cuci tangan & pisahkan handuk agar tidak menulari teman sekolah.' },
+    blefaritis: { drug: 'Parasetamol sirup 120 mg/5 mL (bila nyeri + lid hygiene hangat)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Kunci terapi anak: kompres hangat 5–10 mnt + bersihkan krusta tepi kelopak dengan baby shampoo encer; bila purulen tambah salep Eritromisin 0,5%.' },
+    serumen_prop: { drug: 'Parasetamol sirup 120 mg/5 mL (+ Karbogliserin 10% / NaCl tetes telinga)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Tetes pelunak serumen 3–5 tetes 2–3×/hari selama 3–5 hari sebelum irigasi lembut dengan air hangat (PASTIKAN membran timpani intak!).' },
+    otomikosis: { drug: 'Parasetamol sirup 120 mg/5 mL (+ Klotrimazol 1% ear drop)', mgKgDose: 12.5, freq: 4, maxDose: 500, maxDay: 2000, concMg5ml: 120, note: 'Aural toilet bersih + Klotrimazol 1% 3–4 tetes 2–3×/hari 14 hari; edukasi jaga liang telinga kering (hindari cotton bud & berenang sementara).' }
   };
   FORMULARY.forEach(item => {
     if (!item.pedi && PEDI_SUPPLEMENTS[item.id]) item.pedi = PEDI_SUPPLEMENTS[item.id];
@@ -1233,6 +1241,7 @@
                 <button type="button" class="coass-pill-btn coass-rx-fav-btn ${isFav ? 'active' : ''}" data-coass-act="rx-fav" data-id="${esc(it.id)}" aria-pressed="${isFav}" title="Simpan ke Favorit Jaga">${isFav ? '★ Favorit' : '☆ Pin'}</button>
                 <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rx-copy" data-id="${esc(it.id)}">Salin R/</button>
                 ${pediCalc ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rx-copy-pedi" data-id="${esc(it.id)}">Salin Anak (${kg} kg)</button>` : ''}
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rx-print" data-id="${esc(it.id)}" title="Pratinjau & Cetak Blanko Resep Latihan OSCE">Cetak R/</button>
               </div>
             </div>
 
@@ -1318,7 +1327,54 @@
       }
       return true;
     }
+    if (act === 'rx-print') {
+      const item = FORMULARY.find(x => x.id === btn.dataset.id);
+      if (item) {
+        const w = window.open?.('', '_blank', 'noopener,noreferrer');
+        if (w) {
+          w.document.write(buildPrintableRxHtml(item, ui.childKg));
+          w.document.close();
+          w.focus();
+          setTimeout(() => { try { w.print(); } catch {} }, 220);
+        } else {
+          window.showToast?.('Izinkan pop-up browser untuk mencetak blanko resep.');
+        }
+      }
+      return true;
+    }
     return false;
+  }
+
+  function buildPrintableRxHtml(item, childKg) {
+    if (!item) return '';
+    const isPedi = Boolean(item.pedi && ui.patientMode === 'pedi');
+    const pedi = item.pedi ? calcPediDose(item.pedi, childKg) : null;
+    const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+    const rxRows = (isPedi && pedi)
+      ? `<div class="rx-item"><div class="rx-line"><b>R/</b> ${esc(pedi.drug)} <span class="rx-qty">fls No. I</span></div><div class="rx-sig">S ${pedi.freq} dd ${pedi.mlPerDose ? `${pedi.mlPerDose} mL` : `${pedi.perDoseMg} mg`}</div><div class="rx-sep">——————————————— <i>paraf</i></div></div>`
+      : item.rx.map(([drug, sig, qty]) => `<div class="rx-item"><div class="rx-line"><b>R/</b> ${esc(drug)} <span class="rx-qty">${esc(qty)}</span></div><div class="rx-sig">${esc(sig)}</div><div class="rx-sep">——————————————— <i>paraf</i></div></div>`).join('');
+    return `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Blanko Resep Latihan — ${esc(item.title)}</title>
+<style>body{font-family:"Times New Roman",Georgia,serif;color:#111;margin:18mm auto;max-width:135mm;padding:16px 20px;border:1.5px solid #222;line-height:1.45}.kop{text-align:center;border-bottom:2px double #111;padding-bottom:8px;margin-bottom:10px}.kop h1{margin:0;font-size:15pt;letter-spacing:.4px}.kop p{margin:2px 0 0;font-size:9.5pt;color:#333}.meta{display:flex;justify-content:space-between;font-size:10pt;margin-bottom:12px}.rx-item{margin:12px 0}.rx-line{font-size:12pt;display:flex;justify-content:space-between}.rx-sig{padding-left:22px;font-size:11.5pt;margin-top:2px}.rx-sep{text-align:right;font-size:9pt;color:#444;margin-top:6px}.pro{border-top:1px solid #444;margin-top:18px;padding-top:10px;font-size:10.5pt}.kie{margin-top:12px;padding:8px 10px;background:#f7f7f7;border-left:3px solid #333;font-size:9.5pt}.warn{margin-top:10px;font-size:8.5pt;color:#555;text-align:center;font-style:italic}@media print{body{margin:8mm auto;border:1px solid #000}}</style>
+</head><body>
+<div class="kop"><h1>BLANKO RESEP LATIHAN OSCE · CLINED</h1><p>Simulasi Peresepan Rasional SKDI 4A · Di Bawah Supervisi DPJP</p></div>
+<div class="meta"><span>Dx: <b>${esc(item.title)}</b> (${esc(item.dept)})</span><span>Tanggal: ${esc(today)}</span></div>
+${rxRows}
+<div class="pro">
+  <div><b>Pro</b> : Inisial Pasien (Tn./Ny./An. ___) &nbsp;|&nbsp; <b>Usia</b> : ___ th &nbsp;|&nbsp; <b>BB</b> : ${isPedi ? `${esc(childKg)} kg` : '___ kg'}</div>
+  <div style="margin-top:4px"><b>Alergi Obat</b> : Tidak ada / _____________</div>
+</div>
+<div class="kie"><b>KIE Singkat:</b> ${esc(item.kie)}</div>
+<div class="warn">Lembar latihan edukasi Co-Ass — jangan menulis nama lengkap/NIK/No. RM pasien.</div>
+</body></html>`;
+  }
+
+  function focusRecipe(id) {
+    const item = FORMULARY.find(x => x.id === id);
+    if (!item) return;
+    ui.dept = 'Semua';
+    ui.patientMode = 'all';
+    ui.query = item.title;
+    ui.expandedId = item.id;
   }
 
   function handleInput(el, rerender) {
@@ -1367,6 +1423,8 @@
     calcPuyerRecipe,
     filterItems,
     formatCopyRx,
+    buildPrintableRxHtml,
+    focusRecipe,
     renderView,
     handleAction,
     handleInput

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v419-coass-polish';
+const SW_VERSION = 'v420-coass-master';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
@@ -207,7 +207,8 @@ const COASS_OFFLINE_MEDIA = [
   './assets/flashcards/ekg_pro_tdp.jpg',
   './assets/flashcards/ekg_pro_vf.jpg',
   './assets/flashcards/ekg_pro_vt_mono.jpg',
-  './assets/flashcards/ekg_pro_wpw.jpg'
+  './assets/flashcards/ekg_pro_wpw.jpg',
+  './assets/coass/dl-card-bg.jpg'
 ];
 
 async function warmCoassOfflineMedia() {

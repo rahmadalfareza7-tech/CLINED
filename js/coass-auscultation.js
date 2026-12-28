@@ -461,10 +461,10 @@
       scheduleNoiseEnvelope(ctx, bus, t + 0.02, sysDur, 360, 1.4, 0.54, 'crescendo');
       scheduleNoiseEnvelope(ctx, bus, s2T, diaDur * 0.82, 340, 1.4, 0.52, 'decrescendo');
     } else if (soundId === 'h_rub') {
-      // Triphasic leathery scratchy rub
-      scheduleNoiseEnvelope(ctx, bus, t + sysDur * 0.35, 0.10, 740, 2.4, 0.48, 'diamond');
-      scheduleNoiseEnvelope(ctx, bus, s2T + 0.07, 0.09, 680, 2.2, 0.42, 'diamond');
-      scheduleNoiseEnvelope(ctx, bus, t + period - 0.12, 0.08, 620, 2.2, 0.38, 'diamond');
+      // Triphasic leathery scratchy rub (gain normalized to match MP3 stethoscope loudness)
+      scheduleNoiseEnvelope(ctx, bus, t + sysDur * 0.35, 0.10, 740, 2.4, 0.64, 'diamond');
+      scheduleNoiseEnvelope(ctx, bus, s2T + 0.07, 0.09, 680, 2.2, 0.56, 'diamond');
+      scheduleNoiseEnvelope(ctx, bus, t + period - 0.12, 0.08, 620, 2.2, 0.50, 'diamond');
     }
   }
 
@@ -1359,14 +1359,14 @@
         </div>
       ` : `
         <div class="coass-subnav" style="margin-bottom:8px">
-          ${list.map(s => `<button type="button" class="coass-pill-btn ${s.id === cur.id ? 'active' : ''}" data-coass-act="ausc-pick" data-id="${esc(s.id)}">${ui.playingId === s.id ? `${duo('sound', 12, 'coass-ico coass-ico-sm')} ` : ''}${esc(s.short)}</button>`).join('')}
+          ${list.map(s => `<button type="button" class="coass-pill-btn ${s.id === cur.id ? 'active' : ''}" data-coass-act="ausc-pick" data-id="${esc(s.id)}">${ui.playingId === s.id ? `${duo('sound', 12, 'coass-ico coass-ico-sm')} ` : ''}${esc(s.short)}${!s.audioSrc ? '<span class="coass-ausc-synth-tag">Sintesis</span>' : ''}</button>`).join('')}
         </div>
 
         <div class="coass-list-item" style="margin-bottom:10px">
           <div class="coass-card-head" style="margin-bottom:6px">
             <div>
               <span class="coass-badge ${cur.cat === 'heart' ? 'coass-badge-red' : 'coass-badge-blue'}">${cur.cat === 'heart' ? 'Jantung' : 'Paru'}</span>
-              <span class="coass-badge ${cur.audioSrc ? 'coass-badge-green' : 'coass-badge-amber'}">${esc(cur.sourceLabel || 'Audio Klinis')}</span>
+              <span class="coass-badge ${cur.audioSrc ? 'coass-badge-green' : 'coass-badge-amber'}">${esc(cur.audioSrc ? (cur.sourceLabel || 'Audio Klinis') : 'Sintesis Web Audio')}</span>
               <span class="coass-badge coass-badge-slate">${esc(cur.mnem)}</span>
               <div style="font-weight:900;font-size:15px;margin-top:4px">${esc(cur.name)}</div>
             </div>

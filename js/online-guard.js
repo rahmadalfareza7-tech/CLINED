@@ -9,8 +9,9 @@
   const BANNER_ID = 'clinedOnlineGuardBanner';
   const JAGA_PILL_ID = 'clinedJagaOfflinePill';
   const OFFLINE_SAFE_COASS_VIEWS = new Set([
-    'home', 'mod06', 'code-cards', 'lab-interp', 'dx-reader',
-    'status-gen', 'resep-buku', 'auscultation', 'exam-atlas', 'mod08', 'normal-values'
+    'home', 'mod01', 'mod02', 'mod03', 'mod04', 'mod05', 'mod06', 'mod07', 'mod08', 'mod09', 'mod11',
+    'code-cards', 'lab-interp', 'dx-reader', 'status-gen', 'resep-buku',
+    'auscultation', 'exam-atlas', 'normal-values', 'drill', 'guidelines'
   ]);
 
   let banner = null;

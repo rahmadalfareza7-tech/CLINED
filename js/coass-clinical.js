@@ -390,8 +390,8 @@
             <div style="font-size:12px;margin-top:4px"><b>Diagnosis:</b> ${esc(sel.diagnosis)}</div>
             <div style="font-size:12px;margin-top:3px"><b>Signa baku:</b> ${esc(sel.signa)} · No. ${esc(sel.qty)} (${sel.duration} hari)</div>
             <div style="font-size:12px;margin-top:3px"><b>Dosis Maks:</b> ${esc(sel.maxDaily)}</div>
-            <div style="font-size:12px;margin-top:3px;color:#b91c1c"><b>Kontraindikasi:</b> ${esc(sel.contra)}</div>
-            <div style="font-size:12px;margin-top:3px;color:#b45309"><b>Interaksi Penting:</b> ${esc(sel.interaction)}</div>
+            <div class="coass-txt-danger" style="font-size:12px;margin-top:3px"><b>Kontraindikasi:</b> ${esc(sel.contra)}</div>
+            <div class="coass-txt-warn" style="font-size:12px;margin-top:3px"><b>Interaksi Penting:</b> ${esc(sel.interaction)}</div>
             <div class="coass-row-actions" style="margin-top:8px">
               <button type="button" class="coass-btn coass-btn-sm" data-coass-act="resep-add" data-id="${esc(sel.id)}">+ Masukkan ke E-Resep</button>
             </div>
@@ -2104,6 +2104,24 @@
     setKhDept: d => { uiState.khDept = d || 'ALL'; uiState.khQuery = ''; uiState.khTab = 'cases'; },
     setKhTab: t => { uiState.khTab = t || 'cases'; },
     setGlDept: d => { uiState.glDept = d || 'ALL'; uiState.glQuery = ''; },
+    setGlQuery: q => { uiState.glDept = 'ALL'; uiState.glQuery = String(q || ''); },
+    focusDdx: id => { if (id) { uiState.ddxId = String(id); uiState.ddxFlags = {}; } },
+    focusOsce: id => {
+      const list = window.CLINED_COASS_DATA?.OSCE_STATIONS || [];
+      const idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx >= 0) {
+        uiState.osceCircuit = null;
+        uiState.osceIdx = idx;
+        uiState.osceChecked = {};
+        uiState.osceRedFlags = {};
+        uiState.osceShowPatient = false;
+      }
+    },
+    closeZoom: () => {
+      if (!uiState.drillZoomImg) return false;
+      uiState.drillZoomImg = null;
+      return true;
+    },
     closeForm: name => {
       if (name === 'protap') uiState.showProtapForm = false;
       if (name === 'appraise') uiState.showAppraiseForm = false;

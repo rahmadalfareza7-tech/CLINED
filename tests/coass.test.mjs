@@ -276,7 +276,7 @@ test('Frontend datasets completeness (144 Knowledge Hub cases across 19 official
   assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 16);
   assert.ok(wData.CLINED_COASS_DATA.FORNAS_DRUGS.length >= 30);
   assert.ok(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length >= 32);
-  assert.equal(wData.CLINED_COASS_DATA.KIE_VISUALS.length, 8);
+  assert.equal(wData.CLINED_COASS_DATA.KIE_VISUALS.length, 13);
   assert.ok(wData.CLINED_COASS_DATA.OSCE_STATIONS.length >= 14);
 
   // Zero !important in css/coass.css
@@ -725,7 +725,7 @@ test('Clinical Suite v372: /pearls & /rotations API routes, frontend bedside/lea
 
   // Frontend modules load cleanly in VM, generate .doc status HTML, & keep 0 inline event handlers
   const wBed = loadBrowserScript('js/coass-bedside.js');
-  assert.equal(wBed.CLINED_COASS_BEDSIDE.PUMP_PRESETS.length, 7);
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.PUMP_PRESETS.length, 14);
   assert.equal(wBed.CLINED_COASS_BEDSIDE.CODE_CARDS.length, 15);
   assert.ok(wBed.CLINED_COASS_BEDSIDE.PF_MANEUVERS.length >= 18);
   assert.equal(wBed.CLINED_COASS_BEDSIDE.PROCEDURES.length, 12);
@@ -1038,7 +1038,7 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   const C = sharedWin.CLINED_COASS_CLINICAL_UI;
 
   // 1. Expanded datasets integrity
-  assert.equal(D.RESEP_CASES.length, 12);
+  assert.equal(D.RESEP_CASES.length, 17);
   const fornasIds = new Set(D.FORNAS_DRUGS.map(d => d.id));
   for (const rc of D.RESEP_CASES) {
     for (const rid of rc.requiredIds) assert.ok(fornasIds.has(rid), `Missing required Fornas ID ${rid} in ${rc.id}`);
@@ -1046,8 +1046,8 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   }
   assert.equal(D.PENUNJANG_DRILLS.length, 32);
   assert.equal(D.PENUNJANG_DRILLS.filter(d => d.type === 'RADIOLOGI').length, 6);
-  assert.equal(D.OSCE_STATIONS.length, 14);
-  assert.equal(R.FLASH_DRILLS.length, 90);
+  assert.equal(D.OSCE_STATIONS.length, 22);
+  assert.equal(R.FLASH_DRILLS.length, 115);
 
   // 2. Flash-Drill persistence & 3-level active recall rating
   R.handleAction('rot-drill-rate', { dataset: { id: 'fd01', level: 'hafal' } }, () => {});
@@ -1055,7 +1055,7 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   const drillSum = R.getDrillSummary();
   assert.equal(drillSum.mastered, 1);
   assert.equal(drillSum.review, 1);
-  assert.equal(drillSum.total, 90);
+  assert.equal(drillSum.total, 115);
   const savedDrill = JSON.parse(mockStorage.getItem('clined_coass_drill_prog_v1'));
   assert.equal(savedDrill.items.fd01.level, 'hafal');
   assert.equal(savedDrill.items.fd02.level, 'ragu');
@@ -1848,7 +1848,7 @@ test('Co-Ass v419: rad_efusi/rad_sdh SVGs, sticky/modal clearance, dark mode + a
   assert.equal(B.INTERACTIONS.length, 36);
   assert.ok(B.INTERACTIONS.some(i => i.pair.includes('rifampisin') && i.pair.includes('warfarin')));
   assert.ok(B.INTERACTIONS.some(i => i.pair.includes('allopurinol') && i.pair.includes('azatioprin')));
-  assert.equal(B.PF_MANEUVERS.length, 36);
+  assert.ok(B.PF_MANEUVERS.length >= 36);
   assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Kulit').length, 6);
   assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Mata').length, 4);
   assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'THT-KL').length, 4);
@@ -1873,7 +1873,7 @@ test('Co-Ass v419: rad_efusi/rad_sdh SVGs, sticky/modal clearance, dark mode + a
   assert.equal(mergedLm.lmScore, 3);
   assert.equal(mergedLm.lmTotal, 4);
 
-  // 6. Clinical drills rad_efusi & rad_sdh SVGs + 16 SBAR + 90 Flash-Drills + Multi-Station OSCE Circuit
+  // 6. Clinical drills rad_efusi & rad_sdh SVGs + 16 SBAR + Flash-Drills + Multi-Station OSCE Circuit
   const sharedWin = makeWin();
   const sbox = { window: sharedWin, localStorage: mockStorage, document: { querySelector: () => null, getElementById: () => null }, setTimeout, clearTimeout, setInterval: () => 1, clearInterval: () => {} };
   for (const rel of ['js/coass-data.js', 'js/coass-rotation.js', 'js/coass-clinical.js']) loadBrowserScript(rel, sbox);
@@ -1885,7 +1885,7 @@ test('Co-Ass v419: rad_efusi/rad_sdh SVGs, sticky/modal clearance, dark mode + a
   assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'Mata'));
   assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'THT-KL'));
   assert.ok(D.SBAR_SCENARIOS.some(s => s.dept === 'Anestesi'));
-  assert.equal(R.FLASH_DRILLS.length, 90);
+  assert.ok(R.FLASH_DRILLS.length >= 90);
 
   // Verify rad_efusi & rad_sdh actually render SVGs in renderMod03!
   C.handleClinicalAction('drill-cat', { dataset: { cat: 'RADIOLOGI' } }, () => {});
@@ -1907,5 +1907,98 @@ test('Co-Ass v419: rad_efusi/rad_sdh SVGs, sticky/modal clearance, dark mode + a
   C.handleClinicalAction('osce-circuit-next', { dataset: {} }, () => {});
   assert.match(C.renderMod11(), /Rapor Akhir Simulasi Circuit OSCE \(2 Stasiun\)/);
 });
+
+test('Co-Ass v420: privacy clearLocalData, offline views, Global Search, printable Rx + 62 pedi, 14 pump/KCl CVC, 46 PF, 22 OSCE, 17 Rx cases, 13 KIE, 115 drills & h_rub badge', async () => {
+  const readRel = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+  const coassCss = readRel('css/coass.css');
+  const guardJs = readRel('js/online-guard.js');
+  const syncJs = readRel('js/online-sync.js');
+  const storeJs = readRel('js/coass-store.js');
+  const swJs = readRel('sw.js');
+  const appJs = readRel('js/coass-app.js');
+  const clinJs = readRel('js/coass-clinical.js');
+
+  // 1. Zero !important, zero hardcoded #b91c1c/#b45309 in renderMod04, Global Search CSS present
+  assert.equal((coassCss.match(/!important/g) || []).length, 0);
+  assert.match(coassCss, /\.coass-gsearch-item/);
+  assert.match(coassCss, /\.coass-ausc-synth-tag/);
+  assert.doesNotMatch(clinJs, /color:#b91c1c|color:#b45309/);
+
+  // 2. Account-switch privacy cleanup + Expanded Offline Views + dl-card-bg.jpg SW precache
+  assert.match(storeJs, /async function clearLocalData\(/);
+  assert.match(syncJs, /CLINED_COASS_STORE\?\.clearLocalData/);
+  assert.match(syncJs, /clined_coass_id_compact_v1/);
+  for (const v of ['mod01', 'mod02', 'mod03', 'mod04', 'mod05', 'mod07', 'mod09', 'mod11', 'drill', 'guidelines']) {
+    assert.ok(guardJs.includes(`'${v}'`), `online-guard must allow offline view ${v}`);
+  }
+  assert.match(swJs, /assets\/coass\/dl-card-bg\.jpg/);
+
+  // 3. Global Cross-Module Search, 10-tool Quick-Switcher, and / + Ctrl+K keyboard shortcuts
+  assert.match(appJs, /function searchCoassContent\(/);
+  assert.match(appJs, /act === 'home-jump-item'/);
+  assert.match(appJs, /\['exam-atlas', 'PF-Guide'\]/);
+  assert.match(appJs, /\['mod04', 'Alur DDx'\]/);
+  assert.match(appJs, /e\.key === 'k' && \(e\.ctrlKey \|\| e\.metaKey\)/);
+
+  const ls = new Map();
+  const mockStorage = {
+    getItem: k => (ls.has(k) ? ls.get(k) : null),
+    setItem: (k, v) => ls.set(k, String(v)),
+    removeItem: k => ls.delete(k)
+  };
+  const makeWin = () => ({ localStorage: mockStorage, showToast: () => {}, addEventListener: () => {} });
+
+  // 4. coass-store clearLocalData wipes fallback keys cleanly
+  mockStorage.setItem('clined_coass_ls_v1_skdi_logs', '[{"id":"x"}]');
+  const wStore = loadBrowserScript('js/coass-store.js', { localStorage: mockStorage, document: { addEventListener: () => {} }, window: makeWin() });
+  await wStore.CLINED_COASS_STORE.clearLocalData();
+  assert.equal(mockStorage.getItem('clined_coass_ls_v1_skdi_logs'), null);
+
+  // 5. Resep Buku: 62 pediatric recipes, printable formal Rx HTML, and focusRecipe jump helper
+  const wRx = loadBrowserScript('js/coass-resep-buku.js', { localStorage: mockStorage, window: makeWin() });
+  const RX = wRx.CLINED_COASS_RESEP_BUKU;
+  assert.equal(RX.FORMULARY.filter(r => r.pedi).length, 62);
+  const printHtml = RX.buildPrintableRxHtml(RX.FORMULARY.find(r => r.id === 'pedikulosis'), 18);
+  assert.match(printHtml, /BLANKO RESEP LATIHAN OSCE/);
+  assert.match(printHtml, /Pedikulosis/);
+  RX.focusRecipe('skabies');
+  assert.match(RX.renderView(), /Cetak R\//);
+
+  // 6. Bedside: 14 Syringe Pump presets (incl. Amiodaron mg/mnt & KCl >10 mEq/jam CVC warning) + 46 PF maneuvers
+  const wBed = loadBrowserScript('js/coass-bedside.js', { localStorage: mockStorage, window: makeWin() });
+  const B = wBed.CLINED_COASS_BEDSIDE;
+  assert.equal(B.PUMP_PRESETS.length, 14);
+  const fdAmio = new Map([['weightKg', '60'], ['doseVal', '1'], ['amt', '300'], ['totalMl', '50'], ['doseUnit', 'mg_min'], ['amtUnit', 'mg']]);
+  B.handleSubmit('bed-pump-calc', { get: k => fdAmio.get(k) }, () => {});
+  assert.match(B.renderSyringePumpTab(), /10\.00 mL\/jam/);
+  const fdKcl = new Map([['weightKg', '60'], ['doseVal', '15'], ['amt', '25'], ['totalMl', '50'], ['doseUnit', 'meq_hr'], ['amtUnit', 'mEq']]);
+  B.handleSubmit('bed-pump-calc', { get: k => fdKcl.get(k) }, () => {});
+  assert.match(B.renderSyringePumpTab(), /Vena Sentral \(CVC\)/);
+  assert.equal(B.PF_MANEUVERS.length, 46);
+  assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Anak').length, 6);
+  assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Obgyn').length, 5);
+  assert.equal(B.PF_MANEUVERS.filter(m => m.dept === 'Psikiatri').length, 5);
+
+  // 7. Data expansions: 22 OSCE stations, 17 Resep cases, 13 KIE visuals, 115 Flash-Drills, and h_rub synthesis badge
+  const wData = loadBrowserScript('js/coass-data.js', { localStorage: mockStorage, window: makeWin() });
+  const D = wData.CLINED_COASS_DATA;
+  assert.equal(D.OSCE_STATIONS.length, 22);
+  assert.equal(D.RESEP_CASES.length, 17);
+  assert.equal(D.KIE_VISUALS.length, 13);
+  assert.ok(D.KIE_VISUALS.some(k => k.id === 'kie-stroke'));
+  assert.ok(D.KIE_VISUALS.some(k => k.id === 'kie-kejang-demam'));
+
+  const wRot = loadBrowserScript('js/coass-rotation.js', { localStorage: mockStorage, window: makeWin() });
+  assert.equal(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length, 115);
+  assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.filter(f => f.dept === 'Ilmu Penyakit Dalam').length >= 13);
+
+  const wAusc = loadBrowserScript('js/coass-auscultation.js', { localStorage: mockStorage, document: { getElementById: () => null, querySelector: () => null }, window: makeWin() });
+  const A = wAusc.CLINED_COASS_AUSCULTATION;
+  A.handleAction('ausc-pick', { dataset: { id: 'h_rub' } }, () => {});
+  const rubHtml = A.renderPanel();
+  assert.match(rubHtml, /coass-ausc-synth-tag/);
+  assert.match(rubHtml, /Sintesis Web Audio/);
+});
+
 
 

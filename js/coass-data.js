@@ -356,7 +356,9 @@
     { id: 'hiperemesis-b6', diagnosis: 'Mual Muntah Kehamilan (Emesis Gravidarum) (SKDI 4A)', dept: 'Obgyn', drug: 'Piridoksin (Vit B6) +/- Doksilamin (Lini-2: Metoklopramid / Ondansetron)', form: 'tab', strength: '10-25 mg (Vit B6)', signa: 'S 3 dd tab I (hindari glukosa IV tanpa Tiamin B1 bila dehidrasi berat!)', duration: 7, qty: 'XXI', maxDaily: '100 mg/hari', fornas: true, contra: 'Hipersensitivitas', interaction: 'Levodopa tunggal; Ondansetron pantau QTc' },
     { id: 'anc-folat-fe', diagnosis: 'Suplementasi Kehamilan ANC Normal (SKDI 4A)', dept: 'Obgyn', drug: 'Asam Folat 0.4 mg + Tablet Tambah Darah (Fe 60 mg)', form: 'tab', strength: '0.4 mg folat / 60 mg Fe', signa: 'S 1 dd tab I (minimal 90 hari kehamilan)', duration: 30, qty: 'XXX', maxDaily: 'Fe 60-120 mg/hari', fornas: true, contra: 'Hemokromatosis', interaction: 'Kalsium dosis tinggi (beri jeda 2 jam dari Fe)' },
     { id: 'ht-nifedipine-hamil', diagnosis: 'Hipertensi dalam Kehamilan / Preeklamsia (SKDI 4A/3B)', dept: 'Obgyn', drug: 'Nifedipin / Metildopa', form: 'tab', strength: 'Nifedipin 10 mg / Metildopa 250 mg', signa: 'S 3 dd tab I p.c. (Nifedipin oral lepas lambat/biasa; JANGAN sublingual!)', duration: 14, qty: 'XLII', maxDaily: 'Nifedipin 120 mg/hr · Metildopa 2000 mg/hr', fornas: true, contra: 'Hipotensi berat, syok kardiogenik, stenosis aorta berat (Nifedipin)', interaction: 'MgSO4 (pantau TD & blok neuromuskular ketat)' },
-    { id: 'ims-go-klamidia', diagnosis: 'Uretritis / Servisitis Gonore + Koinfeksi Klamidia (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Sefiksim 400 mg + Doksisiklin 100 mg', form: 'kapsul/tab', strength: 'Sefiksim 400 mg SD + Doksisiklin 2x100 mg (7 hr)', signa: 'Sefiksim S 1 dd tab I (dosis tunggal) + Doksisiklin S 2 dd tab I p.c. (7 hari)', duration: 7, qty: 'I + XIV', maxDaily: 'Sefiksim 400 mg SD · Doksisiklin 200 mg/hr', fornas: true, contra: 'Doksisiklin kontraindikasi hamil & anak <8 th (ganti Azitromisin 1 g SD)', interaction: 'Antasida/Fe/Susu menurunkan absorpsi Doksisiklin (beri jeda 2 jam)' }
+    { id: 'ims-go-klamidia', diagnosis: 'Uretritis / Servisitis Gonore + Koinfeksi Klamidia (SKDI 4A)', dept: 'Kulit & Kelamin', drug: 'Sefiksim 400 mg + Doksisiklin 100 mg', form: 'kapsul/tab', strength: 'Sefiksim 400 mg SD + Doksisiklin 2x100 mg (7 hr)', signa: 'Sefiksim S 1 dd tab I (dosis tunggal) + Doksisiklin S 2 dd tab I p.c. (7 hari)', duration: 7, qty: 'I + XIV', maxDaily: 'Sefiksim 400 mg SD · Doksisiklin 200 mg/hr', fornas: true, contra: 'Doksisiklin kontraindikasi hamil & anak <8 th (ganti Azitromisin 1 g SD)', interaction: 'Antasida/Fe/Susu menurunkan absorpsi Doksisiklin (beri jeda 2 jam)' },
+    { id: 'psik-sertraline', diagnosis: 'Episode Depresi Ringan-Sedang / GAD / Gangguan Panik (SKDI 4A)', dept: 'Psikiatri', drug: 'Sertralin (SSRI Lini-1)', form: 'tab', strength: '50 mg', signa: 'S 1 dd tab ½ (minggu ke-1) → 1 dd tab I pagi p.c.', duration: 30, qty: 'XXX', maxDaily: '200 mg/hari', fornas: true, contra: 'Penggunaan bersama MAOI (risiko Sindrom Serotonin fatal!)', interaction: 'NSAID/Aspirin (risiko perdarahan GI), Tramadol/Linezolid (Sindrom Serotonin)' },
+    { id: 'mata-artificial-tears', diagnosis: 'Dry Eye / Konjungtivitis Viral / Proteksi Kornea (SKDI 4A)', dept: 'Mata', drug: 'Karboksimetilselulosa / Artificial Tears (Bebas Pengawet)', form: 'gtt ophth minidose', strength: '0.5% strip 0.6 mL', signa: 'S 4–6 dd gtt I ODS p.r.n.', duration: 14, qty: 'I strip', maxDaily: 'Sesuai kebutuhan', fornas: true, contra: 'Hipersensitivitas komponen', interaction: 'Beri jeda minimal 5–10 menit bila memakai tetes mata lain' }
   ];
 
   /* ── MOD-02B: Tantangan Kasus Resep OSCE/UKMPPD (8 Kasus Klinis) ────── */
@@ -492,6 +494,61 @@
       forbiddenIds: ['isk-cipro'],
       tip: 'Amoksisilin sirup dosis anak + Parasetamol; fluorokuinolon kontraindikasi pada anak!',
       explanation: 'Terapi lini-1 OMA stadium supurasi adalah Amoksisilin oral (40–50 mg/kg/hari atau dosis tinggi 80–90 mg/kg/hari pada risiko resistensi) selama 5–7 hari + Parasetamol analgetik-antipiretik. Siprofloksasin sistemik dihindari pada anak (risiko artropati kartilago).'
+    },
+    {
+      id: 'rx-bedah-luka-jahit',
+      dept: 'Bedah',
+      title: 'Kasus #13 — Perawatan Luka Vulnus Laceratum Pasca-Hecting (Riwayat Ulkus Peptikum)',
+      vignette: 'Tn. B (47 th) baru selesai dilakukan penjahitan luka robek dangkal 3 cm di lengan bawah (bersih, <6 jam). Pasien punya riwayat perdarahan lambung/ulkus peptikum 4 bulan lalu. Pilih analgetik & perawatan topikal yang aman!',
+      patientCondition: 'pasca hecting + riwayat ulkus peptikum',
+      requiredIds: ['demam-pct', 'impetigo-mupirosin'],
+      forbiddenIds: ['tth-ibuprofen'],
+      tip: 'Pilih Parasetamol untuk nyeri pada riwayat ulkus peptikum, plus salep antibiotik topikal bila diperlukan; HINDARI NSAID!',
+      explanation: 'Pada luka robek bersih pasca-hecting dengan riwayat ulkus peptikum aktif/baru, Parasetamol 500 mg 3–4×1 adalah analgetik lini-1 yang aman bagi mukosa gaster; salep Mupirosin 2% dapat membantu pencegahan infeksi superfisial. Ibuprofen/NSAID KONTRAINDIKASI karena memicu re-bleeding ulkus.'
+    },
+    {
+      id: 'rx-neuro-bppv',
+      dept: 'Neurologi',
+      title: 'Kasus #14 — Vertigo Perifer (BPPV) pada Pasien Lansia + Gastritis',
+      vignette: 'Ny. T (62 th) mengeluh pusing berputar <1 menit setiap bangun tidur atau menoleh ke kanan, disertai mual. Dix-Hallpike (+). Riwayat nyeri ulu hati/GERD. Susun resep simtomatik jangka pendek!',
+      patientCondition: 'BPPV lansia dengan GERD',
+      requiredIds: ['vertigo-betahistin', 'gerd-omeprazole'],
+      forbiddenIds: ['tth-ibuprofen'],
+      tip: 'Betahistin Mesilat jangka pendek (+ manuver Epley sebagai terapi utama!) + PPI bila ada gastritis; hindari NSAID!',
+      explanation: 'Terapi utama BPPV adalah manuver reposisi kanalit (Epley); Betahistin Mesilat 6 mg 3×1–2 tab diberikan jangka pendek untuk gejala sisa, dan Omeprazol membantu keluhan GERD. Hindari Ibuprofen pada lansia dengan riwayat gastritis.'
+    },
+    {
+      id: 'rx-mata-konj-bakteri',
+      dept: 'Mata',
+      title: 'Kasus #15 — Konjungtivitis Bakterial Akut (Sekret Mukopurulen)',
+      vignette: 'Sdr. D (22 th) datang dengan mata kanan merah sejak 2 hari, banyak kotoran mata kuning kental menempel saat bangun tidur, visus normal 6/6, kornea jernih. Pilih terapi topikal yang tepat!',
+      patientCondition: 'konjungtivitis bakterial akut visus normal',
+      requiredIds: ['konjungtivitis-kloram', 'mata-artificial-tears'],
+      forbiddenIds: ['dermatitis-hidrokortison'],
+      tip: 'Tetes mata antibiotik spektrum luas + artificial tears; JANGAN berikan steroid pada mata merah infeksius!',
+      explanation: 'Konjungtivitis bakterial akut (SKDI 4A) diterapi dengan Kloramfenikol tetes mata 0.5% 4–6×1 tetes/hari selama 5 hari + air mata buatan untuk kenyamanan. Steroid topikal pada infeksi mata berisiko memperparah keratitis/ulkus kornea dan memicu glaukoma.'
+    },
+    {
+      id: 'rx-psik-depresi',
+      dept: 'Psikiatri',
+      title: 'Kasus #16 — Episode Depresi Ringan–Sedang (F32.1) di Layanan Primer',
+      vignette: 'Ny. L (31 th) murung, kehilangan minat, mudah lelah, dan sulit tidur sejak 5 minggu pasca kehilangan pekerjaan. Tidak ada ide bunuh diri atau gejala psikotik. Susun terapi farmakologi lini-1!',
+      patientCondition: 'depresi ringan-sedang tanpa gejala psikotik',
+      requiredIds: ['psik-sertraline'],
+      forbiddenIds: ['tth-ibuprofen'],
+      tip: 'SSRI (Sertralin 50 mg 1×1 pagi, mulai ½ tab minggu ke-1) adalah antidepresan lini-1 SKDI 4A; hindari NSAID rutin bersama SSRI!',
+      explanation: 'Sertralin (SSRI) adalah terapi lini-1 Episode Depresi Ringan–Sedang (SKDI 4A) dengan profil efek samping paling aman; edukasi efek optimal muncul dalam 2–4 minggu dan dilanjutkan minimal 6 bulan pascaremisi. Kombinasi SSRI + NSAID meningkatkan risiko perdarahan saluran cerna.'
+    },
+    {
+      id: 'rx-igd-asma-pulang',
+      dept: 'Anestesi/IGD',
+      title: 'Kasus #17 — Obat Pulang Asma Eksaserbasi Ringan–Sedang (GINA 2025)',
+      vignette: 'Tn. F (26 th) membaik di IGD setelah 2× nebulisasi Salbutamol (PEFR >80%, SpO2 99%). Pasien riwayat asma kambuh 2×/minggu dan pernah sesak hebat setelah minum obat nyeri sendi (NSAID). Susun resep pulang sesuai GINA 2025!',
+      patientCondition: 'asma eksaserbasi membaik + intoleransi NSAID',
+      requiredIds: ['asma-salbutamol', 'asma-budesonide'],
+      forbiddenIds: ['tth-ibuprofen'],
+      tip: 'GINA 2025 MELARANG monoterapi SABA tanpa ICS controller! Wajib sertakan Budesonid inhaler + hindari NSAID (AERD)!',
+      explanation: 'Setiap pasien asma pasca-eksaserbasi WAJIB dipulangkan dengan Inhaler Kortikosteroid (Budesonid) sebagai pengontrol + Salbutamol MDI sebagai pelega (tidak boleh SABA tunggal). Ibuprofen/NSAID KONTRAINDIKASI pada pasien asma sensitif aspirin/NSAID (risiko bronkospasme berat!).'
     }
   ];
 
@@ -1266,6 +1323,78 @@
         'TANDA BAHAYA SEGERA KE IGD/VK: perdarahan jalan lahir, air ketuban merembes/pecah, sakit kepala hebat + pandangan kabur + nyeri ulu hati, bengkak mendadak wajah/tangan, gerak janin berkurang drastis, atau demam tinggi.'
       ],
       waText: 'Ringkasan Tanda Bahaya Kehamilan:\nSegera ke IGD/VK bila mengalami:\n- Perdarahan dari jalan lahir\n- Keluar air ketuban\n- Sakit kepala hebat, pandangan kabur, atau nyeri ulu hati\n- Gerakan janin berkurang/tidak terasa\n- Demam tinggi atau kejang.\nTetap kontrol rutin & minum Tablet Tambah Darah setiap hari.'
+    },
+    {
+      id: 'kie-stroke',
+      title: 'Kenali Gejala Stroke (SeGeRa Ke RS / FAST)',
+      dept: 'Neurologi',
+      accent: '#dc2626',
+      summary: 'Waktu adalah sel otak ("Time is Brain") — segera bawa ke IGD dalam <4,5 jam sejak gejala pertama muncul!',
+      points: [
+        'Se — Senyum tidak simetris / wajah mencong satu sisi saat tersenyum.',
+        'Ge — Gerak separuh anggota tubuh (lengan/tungkai) mendadak lemah atau baal.',
+        'Ra — BicaRa pelo, sulit menemukan kata, atau tidak mengerti ucapan.',
+        'Ke — Kebas separuh tubuh, R — Rabun mendadak, S — Sakit kepala hebat mendadak / sempoyongan.',
+        'JANGAN beri makan/minum lewat mulut sebelum dipastikan aman menelan, dan JANGAN tusuk jari/tunda ke RS!'
+      ],
+      waText: 'Edukasi Stroke (SeGeRa Ke RS):\n1. Senyum mencong\n2. Gerak separuh tubuh lemah\n3. Bicara pelo/sulit paham\n4. Kebas/Rabun/Sakit kepala hebat mendadak.\nCatat jam gejala mulai & SEGERA ke IGD (golden period trombolisis <4,5 jam). Jangan diberi minum/makan dulu!'
+    },
+    {
+      id: 'kie-kejang-demam',
+      title: 'Pertolongan Pertama Kejang Demam Anak',
+      dept: 'Anak',
+      accent: '#0284c7',
+      summary: 'Tetap tenang! Sebagian besar kejang demam sederhana berhenti sendiri <5 menit dan tidak merusak otak.',
+      points: [
+        'Baringkan anak di tempat datar dan aman, MIRINGKAN badan/kepala ke satu sisi agar muntahan tidak masuk saluran napas.',
+        'Longgarkan pakaian ketat di sekitar leher; CATAT lama kejang dengan jam/HP.',
+        'JANGAN memasukkan sendok, jari, kopi, atau obat ke mulut anak, dan JANGAN menahan paksa gerakan kejang!',
+        'Jika diresepkan Diazepam rektal dan kejang >5 menit, berikan sesuai instruksi dokter.',
+        'SEGERA KE IGD bila kejang >5 menit, kejang berulang dalam 24 jam, anak sulit bangun setelah kejang, atau sesak/biru.'
+      ],
+      waText: 'Pertolongan Kejang Demam Anak:\n1. Tetap tenang, baringkan miring di tempat aman.\n2. Longgarkan baju & hitung durasi kejang.\n3. JANGAN masukkan apapun ke mulut anak (sendok/kopi/jari).\n4. SEGERA ke IGD jika kejang >5 menit, berulang, atau anak tidak sadar setelah kejang.'
+    },
+    {
+      id: 'kie-pneumonia-anak',
+      title: 'ISPA vs Pneumonia Anak (Kenali Napas Cepat)',
+      dept: 'Anak',
+      accent: '#2563eb',
+      summary: 'Batuk pilek biasa sembuh sendiri, tetapi NAPAS CEPAT dan TARIKAN DADA adalah tanda bahaya Pneumonia!',
+      points: [
+        'Hitung laju napas 1 menit saat anak tenang: <2 bln ≥60x/mnt; 2–11 bln ≥50x/mnt; 1–5 th ≥40x/mnt = NAPAS CEPAT!',
+        'Amati dinding dada bagian bawah saat menarik napas: bila melesak ke dalam (tarikan dinding dada/retraksi) → SEGERA ke IGD.',
+        'Perawatan di rumah untuk batuk pilek ringan: perbanyak ASI/cairan hangat, madu (hanya usia ≥1 tahun!), jauhkan asap rokok.',
+        'SEGERA KE IGD bila anak tidak mau minum/menyusu, tampak biru di bibir, merintih (grunting), atau sangat lemas.'
+      ],
+      waText: 'Tanda Bahaya Pneumonia Anak:\n1. Napas cepat (<2 bln ≥60x/m; 2-11 bln ≥50x/m; 1-5 th ≥40x/m).\n2. Tarikan dinding dada bawah ke dalam.\n3. Bibir kebiruan, merintih, malas menyusu/minum, atau sangat lemas.\nBila ada salah satu tanda di atas -> SEGERA ke IGD!'
+    },
+    {
+      id: 'kie-preeklampsia',
+      title: 'Preeklampsia & Pantauan Tekanan Darah Bumil',
+      dept: 'Obgyn',
+      accent: '#db2777',
+      summary: 'Tekanan darah tinggi (≥140/90 mmHg) pada usia hamil ≥20 minggu wajib dipantau ketat untuk cegah kejang eklampsia.',
+      points: [
+        'Ukur tekanan darah teratur, kontrol ANC lebih sering sesuai jadwal Sp.OG/Puskesmas, dan minum obat antihipertensi/Aspilet dosis rendah sesuai resep.',
+        'Waspadai gejala pemberatan (PEB): nyeri kepala hebat yang tidak hilang dengan Parasetamol, pandangan kabur/berkunang-kunang, nyeri ulu hati/perut kanan atas, mual muntah hebat, atau sesak napas.',
+        'Pantau gerak janin setiap hari (minimal 10 gerakan dalam 12 jam) dan perhatikan jumlah buang air kecil.',
+        'SEGERA KE IGD/VK kapan pun muncul salah satu gejala pemberatan atau TD ≥160/110 mmHg!'
+      ],
+      waText: 'Edukasi Preeklampsia (Bumil ≥20 Minggu):\nMinum obat sesuai jadwal & pantau TD rutin.\nSEGERA ke IGD/VK bila:\n- TD ≥160/110 mmHg\n- Sakit kepala hebat atau pandangan kabur\n- Nyeri ulu hati/perut kanan atas\n- Sesak napas atau gerak janin berkurang.'
+    },
+    {
+      id: 'kie-gout',
+      title: 'Asam Urat (Gout) & Pengaturan Diet Purin',
+      dept: 'IPD',
+      accent: '#d97706',
+      summary: 'Target asam urat jangka panjang <6 mg/dL (<5 mg/dL bila ada tofus); bedakan obat serangan akut vs penurun asam urat!',
+      points: [
+        'Saat sendi bengkak merah akut: istirahatkan sendi, kompres dingin, dan minum obat anti-nyeri/Kolkisin sesuai resep — JANGAN baru memulai atau mendadak menghentikan Allopurinol saat serangan akut!',
+        'Batasi makanan tinggi purin: jeroan (hati, ampela, usus), daging merah berlebih, kerang/udang/sarden, kaldu kental, alkohol, serta minuman manis tinggi fruktosa.',
+        'Perbanyak minum air putih (≥2 liter/hari bila ginjal & jantung normal) dan pertahankan berat badan ideal secara bertahap.',
+        'Kontrol kadar asam urat berkala untuk penyesuaian dosis Allopurinol agar kristal sendi larut tuntas.'
+      ],
+      waText: 'Edukasi Asam Urat (Gout):\n1. Hindari jeroan, seafood bercangkang, alkohol, & minuman manis tinggi fruktosa.\n2. Perbanyak air putih (≥2 L/hari jika tidak ada batasan cairan).\n3. Jangan mulai baru/stop mendadak Allopurinol saat serangan nyeri akut.\n4. Kontrol rutin untuk capai target asam urat <6 mg/dL.'
     }
   ];
 
@@ -1551,6 +1680,166 @@
       redFlags: [
         'Mengusulkan pemeriksaan Barium kontras pada kecurigaan perforasi (KONTRAINDIKASI — peritonitis barium fatal!)',
         'Membaca langsung diagnosis tanpa mengecek identitas pasien & proyeksi foto'
+      ]
+    },
+    {
+      id: 'osce-obgyn-kpd',
+      dept: 'Obgyn',
+      title: 'Stasiun Obgyn — Ketuban Pecah Dini (KPD) & Evaluasi Partograf',
+      durationSec: 900,
+      candidateBrief: 'Ny. R (27 th, G1P0A0 38 minggu) datang ke VK mengeluh keluar cairan jernih merembes dari jalan lahir sejak 8 jam lalu tanpa mules teratur. Lakukan anamnesis, pemeriksaan konfirmasi KPD yang aman, diagnosis, & tatalaksana!',
+      patientScript: 'Anda Ny. R, 27 th, hamil pertama 38 minggu. Cairan bening berbau khas keluar membasahi pembalut sejak 8 jam lalu, tidak berdarah, gerak janin aktif. Suhu 37.1°C, N 84x/m, DJJ 144x/m reguler, presentasi kepala, his belum teratur.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menggali waktu pecah ketuban, warna/bau cairan (jernih vs mekonium/bau busuk), demam, gerak janin, serta riwayat ANC & HPHT' },
+        { domain: 'PF & Penunjang', item: 'Melakukan pemeriksaan inspekulo steril (pooling cairan di forniks posterior) + tes lakmus merah berubah biru (Nitrazin +) TANPA VT berulang!' },
+        { domain: 'PF & Penunjang', item: 'Memeriksa Leopold I–IV, DJJ (singkirkan gawat janin/prolaps tali pusat), serta menilai tanda korioamnionitis (demam ≥38°C, takikardia ibu/janin, nyeri tekan uterus)' },
+        { domain: 'Diagnosis', item: 'Menegakkan G1P0A0 hamil 38 minggu janin tunggal hidup intrauterin presentasi kepala dengan KPD (PROM) 8 jam tanpa korioamnionitis' },
+        { domain: 'Tatalaksana', item: 'Merencanakan terminasi/induksi persalinan (usia ≥37 mgg) sesuai Skor Bishop, antibiotik profilaksis bila >18 jam (Ampisilin IV), & pantau ketat di Partograf' },
+        { domain: 'Komunikasi', item: 'Menjelaskan risiko infeksi bila dibiarkan lama, rencana pemantauan DJJ/suhu, dan tanda bahaya yang harus segera dilaporkan' }
+      ],
+      redFlags: [
+        'Melakukan pemeriksaan dalam (VT) berulang tanpa indikasi pada KPD (meningkatkan risiko korioamnionitis!)',
+        'Lupa menilai tanda korioamnionitis & kesejahteraan janin (DJJ)'
+      ]
+    },
+    {
+      id: 'osce-anak-diare-berat',
+      dept: 'Anak',
+      title: 'Stasiun Anak — Diare Akut Dehidrasi Berat (Rencana Terapi C)',
+      durationSec: 900,
+      candidateBrief: 'An. B (14 bulan, BB 10 kg) dibawa ibu ke IGD karena BAB cair >10× sejak kemarin disertai muntah. Anak tampak lemas, mata cekung, malas minum. Lakukan penilaian derajat dehidrasi WHO, resusitasi cairan IV, & KIE 5 Lintas Diare!',
+      patientScript: 'Anda ibu An. B (14 bln, 10 kg). Anak diare cair tanpa darah/lendir 12× dalam 24 jam, terakhir BAK 7 jam lalu. Pemeriksaan: anak letargis, mata sangat cekung, tidak mau minum, cubitan kulit abdomen kembali >2 detik, nadi 156x/m lemah, CRT 3 detik.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menggali frekuensi, konsistensi, ada tidaknya darah/lendir (disentri), muntah, jumlah urin terakhir, asupan cairan/ASI, & status imunisasi' },
+        { domain: 'PF & Penunjang', item: 'Menilai 4 tanda dehidrasi WHO (kesadaran letargis, mata cekung, malas minum, turgor ≥2 detik) + tanda syok (CRT, nadi, akral)' },
+        { domain: 'Diagnosis', item: 'Menegakkan Diare Akut Cair dengan Dehidrasi Berat (Rencana Terapi C WHO/IDAI)' },
+        { domain: 'Tatalaksana', item: 'Menghitung tepat cairan RL/NaCl 0.9% IV Rencana Terapi C usia ≥12 bln (10 kg): 30 mL/kg (300 mL) dalam 30 menit pertama → lanjut 70 mL/kg (700 mL) dalam 2,5 jam berikutnya!' },
+        { domain: 'Tatalaksana', item: 'Memberikan Zinc 20 mg 1×/hari selama 10 hari penuh + Oralit 5 mL/kg/jam segera setelah anak mampu minum, teruskan ASI/makanan, & antibiotik selektif HANYA bila ada indikasi (disentri/kolera)' },
+        { domain: 'Komunikasi', item: 'Edukasi 5 Lintas Diare & tanda bahaya kembali segera ke IGD (muntah berulang, BAB berdarah, demam tinggi, lemas)' }
+      ],
+      redFlags: [
+        'Salah hitung laju cairan Rencana Terapi C (tertukar usia <12 bln vs ≥12 bln) atau meresepkan antidiare/loperamid pada anak!',
+        'Merutinkan antibiotik pada diare cair akut non-disentri'
+      ]
+    },
+    {
+      id: 'osce-neuro-stroke',
+      dept: 'Neurologi',
+      title: 'Stasiun Neurologi — Code Stroke Akut (<3 Jam) & Skrining Trombolisis',
+      durationSec: 900,
+      candidateBrief: 'Tn. H (61 th) dibawa keluarga ke IGD karena lengan dan tungkai kanan mendadak lemah serta bicara pelo sejak 2 jam lalu. Lakukan penilaian Code Stroke, pemeriksaan neurologis terarah (NIHSS), indikasi CT Kepala CITO, & tatalaksana awal!',
+      patientScript: 'Anda istri Tn. H (61 th, riwayat HT & DM). Gejala muncul mendadak jam 08.00 saat sarapan (last known well 08.00). TTV: TD 174/96 mmHg, N 88x/m, GDS 142 mg/dL, SpO2 98%. Pemeriksaan: hemiparesis dekstra 2/5, paresis CN VII sentral kanan, disartria ringan, CT Kepala NCCT tidak tampak perdarahan.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menentukan waktu pasti Last Known Well (LKW) untuk jendela trombolisis (<4,5 jam) & menanyakan kontraindikasi r-tPA (riwayat perdarahan, operasi baru, antikoagulan)' },
+        { domain: 'PF & Penunjang', item: 'Memeriksa ABC, GDS cito (singkirkan hipoglikemia mimic stroke!), TD, & pemeriksaan neurologis terarah (GCS, kekuatan motorik, CN VII sentral vs perifer, bahasa/NIHSS)' },
+        { domain: 'PF & Penunjang', item: 'Meminta CT Kepala Non-Kontras CITO (<25 menit door-to-CT) untuk membedakan Stroke Iskemik vs Hemoragik + EKG 12-lead & lab koagulasi' },
+        { domain: 'Diagnosis', item: 'Menegakkan Stroke Iskemik Akut Hemisfer Sinistra onset <4,5 jam (kandidat trombolisis IV)' },
+        { domain: 'Tatalaksana', item: 'Menerapkan target TD stroke iskemik: jika kandidat r-tPA turunkan TD <185/110 mmHg; jika TIDAK r-tPA pertahankan permissive hypertension hingga 220/120 mmHg!' },
+        { domain: 'Komunikasi', item: 'Memasang elevasi kepala 30°, tunda makan/minum sebelum skrining disfagia (bedside swallow test), & konsul Sp.N segera untuk trombolisis' }
+      ],
+      redFlags: [
+        'Menurunkan TD agresif (<140/90) secara mendadak pada stroke iskemik akut (memperluas infark penumbra!)',
+        'Lupa memeriksa GDS cito atau memberikan Aspirin SEBELUM CT Kepala menyingkirkan perdarahan!'
+      ]
+    },
+    {
+      id: 'osce-mata-erosi',
+      dept: 'Mata',
+      title: 'Stasiun Mata — Trauma Benda Asing Kornea & Tes Fluorescein',
+      durationSec: 900,
+      candidateBrief: 'Tn. K (33 th, pekerja bengkel las/gerinda) datang dengan mata kiri terasa sangat mengganjal, berair, silau, dan merah setelah serpihan logam mengenai mata 3 jam lalu. Lakukan pemeriksaan mata sistematis, ekstraksi/irigasi aman, & peresepan!',
+      patientScript: 'Anda Tn. K, 33 th, tidak memakai kacamata pelindung saat menggerinda. Visus OD 6/6, OS 6/12 membaik dengan pinhole; tampak benda asing kecil superfisial di tepi kornea, COA dalam jernih, pupil bulat isokor, Fluorescein (+) di lokasi goresan, Seidel (-).',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menanyakan mekanisme trauma (kecepatan tinggi/logam → curiga perforasi intraokular!), penggunaan pelindung mata, & bahan kimia bila ada' },
+        { domain: 'PF & Penunjang', item: 'Memeriksa visus kedua mata terlebih dulu, inspeksi palpebra (termasuk eversi kelopak atas!), konjungtiva, kornea, COA (hifema/hipopion), & pupil' },
+        { domain: 'PF & Penunjang', item: 'Melakukan tes Fluorescein + cahaya biru kobalt (menilai defek epitel & menyingkirkan kebocoran Seidel test + = perforasi!)' },
+        { domain: 'Tatalaksana', item: 'Tetes anestesi topikal Pantokain 0,5% HANYA untuk pemeriksaan/tindakan → irigasi NaCl 0,9% / ekstraksi superfisial hati-hati dengan cotton bud steril (bila dalam/rust ring/perforasi → RUJUK Sp.M!)' },
+        { domain: 'Tatalaksana', item: 'Meresepkan salep/tetes antibiotik topikal (Kloramfenikol/Levofloksasin) + artificial tears + analgetik oral; DILARANG meresepkan tetes anestesi topikal atau steroid untuk dibawa pulang!' },
+        { domain: 'Komunikasi', item: 'Edukasi tidak mengucek mata, wajib pakai kacamata safety saat bekerja, kontrol 24 jam, & red flags (visus turun tajam, nyeri hebat, sekret purulen)' }
+      ],
+      redFlags: [
+        'Meresepkan tetes anestesi topikal (Pantokain) dibawa pulang pasien (menyebabkan ulkus/perforasi kornea!)',
+        'Memberikan tetes steroid pada defek epitel kornea atau menekan bola mata saat curiga trauma tembus'
+      ]
+    },
+    {
+      id: 'osce-bedah-fraktur-terbuka',
+      dept: 'Bedah',
+      title: 'Stasiun Bedah/Ortopedi — Fraktur Terbuka Cruris (Gustilo-Anderson) & Bidai',
+      durationSec: 900,
+      candidateBrief: 'Tn. J (29 th) mengalami kecelakaan sepeda motor 1 jam lalu dengan tungkai bawah kanan bengkok, nyeri hebat, dan luka terbuka 3 cm dengan ujung tulang terlihat. Lakukan Primary Survey ATLS, manajemen luka fraktur terbuka, & pembidaian melewati 2 sendi!',
+      patientScript: 'Anda Tn. J, 29 th, sadar penuh GCS 15, airway clear, RR 22x/m, TD 112/72, N 104x/m. Tungkai kanan bawah tampak deformitas, luka terbuka 3 cm kotor sedang (Gustilo II), perdarahan merembes, pulsasi a. dorsalis pedis teraba kuat, sensibilitas & gerak jari kaki baik.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menilai mekanisme trauma, waktu kejadian (golden period debridemen <6 jam), status vaksinasi tetanus, & riwayat alergi obat' },
+        { domain: 'PF & Penunjang', item: 'Memastikan Primary Survey ABCDE stabil terlebih dulu, lalu lakukan Look-Feel-Move + cek Status Neurovaskular Distal (NVD: pulsasi, CRT, motorik, sensorik) SEBELUM & SESUDAH pembidaian!' },
+        { domain: 'Diagnosis', item: 'Menegakkan Fraktur Terbuka Cruris Dekstra (klasifikasi Gustilo-Anderson Grade II) dengan NVD distal intak' },
+        { domain: 'Tatalaksana', item: 'Mengontrol perdarahan dengan balut tekan kasa steril lembab NaCl 0,9%, foto klinis luka sekali lalu tutup kasa steril (JANGAN mendorong tulang masuk kembali ke dalam luka!)' },
+        { domain: 'Tatalaksana', item: 'Memberikan antibiotik IV dini (<1 jam: Cefazolin IV ± Gentamisin bila Grade III), profilaksis Tetanus (Td ± HTIG), analgetik IV, & memasang bidai melewati 2 sendi (lutut & pergelangan kaki)' },
+        { domain: 'Komunikasi', item: 'Meminta foto X-ray Cruris AP/Lateral mencakup 2 sendi, edukasi puasa (NPO) persiapan debridemen/ORIF, & waspada 6P Sindrom Kompartemen' }
+      ],
+      redFlags: [
+        'Mendorong fragmen tulang yang menonjol masuk kembali ke luka di IGD (kontaminasi osteomielitis berat!)',
+        'Lupa memeriksa status neurovaskular distal (NVD) sebelum & sesudah pemasangan bidai'
+      ]
+    },
+    {
+      id: 'osce-psik-bunuh-diri',
+      dept: 'Psikiatri',
+      title: 'Stasiun Psikiatri — Evaluasi Risiko Bunuh Diri & Depresi Berat di IGD',
+      durationSec: 900,
+      candidateBrief: 'Nn. M (22 th, mahasiswi) diantar teman kos ke IGD setelah ditemukan menangis memegang pisau cutter di kamar dengan luka gores superfisial di pergelangan tangan. Lakukan wawancara empatik, penilaian risiko bunuh diri (SAD PERSONS), & rencana keamanan!',
+      patientScript: 'Anda Nn. M, 22 th. Merasa putus asa sejak 2 bulan terakhir, tidak bisa tidur, tidak nafsu makan, merasa menjadi beban keluarga, dan mengaku sudah menulis surat perpisahan serta berniat mengakhiri hidup jika pulang ke kos sendirian.',
+      checklist: [
+        { domain: 'Komunikasi', item: 'Menjaga privasi, bersikap hangat, tidak menghakimi ("tidak menggurui/menyalahkan"), & memvalidasi penderitaan emosional pasien' },
+        { domain: 'Anamnesis', item: 'Menanyakan secara langsung & spesifik: pikiran ingin mati, rencana konkret, akses alat/metode, niat saat ini, riwayat percobaan sebelumnya, & faktor pelindung' },
+        { domain: 'PF & Penunjang', item: 'Melakukan pemeriksaan status mental ringkas (mood/afek, arus/isi pikir, halusinasi komando, tilikan) + memastikan luka fisik sudah dirawat aman' },
+        { domain: 'Diagnosis', item: 'Menegakkan Episode Depresi Berat dengan Risiko Bunuh Diri Tinggi (kedaruratan psikiatri)' },
+        { domain: 'Tatalaksana', item: 'Menetapkan indikasi RAWAT INAP Psikiatri + observasi ketat 1:1, menyingkirkan semua benda berbahaya dari sekitar pasien, & melibatkan keluarga/wali secara suportif' },
+        { domain: 'Komunikasi', item: 'Menjelaskan rencana perawatan aman & terapi terpadu (farmakoterapi + psikoterapi) tanpa memulangkan pasien sendirian' }
+      ],
+      redFlags: [
+        'Memulangkan pasien dengan rencana aktif bunuh diri & surat perpisahan untuk rawat jalan sendirian!',
+        'Menghakimi pasien secara moral/religius atau takut menanyakan langsung ide bunuh diri'
+      ]
+    },
+    {
+      id: 'osce-ikm-klb',
+      dept: 'IKM',
+      title: 'Stasiun IKM — Investigasi KLB Keracunan Pangan & Penyuluhan Puskesmas',
+      durationSec: 900,
+      candidateBrief: 'Sebagai dokter Puskesmas, dalam 6 jam terakhir 24 warga satu RT datang dengan muntah hebat dan diare cair 3 jam setelah menyantap nasi kotak hajatan. Susun langkah investigasi KLB, hitung Attack Rate, identifikasi makanan tersangka, & rencana intervensi!',
+      patientScript: 'Anda petugas surveilans membawa tabel 2×2: Ayam suwir dimakan 30 orang (22 sakit, AR 73%) vs tidak makan ayam 15 orang (2 sakit, AR 13%); Nasi putih dimakan 44 orang (24 sakit). Tidak ada demam tinggi, inkubasi sangat cepat 2–4 jam.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Memverifikasi diagnosis & menetapkan definisi kasus (gejala, waktu, tempat) serta mengonfirmasi status KLB (keracunan pangan mendadak)' },
+        { domain: 'PF & Penunjang', item: 'Menghitung Attack Rate (AR) tiap jenis makanan & Risk Ratio (AR makan ayam 73% vs tidak 13% → tersangka utama Ayam Suwir!)' },
+        { domain: 'Diagnosis', item: 'Mengidentifikasi pola kurva epidemik Point Source & menduga toksin bakteri inkubasi cepat (Staphylococcus aureus / Bacillus cereus: 1–6 jam)' },
+        { domain: 'Tatalaksana', item: 'Menangani pasien segera (rehidrasi oral/IV sesuai derajat dehidrasi), mengambil sampel muntahan/sisa makanan untuk lab, & melapor 1×24 jam (W1/SKDR) ke Dinas Kesehatan' },
+        { domain: 'Komunikasi', item: 'Memberikan edukasi keamanan pangan (5 Kunci Keamanan Pangan WHO: cuci tangan, pisahkan mentah-matang, masak matang, simpan suhu aman <5°C / >60°C, air bersih)' },
+        { domain: 'Komunikasi', item: 'Menyusun rekomendasi pengawasan katering/penjamah makanan dan evaluasi pasca-KLB' }
+      ],
+      redFlags: [
+        'Lupa melaporkan KLB ke Dinas Kesehatan dalam 24 jam (Form W1) atau tidak mengambil sampel makanan tersangka',
+        'Salah menyimpulkan jenis sumber (propagated vs point source)'
+      ]
+    },
+    {
+      id: 'osce-ipd-asma',
+      dept: 'IPD',
+      title: 'Stasiun IPD — Asma Eksaserbasi Akut & Edukasi Inhaler GINA 2025',
+      durationSec: 900,
+      candidateBrief: 'Ny. S (28 th) datang ke IGD mengeluh sesak napas disertai bunyi mengi sejak 3 jam lalu setelah membersihkan gudang berdebu. Bicara masih bisa dalam frasa pendek, RR 28x/m, N 114x/m, SpO2 93%. Tentukan derajat eksaserbasi, tatalaksana 1 jam pertama, & edukasi pulang GINA 2025!',
+      patientScript: 'Anda Ny. S, 28 th, riwayat asma sejak kecil, biasanya hanya pakai inhaler biru Salbutamol jika sesak (tidak punya inhaler pengontrol). Saat ini bicara terpenggal per frasa, duduk membungkuk, mengi ekspirasi menyeluruh, tanpa sianosis/silent chest.',
+      checklist: [
+        { domain: 'Anamnesis', item: 'Menggali pemicu, frekuensi serangan, riwayat rawat ICU/intubasi, & obat rutin (identifikasi over-reliance SABA tanpa ICS!)' },
+        { domain: 'PF & Penunjang', item: 'Mengklasifikasikan derajat eksaserbasi (Ringan–Sedang vs Berat/Mengancam Nyawa: bicara per kata, RR >30, N >120, SpO2 <90%, silent chest!) + ukur APE/PEFR bila memungkinkan' },
+        { domain: 'Tatalaksana', item: 'Memberikan O2 target SpO2 93–95% + Nebulisasi Salbutamol (2,5–5 mg) tiap 20 mnt (hingga 3× dalam 1 jam) ± Ipratropium Bromida bila berat' },
+        { domain: 'Tatalaksana', item: 'Memberikan Kortikosteroid sistemik DINI (<1 jam: Prednison oral 40–50 mg atau Metilprednisolon/Hidrokortison IV bila tak bisa oral) untuk cegah relaps!' },
+        { domain: 'Tatalaksana', item: 'Menyusun obat pulang sesuai GINA 2025: WAJIB mulai ICS-containing controller (mis. Budesonid/Formoterol MART atau Budesonid + Salbutamol) + Prednison oral 5–7 hari' },
+        { domain: 'Komunikasi', item: 'Mendemonstrasikan teknik inhaler MDI yang benar (kocok → ekspirasi penuh → hirup dalam → tahan 10 dtk → kumur setelah ICS) & Asthma Action Plan' }
+      ],
+      redFlags: [
+        'Memulangkan pasien hanya dengan SABA (Salbutamol) tunggal tanpa ICS controller (melanggar GINA 2025!)',
+        'Memberikan sedatif pada pasien asma akut atau menunda kortikosteroid sistemik'
       ]
     }
   ];

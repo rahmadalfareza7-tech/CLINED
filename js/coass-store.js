@@ -527,6 +527,28 @@
     );
   }
 
+  async function clearLocalData() {
+    pendingCount = 0;
+    lastSyncAt = null;
+    for (const s of STORES) {
+      try { localStorage.removeItem(LS_PREFIX + s); } catch {}
+    }
+    try {
+      const db = await openDb();
+      if (db) {
+        await Promise.all(STORES.map(store => new Promise(resolve => {
+          try {
+            const tx = db.transaction(store, 'readwrite');
+            tx.objectStore(store).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch { resolve(); }
+        })));
+      }
+    } catch {}
+    emitStatus();
+  }
+
   function subscribe(fn) {
     listeners.add(fn);
     fn(emitStatus());
@@ -560,6 +582,7 @@
     pullSkdiFromServer,
     pullHandoverFromServer,
     syncAll,
+    clearLocalData,
     exportLocalData,
     subscribe,
     getStatus: emitStatus
