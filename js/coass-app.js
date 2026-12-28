@@ -524,12 +524,19 @@
       </form>` : ''}
 
       ${id === 'elec' ? `<form class="coass-list-item" data-coass-submit="calc-elec">
-        <div class="coass-grid-3">
-          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" class="coass-input" value="60" required></div>
-          <div class="coass-field"><label>Natrium (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
-          <div class="coass-field"><label>Kalium (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
+        <div class="coass-grid-2">
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
+          <div class="coass-field"><label>Profil TBW (Usia &amp; JK)</label>
+            <select name="tbwFactor" class="coass-select">
+              <option value="0.6">Pria Dewasa (0,6 × BB)</option>
+              <option value="0.5">Wanita Dewasa / Pria Lansia (0,5 × BB)</option>
+              <option value="0.45">Wanita Lansia ≥65 th (0,45 × BB)</option>
+            </select>
+          </div>
+          <div class="coass-field"><label>Natrium Serum (mEq/L)</label><input name="na" type="number" step="0.5" class="coass-input" value="118"></div>
+          <div class="coass-field"><label>Kalium Serum (mEq/L)</label><input name="k" type="number" step="0.1" class="coass-input" value="2.7"></div>
         </div>
-        <button type="submit" class="coass-btn">Hitung Koreksi Aman</button>
+        <button type="submit" class="coass-btn">Hitung Koreksi Aman (Adrogué-Madias)</button>
       </form>` : ''}
 
       ${id === 'scores' ? `<form class="coass-list-item" data-coass-submit="calc-scores">
@@ -543,7 +550,7 @@
           <label class="coass-chip"><input type="checkbox" name="c_conf"> Confusion</label>
           <label class="coass-chip"><input type="checkbox" name="c_urea"> Urea &gt;42</label>
           <label class="coass-chip"><input type="checkbox" name="c_rr"> RR &ge;30</label>
-          <label class="coass-chip"><input type="checkbox" name="c_bp"> BP &lt;90/60</label>
+          <label class="coass-chip"><input type="checkbox" name="c_bp"> SBP &lt;90 atau DBP &le;60</label>
           <label class="coass-chip"><input type="checkbox" name="c_age"> Usia &ge;65</label>
         </div>
         <div style="font-size:12px;font-weight:800;margin:6px 0 4px">Wells Score (Emboli Paru):</div>
@@ -3218,9 +3225,14 @@
         if (tbsa > 0) {
           const tot4 = 4 * kg * tbsa;
           const tot2 = 2 * kg * tbsa;
-          const first8 = tot4 / 2;
-          const tpm8 = Math.round((first8 / 8) * drop / 60);
-          state.calcOut = `<b>Resusitasi Luka Bakar Parkland (${kg} kg, ${tbsa}% TBSA):</b><br>Rentang ABA (2–4 mL/kg/%): <b>${tot2.toLocaleString('id-ID')}–${tot4.toLocaleString('id-ID')} mL RL / 24 jam</b>.<br>Pada 4 mL: <b>${first8.toLocaleString('id-ID')} mL dalam 8 jam pertama</b> sejak kejadian (~${tpm8} tpm faktor ${drop}), sisanya 16 jam berikutnya. Titrasi target urin 0.5–1 mL/kg/jam.`;
+          const first8Lo = tot2 / 2;
+          const first8Hi = tot4 / 2;
+          const tpm8Lo = Math.round((first8Lo / 8) * drop / 60);
+          const tpm8Hi = Math.round((first8Hi / 8) * drop / 60);
+          const indNote = tbsa < 15
+            ? '<br><small>Catatan ABA/ATLS 10th: Resusitasi IV formal umumnya untuk TBSA ≥20% dewasa (≥10–15% anak/lansia); rujukan pusat luka bakar ABA ≥10% TBSA.</small>'
+            : '';
+          state.calcOut = `<b>Resusitasi Luka Bakar ATLS 10th / Parkland (${kg} kg, ${tbsa}% TBSA):</b><br>Total 24 jam (ABA 2–4 mL/kg/%): <b>${tot2.toLocaleString('id-ID')}–${tot4.toLocaleString('id-ID')} mL RL</b> (2 mL dewasa termal · 3 mL anak &lt;14 th · 4 mL Parkland/listrik).<br><b>8 jam pertama</b> sejak kejadian: <b>${first8Lo.toLocaleString('id-ID')}–${first8Hi.toLocaleString('id-ID')} mL</b> (~${tpm8Lo}–${tpm8Hi} tpm faktor ${drop}), sisa ½ dalam 16 jam berikutnya. Titrasi target urin 0,5 mL/kg/jam (dewasa) / 1 mL/kg/jam (anak).${indNote}`;
         } else {
           const hs = kg <= 10 ? kg * 100 : (kg <= 20 ? 1000 + (kg - 10) * 50 : 1500 + (kg - 20) * 20);
           const mlHr = +(hs / 24).toFixed(1);
@@ -3231,13 +3243,19 @@
         return;
       }
       if (kind === 'calc-elec') {
-        const kg = Number(fd.get('kg')) || 60;
+        const kg = Math.max(5, Number(fd.get('kg')) || 60);
+        const tbwFactor = Math.max(0.4, Math.min(0.65, Number(fd.get('tbwFactor')) || 0.6));
         const na = Number(fd.get('na')) || 135;
         const k = Number(fd.get('k')) || 4.0;
-        const tbw = 0.6 * kg;
-        const naDef = na < 135 ? Math.round(tbw * (Math.min(na + 8, 135) - na)) : 0;
+        const tbw = tbwFactor * kg;
+        const targetDelta = na < 135 ? Math.min(6, 135 - na) : 0;
+        const maxDelta = na < 135 ? Math.min(8, 135 - na) : 0;
+        const deltaPerL3 = (513 - na) / (tbw + 1);
+        const mlNaCl3Target = (targetDelta > 0 && deltaPerL3 > 0) ? Math.round((targetDelta / deltaPerL3) * 1000) : 0;
+        const mlNaCl3Max = (maxDelta > 0 && deltaPerL3 > 0) ? Math.round((maxDelta / deltaPerL3) * 1000) : 0;
+        const naDef = na < 135 ? Math.round(tbw * targetDelta) : 0;
         const kDef = k < 3.5 ? Math.round((3.5 - k) * kg * 0.4) : 0;
-        state.calcOut = `<b>Estimasi Koreksi Elektrolit (${kg} kg, TBW ~${tbw.toFixed(1)} L):</b><br>• <b>Natrium (${na}):</b> Defisit aman 24 jam pertama (batas naik ≤8 mEq/24 jam cegah ODS): <b>${naDef} mEq Na+</b>.${na < 125 ? ' (Simtomatik berat: NaCl 3% 100-150 mL IV / 20 mnt).' : ''}<br>• <b>Kalium (${k}):</b> Estimasi defisit ringan: ~<b>${kDef} mEq K+</b> (Kecepatan perifer maks 10 mEq/jam, konsentrasi ≤40 mEq/L, cek EKG & urin adekuat).`;
+        state.calcOut = `<b>Koreksi Elektrolit Aman (${kg} kg · TBW ${tbw.toFixed(1)} L [×${tbwFactor}]):</b><br>• <b>Natrium (${na} mEq/L · Adrogué-Madias):</b> 1 L NaCl 3% menaikkan <b>+${deltaPerL3.toFixed(1)} mEq/L</b>. Target aman 24 jam (+${targetDelta.toFixed(0)} mEq/L, batas maks ≤${maxDelta.toFixed(0)} mEq/24 jam cegah ODS): <b>${mlNaCl3Target} mL NaCl 3%</b> (maks ${mlNaCl3Max} mL · ~${(mlNaCl3Target / 24).toFixed(1)} mL/jam; defisit ${naDef} mEq).${na < 125 ? ' <i>Bila simtomatik berat/kejang (ESE): bolus NaCl 3% 150 mL IV / 20 mnt, pantau Na tiap 4–6 jam!</i>' : ''}<br>• <b>Kalium (${k} mEq/L):</b> Estimasi defisit menuju 3,5: ~<b>${kDef} mEq K+</b> (Vena perifer: maks <b>10 mEq/jam</b> &amp; konsentrasi <b>≤40 mEq/L</b>; &gt;10 mEq/jam atau &gt;40 mEq/L WAJIB CVC + monitor EKG &amp; pastikan urin adekuat).`;
         render();
         return;
       }

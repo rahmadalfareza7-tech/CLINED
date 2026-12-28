@@ -43,7 +43,7 @@
   const BUNDLES = {
     medcalc: {
       styles: ['css/med-calc.css?v=4'],
-      scripts: ['js/med-calc.js?v=3']
+      scripts: ['js/med-calc.js?v=4']
     },
     resep: {
       styles: [],
@@ -84,14 +84,14 @@
         'js/coass-store.js?v=4',
         'js/coass-rotation.js?v=9',
         'js/coass-auscultation.js?v=7',
-        'js/coass-bedside.js?v=7',
-        'js/coass-calculators.js?v=4',
+        'js/coass-bedside.js?v=8',
+        'js/coass-calculators.js?v=5',
         'js/coass-diagnostics.js?v=4',
         'js/coass-status-gen.js?v=6',
         'js/coass-resep-buku.js?v=5',
         'js/coass-learning.js?v=12',
         'js/coass-clinical.js?v=23',
-        'js/coass-app.js?v=48'
+        'js/coass-app.js?v=49'
       ]
     },
     admin: {

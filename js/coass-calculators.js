@@ -172,7 +172,7 @@
     const zWfa = calcLmsZ(w, wfaLms.L, wfaLms.M, wfaLms.S);
     const zHfa = calcLmsZ(h, hfaLms.L, hfaLms.M, hfaLms.S);
 
-    let zWfh = null, idealWeight = wfaLms.M, waterlowPct = null, zBmi = null;
+    let zWfh = null, idealWeight = wfaLms.M, waterlowPct = null, waterlowStatus = '', zBmi = null, heightAgeMo = null;
     if (std === 'WHO' && h >= 45 && h <= 120) {
       const wfhLms = interpTable(isBoy ? WHO_WFH_M : WHO_WFH_F, h);
       zWfh = calcLmsZ(w, wfhLms.L, wfhLms.M, wfhLms.S);
@@ -181,8 +181,32 @@
     } else if (m >= 24) {
       const bmiLms = interpTable(isBoy ? CDC_BMI_M : CDC_BMI_F, m);
       zBmi = calcLmsZ(bmi, bmiLms.L, bmiLms.M, bmiLms.S);
-      idealWeight = +(bmiLms.M * Math.pow(h / 100, 2)).toFixed(1);
+      // IDAI Waterlow klasik: cari Height-Age pada kurva P50 TB/U CDC, lalu ambil P50 BB/U di Height-Age tersebut
+      const hCdcTbl = isBoy ? CDC_HFA_M : CDC_HFA_F;
+      const wCdcTbl = isBoy ? CDC_WFA_M : CDC_WFA_F;
+      if (h >= hCdcTbl[0][2] && h <= hCdcTbl[hCdcTbl.length - 1][2]) {
+        for (let i = 0; i < hCdcTbl.length - 1; i++) {
+          const h0 = hCdcTbl[i][2], h1 = hCdcTbl[i + 1][2];
+          if (h >= h0 && h <= h1) {
+            const frac = (h - h0) / Math.max(0.01, h1 - h0);
+            heightAgeMo = +(hCdcTbl[i][0] + frac * (hCdcTbl[i + 1][0] - hCdcTbl[i][0])).toFixed(1);
+            break;
+          }
+        }
+        if (heightAgeMo != null) {
+          idealWeight = interpTable(wCdcTbl, heightAgeMo).M;
+        }
+      } else {
+        idealWeight = +(bmiLms.M * Math.pow(h / 100, 2)).toFixed(1);
+      }
       waterlowPct = idealWeight > 0 ? +(w / idealWeight * 100).toFixed(1) : null;
+    }
+    if (waterlowPct != null) {
+      waterlowStatus = waterlowPct >= 120 ? 'Obesitas (≥120%)'
+        : (waterlowPct >= 110 ? 'Overweight (110–120%)'
+        : (waterlowPct >= 90 ? 'Gizi Baik (90–110%)'
+        : (waterlowPct >= 80 ? 'Gizi Kurang (80–90%)'
+        : (waterlowPct >= 70 ? 'Gizi Buruk Sedang (70–80%)' : 'Gizi Buruk Berat (<70%)'))));
     }
 
     const wfaStatus = zWfa == null ? '-' : (zWfa < -3 ? 'Berat Badan Sangat Kurang (Severely Underweight)' : zWfa < -2 ? 'Berat Badan Kurang (Underweight)' : zWfa <= 1 ? 'Berat Badan Normal' : 'Risiko Berat Badan Lebih');
@@ -206,7 +230,7 @@
       zWfa, pWfa: zWfa != null ? zToPercentile(zWfa) : null, wfaStatus,
       zHfa, pHfa: zHfa != null ? zToPercentile(zHfa) : null, hfaStatus,
       zWfh, zBmi, primaryNutZ, primaryNutPct, nutStatus,
-      idealWeight: +idealWeight.toFixed(1), waterlowPct,
+      idealWeight: +idealWeight.toFixed(1), waterlowPct, waterlowStatus, heightAgeMo,
       fluid24: Math.round(fluid24), rdaKcal,
       curveTable: wfaTbl
     };
@@ -935,6 +959,16 @@
     return { pts, cls: cls.replace('Ter kompensasi', 'Terkompensasi').replace('Dekompenasi', 'Dekompensasi') };
   }
 
+  function calcCha2ds2Va(c = ui.cha2) {
+    // Usia saling eksklusif (ESC 2024): >=75 (+2) ATAU 65-74 (+1), maks skor 8
+    const agePts = c.a75 ? 2 : (c.a65 ? 1 : 0);
+    const pts = (c.c ? 1 : 0) + (c.h ? 1 : 0) + agePts + (c.d ? 1 : 0) + (c.s ? 2 : 0) + (c.v ? 1 : 0);
+    const rec = pts >= 2
+      ? 'Indikasi KUAT Antikoagulan Oral (DOAC lini-1 / Warfarin) — Kelas I ESC 2024.'
+      : (pts === 1 ? 'Pertimbangkan Antikoagulan Oral (Kelas IIa ESC 2024) sesuai risiko perdarahan.' : 'Risiko stroke rendah (0 poin) — tidak perlu antikoagulan rutin.');
+    return { pts, rec };
+  }
+
   function calcDownes({ rr = 1, cyan = 0, retr = 1, grunt = 0, air = 0 }) {
     const score = (Number(rr) || 0) + (Number(cyan) || 0) + (Number(retr) || 0) + (Number(grunt) || 0) + (Number(air) || 0);
     const interp = score < 4 ? 'Distress Napas Ringan (<4) — O2 nasal kanul / observasi' : (score <= 6 ? 'Distress Napas Sedang (4–6) — Indikasi CPAP + evaluasi AGD' : 'Ancaman Gagal Napas (≥7) — Siapkan Intubasi & Ventilator / PICU-NICU!');
@@ -1019,9 +1053,9 @@
           <span>${esc(res.nutStatus)}</span>
         </div>
         <div class="coass-calc-metric">
-          <small>BBI · Waterlow · Kebutuhan</small>
+          <small>BBI · Waterlow (IDAI) · Kebutuhan</small>
           <b>BBI ${res.idealWeight} kg ${res.waterlowPct != null ? `(${res.waterlowPct}%)` : ''}</b>
-          <span>RDA ~${res.rdaKcal} kkal/hr · Cairan ${res.fluid24} mL/hr</span>
+          <span>${res.waterlowStatus ? `${esc(res.waterlowStatus)} · ` : ''}RDA ~${res.rdaKcal} kkal/hr · Cairan ${res.fluid24} mL/hr</span>
         </div>
       </div>
     </div>`;
@@ -1369,17 +1403,16 @@
       </div>`;
     } else if (sub === 'cha2') {
       const c = ui.cha2;
-      const pts = (c.c ? 1 : 0) + (c.h ? 1 : 0) + (c.a75 ? 2 : 0) + (c.d ? 1 : 0) + (c.s ? 2 : 0) + (c.v ? 1 : 0) + (c.a65 ? 1 : 0);
-      const rec = pts >= 2 ? 'Indikasi KUAT Antikoagulan Oral (DOAC lini-1 / Warfarin) — Kelas I ESC 2024.' : (pts === 1 ? 'Pertimbangkan Antikoagulan Oral (Kelas IIa ESC 2024) sesuai risiko perdarahan.' : 'Risiko stroke rendah (0 poin) — tidak perlu antikoagulan rutin.');
+      const { pts, rec } = calcCha2ds2Va(c);
       bodyHtml = `<div style="display:grid;gap:6px;margin-bottom:10px;font-size:13px">
         ${[
           ['c', 'C — Gagal Jantung / LVEF ≤40% (+1)'],
           ['h', 'H — Hipertensi (+1)'],
-          ['a75', 'A₂ — Usia ≥75 tahun (+2)'],
+          ['a75', 'A₂ — Usia ≥75 tahun (+2 · saling eksklusif dgn 65–74)'],
           ['d', 'D — Diabetes Melitus (+1)'],
           ['s', 'S₂ — Riwayat Stroke / TIA / Tromboemboli (+2)'],
           ['v', 'V — Penyakit Vaskular / PJK / PAD (+1)'],
-          ['a65', 'A — Usia 65–74 tahun (+1)']
+          ['a65', 'A — Usia 65–74 tahun (+1 · saling eksklusif dgn ≥75)']
         ].map(([k, lbl]) => `<label class="coass-calc-check"><input type="checkbox" data-coass-calc="cha2.${k}" ${c[k] ? 'checked' : ''}> <span>${lbl}</span></label>`).join('')}
       </div>
       <div class="coass-result-box"><b>Skor CHA₂DS₂-VA (ESC 2024): ${pts} / 8</b><br>${esc(rec)}</div>`;
@@ -1453,6 +1486,10 @@
       ui[parts[0]] = val;
     } else if (parts.length === 2 && ui[parts[0]]) {
       ui[parts[0]][parts[1]] = val;
+      if (parts[0] === 'cha2' && val === true) {
+        if (parts[1] === 'a75') ui.cha2.a65 = false;
+        if (parts[1] === 'a65') ui.cha2.a75 = false;
+      }
     }
     if (parts[0] === 'hemo') {
       const card = typeof el.closest === 'function' ? el.closest('[data-hemo-card]') : null;
@@ -1470,6 +1507,7 @@
 
   window.CLINED_COASS_CALCS = {
     calcGrowth,
+    calcCha2ds2Va,
     calcPedzBp,
     calcGir,
     calcDextroseMix,

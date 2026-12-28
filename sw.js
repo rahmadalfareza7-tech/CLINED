@@ -1,4 +1,4 @@
-const SW_VERSION = 'v422-coass-tactile-checklists';
+const SW_VERSION = 'v423-clinical-calc-audit';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

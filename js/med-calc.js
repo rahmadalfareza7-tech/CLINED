@@ -27,27 +27,27 @@
   };
 
   const PEDS_PRESETS = [
-    { key: 'pct_syr',  label: 'Paracetamol Sirup',  drug: 'Paracetamol Syr 120 mg/5 mL',  basis: 'per_dose', mgKg: 12.5, freq: 3, days: 3, form: 'syrup', strength: 120, adultMg: 500, range: '10–15 mg/kgBB/kali (tiap 4–6–8 jam)' },
-    { key: 'pct_drp',  label: 'Paracetamol Drops',  drug: 'Paracetamol Drops 100 mg/mL',  basis: 'per_dose', mgKg: 12.5, freq: 3, days: 3, form: 'drops', strength: 100, adultMg: 500, range: '10–15 mg/kgBB/kali (bayi < 1 thn)' },
-    { key: 'amox_125', label: 'Amoxicillin 125',    drug: 'Amoxicillin Syr 125 mg/5 mL',  basis: 'per_day',  mgKg: 30,   freq: 3, days: 5, form: 'syrup', strength: 125, adultMg: 500, range: '20–40 mg/kgBB/hari dibagi 3 dosis' },
-    { key: 'amox_250', label: 'Amoxicillin 250',    drug: 'Amoxicillin Syr 250 mg/5 mL',  basis: 'per_day',  mgKg: 30,   freq: 3, days: 5, form: 'syrup', strength: 250, adultMg: 500, range: '20–40 mg/kgBB/hari dibagi 3 dosis' },
-    { key: 'ibu_syr',  label: 'Ibuprofen Sirup',    drug: 'Ibuprofen Syr 100 mg/5 mL',    basis: 'per_dose', mgKg: 8,    freq: 3, days: 3, form: 'syrup', strength: 100, adultMg: 400, range: '5–10 mg/kgBB/kali (tiap 6–8 jam, pc)' },
-    { key: 'cefixime', label: 'Cefixime Sirup',     drug: 'Cefixime Syr 100 mg/5 mL',     basis: 'per_day',  mgKg: 8,    freq: 2, days: 5, form: 'syrup', strength: 100, adultMg: 200, range: '8 mg/kgBB/hari dibagi 2 dosis' },
-    { key: 'cetiriz',  label: 'Cetirizine Sirup',   drug: 'Cetirizine Syr 5 mg/5 mL',     basis: 'per_day',  mgKg: 0.25, freq: 1, days: 5, form: 'syrup', strength: 5,   adultMg: 10,  range: '0,25 mg/kgBB/hari (1x sehari)' },
-    { key: 'ambroxol', label: 'Ambroxol Sirup',     drug: 'Ambroxol Syr 15 mg/5 mL',      basis: 'per_day',  mgKg: 1.5,  freq: 3, days: 5, form: 'syrup', strength: 15,  adultMg: 30,  range: '1,2–1,6 mg/kgBB/hari dibagi 3 dosis' },
-    { key: 'salbu',    label: 'Salbutamol Sirup',   drug: 'Salbutamol Syr 2 mg/5 mL',     basis: 'per_dose', mgKg: 0.1,  freq: 3, days: 5, form: 'syrup', strength: 2,   adultMg: 4,   range: '0,1–0,15 mg/kgBB/kali (3x sehari)' },
-    { key: 'ctm_puy',  label: 'CTM Puyer (4 mg)',   drug: 'CTM (Chlorpheniramine) 4 mg',  basis: 'per_day',  mgKg: 0.35, freq: 3, days: 3, form: 'puyer', strength: 4,   adultMg: 4,   range: '0,35 mg/kgBB/hari dibagi 3 dosis' },
-    { key: 'pred_puy', label: 'Prednison Puyer',    drug: 'Prednison Tab 5 mg',           basis: 'per_day',  mgKg: 1,    freq: 3, days: 3, form: 'puyer', strength: 5,   adultMg: 5,   range: '1–2 mg/kgBB/hari dibagi 3 dosis' },
+    { key: 'pct_syr',  label: 'Paracetamol Sirup',  drug: 'Paracetamol Syr 120 mg/5 mL',  basis: 'per_dose', mgKg: 12.5, freq: 3, days: 3, form: 'syrup', strength: 120, adultMg: 500, maxSingleMg: 1000, maxDailyMg: 4000, range: '10–15 mg/kgBB/kali (tiap 4–6–8 jam; maks 1000 mg/kali, 4000 mg/hari)' },
+    { key: 'pct_drp',  label: 'Paracetamol Drops',  drug: 'Paracetamol Drops 100 mg/mL',  basis: 'per_dose', mgKg: 12.5, freq: 3, days: 3, form: 'drops', strength: 100, adultMg: 500, maxSingleMg: 1000, maxDailyMg: 4000, range: '10–15 mg/kgBB/kali (bayi < 1 thn; maks 60–75 mg/kg/hari)' },
+    { key: 'amox_125', label: 'Amoxicillin 125',    drug: 'Amoxicillin Syr 125 mg/5 mL',  basis: 'per_day',  mgKg: 40,   freq: 3, days: 5, form: 'syrup', strength: 125, adultMg: 500, maxSingleMg: 1000, maxDailyMg: 3000, range: '25–50 mg/kgBB/hari dibagi 3 dosis (OMA high-dose 80–90 mg/kg/hr; maks 3000 mg/hr)' },
+    { key: 'amox_250', label: 'Amoxicillin 250',    drug: 'Amoxicillin Syr 250 mg/5 mL',  basis: 'per_day',  mgKg: 40,   freq: 3, days: 5, form: 'syrup', strength: 250, adultMg: 500, maxSingleMg: 1000, maxDailyMg: 3000, range: '25–50 mg/kgBB/hari dibagi 3 dosis (OMA high-dose 80–90 mg/kg/hr; maks 3000 mg/hr)' },
+    { key: 'ibu_syr',  label: 'Ibuprofen Sirup',    drug: 'Ibuprofen Syr 100 mg/5 mL',    basis: 'per_dose', mgKg: 8,    freq: 3, days: 3, form: 'syrup', strength: 100, adultMg: 400, maxSingleMg: 400,  maxDailyMg: 2400, range: '5–10 mg/kgBB/kali (tiap 6–8 jam, pc; maks 400 mg/kali, 40 mg/kg/hr atau 2400 mg/hr)' },
+    { key: 'cefixime', label: 'Cefixime Sirup',     drug: 'Cefixime Syr 100 mg/5 mL',     basis: 'per_day',  mgKg: 8,    freq: 2, days: 5, form: 'syrup', strength: 100, adultMg: 200, maxSingleMg: 200,  maxDailyMg: 400,  range: '8 mg/kgBB/hari dibagi 2 dosis (maks 400 mg/hari)' },
+    { key: 'cetiriz',  label: 'Cetirizine Sirup',   drug: 'Cetirizine Syr 5 mg/5 mL',     basis: 'per_day',  mgKg: 0.25, freq: 1, days: 5, form: 'syrup', strength: 5,   adultMg: 10,  maxSingleMg: 10,   maxDailyMg: 10,   range: '0,25 mg/kgBB/hari (1x sehari; maks 10 mg/hari)' },
+    { key: 'ambroxol', label: 'Ambroxol Sirup',     drug: 'Ambroxol Syr 15 mg/5 mL',      basis: 'per_day',  mgKg: 1.5,  freq: 3, days: 5, form: 'syrup', strength: 15,  adultMg: 30,  maxSingleMg: 30,   maxDailyMg: 90,   range: '1,2–1,6 mg/kgBB/hari dibagi 3 dosis (maks 90 mg/hari)' },
+    { key: 'salbu',    label: 'Salbutamol Sirup',   drug: 'Salbutamol Syr 2 mg/5 mL',     basis: 'per_dose', mgKg: 0.1,  freq: 3, days: 5, form: 'syrup', strength: 2,   adultMg: 4,   maxSingleMg: 4,    maxDailyMg: 16,   range: '0,1–0,15 mg/kgBB/kali (3x sehari; maks 4 mg/kali)' },
+    { key: 'ctm_puy',  label: 'CTM Puyer (4 mg)',   drug: 'CTM (Chlorpheniramine) 4 mg',  basis: 'per_day',  mgKg: 0.35, freq: 3, days: 3, form: 'puyer', strength: 4,   adultMg: 4,   maxSingleMg: 4,    maxDailyMg: 12,   range: '0,35 mg/kgBB/hari dibagi 3 dosis (anak 6–12 th maks 12 mg/hari; dewasa 24 mg/hr)' },
+    { key: 'pred_puy', label: 'Prednison Puyer',    drug: 'Prednison Tab 5 mg',           basis: 'per_day',  mgKg: 1,    freq: 3, days: 3, form: 'puyer', strength: 5,   adultMg: 60,  maxSingleMg: 60,   maxDailyMg: 60,   range: '1–2 mg/kgBB/hari dibagi 2–3 dosis (maks 60 mg/hari)' },
   ];
 
   const S = {
     tab: 'peds',
-    peds: { preset: 'pct_syr', bb: 15, age: 4, drug: 'Paracetamol Syr 120 mg/5 mL', basis: 'per_dose', mgKg: 12.5, freq: 3, days: 3, form: 'syrup', strength: 120, adultMg: 500, range: '10–15 mg/kgBB/kali (tiap 4–6–8 jam)' },
+    peds: { preset: 'pct_syr', bb: 15, age: 4, drug: 'Paracetamol Syr 120 mg/5 mL', basis: 'per_dose', mgKg: 12.5, freq: 3, days: 3, form: 'syrup', strength: 120, adultMg: 500, maxSingleMg: 1000, maxDailyMg: 4000, range: '10–15 mg/kgBB/kali (tiap 4–6–8 jam; maks 1000 mg/kali, 4000 mg/hari)' },
     infus: { vol: 500, hours: 8, mins: 0, factor: 20, bb: 18, temp: 37.5 },
     bmi: { bb: 60, tb: 165, age: 21, sex: 'M' },
     renal: { cr: 1.1, age: 52, bb: 65, sex: 'M' },
     scores: { gcsE: 4, gcsV: 5, gcsM: 6, curbC: false, curbU: false, curbR: false, curbB: false, curb65: false },
-    lytes: { naCur: 122, naTarg: 130, bb: 60, sex: 'M', caRaw: 7.6, alb: 2.5, kCur: 2.8, kTarg: 4.0 }
+    lytes: { naCur: 122, naTarg: 128, bb: 60, tbwFactor: '0.6', caRaw: 7.6, alb: 2.5, kCur: 2.8, kTarg: 4.0 }
   };
 
   function cthLabel(ml) {
@@ -80,8 +80,21 @@
     const strength = Math.max(0.1, Number(p.strength) || 120);
     const adultMg = Math.max(1, Number(p.adultMg) || 500);
 
-    const singleMg = p.basis === 'per_day' ? (mgKg * bb) / freq : (mgKg * bb);
-    const dailyMg = singleMg * freq;
+    const rawSingleMg = p.basis === 'per_day' ? (mgKg * bb) / freq : (mgKg * bb);
+    const capSingle = Number(p.maxSingleMg) > 0 ? Number(p.maxSingleMg) : adultMg;
+    const capDaily = Number(p.maxDailyMg) > 0 ? Number(p.maxDailyMg) : (capSingle * freq);
+    let singleMg = rawSingleMg;
+    let cappedNote = '';
+    if (singleMg > capSingle) {
+      singleMg = capSingle;
+      cappedNote = `Dosis/kali dibatasi ke batas maksimal dewasa (${fmt(capSingle, 0)} mg/kali).`;
+    }
+    let dailyMg = singleMg * freq;
+    if (dailyMg > capDaily) {
+      dailyMg = capDaily;
+      singleMg = dailyMg / freq;
+      cappedNote = `Dosis harian dibatasi ke batas maksimal (${fmt(capDaily, 0)} mg/hari → ${fmt(singleMg, 1)} mg/kali).`;
+    }
 
     let doseGiveText = '', packNeedText = '', rxDraft = '';
     const totalDoses = freq * days;
@@ -115,7 +128,7 @@
     const youngMg = (age / (age + 12)) * adultMg;
     const dillingMg = (age / 20) * adultMg;
 
-    return { singleMg, dailyMg, doseGiveText, packNeedText, rxDraft, clarkMg, youngMg, dillingMg };
+    return { singleMg, dailyMg, cappedNote, doseGiveText, packNeedText, rxDraft, clarkMg, youngMg, dillingMg };
   }
 
   function renderPedsTab() {
@@ -224,6 +237,7 @@
           <b>${fmt(r.dillingMg, 1)} mg / kali</b>
         </div>
       </div>
+      ${r.cappedNote ? `<div class="medcalc-note">🛡️ <b>Batas Aman Aktif:</b> ${esc(r.cappedNote)}</div>` : ''}
       ${p.range ? `<div class="medcalc-note">💡 <b>Referensi Dosis:</b> ${esc(p.range)}</div>` : ''}
     `;
   }
@@ -403,7 +417,11 @@
     else if (egfr < 60) { stage = 'G3a (Penurunan Ringan–Sedang 45–59)'; note = 'Pantau fungsi ginjal berkala & evaluasi penyesuaian dosis bila menggunakan obat ekskresi ginjal.'; }
     else if (egfr < 90) { stage = 'G2 (Penurunan Ringan 60–89)'; note = 'Umumnya dosis standar masih aman kecuali obat nefrotoksik dosis tinggi.'; }
 
-    return { crcl, egfr, stage, note };
+    const isPed = age < 18;
+    const pedWarn = isPed
+      ? 'Peringatan: Usia <18 tahun! Rumus CKD-EPI 2021 & Cockcroft-Gault hanya valid untuk dewasa ≥18 tahun — pada anak wajib gunakan rumus Bedside Schwartz (eGFR = 0,413 × TB cm ÷ Kreatinin).'
+      : '';
+    return { crcl, egfr, stage, note, isPed, pedWarn };
   }
 
   function renderRenalTab() {
@@ -451,6 +469,7 @@
           <span>Digunakan untuk penyesuaian dosis obat (Renal Dosing)</span>
         </div>
       </div>
+      ${r.pedWarn ? `<div class="medcalc-note">⚠️ <b>${esc(r.pedWarn)}</b></div>` : ''}
       <div class="medcalc-note">💊 <b>Rekomendasi Farmakoterapi:</b> ${esc(r.note)}</div>
     `;
   }
@@ -458,9 +477,9 @@
   function calcScoresResult() {
     const sc = S.scores;
     const gcs = (Number(sc.gcsE) || 4) + (Number(sc.gcsV) || 5) + (Number(sc.gcsM) || 6);
-    let gcsCat = 'Cedera Kepala Ringan (GCS 14–15) • Compos Mentis';
-    if (gcs <= 8) gcsCat = 'Cedera Kepala Berat (GCS ≤ 8) • Coma / Pertimbangkan Intubasi';
-    else if (gcs <= 13) gcsCat = 'Cedera Kepala Sedang (GCS 9–13) • Observasi Ketat';
+    let gcsCat = 'Cedera Kepala Ringan (GCS 13–15 · ATLS 10th Ed.)';
+    if (gcs <= 8) gcsCat = 'Cedera Kepala Berat (GCS 3–8) • Coma / Proteksi Airway (Intubasi)';
+    else if (gcs <= 12) gcsCat = 'Cedera Kepala Sedang (GCS 9–12) • Observasi Ketat';
 
     const curb = (sc.curbC ? 1 : 0) + (sc.curbU ? 1 : 0) + (sc.curbR ? 1 : 0) + (sc.curbB ? 1 : 0) + (sc.curb65 ? 1 : 0);
     let curbRec = 'Skor 0–1: Risiko rendah → Dapat Rawat Jalan (Antibiotik Empiris Oral)';
@@ -533,7 +552,7 @@
   function renderScoresResultInner(sc, r) {
     return `
       <div class="medcalc-kpi-row">
-        <div class="medcalc-kpi ${r.gcs >= 14 ? 'green' : 'amber'}">
+        <div class="medcalc-kpi ${r.gcs >= 13 ? 'green' : 'amber'}">
           <small>🧠 SKOR GCS (E${sc.gcsE} V${sc.gcsV} M${sc.gcsM})</small>
           <b>${r.gcs} / 15</b>
           <span>${esc(r.gcsCat)}</span>
@@ -550,12 +569,19 @@
   function calcLytesResult() {
     const l = S.lytes;
     const bb = Math.max(5, Number(l.bb) || 60);
-    const tbwFactor = l.sex === 'F' ? 0.5 : 0.6;
+    const tbwFactor = Math.max(0.4, Math.min(0.65, Number(l.tbwFactor) || 0.6));
     const tbw = bb * tbwFactor;
-    const naDelta = Math.max(0, (Number(l.naTarg) || 130) - (Number(l.naCur) || 122));
+    const naCur = Number(l.naCur) || 122;
+    const naTarg = Number(l.naTarg) || 128;
+    const naDelta = Math.max(0, naTarg - naCur);
     const naDeficit = tbw * naDelta;
-    const mlNaCl3 = (naDeficit / 513) * 1000;
-    const mlNaCl09 = (naDeficit / 154) * 1000;
+
+    // Rumus Adrogué-Madias: ΔNa per 1 L infus = (Na_infus - Na_serum) / (TBW + 1)
+    const deltaPerL3 = (513 - naCur) / (tbw + 1);
+    const deltaPerL09 = (154 - naCur) / (tbw + 1);
+    const mlNaCl3 = (naDelta > 0 && deltaPerL3 > 0) ? (naDelta / deltaPerL3) * 1000 : 0;
+    const mlNaCl09 = (naDelta > 0 && deltaPerL09 > 0) ? (naDelta / deltaPerL09) * 1000 : 0;
+    const odsRisk = naDelta > 8;
 
     // Corrected Calcium
     const caRaw = Number(l.caRaw) || 7.6;
@@ -566,7 +592,7 @@
     const kDelta = Math.max(0, (Number(l.kTarg) || 4.0) - (Number(l.kCur) || 2.8));
     const kDeficit = kDelta * 0.4 * bb;
 
-    return { naDeficit, mlNaCl3, mlNaCl09, caCorr, kDeficit };
+    return { tbw, tbwFactor, naDelta, naDeficit, deltaPerL3, deltaPerL09, mlNaCl3, mlNaCl09, odsRisk, caCorr, kDeficit };
   }
 
   function renderLytesTab() {
@@ -579,12 +605,20 @@
           <input id="mcLyNaCur" type="number" step="1" value="${l.naCur}" data-mc-model="lytes.naCur">
         </div>
         <div class="medcalc-field">
-          <label for="mcLyNaTarg">Na Target (mEq/L)</label>
+          <label for="mcLyNaTarg">Na Target 24 Jam (mEq/L)</label>
           <input id="mcLyNaTarg" type="number" step="1" value="${l.naTarg}" data-mc-model="lytes.naTarg">
         </div>
         <div class="medcalc-field">
           <label for="mcLyBb">Berat Badan (kg)</label>
           <input id="mcLyBb" type="number" step="1" value="${l.bb}" data-mc-model="lytes.bb">
+        </div>
+        <div class="medcalc-field">
+          <label for="mcLyTbw">Profil TBW (Usia &amp; JK)</label>
+          <select id="mcLyTbw" data-mc-model="lytes.tbwFactor">
+            <option value="0.6" ${String(l.tbwFactor) === '0.6' ? 'selected' : ''}>Pria Dewasa (0,6 × BB)</option>
+            <option value="0.5" ${String(l.tbwFactor) === '0.5' ? 'selected' : ''}>Wanita Dewasa / Pria Lansia (0,5 × BB)</option>
+            <option value="0.45" ${String(l.tbwFactor) === '0.45' ? 'selected' : ''}>Wanita Lansia ≥65 th (0,45 × BB)</option>
+          </select>
         </div>
         <div class="medcalc-field">
           <label for="mcLyCa">Kalsium Total (mg/dL)</label>
@@ -608,18 +642,19 @@
   function renderLytesResultInner(r) {
     return `
       <div class="medcalc-kpi-row">
-        <div class="medcalc-kpi">
-          <small>🧂 DEFISIT NATRIUM (HIPONATREMIA)</small>
-          <b>${fmt(r.naDeficit, 0)} mEq Na⁺</b>
-          <span>≈ <b>${fmt(r.mlNaCl3, 0)} mL NaCl 3%</b> (513 mEq/L) atau ${fmt(r.mlNaCl09, 0)} mL NaCl 0,9%</span>
+        <div class="medcalc-kpi ${r.odsRisk ? 'amber' : ''}">
+          <small>🧂 ADROGUÉ-MADIAS · HIPONATREMIA (TBW ${fmt(r.tbw, 1)} L)</small>
+          <b>${fmt(r.mlNaCl3, 0)} mL NaCl 3%</b>
+          <span>1 L NaCl 3% menaikkan <b>+${fmt(r.deltaPerL3, 1)} mEq/L</b> · NaCl 0,9%: ${r.deltaPerL09 > 0 ? `+${fmt(r.deltaPerL09, 2)} mEq/L per 1 L (~${fmt(r.mlNaCl09, 0)} mL)` : 'tidak menaikkan Na'} · Defisit Na⁺: ${fmt(r.naDeficit, 0)} mEq</span>
         </div>
         <div class="medcalc-kpi green">
           <small>🦴 KALSIUM TERKOREKSI &amp; DEFISIT K⁺</small>
           <b>Ca: ${fmt(r.caCorr, 2)} mg/dL</b>
-          <span>Defisit Kalium (menuju 4,0): <b>${fmt(r.kDeficit, 0)} mEq KCl</b></span>
+          <span>Defisit Kalium (menuju 4,0): <b>${fmt(r.kDeficit, 0)} mEq KCl</b> (Perifer ≤10 mEq/jam &amp; ≤40 mEq/L)</span>
         </div>
       </div>
-      <div class="medcalc-note">⚠️ <b>Prinsip Keamanan Koreksi Natrium:</b> Kecepatan koreksi maksimal <b>8–10 mEq/L dalam 24 jam pertama</b> untuk mencegah <em>Osmotic Demyelination Syndrome (ODS)</em>.</div>
+      ${r.odsRisk ? `<div class="medcalc-note">🚨 <b>PERINGATAN ODS:</b> Target kenaikan ΔNa = <b>+${fmt(r.naDelta, 1)} mEq/L</b> melampaui batas aman 8 mEq/24 jam! Turunkan target untuk mencegah <em>Osmotic Demyelination Syndrome</em>.</div>` : ''}
+      <div class="medcalc-note">⚠️ <b>Pedoman ESE / KDIGO Hiponatremia:</b> Target awal aman <b>4–6 mEq/L per 24 jam</b>; batas maksimal <b>≤8 mEq/24 jam</b> pada risiko tinggi ODS (malnutrisi, sirosis, alkoholisme, hipokalemia, Na &lt;105) dan absolut ≤10 mEq/24 jam. Cek Na serum tiap 4–6 jam.</div>
     `;
   }
 
@@ -839,6 +874,12 @@
   window.CLINED_MEDCALC = {
     open: openMedCalc,
     close: closeMedCalc,
-    calcPeds: calcPedsResult
+    state: S,
+    calcPeds: calcPedsResult,
+    calcInfus: calcInfusResult,
+    calcBmi: calcBmiResult,
+    calcRenal: calcRenalResult,
+    calcScores: calcScoresResult,
+    calcLytes: calcLytesResult
   };
 })();

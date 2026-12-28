@@ -367,14 +367,14 @@
       pump: { weightKg: '60', doseVal: '0.1', amt: '4', totalMl: '50' },
       egfr: { scr: '1.4', age: '55', sex: 'M' },
       qsofa: { rr: false, ment: false, sbp: false },
-      news2: { rr: '22', spo2: '94', sbp: '105', hr: '104', temp: '38.2', avpu: '0' },
+      news2: { rr: '22', spo2: '94', spo2Scale: '1', sbp: '105', hr: '104', temp: '38.2', avpu: '0' },
       alvarado: { m: false, a: false, n: false, t: false, r: false, e: false, l: false, s: false },
       centor: { fev: false, nocough: false, node: false, tonsil: false, age: '1' },
       apgar: { a: '2', p: '2', g: '2', act: '2', r: '2' },
       bishop: { dil: '1', eff: '1', sta: '1', cons: '1', pos: '1' },
       hasbled: { h: false, renal: false, liver: false, s: false, b: false, l: false, e: false, d1: false, d2: false },
       heart: { hist: '1', ecg: '1', age: '1', risk: '1', trop: '0' },
-      nihss: { loc: '0', gaze: '0', vis: '0', face: '1', arm: '2', leg: '1', lang: '1', dys: '0' },
+      nihss: { loc: '0', locQ: '0', locC: '0', gaze: '0', vis: '0', face: '1', armL: '2', armR: '0', legL: '1', legR: '0', ataxia: '0', sens: '0', lang: '1', dys: '0', neglect: '0' },
       panss: { p4: '3', p7: '3', g4: '3', g8: '3', g14: '3' },
       transfuse: { prod: 'prc', kg: '60', hbNow: '6.8', hbTarget: '10', be: '-10', neoDay: '1', neoKg: '3.0' },
       labAgd: { ph: '7.22', paco2: '24', hco3: '10', na: '138', cl: '102', alb: '3.2' },
@@ -460,12 +460,13 @@
         <div class="coass-grid-3">
           <div class="coass-field"><label>RR (x/mnt)</label><input name="rr" type="number" class="coass-input" value="${esc(f.news2.rr)}"></div>
           <div class="coass-field"><label>SpO2 (%)</label><input name="spo2" type="number" class="coass-input" value="${esc(f.news2.spo2)}"></div>
+          <div class="coass-field"><label>Skala SpO2 (RCP NEWS2)</label><select name="spo2Scale" class="coass-select"><option value="1" ${optSel(f.news2.spo2Scale || '1', '1')}>Skala 1 (Standar)</option><option value="2" ${optSel(f.news2.spo2Scale || '1', '2')}>Skala 2 (PPOK / Hiperkapnia · Target 88–92%)</option></select></div>
           <div class="coass-field"><label>TD Sistolik (mmHg)</label><input name="sbp" type="number" class="coass-input" value="${esc(f.news2.sbp)}"></div>
           <div class="coass-field"><label>Nadi (x/mnt)</label><input name="hr" type="number" class="coass-input" value="${esc(f.news2.hr)}"></div>
           <div class="coass-field"><label>Suhu (°C)</label><input name="temp" type="number" step="0.1" class="coass-input" value="${esc(f.news2.temp)}"></div>
-          <div class="coass-field"><label>Kesadaran &amp; O2</label><select name="avpu" class="coass-select"><option value="0" ${optSel(f.news2.avpu, '0')}>Alert, Udara Ruangan</option><option value="2" ${optSel(f.news2.avpu, '2')}>Alert + Suplementasi O2 (+2)</option><option value="3" ${optSel(f.news2.avpu, '3')}>CVPU / Confusion (+3)</option><option value="5" ${optSel(f.news2.avpu, '5')}>CVPU + Suplementasi O2 (+5)</option></select></div>
         </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung NEWS2</button>
+        <div class="coass-field" style="margin-bottom:8px"><label>Kesadaran (ACVPU) &amp; Suplementasi O2</label><select name="avpu" class="coass-select"><option value="0" ${optSel(f.news2.avpu, '0')}>Alert, Udara Ruangan (0)</option><option value="2" ${optSel(f.news2.avpu, '2')}>Alert + Suplementasi O2 (+2)</option><option value="3" ${optSel(f.news2.avpu, '3')}>CVPU / Confusion Baru (+3)</option><option value="5" ${optSel(f.news2.avpu, '5')}>CVPU / Confusion + Suplementasi O2 (+5)</option></select></div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung NEWS2 (RCP)</button>
       </form>` : ''}
 
       ${t === 'alvarado' ? `<form data-coass-submit="bed-score-alvarado">
@@ -547,18 +548,25 @@
       </form>` : ''}
 
       ${t === 'nihss' ? `<form data-coass-submit="bed-score-nihss">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Skrining defisit neurologis stroke akut (domain inti bedside IGD untuk konsul Neurologi &amp; trombolisis):</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px"><b>NIHSS Penuh (11 Item / 15 Sub-Item · Skor 0–42 · AHA/ASA):</b> Standar resmi penilaian defisit stroke akut untuk keputusan trombolisis IV &amp; trombektomi.</div>
         <div class="coass-grid-3" style="margin-bottom:8px">
-          <div class="coass-field"><label>Kesadaran (LOC 0–3)</label><select name="loc" class="coass-select"><option value="0" ${optSel(f.nihss.loc, '0')}>0 · Sadar penuh</option><option value="1" ${optSel(f.nihss.loc, '1')}>1 · Somnolen</option><option value="2" ${optSel(f.nihss.loc, '2')}>2 · Sopor</option><option value="3" ${optSel(f.nihss.loc, '3')}>3 · Koma</option></select></div>
-          <div class="coass-field"><label>Gerak Bola Mata (0–2)</label><select name="gaze" class="coass-select"><option value="0" ${optSel(f.nihss.gaze, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.gaze, '1')}>1 · Paresis parsial</option><option value="2" ${optSel(f.nihss.gaze, '2')}>2 · Deviasi konjugat penuh</option></select></div>
-          <div class="coass-field"><label>Lapang Pandang (0–3)</label><select name="vis" class="coass-select"><option value="0" ${optSel(f.nihss.vis, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.vis, '1')}>1 · Hemianopsia parsial</option><option value="2" ${optSel(f.nihss.vis, '2')}>2 · Hemianopsia komplit</option><option value="3" ${optSel(f.nihss.vis, '3')}>3 · Buta kortikal bilateral</option></select></div>
-          <div class="coass-field"><label>Paresis Wajah (0–3)</label><select name="face" class="coass-select"><option value="0" ${optSel(f.nihss.face, '0')}>0 · Simetris</option><option value="1" ${optSel(f.nihss.face, '1')}>1 · Minor (lipatan nasolabial datar)</option><option value="2" ${optSel(f.nihss.face, '2')}>2 · Parsial bawah</option><option value="3" ${optSel(f.nihss.face, '3')}>3 · Komplit</option></select></div>
-          <div class="coass-field"><label>Motorik Lengan Terlemah (0–4)</label><select name="arm" class="coass-select"><option value="0" ${optSel(f.nihss.arm, '0')}>0 · Tidak jatuh 10 dtk</option><option value="1" ${optSel(f.nihss.arm, '1')}>1 · Drift (&lt;10 dtk)</option><option value="2" ${optSel(f.nihss.arm, '2')}>2 · Jatuh ke kasur (melawan gravitasi)</option><option value="3" ${optSel(f.nihss.arm, '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.arm, '4')}>4 · Tidak ada gerak</option></select></div>
-          <div class="coass-field"><label>Motorik Tungkai Terlemah (0–4)</label><select name="leg" class="coass-select"><option value="0" ${optSel(f.nihss.leg, '0')}>0 · Tidak jatuh 5 dtk</option><option value="1" ${optSel(f.nihss.leg, '1')}>1 · Drift (&lt;5 dtk)</option><option value="2" ${optSel(f.nihss.leg, '2')}>2 · Jatuh ke kasur</option><option value="3" ${optSel(f.nihss.leg, '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.leg, '4')}>4 · Tidak ada gerak</option></select></div>
-          <div class="coass-field"><label>Bahasa / Afasia (0–3)</label><select name="lang" class="coass-select"><option value="0" ${optSel(f.nihss.lang, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.lang, '1')}>1 · Afasia ringan–sedang</option><option value="2" ${optSel(f.nihss.lang, '2')}>2 · Afasia berat</option><option value="3" ${optSel(f.nihss.lang, '3')}>3 · Afasia global / mutisme</option></select></div>
-          <div class="coass-field"><label>Disartria (0–2)</label><select name="dys" class="coass-select"><option value="0" ${optSel(f.nihss.dys, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.dys, '1')}>1 · Pelo ringan–sedang</option><option value="2" ${optSel(f.nihss.dys, '2')}>2 · Pelo berat / anartria</option></select></div>
+          <div class="coass-field"><label>1a. Kesadaran (LOC 0–3)</label><select name="loc" class="coass-select"><option value="0" ${optSel(f.nihss.loc, '0')}>0 · Sadar penuh</option><option value="1" ${optSel(f.nihss.loc, '1')}>1 · Somnolen</option><option value="2" ${optSel(f.nihss.loc, '2')}>2 · Sopor</option><option value="3" ${optSel(f.nihss.loc, '3')}>3 · Koma</option></select></div>
+          <div class="coass-field"><label>1b. Pertanyaan Bulan &amp; Usia (0–2)</label><select name="locQ" class="coass-select"><option value="0" ${optSel(f.nihss.locQ || '0', '0')}>0 · Keduanya benar</option><option value="1" ${optSel(f.nihss.locQ || '0', '1')}>1 · 1 benar</option><option value="2" ${optSel(f.nihss.locQ || '0', '2')}>2 · Keduanya salah</option></select></div>
+          <div class="coass-field"><label>1c. Perintah Buka Mata/Genggam (0–2)</label><select name="locC" class="coass-select"><option value="0" ${optSel(f.nihss.locC || '0', '0')}>0 · Keduanya benar</option><option value="1" ${optSel(f.nihss.locC || '0', '1')}>1 · 1 benar</option><option value="2" ${optSel(f.nihss.locC || '0', '2')}>2 · Keduanya salah</option></select></div>
+          <div class="coass-field"><label>2. Gerak Bola Mata (0–2)</label><select name="gaze" class="coass-select"><option value="0" ${optSel(f.nihss.gaze, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.gaze, '1')}>1 · Paresis parsial</option><option value="2" ${optSel(f.nihss.gaze, '2')}>2 · Deviasi konjugat penuh</option></select></div>
+          <div class="coass-field"><label>3. Lapang Pandang (0–3)</label><select name="vis" class="coass-select"><option value="0" ${optSel(f.nihss.vis, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.vis, '1')}>1 · Hemianopsia parsial</option><option value="2" ${optSel(f.nihss.vis, '2')}>2 · Hemianopsia komplit</option><option value="3" ${optSel(f.nihss.vis, '3')}>3 · Buta kortikal bilateral</option></select></div>
+          <div class="coass-field"><label>4. Paresis Wajah (0–3)</label><select name="face" class="coass-select"><option value="0" ${optSel(f.nihss.face, '0')}>0 · Simetris</option><option value="1" ${optSel(f.nihss.face, '1')}>1 · Minor (nasolabial datar)</option><option value="2" ${optSel(f.nihss.face, '2')}>2 · Parsial bawah</option><option value="3" ${optSel(f.nihss.face, '3')}>3 · Komplit</option></select></div>
+          <div class="coass-field"><label>5a. Motorik Lengan Kiri (0–4)</label><select name="armL" class="coass-select"><option value="0" ${optSel(f.nihss.armL || '0', '0')}>0 · Tidak jatuh 10 dtk</option><option value="1" ${optSel(f.nihss.armL || '0', '1')}>1 · Drift (&lt;10 dtk)</option><option value="2" ${optSel(f.nihss.armL || '0', '2')}>2 · Jatuh ke kasur (lawan gravitasi)</option><option value="3" ${optSel(f.nihss.armL || '0', '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.armL || '0', '4')}>4 · Tidak ada gerak</option></select></div>
+          <div class="coass-field"><label>5b. Motorik Lengan Kanan (0–4)</label><select name="armR" class="coass-select"><option value="0" ${optSel(f.nihss.armR || '0', '0')}>0 · Tidak jatuh 10 dtk</option><option value="1" ${optSel(f.nihss.armR || '0', '1')}>1 · Drift (&lt;10 dtk)</option><option value="2" ${optSel(f.nihss.armR || '0', '2')}>2 · Jatuh ke kasur (lawan gravitasi)</option><option value="3" ${optSel(f.nihss.armR || '0', '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.armR || '0', '4')}>4 · Tidak ada gerak</option></select></div>
+          <div class="coass-field"><label>6a. Motorik Tungkai Kiri (0–4)</label><select name="legL" class="coass-select"><option value="0" ${optSel(f.nihss.legL || '0', '0')}>0 · Tidak jatuh 5 dtk</option><option value="1" ${optSel(f.nihss.legL || '0', '1')}>1 · Drift (&lt;5 dtk)</option><option value="2" ${optSel(f.nihss.legL || '0', '2')}>2 · Jatuh ke kasur</option><option value="3" ${optSel(f.nihss.legL || '0', '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.legL || '0', '4')}>4 · Tidak ada gerak</option></select></div>
+          <div class="coass-field"><label>6b. Motorik Tungkai Kanan (0–4)</label><select name="legR" class="coass-select"><option value="0" ${optSel(f.nihss.legR || '0', '0')}>0 · Tidak jatuh 5 dtk</option><option value="1" ${optSel(f.nihss.legR || '0', '1')}>1 · Drift (&lt;5 dtk)</option><option value="2" ${optSel(f.nihss.legR || '0', '2')}>2 · Jatuh ke kasur</option><option value="3" ${optSel(f.nihss.legR || '0', '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.legR || '0', '4')}>4 · Tidak ada gerak</option></select></div>
+          <div class="coass-field"><label>7. Ataksia Ekstremitas (0–2)</label><select name="ataxia" class="coass-select"><option value="0" ${optSel(f.nihss.ataxia || '0', '0')}>0 · Tidak ada</option><option value="1" ${optSel(f.nihss.ataxia || '0', '1')}>1 · Ada pada 1 ekstremitas</option><option value="2" ${optSel(f.nihss.ataxia || '0', '2')}>2 · Ada pada ≥2 ekstremitas</option></select></div>
+          <div class="coass-field"><label>8. Sensorik (0–2)</label><select name="sens" class="coass-select"><option value="0" ${optSel(f.nihss.sens || '0', '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.sens || '0', '1')}>1 · Penurunan ringan–sedang</option><option value="2" ${optSel(f.nihss.sens || '0', '2')}>2 · Penurunan berat / hilang</option></select></div>
+          <div class="coass-field"><label>9. Bahasa / Afasia (0–3)</label><select name="lang" class="coass-select"><option value="0" ${optSel(f.nihss.lang, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.lang, '1')}>1 · Afasia ringan–sedang</option><option value="2" ${optSel(f.nihss.lang, '2')}>2 · Afasia berat</option><option value="3" ${optSel(f.nihss.lang, '3')}>3 · Afasia global / mutisme</option></select></div>
+          <div class="coass-field"><label>10. Disartria (0–2)</label><select name="dys" class="coass-select"><option value="0" ${optSel(f.nihss.dys, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.dys, '1')}>1 · Pelo ringan–sedang</option><option value="2" ${optSel(f.nihss.dys, '2')}>2 · Pelo berat / anartria</option></select></div>
+          <div class="coass-field"><label>11. Extinction / Neglect (0–2)</label><select name="neglect" class="coass-select"><option value="0" ${optSel(f.nihss.neglect || '0', '0')}>0 · Tidak ada</option><option value="1" ${optSel(f.nihss.neglect || '0', '1')}>1 · Neglect 1 modalitas</option><option value="2" ${optSel(f.nihss.neglect || '0', '2')}>2 · Hemineglect berat (&gt;1 modalitas)</option></select></div>
         </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung NIHSS Bedside</button>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung NIHSS Penuh (0–42)</button>
       </form>` : ''}
 
       ${t === 'panss' ? `<form data-coass-submit="bed-score-panss">
@@ -682,7 +690,7 @@
           <div class="coass-field"><label>Usia &amp; JK</label><div style="display:flex;gap:6px"><input name="age" type="number" class="coass-input" value="${esc(f.labOrgans.age)}" style="width:65%"><select name="sex" class="coass-select"><option value="M" ${f.labOrgans.sex === 'M' ? 'selected' : ''}>L</option><option value="F" ${f.labOrgans.sex === 'F' ? 'selected' : ''}>P</option></select></div></div>
           <div class="coass-field"><label>SGOT / AST (U/L)</label><input name="ast" type="number" class="coass-input" value="${esc(f.labOrgans.ast)}"></div>
           <div class="coass-field"><label>SGPT / ALT (U/L)</label><input name="alt" type="number" class="coass-input" value="${esc(f.labOrgans.alt)}"></div>
-          <div class="coass-field"><label>ALP (U/L · normal &lt;147)</label><input name="alp" type="number" class="coass-input" value="${esc(f.labOrgans.alp)}"></div>
+          <div class="coass-field"><label>ALP (U/L · ULN 120)</label><input name="alp" type="number" class="coass-input" value="${esc(f.labOrgans.alp)}"></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Analisis Ginjal &amp; Hati</button>
       </form>` : ''}
@@ -1002,8 +1010,9 @@
         mlHr = d / conc;
         concText = `${conc.toFixed(2)} ${amtUnit}/mL`;
       }
-      const kclWarn = (unit === 'meq_hr' && d > 10)
-        ? '<br><span class="coass-txt-danger"><b>PERINGATAN KCl &gt;10 mEq/jam:</b> WAJIB melalui jalur Vena Sentral (CVC) dengan pemantauan EKG kontinu! Jalur perifer maksimal 10 mEq/jam.</span>'
+      const concMeqL = unit === 'meq_hr' ? (amt / vol) * 1000 : 0;
+      const kclWarn = (unit === 'meq_hr' && (d > 10 || concMeqL > 40))
+        ? `<br><span class="coass-txt-danger"><b>PERINGATAN WAJIB Vena Sentral (CVC):</b> ${concMeqL > 40 ? `Konsentrasi <b>${concMeqL.toFixed(0)} mEq/L</b> melebihi batas vena perifer (≤40 mEq/L)` : ''}${concMeqL > 40 && d > 10 ? ' dan ' : ''}${d > 10 ? `kecepatan <b>${d} mEq/jam</b> melebihi batas perifer (≤10 mEq/jam)` : ''}! Berikan lewat <b>CVC + monitor EKG kontinu</b>. Untuk jalur perifer, encerkan ≤40 mEq/L (mis. 25 mEq dalam ≥500–1000 mL NaCl 0,9%) dengan kecepatan ≤10 mEq/jam.</span>`
         : '';
       ui.pumpOut = `<b>Kecepatan Syringe Pump: <span style="font-size:18px;color:var(--sky-text,#0284c7)">${mlHr.toFixed(2)} mL/jam</span></b><br>Konsentrasi pengenceran: <b>${concText}</b> · BB ${w} kg · Dosis ${d} ${esc(unit.replace(/_/g, '/'))}.${kclWarn}`;
       rerender();
@@ -1057,20 +1066,34 @@
       ui.forms.news2 = {
         rr: String(fd.get('rr') ?? '22'),
         spo2: String(fd.get('spo2') ?? '94'),
+        spo2Scale: String(fd.get('spo2Scale') || '1'),
         sbp: String(fd.get('sbp') ?? '105'),
         hr: String(fd.get('hr') ?? '104'),
         temp: String(fd.get('temp') ?? '38.2'),
         avpu: String(fd.get('avpu') ?? '0')
       };
       const rr = Number(fd.get('rr')) || 16, sp = Number(fd.get('spo2')) || 98, sbp = Number(fd.get('sbp')) || 120, hr = Number(fd.get('hr')) || 80, tp = Number(fd.get('temp')) || 37, av = Number(fd.get('avpu')) || 0;
+      const scale2 = ui.forms.news2.spo2Scale === '2';
+      const onO2 = av === 2 || av === 5;
+      const pO2 = onO2 ? 2 : 0;
+      const pAvpu = (av === 3 || av === 5) ? 3 : 0;
       const pRR = (rr <= 8 || rr >= 25) ? 3 : (rr >= 21 ? 2 : (rr <= 11 ? 1 : 0));
-      const pSp = sp <= 91 ? 3 : (sp <= 93 ? 2 : (sp <= 95 ? 1 : 0));
+      const pSp = scale2
+        ? (sp <= 83 ? 3 : (sp <= 85 ? 2 : (sp <= 87 ? 1 : (sp <= 92 ? 0 : (!onO2 ? 0 : (sp <= 94 ? 1 : (sp <= 96 ? 2 : 3)))))))
+        : (sp <= 91 ? 3 : (sp <= 93 ? 2 : (sp <= 95 ? 1 : 0)));
       const pBP = (sbp <= 90 || sbp >= 220) ? 3 : (sbp <= 100 ? 2 : (sbp <= 110 ? 1 : 0));
       const pHR = (hr <= 40 || hr >= 131) ? 3 : (hr >= 111 ? 2 : (hr <= 50 || hr >= 91 ? 1 : 0));
       const pT = tp <= 35 ? 3 : (tp >= 39.1 ? 2 : (tp <= 36 || tp >= 38.1 ? 1 : 0));
-      const tot = pRR + pSp + pBP + pHR + pT + av;
-      const tier = tot >= 7 ? 'RISIKO TINGGI (≥7): Eskalasi segera / Tim Emergensi / ICU!' : (tot >= 5 ? 'RISIKO SEDANG (5–6): Evaluasi dokter segera + pantau tiap 1 jam.' : 'RISIKO RENDAH (0–4): Observasi rutin bangsal.');
-      ui.scoreOut = `<b>Skor NEWS2: ${tot}</b> → <b>${tier}</b>`;
+      const tot = pRR + pSp + pO2 + pBP + pHR + pT + pAvpu;
+      const hasSingle3 = [pRR, pSp, pBP, pHR, pT, pAvpu].some(p => p === 3);
+      const tier = tot >= 7
+        ? 'RISIKO TINGGI (≥7): Eskalasi segera / Tim Emergensi / ICU + pantau kontinu!'
+        : (tot >= 5
+          ? 'RISIKO SEDANG (5–6): Evaluasi dokter segera + pantau TTV tiap 1 jam.'
+          : (hasSingle3
+            ? 'RISIKO RENDAH–SEDANG (Red Score · Skor 3 pada 1 parameter tunggal): Evaluasi dokter segera + pantau minimal tiap 1 jam!'
+            : 'RISIKO RENDAH (0–4): Observasi rutin bangsal tiap 4–6 jam.'));
+      ui.scoreOut = `<b>Skor NEWS2 (${scale2 ? 'Skala 2 PPOK' : 'Skala 1'}): ${tot}</b>${hasSingle3 && tot < 5 ? ' <span class="coass-badge coass-badge-red">Red Score (3 di 1 parameter)</span>' : ''} → <b>${tier}</b>`;
       rerender();
       return true;
     }
@@ -1141,11 +1164,16 @@
       return true;
     }
     if (kind === 'bed-score-nihss') {
-      const keys = ['loc', 'gaze', 'vis', 'face', 'arm', 'leg', 'lang', 'dys'];
+      const keys = ['loc', 'locQ', 'locC', 'gaze', 'vis', 'face', 'armL', 'armR', 'legL', 'legR', 'ataxia', 'sens', 'lang', 'dys', 'neglect'];
       keys.forEach(k => { ui.forms.nihss[k] = String(fd.get(k) ?? '0'); });
       const s = keys.reduce((acc, k) => acc + (Number(ui.forms.nihss[k]) || 0), 0);
-      const cls = s === 0 ? 'Tidak ada defisit (0)' : (s <= 4 ? 'Stroke Ringan (1–4)' : (s <= 15 ? 'Stroke Sedang (5–15 · kandidat kuat trombolisis bila CT non-ICH & onset ≤4.5 jam!)' : 'Stroke Berat (>15 · waspada LVO / kandidat trombektomi mekanik + ICU)'));
-      ui.scoreOut = `<b>NIHSS Bedside (Domain Inti): ${s}</b> → <b>${cls}</b>.`;
+      const cls = s === 0
+        ? 'Tidak ada defisit (0)'
+        : (s <= 4 ? 'Stroke Ringan (1–4)'
+        : (s <= 15 ? 'Stroke Sedang (5–15 · kandidat kuat trombolisis IV bila CT non-ICH & onset ≤4,5 jam)'
+        : (s <= 20 ? 'Stroke Sedang–Berat (16–20 · waspada LVO / evaluasi trombektomi mekanik + trombolisis IV)'
+        : 'Stroke Berat (21–42 · risiko tinggi LVO/edema serebri → trombektomi + ICU)')));
+      ui.scoreOut = `<b>NIHSS Penuh: ${s} / 42</b> → <b>${cls}</b>.`;
       rerender();
       return true;
     }
@@ -1180,14 +1208,18 @@
         const factor = prod === 'wb' ? 6 : 4;
         const ml = Math.round(deltaHb * kg * factor);
         const bagVol = prod === 'wb' ? 350 : 250;
-        const bags = Math.max(1, Math.ceil(ml / bagVol));
-        lines.push(`<b>Transfusi ${prod.toUpperCase()}:</b> ΔHb ${deltaHb.toFixed(1)} × ${kg} kg × ${factor} = <b>${ml} mL</b> (~<b>${bags} kantong</b> @${bagVol} mL). Berikan 1 kantong/2–4 jam (hati-hati TACO pada gagal jantung/lansia; cek Hb pascatransfusi!).`);
+        const bags = ml > 0 ? Math.ceil(ml / bagVol) : 0;
+        if (ml <= 0) {
+          lines.push(`<b>Transfusi ${prod.toUpperCase()}:</b> <b>0 mL (0 kantong)</b> — Hb saat ini (${hbNow} g/dL) sudah mencapai/melebihi target (${hbTarget} g/dL).`);
+        } else {
+          lines.push(`<b>Transfusi ${prod.toUpperCase()}:</b> ΔHb ${deltaHb.toFixed(1)} × ${kg} kg × ${factor} = <b>${ml} mL</b> (~<b>${bags} kantong</b> @${bagVol} mL). Berikan 1 kantong/2–4 jam (hati-hati TACO pada gagal jantung/lansia; cek Hb pascatransfusi!).`);
+        }
       }
       const beRaw = String(fd.get('be') ?? '').trim();
       if (beRaw !== '' && Number.isFinite(Number(beRaw)) && Number(beRaw) < 0) {
         const defMeq = Math.round(0.3 * kg * Math.abs(Number(beRaw)));
         const halfMeq = Math.round(defMeq / 2);
-        lines.push(`<b>Koreksi Bikarbonat (Meylon 8.4% = 1 mEq/mL):</b> Defisit total 0.3 × ${kg} × |${Number(beRaw)}| = <b>${defMeq} mEq</b>. Berikan ½ dosis dulu (<b>${halfMeq} mEq / mL</b>) pelan hanya bila asidosis metabolik berat pH &lt;7.10 + ventilasi adekuat, lalu cek ulang AGD.`);
+        lines.push(`<b>Koreksi Bikarbonat (Meylon 8,4% = 1 mEq/mL):</b> Defisit total 0,3 × ${kg} × |${Number(beRaw)}| = <b>${defMeq} mEq</b>. Berikan ½ dosis dulu (<b>${halfMeq} mEq / mL</b>) pelan hanya bila asidosis metabolik berat <b>pH &lt;7,10</b> (<b>pada KAD: hanya bila pH &lt;7,0</b> per ADA 2024!) + ventilasi adekuat, lalu cek ulang AGD.`);
       }
       const neoDay = Math.max(1, Math.min(7, Number(fd.get('neoDay')) || 1));
       const neoKg = Math.max(0.5, Number(fd.get('neoKg')) || 3.0);
@@ -1210,16 +1242,34 @@
       else if (hco3 < 22 && co2 < 35) prim = 'Asidosis Metabolik Terkompensasi Penuh';
       else if (hco3 > 26 && co2 > 45) prim = 'Alkalosis Metabolik / Asidosis Resp. Kronis Terkompensasi';
       const lines = [`<b>Gangguan Primer:</b> ${prim}`];
-      if (hco3 < 22) {
+      const isMetAcidPrim = (ph < 7.35 && hco3 < 22) || (ph >= 7.35 && ph <= 7.40 && hco3 < 22 && co2 < 35);
+      const isMetAlkPrim = (ph > 7.45 && hco3 > 26) || (ph > 7.40 && ph <= 7.45 && hco3 > 26 && co2 > 45);
+      const isRespAcidPrim = (ph < 7.35 && co2 > 45 && hco3 >= 22);
+      const isRespAlkPrim = (ph > 7.45 && co2 < 35 && hco3 <= 26);
+
+      if (isMetAcidPrim) {
         const exp = 1.5 * hco3 + 8, lo = (exp - 2).toFixed(1), hi = (exp + 2).toFixed(1);
         const wNote = co2 < exp - 2 ? 'Kompensasi berlebih → curiga Alkalosis Respiratorik penyerta' : (co2 > exp + 2 ? 'Kompensasi tidak adekuat → curiga Asidosis Respiratorik penyerta' : 'Kompensasi respiratorik adekuat');
-        lines.push(`<b>Rumus Winter:</b> PaCO2 diharapkan ${lo}–${hi} mmHg (aktual ${co2}) → ${wNote}.`);
+        lines.push(`<b>Rumus Winter (Asidosis Metabolik):</b> PaCO2 diharapkan ${lo}–${hi} mmHg (aktual ${co2}) → ${wNote}.`);
+      } else if (isMetAlkPrim) {
+        const exp = 0.7 * hco3 + 20, lo = (exp - 5).toFixed(1), hi = (exp + 5).toFixed(1);
+        const mNote = co2 < exp - 5 ? 'PaCO2 lebih rendah → curiga Alkalosis Respiratorik penyerta' : (co2 > exp + 5 ? 'PaCO2 lebih tinggi → curiga Asidosis Respiratorik penyerta' : 'Kompensasi respiratorik adekuat');
+        lines.push(`<b>Kompensasi Alkalosis Metabolik:</b> PaCO2 diharapkan ${lo}–${hi} mmHg (aktual ${co2}) → ${mNote}.`);
+      } else if (isRespAcidPrim) {
+        const dCo2 = (co2 - 40) / 10;
+        const hco3Acute = (24 + dCo2 * 1).toFixed(1), hco3Chron = (24 + dCo2 * 4).toFixed(1);
+        lines.push(`<b>Kompensasi Asidosis Respiratorik (Aturan 1–4):</b> HCO3 diharapkan Akut ≈${hco3Acute} mEq/L · Kronis ≈${hco3Chron} mEq/L (aktual ${hco3}).`);
+      } else if (isRespAlkPrim) {
+        const dCo2 = (40 - co2) / 10;
+        const hco3Acute = (24 - dCo2 * 2).toFixed(1), hco3Chron = (24 - dCo2 * 5).toFixed(1);
+        lines.push(`<b>Kompensasi Alkalosis Respiratorik (Aturan 2–5):</b> HCO3 diharapkan Akut ≈${hco3Acute} mEq/L · Kronis ≈${hco3Chron} mEq/L (aktual ${hco3}).`);
       }
       const ag = na - (cl + hco3), agCorr = ag + 2.5 * (4 - alb);
       lines.push(`<b>Anion Gap:</b> ${ag.toFixed(1)} · <b>Terkoreksi Albumin:</b> ${agCorr.toFixed(1)} mEq/L (${agCorr > 12 ? 'HAGMA >12: KAD, Laktat, Uremia, Toksin' : 'NAGMA/Normal ≤12: Diare, RTA, NaCl masif'}).`);
       if (agCorr > 12 && hco3 < 24) {
         const dr = ((agCorr - 12) / Math.max(0.5, 24 - hco3)).toFixed(2);
-        lines.push(`<b>Delta-Delta Ratio:</b> ${dr} (${dr < 1 ? 'HAGMA + NAGMA' : (dr > 2 ? 'HAGMA + Alkalosis Metabolik' : 'HAGMA murni')}).`);
+        const drNote = Number(dr) < 0.4 ? 'NAGMA hiperkloremik murni' : (Number(dr) < 0.8 ? 'HAGMA + NAGMA' : (Number(dr) <= 2 ? 'HAGMA murni' : 'HAGMA + Alkalosis Metabolik / Asidosis Resp. Kronis'));
+        lines.push(`<b>Delta-Delta Ratio:</b> ${dr} (${drNote}).`);
       }
       ui.labOut = lines.join('<br>');
       rerender();
@@ -1256,10 +1306,11 @@
       const bun = ur / 2.14, bunCr = (bun / cr).toFixed(1);
       const k = isF ? 0.7 : 0.9, alpha = isF ? -0.241 : -0.302, ratio = cr / k;
       const egfr = Math.round(142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.2) * Math.pow(0.9938, age) * (isF ? 1.012 : 1));
-      const rFactor = ((alt / 56) / (alp / 147)).toFixed(2);
+      const ulnAlt = 40, ulnAlp = 120;
+      const rFactor = ((alt / ulnAlt) / (alp / ulnAlp)).toFixed(2);
       const liverPat = Number(rFactor) >= 5 ? 'Pola Hepatoseluler (R ≥5: Hepatitis virus/obat/iskemik)' : (Number(rFactor) <= 2 ? 'Pola Kolestatik (R ≤2: Obstruksi bilier/batu/tumor)' : 'Pola Campuran (R 2–5)');
       const astAlt = (ast / alt).toFixed(2);
-      ui.labOut = `<b>Ginjal:</b> eGFR CKD-EPI 2021 = <b>${egfr} mL/mnt/1.73m²</b> · Rasio BUN:Cr = <b>${bunCr}:1</b> (${Number(bunCr) > 20 ? 'sugestif AKI prerenal / perdarahan GI atas' : 'intrinsik/normal'}).<br><b>Hati:</b> R-Factor = <b>${rFactor}</b> → <b>${liverPat}</b> · Rasio AST:ALT = ${astAlt}${Number(astAlt) >= 2 ? ' (≥2: sugestif penyakit hati alkoholik / sirosis)' : ''}.`;
+      ui.labOut = `<b>Ginjal:</b> eGFR CKD-EPI 2021 = <b>${egfr} mL/mnt/1.73m²</b> · Rasio BUN:Cr = <b>${bunCr}:1</b> (${Number(bunCr) > 20 ? 'sugestif AKI prerenal / perdarahan GI atas' : 'intrinsik/normal'}).<br><b>Hati:</b> R-Factor = <b>${rFactor}</b> (ULN ALT ${ulnAlt} / ALP ${ulnAlp}) → <b>${liverPat}</b> · Rasio AST:ALT = ${astAlt}${Number(astAlt) >= 2 ? ' (≥2: sugestif penyakit hati alkoholik / sirosis)' : ''}.`;
       rerender();
       return true;
     }
