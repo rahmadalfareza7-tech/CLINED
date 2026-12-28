@@ -408,9 +408,10 @@
     { id: 'hemo', cat: 'igd', title: 'MAP & Cardiac Output', desc: 'Animasi Jantung Real-Time, CI, SVR & Syok', icon: 'energy-heart', tint: 'rose', kw: 'map cardiac output co ci svr syok jantung animasi stroke volume echo lvot vti' },
     { id: 'pump', cat: 'igd', title: 'Syringe Pump & Tetesan', desc: 'Norepi, Dopamin, Dobutamin (mL/jam)', icon: 'ambulance-igd', tint: 'sky', kw: 'syringe pump vasopresor norepinefrin dopamin dobutamin titrasi mcg kg menit icu' },
     { id: 'fluid', cat: 'igd', title: 'Cairan Infus & Luka Bakar', desc: 'Parkland TBSA & Holliday-Segar tpm', icon: 'blood-drop', tint: 'sky', kw: 'cairan infus parkland luka bakar tbsa holliday segar rumatan tpm tetes' },
+    { id: 'transfuse', cat: 'igd', title: 'Transfusi, Bikarbonat & Neonatus', desc: 'PRC/WB/TC dari ΔHb, Meylon BE & Cairan Hari 1–7', icon: 'blood-drop', tint: 'rose', kw: 'transfusi darah prc wb tc trombosit hb bikarbonat meylon base excess cairan neonatus hari 1 7' },
     { id: 'elec', cat: 'igd', title: 'Koreksi Natrium & Kalium', desc: 'Defisit Aman & Batas ODS 24 jam', icon: 'lab-flask', tint: 'violet', kw: 'elektrolit natrium kalium hiponatremia hipokalemia nacl 3% ods defisit' },
     { id: 'scores', cat: 'igd', title: 'GCS · CURB-65 · Wells PE', desc: 'Skor Kegawatan & Triase IGD Cepat', icon: 'alert-siren', tint: 'amber', kw: 'gcs curb65 pneumonia wells emboli paru igd kesadaran skor' },
-    { id: 'adv', cat: 'igd', title: 'Skor Lintas Stase', desc: 'Alvarado, Centor, Apgar, Bishop, qSOFA', icon: 'clipboard', tint: 'green', kw: 'alvarado apendisitis centor faringitis apgar bishop obgyn qsofa sepsis' },
+    { id: 'adv', cat: 'igd', title: 'Skor Lintas Stase', desc: 'eGFR, qSOFA, NEWS2, Alvarado, Centor, APGAR, Bishop, HAS-BLED, HEART, NIHSS', icon: 'clipboard', tint: 'green', kw: 'egfr kdigo qsofa sepsis news2 alvarado apendisitis centor mcisaac faringitis apgar bishop obgyn hasbled heart nyeri dada nihss stroke panss' },
 
     { id: 'md:obs', cat: 'mdcalc', title: 'HPL & Usia Kehamilan', desc: 'Rumus Naegele + Trimester Obgyn', icon: 'calendar-exam', tint: 'rose', kw: 'hpl hpht naegele kehamilan obgyn trimester persalinan' },
     { id: 'md:corr', cat: 'mdcalc', title: 'Kalsium & Natrium Koreksi', desc: 'Hipoalbumin & KAD/Hiperglikemia', icon: 'scale-balance', tint: 'violet', kw: 'kalsium natrium koreksi albumin hipoalbumin kad hhs katz glukosa' },
@@ -558,6 +559,7 @@
       </form>` : ''}
 
       ${id === 'pump' ? (bedUI()?.renderSyringePumpTab?.() || '') : ''}
+      ${id === 'transfuse' ? (bedUI()?.renderTransfuseTab?.() || '') : ''}
       ${id === 'adv' ? (bedUI()?.renderAdvancedScoresTab?.() || '') : ''}
       ${id === 'interact' ? (bedUI()?.renderDrugInteractTab?.() || '') : ''}
 
@@ -570,7 +572,7 @@
       <div class="coass-card-head">
         <div>
           <h3><img src="assets/icons/duo/ambulance-igd.svg" alt="" width="22" height="22"> Kalkulator &amp; Catatan Jaga</h3>
-          <small>17 kalkulator klinis terkategori (WHO/CDC, Pedz, GIR, MAP/CO, MDCalc), auskultasi, SOAP &amp; alarm · 100% offline.</small>
+          <small>${CALC_CATALOG.length} kalkulator klinis terkategori (WHO/CDC, Pedz, GIR, MAP/CO, Transfusi, Skor &amp; MDCalc), auskultasi, SOAP &amp; alarm · 100% offline.</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="toggle-night">${state.nightShiftMode ? 'Mode Terang' : 'Mode Gelap'}</button>
@@ -1476,20 +1478,20 @@
   function getHomeMenuItems(totalGuidelines, totalTopics) {
     return [
       // Tab 1: Jaga IGD (8 cards — 2x4 symmetrical, 100% Offline-Safe saat sinyal RS hilang)
-      { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit: resep R/, auto-dosis anak, bumil & CKD', icon: 'pill-capsule', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
-      { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: 'EKG 8-Langkah, Foto Toraks/CTR, CT Kepala & Cairan Tubuh', icon: 'xp-bolt', tint: 'violet', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich midline shift light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
-      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 6 stase · Cetak 2 rangkap & Sync HP↔Laptop', icon: 'pen-write', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri status mental multiaksial cetak pdf word sync' },
-      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '17 alat: WHO/CDC, Pedz, GIR, MAP/CO & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump mdcalc cairan elektrolit dosis anak' },
+      { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit: resep R/, favorit, puyer anak, bumil & CKD', icon: 'pill-capsule', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup puyer racikan favorit mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
+      { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: '7 alat: EKG, CXR/CTR, CT Kepala, BNO, Fraktur, CTG & Cairan', icon: 'xp-bolt', tint: 'violet', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich bno polos abdomen ileus fraktur gustilo ctg partograf light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
+      { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 10 stase (incl. Mata, THT, IGD, Visum) · Cetak & Sync', icon: 'pen-write', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri mata visus tht otoskopi igd anestesi asa forensik visum et repertum cetak pdf word sync' },
+      { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga', desc: '18 alat: WHO/CDC, Pedz, GIR, MAP/CO, Transfusi, Skor & MDCalc', icon: 'ambulance-igd', tint: 'green', kw: 'kalkulator who cdc pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss mdcalc cairan elektrolit dosis anak' },
       { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'warning-triangle', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
       { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, Anion Gap, Mentzer, KDIGO & eGFR', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati' },
-      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '18 suara stetoskop jantung/paru asli & kuis', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor' },
+      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop jantung/paru asli, rate & kuis tersimpan', icon: 'heart-organ', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
       // Tab 2: Belajar & Soal (1 Hero + 4 cards — 2x2 symmetrical)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
       { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
       { tab: 'belajar', view: 'mod09', title: 'Panduan Kasus & KIE', desc: `${totalTopics} kasus klinis 19 stase · Active Recall & KIE`, icon: 'cbt-stethoscope', tint: 'violet', kw: 'panduan kasus klinis penyakit obat kie edukasi pasien protap active recall' },
-      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '24 special tests 3-poin & checklist prosedur', icon: 'clipboard', tint: 'amber', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig saraf kranial cn prosedur infus kateter ngt' },
+      { tab: 'belajar', view: 'exam-atlas', title: 'PF-Guide & 12 Saraf Kranial', desc: '24 special tests, 12 CN & 12 checklist prosedur SKDI 4A', icon: 'clipboard', tint: 'amber', kw: 'pemeriksaan fisik pf special test murphy mcburney lasegue kernig saraf kranial cn prosedur infus kateter ngt agd nrp apn' },
       { tab: 'belajar', view: 'pearls', title: 'Clinical Pearls', desc: 'Catatan 1 Kasus 1 Hari + spaced recall H+3/7/21', icon: 'lightbulb', tint: 'amber', kw: 'clinical pearls catatan dpjp recall spaced repetition' },
 
       // Tab 3: Stase & Logbook (4 cards — 2x2 symmetrical)
@@ -1500,10 +1502,10 @@
 
       // Tab 4: Latihan OSCE & Klinik (1 Hero + 6 cards — 2x3 symmetrical)
       { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: '14 Stasiun · 15 Mnt', title: 'Simulasi OSCE & Wawancara 15 Mnt', desc: '14 stasiun OSCE lintas bidang, bel otomatis menit-12, riwayat rapor & 12 poin status mental', icon: 'timer-clock', tint: 'sky', kw: 'osce simulasi wawancara 15 menit timer status mental psikiatri rubrik riwayat' },
-      { tab: 'osce', view: 'mod04', title: 'Alur Diagnosis (DDx)', desc: 'Latihan diagnosis banding & tanda bahaya IGD', icon: 'study-lab-brain', tint: 'violet', kw: 'ddx alur diagnosis banding gejala red flags tanda bahaya' },
+      { tab: 'osce', view: 'mod04', title: 'Alur Diagnosis (DDx)', desc: '15 keluhan utama IGD/poli, pohon DDx & tanda bahaya', icon: 'study-lab-brain', tint: 'violet', kw: 'ddx alur diagnosis banding gejala red flags tanda bahaya ikterus edema mata merah perdarahan ruam' },
       { tab: 'osce', view: 'mod01', title: 'Latihan Konsul (SBAR)', desc: 'Susun laporan telepon ke DPJP dalam 2–3 menit', icon: 'phone-wa', tint: 'green', kw: 'sbar konsul dpjp laporan telepon komunikasi' },
-      { tab: 'osce', view: 'mod02', title: 'Latihan Resep BPJS', desc: '8 tantangan kasus OSCE Fornas & cek kontraindikasi', icon: 'pill-capsule', tint: 'amber', kw: 'resep bpjs fornas skdi 4a obat interaksi farmasi kasus osce' },
-      { tab: 'osce', view: 'mod03', title: 'Kuis EKG, AGD & Radiologi', desc: '22 kasus baca cepat 60 detik + progres tersimpan', icon: 'xp-bolt', tint: 'rose', kw: 'kuis ekg agd stemi radiologi rontgen ct baca cepat penunjang drill' },
+      { tab: 'osce', view: 'mod02', title: 'Latihan Resep BPJS', desc: '12 tantangan kasus OSCE Fornas & cek kontraindikasi', icon: 'pill-capsule', tint: 'amber', kw: 'resep bpjs fornas skdi 4a obat interaksi farmasi kasus osce' },
+      { tab: 'osce', view: 'mod03', title: 'Kuis EKG, AGD, Lab & Radio', desc: '32 kasus baca cepat 60 detik + progres tersimpan', icon: 'xp-bolt', tint: 'rose', kw: 'kuis ekg agd stemi lab radiologi rontgen ct bno fraktur baca cepat penunjang drill' },
       { tab: 'osce', view: 'mod07', title: 'Bedah Jurnal & Penguji', desc: 'Template PICO/VIA & bank pertanyaan penguji', icon: 'bookmark-ribbon', tint: 'sky', kw: 'bedah jurnal pico via critical appraisal penguji referat' },
       { tab: 'osce', view: 'drill', title: 'Flash-Drill Kriteria & Obat', desc: '57 kartu 19 stase · Lupa/Ragu/Hafal tersimpan', icon: 'flashcards-deck', tint: 'amber', kw: 'flash drill kriteria ppdgj psikofarmaka antidotum skor cepat hafalan' }
     ];
@@ -2805,8 +2807,14 @@
         return;
       }
       if (el.dataset.coassInput === 'skdi-cat-search') {
+        const pos = el.selectionStart;
         state.skdiCatalogQuery = el.value;
         render();
+        const nextEl = host.querySelector('[data-coass-input="skdi-cat-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
         return;
       }
       if (el.dataset.coassInput === 'room-list-search') {
@@ -2900,8 +2908,14 @@
         return;
       }
       if (el.dataset.coassInput === 'skdi-cat-search') {
+        const pos = el.selectionStart;
         state.skdiCatalogQuery = el.value;
         render();
+        const nextEl = host.querySelector('[data-coass-input="skdi-cat-search"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (typeof pos === 'number') nextEl.setSelectionRange(pos, pos); } catch {}
+        }
         return;
       }
       if (el.dataset.coassInput === 'room-list-search') {

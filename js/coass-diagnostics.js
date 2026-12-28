@@ -142,6 +142,39 @@
         bilirubin: 'neg',
         cast: 'tidak',
         crystal: 'tidak'
+      },
+      bno: {
+        dilatation: 'normal', // 'normal' | 'small_bowel' | 'colon' | 'diffuse'
+        stepLadder: false,
+        herringbone: false,
+        longAirFluid: false,
+        rectalGas: 'ada', // 'ada' | 'minimal' | 'kosong'
+        freeAir: false,
+        riglerSign: false,
+        stone: 'tidak', // 'tidak' | 'ginjal_ureter' | 'vesika' | 'empedu'
+        psoasLine: 'jelas',
+        preperitonealFat: 'jelas',
+        note: ''
+      },
+      fx: {
+        bone: 'Femur',
+        side: 'Dextra',
+        loc: '1/3 tengah (diafisis)',
+        pattern: 'transversal',
+        displacement: 'displaced dengan angulasi',
+        openGrade: 'tertutup', // 'tertutup' | 'G1' | 'G2' | 'G3A' | 'G3B' | 'G3C'
+        nvd: 'intak', // 'intak' | 'terganggu'
+        compartment: false,
+        note: ''
+      },
+      ctg: {
+        baseline: 140,
+        variability: 'normal', // 'normal' | 'minimal' | 'absent' | 'marked'
+        accel: 'ada',
+        decel: 'tidak', // 'tidak' | 'dini' | 'variabel' | 'lambat' | 'prolonged'
+        his: 3,
+        partograph: 'normal', // 'normal' | 'waspada' | 'bertindak'
+        note: ''
       }
     };
   }
@@ -1291,10 +1324,308 @@
     </div>`;
   }
 
+  function analyzeBno(b = {}) {
+    const impressions = [];
+    const alerts = [];
+    const lines = [];
+
+    const dilMap = {
+      normal: 'Distribusi udara usus merata hingga kavum pelvis, tidak tampak dilatasi lumen usus bermakna.',
+      small_bowel: 'Tampak dilatasi multipel loop usus halus (>3 cm) sentral dengan valvula koniventes (plicae circulares).',
+      colon: 'Tampak dilatasi usus besar (>6 cm / sekum >9 cm) di perifer dengan gambaran haustra.',
+      diffuse: 'Tampak dilatasi difus usus halus dan usus besar secara bersamaan.'
+    };
+    lines.push(`1. Distribusi Gas Usus: ${dilMap[b.dilatation] || dilMap.normal}`);
+    if (b.herringbone) lines.push('2. Pola Mukosa: Tampak gambaran Herringbone appearance (penebalan plicae circulares usus halus).');
+    if (b.stepLadder) lines.push('3. Posisi Erect/LLD: Tampak multipel air-fluid level pendek bertingkat (step-ladder pattern).');
+    if (b.longAirFluid) lines.push('3. Posisi Erect/LLD: Tampak air-fluid level panjang dan datar pada satu ketinggian.');
+    lines.push(`4. Udara Distal / Rektum: ${b.rectalGas === 'kosong' ? 'Tidak tampak udara di ampula rekti (gasless rectum)' : (b.rectalGas === 'minimal' ? 'Udara rektum minimal' : 'Tampak udara di rongga pelvis/rektum')}.`);
+    if (b.freeAir || b.riglerSign) {
+      lines.push(`5. Udara Bebas Intraperitoneal: POSITIF (${[b.freeAir ? 'free air subdiafragma / bulan sabit di LLD' : '', b.riglerSign ? 'Rigler sign (double-wall sign)' : ''].filter(Boolean).join(' + ')})!`);
+      impressions.push('PNEUMOPERITONEUM — Curiga Perforasi Organ Berongga (CITO Bedah!)');
+      alerts.push('RED FLAG BEDAH: Udara bebas intraperitoneal = indikasi laparotomi cito! Puasakan, NGT dekompresi, IV line + antibiotik spektrum luas, & konsul Sp.B segera.');
+    }
+    if (b.dilatation === 'small_bowel' || b.stepLadder || b.herringbone) {
+      impressions.push(b.rectalGas === 'kosong' ? 'Ileus Obstruktif Letak Tinggi (Total)' : 'Ileus Obstruktif Letak Tinggi (Parsial)');
+    } else if (b.dilatation === 'colon') {
+      impressions.push('Ileus Obstruktif Letak Rendah (Kolon) — singkirkan massa/volvulus!');
+    } else if (b.dilatation === 'diffuse' || b.longAirFluid) {
+      impressions.push('Ileus Paralitik (Adinamik) — evaluasi elektrolit (K+), sepsis, & pasca-operasi');
+    }
+    if (b.stone && b.stone !== 'tidak') {
+      const sMap = {
+        ginjal_ureter: 'Tampak bayangan radioopak di proyeksi traktus urinarius (curiga nefrolitiasis / ureterolitiasis).',
+        vesika: 'Tampak bayangan radioopak di proyeksi vesika urinaria (curiga vesikolitiasis).',
+        empedu: 'Tampak bayangan radioopak di kuadran kanan atas (curiga kolelitiasis kalsifikasi).'
+      };
+      lines.push(`6. Bayangan Radioopak: ${sMap[b.stone]}`);
+      impressions.push(b.stone === 'empedu' ? 'Curiga Kolelitiasis Kalsifikasi' : 'Curiga Batu Radioopak Saluran Kemih');
+    }
+    lines.push(`7. Psoas & Preperitoneal Fat Line: Psoas ${b.psoasLine || 'jelas'}, preperitoneal fat ${b.preperitonealFat || 'jelas'}.`);
+    if (!impressions.length) impressions.push('Foto Polos Abdomen (BNO 3 Posisi) dalam batas normal');
+    if (b.note) lines.push(`Catatan: ${b.note}`);
+
+    const reportText = [
+      'BACAAN FOTO POLOS ABDOMEN (BNO 3 POSISI)',
+      ...lines,
+      '',
+      `KESAN: ${impressions.join('; ')}.`
+    ].join('\n');
+    return { impressions, alerts, reportText };
+  }
+
+  function analyzeFracture(fx = {}) {
+    const impressions = [];
+    const alerts = [];
+    const isOpen = fx.openGrade && fx.openGrade !== 'tertutup';
+    const gustiloMap = {
+      G1: 'Terbuka Gustilo-Anderson Derajat I (luka <1 cm, bersih)',
+      G2: 'Terbuka Gustilo-Anderson Derajat II (luka 1–10 cm, kerusakan jaringan lunak sedang)',
+      G3A: 'Terbuka Gustilo-Anderson Derajat IIIA (>10 cm, periosteum masih cukup menutup tulang)',
+      G3B: 'Terbuka Gustilo-Anderson Derajat IIIB (periosteal stripping luas, butuh flap)',
+      G3C: 'Terbuka Gustilo-Anderson Derajat IIIC (DISERTAI CEDERA ARTERI MAYOR — ANCAMAN AMPUTASI!)'
+    };
+    const sifat = isOpen ? (gustiloMap[fx.openGrade] || 'Fraktur Terbuka') : 'Fraktur Tertutup';
+    const title = `${sifat} Os ${fx.bone || 'Femur'} ${fx.side || 'Dextra'} ${fx.loc || '1/3 tengah'}, garis ${fx.pattern || 'transversal'}, ${fx.displacement || 'displaced'}`;
+    impressions.push(title);
+
+    if (fx.nvd === 'terganggu' || fx.openGrade === 'G3C') {
+      alerts.push('RED FLAG ORTOPEDI (NVD TERGANGGU / CEDERA VASKULAR): Cek 5P (Pain, Pallor, Pulselessness, Paresthesia, Paralysis), reduksi & bidai segera, konsul Ortopedi & Bedah Vaskular CITO (<6 jam)!');
+    }
+    if (fx.compartment) {
+      alerts.push('CURIGA SINDROM KOMPARTEMEN: Nyeri hebat tak sebanding + pain on passive stretch! Buka balutan/gips ketat segera, posisikan setinggi jantung (JANGAN elevasi tinggi!), siapkan Fasiotomi CITO!');
+    }
+    if (isOpen) {
+      alerts.push('Tatalaksana Fraktur Terbuka IGD: Antibiotik IV SEGERA (<1 jam — Cefazolin ± Gentamisin untuk Grade III), profilaksis Tetanus (TT/TIG), irigasi NaCl steril + tutup kasa lembab steril, bidai melewati 2 sendi, konsul Sp.OT untuk debridemen OK.');
+    }
+
+    const reportText = [
+      'DESKRIPSI FOTO EKSTREMITAS / FRAKTUR ORTOPEDI',
+      `1. Tulang & Lokasi: Os ${fx.bone || 'Femur'} ${fx.side || 'Dextra'}, regio ${fx.loc || '1/3 tengah'}.`,
+      `2. Pola & Pergeseran: Garis fraktur ${fx.pattern || 'transversal'}, kedudukan ${fx.displacement || 'displaced'}.`,
+      `3. Sifat Luka: ${sifat}.`,
+      `4. Status Neurovaskular Distal (NVD): ${fx.nvd === 'terganggu' ? 'TERGANGGU (CRT melambat / pulsasi lemah / baal)' : 'Intak (pulsasi distal kuat, CRT <2 dtk, motorik/sensorik baik)'}.`,
+      ...(fx.compartment ? ['5. Peringatan Kompartemen: Dicurigai Sindrom Kompartemen (nyeri regangan pasif + tegang)!'] : []),
+      ...(fx.note ? [`Catatan: ${fx.note}`] : ''),
+      '',
+      `KESAN: ${title}.`,
+      'Rencana Awal IGD: Analgesik adekuat, imobilisasi bidai melewati 2 sendi (rule of twos), evaluasi NVD serial pra & pasca-bidai, konsul Sp.OT.'
+    ].join('\n');
+    return { impressions, alerts, reportText };
+  }
+
+  function analyzeCtg(c = {}) {
+    const base = Number(c.baseline) || 140;
+    const his = Number(c.his) || 0;
+    const impressions = [];
+    const alerts = [];
+
+    const baseNormal = base >= 110 && base <= 160;
+    const isCat3 = (c.variability === 'absent' && (c.decel === 'lambat' || c.decel === 'variabel' || base < 110))
+      || c.decel === 'prolonged'
+      || base < 100;
+    const isCat1 = !isCat3 && baseNormal && c.variability === 'normal' && (c.decel === 'tidak' || c.decel === 'dini');
+
+    const cat = isCat3
+      ? 'KATEGORI III (Abnormal — Risiko Tinggi Asidemia/Hipoksia Janin!)'
+      : (isCat1 ? 'KATEGORI I (Normal — Kesejahteraan Janin Baik)' : 'KATEGORI II (Indeterminate — Perlu Evaluasi & Resusitasi Intrauterin)');
+    impressions.push(`CTG ${cat}`);
+
+    if (his > 5) alerts.push('TAKISISTOLE (>5 kontraksi/10 menit): Hentikan segera Oksitosin drip bila terpasang, miring kiri, beri cairan IV, & pertimbangkan tokolitik (Terbutalin/Nifedipin sesuai instruksi Sp.OG)!');
+    if (isCat3) {
+      alerts.push('GAWAT JANIN (CTG KATEGORI III): Lakukan Resusitasi Intrauterin SEGERA (miring kiri, O2 masker 8–10 L/mnt, bolus kristaloid 500 mL, STOP oksitosin, cek VT singkirkan prolaps tali pusat) + SIAPKAN PERSALINAN SEGERA (SC CITO / Ekstraksi Vakum bila lengkap)!');
+    } else if (!isCat1) {
+      alerts.push('CTG Kategori II: Lakukan manuver koreksi intrauterin, evaluasi ulang CTG dalam 20–30 menit, & lapor DPJP Sp.OG.');
+    }
+    if (c.partograph === 'bertindak') {
+      impressions.push('Partograf MELEWATI GARIS BERTINDAK (Distosia / Persalinan Macet)');
+      alerts.push('PARTOGRAF MELEWATI GARIS BERTINDAK: Evaluasi 3P (Power, Passage, Passenger), singkirkan CPD, & lapor Sp.OG untuk terminasi/tindakan segera!');
+    } else if (c.partograph === 'waspada') {
+      impressions.push('Partograf melewati Garis Waspada — evaluasi ketat his & kemajuan dilatasi');
+    }
+
+    const reportText = [
+      'BACAAN KARDIOTOKOGRAFI (CTG) & PARTOGRAF WHO',
+      `1. Baseline DJJ: ${base} dpm (${base < 110 ? 'Bradikardia janin' : (base > 160 ? 'Takikardia janin' : 'Normal 110–160 dpm')}).`,
+      `2. Variabilitas: ${c.variability} (Normal: moderat 6–25 dpm).`,
+      `3. Akselerasi: ${c.accel === 'ada' ? 'Ada (reaktif)' : 'Tidak tampak'}.`,
+      `4. Deselerasi: ${c.decel === 'tidak' ? 'Tidak ada' : c.decel}.`,
+      `5. Kontraksi Uterus (His): ${his}x dalam 10 menit${his > 5 ? ' (TAKISISTOLE!)' : ''}.`,
+      `6. Kurva Partograf WHO: ${c.partograph === 'normal' ? 'Di sebelah kiri Garis Waspada (kemajuan normal)' : (c.partograph === 'waspada' ? 'Melewati Garis Waspada' : 'MELEWATI GARIS BERTINDAK!')}.`,
+      ...(c.note ? [`Catatan: ${c.note}`] : ''),
+      '',
+      `KESAN: ${impressions.join('; ')}.`
+    ].join('\n');
+    return { cat, impressions, alerts, reportText };
+  }
+
+  function renderBnoTab() {
+    const b = ui.bno;
+    const res = analyzeBno(b);
+    return `<div class="coass-dx-grid">
+      <div class="coass-dx-form">
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>1</span> Distribusi Gas Usus &amp; Pola Ileus (BNO 3 Posisi)</div>
+          <div class="coass-grid-2">
+            <div class="coass-field"><label>Dilatasi Lumen Usus</label><select class="coass-select" data-dx-bno="dilatation">
+              <option value="normal" ${b.dilatation === 'normal' ? 'selected' : ''}>Normal (tidak dilatasi)</option>
+              <option value="small_bowel" ${b.dilatation === 'small_bowel' ? 'selected' : ''}>Usus Halus Sentral (&gt;3 cm · Valvula koniventes)</option>
+              <option value="colon" ${b.dilatation === 'colon' ? 'selected' : ''}>Kolon Perifer (&gt;6 cm · Haustra)</option>
+              <option value="diffuse" ${b.dilatation === 'diffuse' ? 'selected' : ''}>Difus Usus Halus + Kolon (Paralitik)</option>
+            </select></div>
+            <div class="coass-field"><label>Udara di Rektum / Pelvis</label><select class="coass-select" data-dx-bno="rectalGas">
+              <option value="ada" ${b.rectalGas === 'ada' ? 'selected' : ''}>Ada / Normal</option>
+              <option value="minimal" ${b.rectalGas === 'minimal' ? 'selected' : ''}>Minimal (Parsial)</option>
+              <option value="kosong" ${b.rectalGas === 'kosong' ? 'selected' : ''}>Kosong / Gasless Rectum (Total)</option>
+            </select></div>
+          </div>
+          <div class="coass-chip-bar" style="margin-top:8px">
+            <label class="coass-chip"><input type="checkbox" data-dx-bno-chk="stepLadder" ${b.stepLadder ? 'checked' : ''}> Step-Ladder Air-Fluid Level</label>
+            <label class="coass-chip"><input type="checkbox" data-dx-bno-chk="herringbone" ${b.herringbone ? 'checked' : ''}> Herringbone Appearance</label>
+            <label class="coass-chip"><input type="checkbox" data-dx-bno-chk="longAirFluid" ${b.longAirFluid ? 'checked' : ''}> Air-Fluid Level Panjang Datar</label>
+            <label class="coass-chip"><input type="checkbox" data-dx-bno-chk="freeAir" ${b.freeAir ? 'checked' : ''}> Free Air Subdiafragma / LLD</label>
+            <label class="coass-chip"><input type="checkbox" data-dx-bno-chk="riglerSign" ${b.riglerSign ? 'checked' : ''}> Rigler Sign (Double Wall)</label>
+          </div>
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>2</span> Batu Radioopak, Psoas &amp; Lemak Preperitoneal</div>
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Bayangan Radioopak</label><select class="coass-select" data-dx-bno="stone">
+              <option value="tidak" ${b.stone === 'tidak' ? 'selected' : ''}>Tidak ada</option>
+              <option value="ginjal_ureter" ${b.stone === 'ginjal_ureter' ? 'selected' : ''}>Proyeksi Ginjal / Ureter</option>
+              <option value="vesika" ${b.stone === 'vesika' ? 'selected' : ''}>Proyeksi Vesika Urinaria</option>
+              <option value="empedu" ${b.stone === 'empedu' ? 'selected' : ''}>Kuadran Kanan Atas (Empedu)</option>
+            </select></div>
+            <div class="coass-field"><label>Psoas Line</label><select class="coass-select" data-dx-bno="psoasLine">
+              <option value="jelas" ${b.psoasLine === 'jelas' ? 'selected' : ''}>Jelas simetris</option>
+              <option value="kabur" ${b.psoasLine === 'kabur' ? 'selected' : ''}>Kabur / menghilang</option>
+            </select></div>
+            <div class="coass-field"><label>Preperitoneal Fat</label><select class="coass-select" data-dx-bno="preperitonealFat">
+              <option value="jelas" ${b.preperitonealFat === 'jelas' ? 'selected' : ''}>Jelas</option>
+              <option value="kabur" ${b.preperitonealFat === 'kabur' ? 'selected' : ''}>Kabur (curiga peritonitis)</option>
+            </select></div>
+          </div>
+          <div class="coass-field" style="margin-top:6px"><label>Catatan Tambahan</label><input class="coass-input" data-dx-bno="note" value="${esc(b.note)}" placeholder="Mis. coiled spring, coffee bean sign volvulus..."></div>
+        </div>
+      </div>
+      <aside class="coass-dx-out">
+        ${res.alerts.map(a => `<div class="coass-alert-red" style="margin-bottom:8px">${esc(a)}</div>`).join('')}
+        <div class="coass-dx-report-box">
+          <div class="coass-dx-report-head"><b>Bacaan Resmi BNO 3 Posisi</b><button type="button" class="coass-btn coass-btn-sm" data-coass-act="dx-copy-report">Salin</button></div>
+          <pre class="coass-dx-pre">${esc(res.reportText)}</pre>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function renderFractureTab() {
+    const fx = ui.fx;
+    const res = analyzeFracture(fx);
+    return `<div class="coass-dx-grid">
+      <div class="coass-dx-form">
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>1</span> Deskripsi Anatomis &amp; Pola Fraktur</div>
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Tulang</label><select class="coass-select" data-dx-fx="bone">
+              ${['Femur', 'Tibia', 'Fibula', 'Humerus', 'Radius', 'Ulna', 'Klavikula', 'Radius Distal (Colles/Smith)', 'Metakarpal / Falang'].map(x => `<option value="${x}" ${fx.bone === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select></div>
+            <div class="coass-field"><label>Sisi</label><select class="coass-select" data-dx-fx="side">
+              <option value="Dextra" ${fx.side === 'Dextra' ? 'selected' : ''}>Dextra (Kanan)</option>
+              <option value="Sinistra" ${fx.side === 'Sinistra' ? 'selected' : ''}>Sinistra (Kiri)</option>
+              <option value="Bilateral" ${fx.side === 'Bilateral' ? 'selected' : ''}>Bilateral</option>
+            </select></div>
+            <div class="coass-field"><label>Lokasi Regio</label><select class="coass-select" data-dx-fx="loc">
+              ${['1/3 proksimal', '1/3 tengah (diafisis)', '1/3 distal', 'intra-artikular / metafisis'].map(x => `<option value="${x}" ${fx.loc === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select></div>
+            <div class="coass-field"><label>Garis Fraktur</label><select class="coass-select" data-dx-fx="pattern">
+              ${['transversal', 'oblik', 'spiral', 'kominutif', 'segmental', 'greenstick / torus (anak)', 'avulsi'].map(x => `<option value="${x}" ${fx.pattern === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select></div>
+            <div class="coass-field"><label>Kedudukan / Pergeseran</label><select class="coass-select" data-dx-fx="displacement">
+              ${['non-displaced (alignment baik)', 'displaced dengan angulasi', 'displaced dengan overriding / shortening', 'displaced dengan rotasi', 'dislokasi sendi penyerta'].map(x => `<option value="${x}" ${fx.displacement === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select></div>
+            <div class="coass-field"><label>Tertutup vs Gustilo-Anderson</label><select class="coass-select" data-dx-fx="openGrade">
+              <option value="tertutup" ${fx.openGrade === 'tertutup' ? 'selected' : ''}>Fraktur Tertutup</option>
+              <option value="G1" ${fx.openGrade === 'G1' ? 'selected' : ''}>Terbuka Gustilo I (&lt;1 cm)</option>
+              <option value="G2" ${fx.openGrade === 'G2' ? 'selected' : ''}>Terbuka Gustilo II (1–10 cm)</option>
+              <option value="G3A" ${fx.openGrade === 'G3A' ? 'selected' : ''}>Terbuka Gustilo IIIA (&gt;10 cm)</option>
+              <option value="G3B" ${fx.openGrade === 'G3B' ? 'selected' : ''}>Terbuka Gustilo IIIB (Flap)</option>
+              <option value="G3C" ${fx.openGrade === 'G3C' ? 'selected' : ''}>Terbuka Gustilo IIIC (Arteri Mayor!)</option>
+            </select></div>
+          </div>
+          <div class="coass-grid-2" style="margin-top:8px">
+            <div class="coass-field"><label>Status Neurovaskular Distal (NVD)</label><select class="coass-select" data-dx-fx="nvd">
+              <option value="intak" ${fx.nvd === 'intak' ? 'selected' : ''}>Intak (Nadi distal +, CRT &lt;2 dtk, gerak &amp; sensasi baik)</option>
+              <option value="terganggu" ${fx.nvd === 'terganggu' ? 'selected' : ''}>TERGANGGU (Pulsasi lemah/hilang, pucat, baal)</option>
+            </select></div>
+            <div class="coass-field" style="display:flex;align-items:flex-end">
+              <label class="coass-chip" style="width:100%"><input type="checkbox" data-dx-fx-chk="compartment" ${fx.compartment ? 'checked' : ''}> Curiga Sindrom Kompartemen (Pain on passive stretch)</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="coass-dx-out">
+        ${res.alerts.map(a => `<div class="coass-alert-red" style="margin-bottom:8px">${esc(a)}</div>`).join('')}
+        <div class="coass-dx-report-box">
+          <div class="coass-dx-report-head"><b>Bacaan Resmi Fraktur Ortopedi</b><button type="button" class="coass-btn coass-btn-sm" data-coass-act="dx-copy-report">Salin</button></div>
+          <pre class="coass-dx-pre">${esc(res.reportText)}</pre>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function renderCtgTab() {
+    const c = ui.ctg;
+    const res = analyzeCtg(c);
+    return `<div class="coass-dx-grid">
+      <div class="coass-dx-form">
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>1</span> Parameter CTG (ACOG/POGI) &amp; Partograf WHO</div>
+          <div class="coass-grid-3">
+            <div class="coass-field"><label>Baseline DJJ (dpm · N: 110–160)</label><input type="number" min="60" max="220" class="coass-input" data-dx-ctg="baseline" value="${esc(c.baseline)}"></div>
+            <div class="coass-field"><label>Variabilitas</label><select class="coass-select" data-dx-ctg="variability">
+              <option value="normal" ${c.variability === 'normal' ? 'selected' : ''}>Moderat / Normal (6–25 dpm)</option>
+              <option value="minimal" ${c.variability === 'minimal' ? 'selected' : ''}>Minimal (≤5 dpm)</option>
+              <option value="absent" ${c.variability === 'absent' ? 'selected' : ''}>Absent (Datar / 0 dpm)</option>
+              <option value="marked" ${c.variability === 'marked' ? 'selected' : ''}>Marked (&gt;25 dpm)</option>
+            </select></div>
+            <div class="coass-field"><label>Akselerasi</label><select class="coass-select" data-dx-ctg="accel">
+              <option value="ada" ${c.accel === 'ada' ? 'selected' : ''}>Ada (≥15 dpm selama ≥15 dtk)</option>
+              <option value="tidak" ${c.accel === 'tidak' ? 'selected' : ''}>Tidak tampak</option>
+            </select></div>
+            <div class="coass-field"><label>Deselerasi</label><select class="coass-select" data-dx-ctg="decel">
+              <option value="tidak" ${c.decel === 'tidak' ? 'selected' : ''}>Tidak ada</option>
+              <option value="dini" ${c.decel === 'dini' ? 'selected' : ''}>Deselerasi Dini (kompresi kepala — jinak)</option>
+              <option value="variabel" ${c.decel === 'variabel' ? 'selected' : ''}>Deselerasi Variabel (kompresi tali pusat)</option>
+              <option value="lambat" ${c.decel === 'lambat' ? 'selected' : ''}>Deselerasi Lambat (insufisiensi uteroplasenta!)</option>
+              <option value="prolonged" ${c.decel === 'prolonged' ? 'selected' : ''}>Deselerasi Memanjang (&gt;2 menit — GAWAT!)</option>
+            </select></div>
+            <div class="coass-field"><label>His (Kontraksi / 10 menit)</label><input type="number" min="0" max="10" class="coass-input" data-dx-ctg="his" value="${esc(c.his)}"></div>
+            <div class="coass-field"><label>Garis Partograf WHO</label><select class="coass-select" data-dx-ctg="partograph">
+              <option value="normal" ${c.partograph === 'normal' ? 'selected' : ''}>Kiri Garis Waspada (Normal)</option>
+              <option value="waspada" ${c.partograph === 'waspada' ? 'selected' : ''}>Melewati Garis Waspada</option>
+              <option value="bertindak" ${c.partograph === 'bertindak' ? 'selected' : ''}>MELEWATI GARIS BERTINDAK</option>
+            </select></div>
+          </div>
+          <div class="coass-field" style="margin-top:6px"><label>Catatan VK (Ketuban / Pembukaan / Oksitosin)</label><input class="coass-input" data-dx-ctg="note" value="${esc(c.note)}" placeholder="Mis. Pembukaan 6 cm, ketuban jernih, Hodge II..."></div>
+        </div>
+      </div>
+      <aside class="coass-dx-out">
+        ${res.alerts.map(a => `<div class="coass-alert-red" style="margin-bottom:8px">${esc(a)}</div>`).join('')}
+        <div class="coass-dx-report-box">
+          <div class="coass-dx-report-head"><b>Bacaan Resmi CTG &amp; Partograf</b><button type="button" class="coass-btn coass-btn-sm" data-coass-act="dx-copy-report">Salin</button></div>
+          <pre class="coass-dx-pre">${esc(res.reportText)}</pre>
+        </div>
+      </aside>
+    </div>`;
+  }
+
   function getActiveReport() {
     if (ui.tab === 'ecg') return analyzeEcg(ui.ecg);
     if (ui.tab === 'cxr') return analyzeCxr(ui.cxr);
     if (ui.tab === 'ct') return analyzeHeadCt(ui.ct);
+    if (ui.tab === 'bno') return analyzeBno(ui.bno);
+    if (ui.tab === 'fx') return analyzeFracture(ui.fx);
+    if (ui.tab === 'ctg') return analyzeCtg(ui.ctg);
     if (ui.fluidSub === 'light') return analyzeLight(ui.light);
     if (ui.fluidSub === 'saag') return analyzeSaag(ui.saag);
     if (ui.fluidSub === 'csf') return analyzeCsf(ui.csf);
@@ -1310,22 +1641,28 @@
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
-          <h3>${duo('xp-bolt', 22, 'coass-ico coass-ico-lg')} Alat Bantu Baca Penunjang Sistematis</h3>
-          <small>Checklist klinis saat jaga IGD &amp; bangsal (bukan kuis) — langsung menghasilkan kalimat bacaan resmi siap lapor DPJP.</small>
+          <h3>${duo('xp-bolt', 22, 'coass-ico coass-ico-lg')} Alat Bantu Baca Penunjang Sistematis (7 Modalitas)</h3>
+          <small>Checklist klinis saat jaga IGD, bangsal, &amp; VK (bukan kuis) — langsung menghasilkan kalimat bacaan resmi siap lapor DPJP.</small>
         </div>
         <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="dx-reset">Reset Form</button>
       </div>
 
-      <div class="coass-seg-tabs" role="tablist">
-        <button type="button" class="coass-seg-btn ${ui.tab === 'ecg' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="ecg">EKG 8-Langkah</button>
-        <button type="button" class="coass-seg-btn ${ui.tab === 'cxr' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="cxr">Foto Toraks (RIPE+CTR)</button>
-        <button type="button" class="coass-seg-btn ${ui.tab === 'ct' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="ct">CT Kepala (NCCT)</button>
-        <button type="button" class="coass-seg-btn ${ui.tab === 'fluid' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="fluid">Cairan Tubuh</button>
+      <div class="coass-subnav" role="tablist" aria-label="Pilih Modalitas Penunjang" style="margin-bottom:10px">
+        <button type="button" class="coass-pill-btn ${ui.tab === 'ecg' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="ecg">EKG 8-Langkah</button>
+        <button type="button" class="coass-pill-btn ${ui.tab === 'cxr' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="cxr">Foto Toraks (CTR)</button>
+        <button type="button" class="coass-pill-btn ${ui.tab === 'ct' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="ct">CT Kepala (NCCT)</button>
+        <button type="button" class="coass-pill-btn ${ui.tab === 'bno' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="bno">BNO 3 Posisi</button>
+        <button type="button" class="coass-pill-btn ${ui.tab === 'fx' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="fx">Fraktur Ortopedi</button>
+        <button type="button" class="coass-pill-btn ${ui.tab === 'ctg' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="ctg">CTG &amp; Partograf</button>
+        <button type="button" class="coass-pill-btn ${ui.tab === 'fluid' ? 'active' : ''}" data-coass-act="dx-tab" data-tab="fluid">Cairan Tubuh</button>
       </div>
 
       ${ui.tab === 'ecg' ? renderEcgTab() : ''}
       ${ui.tab === 'cxr' ? renderCxrTab() : ''}
       ${ui.tab === 'ct' ? renderCtTab() : ''}
+      ${ui.tab === 'bno' ? renderBnoTab() : ''}
+      ${ui.tab === 'fx' ? renderFractureTab() : ''}
+      ${ui.tab === 'ctg' ? renderCtgTab() : ''}
       ${ui.tab === 'fluid' ? renderFluidTab() : ''}
 
       <div class="coass-sticky-bar" role="region" aria-label="Aksi cepat baca penunjang">
@@ -1418,7 +1755,7 @@
   }
 
   function rerenderKeepFocus(el, rerender) {
-    const attrs = ['data-dx-ecg', 'data-dx-cxr', 'data-dx-ct', 'data-dx-fluid'];
+    const attrs = ['data-dx-ecg', 'data-dx-cxr', 'data-dx-ct', 'data-dx-bno', 'data-dx-fx', 'data-dx-ctg', 'data-dx-fluid'];
     const attrName = attrs.find(a => el.hasAttribute(a));
     const attrVal = attrName ? el.getAttribute(attrName) : '';
     const pos = typeof el.selectionStart === 'number' ? el.selectionStart : null;
@@ -1481,6 +1818,31 @@
       rerender();
       return true;
     }
+    if (el.dataset.dxBno) {
+      ui.bno[el.dataset.dxBno] = el.value;
+      rerenderKeepFocus(el, rerender);
+      return true;
+    }
+    if (el.dataset.dxBnoChk) {
+      ui.bno[el.dataset.dxBnoChk] = Boolean(el.checked);
+      rerender();
+      return true;
+    }
+    if (el.dataset.dxFx) {
+      ui.fx[el.dataset.dxFx] = el.value;
+      rerenderKeepFocus(el, rerender);
+      return true;
+    }
+    if (el.dataset.dxFxChk) {
+      ui.fx[el.dataset.dxFxChk] = Boolean(el.checked);
+      rerender();
+      return true;
+    }
+    if (el.dataset.dxCtg) {
+      ui.ctg[el.dataset.dxCtg] = el.value;
+      rerenderKeepFocus(el, rerender);
+      return true;
+    }
     if (el.dataset.dxFluid) {
       const [grp, key] = String(el.dataset.dxFluid).split(':');
       if (grp && key && ui[grp]) {
@@ -1501,6 +1863,9 @@
     analyzeEcg,
     analyzeCxr,
     analyzeHeadCt,
+    analyzeBno,
+    analyzeFracture,
+    analyzeCtg,
     analyzeLight,
     analyzeSaag,
     analyzeCsf,

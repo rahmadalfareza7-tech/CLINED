@@ -388,6 +388,50 @@
       forbiddenIds: ['cap-amox', 'isk-cipro'],
       tip: 'Gunakan OAT KDT 4FDC fase intensif (jangan beri fluorokuinolon empiris!).',
       explanation: 'TB Paru SO kasus baru diobati dengan OAT KDT Fase Intensif 4FDC (2HRZE; untuk BB 55–70 kg = 4 tablet/hari) dilanjutkan 4HR. Jangan memberi Siprofloksasin karena dapat menyamarkan TB dan memicu resistensi kuinolon.'
+    },
+    {
+      id: 'rx-cap-rawatjalan',
+      dept: 'IPD',
+      title: 'Kasus #9 — Pneumonia Komunitas (CAP) Rawat Jalan CURB-65 = 0',
+      vignette: 'Tn. B (32 th) sehat tanpa komorbid, batuk berdahak kuning 4 hari, demam 38.4°C, ronki basah halus basal kanan, RR 20x/m, SpO2 98%, CURB-65 = 0. Susun resep lini-1 rawat jalan!',
+      patientCondition: 'CAP rawat jalan tanpa komorbid, tidak alergi penisilin',
+      requiredIds: ['cap-amox', 'demam-pct'],
+      forbiddenIds: ['isk-cipro'],
+      tip: 'Lini-1 CAP rawat jalan tanpa komorbid adalah Amoksisilin dosis tinggi + antipiretik.',
+      explanation: 'Sesuai PDPI/ATS 2024, CAP rawat jalan pasien sehat tanpa komorbid diberikan Amoksisilin 3x1000 mg (atau 3x500 mg) 5–7 hari + Parasetamol antipiretik. Hindari Siprofloksasin karena aktivitas anti-Pneumokokus lemah dan risiko menyamarkan TB.'
+    },
+    {
+      id: 'rx-ht-dm-nefropati',
+      dept: 'IPD',
+      title: 'Kasus #10 — Hipertensi + DM Tipe 2 dengan Mikroalbuminuria (eGFR 68)',
+      vignette: 'Ny. L (54 th) DM tipe 2 baru terdiagnosis (HbA1c 8.1%), TD 154/92 mmHg, urin ACR 120 mg/g, eGFR 68 mL/mnt, juga mengeluh pegal lutut ringan. Pilih terapi antihipertensi nefroprotektif + OHO lini-1!',
+      patientCondition: 'DM tipe 2 + HT + mikroalbuminuria (eGFR 68)',
+      requiredIds: ['ht-captopril', 'dm-metformin'],
+      forbiddenIds: ['tth-ibuprofen'],
+      tip: 'ACEi/ARB adalah pilihan wajib nefroprotektif pada DM+albuminuria; hindari NSAID!',
+      explanation: 'Pasien DM + HT + albuminuria wajib mendapat ACEi (Captopril) atau ARB untuk menurunkan tekanan intraglomerular dan progresi nefropati, ditambah Metformin lini-1 (aman selama eGFR >=30). Hindari Ibuprofen/NSAID karena nefrotoksik (triple whammy bersama ACEi!).'
+    },
+    {
+      id: 'rx-skabies-keluarga',
+      dept: 'Kulit & Kelamin',
+      title: 'Kasus #11 — Skabies pada Santri Asrama (Pruritus Nokturna)',
+      vignette: 'Sdr. M (16 th) mengeluh gatal hebat terutama malam hari di sela jari tangan, pergelangan tangan, dan lipat paha sejak 2 minggu; teman sekamar punya keluhan sama. Susun resep tuntas!',
+      patientCondition: 'skabies remaja di asrama',
+      requiredIds: ['skabies-permetrin', 'rinitis-cetirizine'],
+      forbiddenIds: ['dermatitis-hidrokortison'],
+      tip: 'Skabisida lini-1 dioleskan seluruh tubuh leher ke bawah saat malam selama 8–12 jam + obati kontak serumah!',
+      explanation: 'Permetrin krim 5% adalah lini-1 skabies (oleskan tipis dari leher sampai ujung kaki malam hari, bilas 8–12 jam kemudian, ulangi 1 minggu bila perlu) + antihistamin oral (Cetirizine) untuk gatal. Steroid topikal saja akan memperburuk/menyamarkan infestasi (scabies incognito).'
+    },
+    {
+      id: 'rx-oma-anak',
+      dept: 'THT-KL',
+      title: 'Kasus #12 — Otitis Media Akut (OMA) Supurasi pada Anak 6 Tahun',
+      vignette: 'An. R (6 th, BB 20 kg) demam 38.7°C dan nyeri telinga kanan hebat sejak 2 hari pasca pilek; otoskopi: membran timpani kanan hiperemis menonjol (bulging). Susun resep aman anak!',
+      patientCondition: 'OMA stadium supurasi anak 6 tahun',
+      requiredIds: ['oma-amox-anak', 'demam-pct'],
+      forbiddenIds: ['isk-cipro'],
+      tip: 'Amoksisilin sirup dosis anak + Parasetamol; fluorokuinolon kontraindikasi pada anak!',
+      explanation: 'Terapi lini-1 OMA stadium supurasi adalah Amoksisilin oral (40–50 mg/kg/hari atau dosis tinggi 80–90 mg/kg/hari pada risiko resistensi) selama 5–7 hari + Parasetamol analgetik-antipiretik. Siprofloksasin sistemik dihindari pada anak (risiko artropati kartilago).'
     }
   ];
 
@@ -706,6 +750,154 @@
       ],
       answer: 1,
       explanation: 'EDH berbentuk bikonveks (lensa cembung) karena darah arteri bertekanan tinggi (A. Meningea Media) memisahkan dura dari tabula interna dan berhenti pada perlekatan sutura. Bandingkan dengan SDH (bulan sabit/konkaf, melewati sutura).'
+    },
+    {
+      id: 'drill-lab-mentzer', type: 'LAB', title: 'Kasus Lab #3 — Anemia Mikrositik (Mentzer Index)',
+      svgType: 'agd_panel',
+      labPanel: { Hb: '9.8 g/dL', MCV: '62 fL', RBC: '5.5 juta/µL', 'Mentzer (MCV/RBC)': '11.3', RDW: '13.2% (Normal)' },
+      vignette: 'Nn. S (22 th) pucat ringan sejak remaja, tidak ada perdarahan aktif, profil besi serum normal.',
+      question: 'Melihat MCV sangat rendah (62 fL) namun RBC justru tinggi (5.5 juta/µL) dengan Mentzer Index 11.3 (<13), diagnosis paling mungkin adalah:',
+      options: [
+        'Trait Thalassemia (Beta/Alfa minor) — Konfirmasi dengan Elektroforesis Hb (HbA2 >3.5%) & hindari terapi besi berlebihan',
+        'Anemia Defisiensi Besi berat — Beri transfusi PRC 3 kolf segera',
+        'Anemia Megaloblastik — Beri Vitamin B12 IM',
+        'Anemia Aplastik — Biopsi sumsum tulang cito'
+      ],
+      answer: 0,
+      explanation: 'Mentzer Index = MCV / RBC. Bila <13 disertai RDW normal dan jumlah eritrosit tinggi/normal, sangat mengarah ke Trait Thalassemia (bukan ADB, yang Mentzer >13 dan RDW meningkat!).'
+    },
+    {
+      id: 'drill-lab-aki', type: 'LAB', title: 'Kasus Lab #4 — AKI Prerenal vs Nekrosis Tubular Akut (ATN)',
+      svgType: 'agd_panel',
+      labPanel: { Ureum: '112 mg/dL (BUN 52)', Kreatinin: '1.9 mg/dL', 'BUN:Cr': '27.4 : 1', 'FENa': '0.4%', 'Urin': 'BJ 1.028 · Silinder hialin' },
+      vignette: 'Tn. P (64 th) muntah-diare profus 3 hari, mulut kering, turgor turun, produksi urin 250 mL/24 jam.',
+      question: 'Pola laboratorium ginjal ini menunjukkan:',
+      options: [
+        'AKI Prerenal akibat hipovolemia — Rehidrasi kristaloid terukur & hentikan nefrotoksin/diuretik',
+        'Nekrosis Tubular Akut (ATN) intrinsik — FENa biasanya >2% & silinder coklat keruh (muddy brown casts)',
+        'Glomerulonefritis akut — Silinder eritrosit & hematuria dismorfik',
+        'Obstruksi saluran kemih total — Nefrostomi cito'
+      ],
+      answer: 0,
+      explanation: 'Rasio BUN:Cr >20:1, FENa <1% (0.4%), dan urin pekat (BJ tinggi) menandakan tubulus ginjal masih intak berusaha menahan air & natrium = AKI Prerenal. Tatalaksana utama: koreksi volume intravaskular!'
+    },
+    {
+      id: 'drill-lab-kolestasis', type: 'LAB', title: 'Kasus Lab #5 — Ikterus Obstruktif / Pola Kolestatik (R-Factor)',
+      svgType: 'agd_panel',
+      labPanel: { 'Bilirubin Total': '9.4 mg/dL', 'Bilirubin Direk': '7.6 mg/dL', AST: '68 U/L', ALT: '72 U/L', ALP: '490 U/L', GGT: '360 U/L' },
+      vignette: 'Ny. T (56 th) kuning seluruh tubuh 1 minggu, urin seperti teh pekat, feses dempul pucat, gatal, nyeri kolik perut kanan atas.',
+      question: 'Interpretasi pola fungsi hati (R-Factor <2) dan pemeriksaan penunjang lini-1 adalah:',
+      options: [
+        'Pola Kolestatik (dominan Bilirubin direk + ALP/GGT sangat tinggi) — USG Abdomen untuk cari dilatasi duktus bilier / batu koledokus (ERCP/MRCP)',
+        'Hepatitis Virus Akut murni — Biasanya AST/ALT >1000 U/L (R >=5)',
+        'Hemolisis akut — Biasanya dominan Bilirubin indirek',
+        'Sirosis hepatis dekompensata akhir — Tidak perlu pencitraan'
+      ],
+      answer: 0,
+      explanation: 'R-Factor = (ALT/ULN) / (ALP/ULN). Di sini R <2 disertai Bilirubin direk dominan, GGT tinggi, dan feses akolik (dempul) = Pola Kolestatik Obstruktif. USG abdomen adalah langkah pertama membedakan ekstrahepatik vs intrahepatik!'
+    },
+    {
+      id: 'drill-lab-nefrotik', type: 'LAB', title: 'Kasus Lab #6 — Urinalisis & Profil Sindrom Nefrotik',
+      svgType: 'agd_panel',
+      labPanel: { 'Protein Urin': '++++ (4.8 g/24 jam)', 'Albumin Serum': '1.9 g/dL', 'Kolesterol Total': '342 mg/dL', 'Sedimen': 'Oval fat bodies (+)' },
+      vignette: 'An. F (5 th) bengkak kelopak mata setiap bangun tidur meluas ke perut (asites) & tungkai, urin berbusa, TD normal.',
+      question: 'Diagnosis sindrom klinis & terapi lini-1 pada anak sesuai IDAI adalah:',
+      options: [
+        'Sindrom Nefrotik (proteinuria masif + hipoalbuminemia + edema + hiperkolesterolemia) — Prednison dosis penuh 60 mg/m²/hari (atau 2 mg/kg/hr) 4 minggu + diet rendah garam',
+        'Sindrom Nefritik Akut (GNAPS) — Hematuria makroskopik + hipertensi + silinder eritrosit',
+        'Infeksi Saluran Kemih bawah — Nitrit (+) & leukosit esterase (+)',
+        'Gagal Jantung Kongestif — Digitalisasi segera'
+      ],
+      answer: 0,
+      explanation: 'Tetrad Sindrom Nefrotik: proteinuria masif (>=3.5 g/24 jam dewasa atau >40 mg/m²/jam anak), hipoalbuminemia (<2.5 g/dL), edema anasarka, & hiperlipidemia. Sebagian besar pada anak adalah Kelainan Minimal yang responsif Prednison.'
+    },
+    {
+      id: 'drill-lab-saag-sbp', type: 'LAB', title: 'Kasus Lab #7 — Asites Sirosis + Demam (SAAG & SBP)',
+      svgType: 'agd_panel',
+      labPanel: { 'Albumin Serum': '2.6 g/dL', 'Albumin Asites': '0.9 g/dL', 'SAAG': '1.7 g/dL', 'PMN Asites': '480 sel/µL' },
+      vignette: 'Tn. J (58 th) sirosis hepatis dengan asites masif datang demam 38.3°C, nyeri perut difus, dan mulai bingung.',
+      question: 'Interpretasi SAAG (1.7) & PMN Asites (480/µL) serta antibiotik lini-1 adalah:',
+      options: [
+        'Hipertensi Portal (SAAG >=1.1) + Spontaneous Bacterial Peritonitis (PMN >=250) — Seftriakson 2 g IV/24 jam + Albumin IV!',
+        'Asites non-portal (TB peritoneum) — OAT langsung tanpa antibiotik IV',
+        'Asites steril tanpa infeksi — Cukup naikkan Furosemid & Spironolakton',
+        'Perforasi usus — Laparotomi tanpa parasentesis'
+      ],
+      answer: 0,
+      explanation: 'SAAG >=1.1 g/dL menandakan Hipertensi Portal (sirosis/gagal jantung). Jumlah PMN cairan asites >=250 sel/µL = diagnostik SBP! Wajib segera beri Sefalosporin generasi ke-3 IV (Seftriakson/Sefotaksim) + Albumin IV hari 1 & 3 untuk mencegah sindrom hepatorenal.'
+    },
+    {
+      id: 'drill-lab-lcs-bakt', type: 'LAB', title: 'Kasus Lab #8 — Analisis Cairan Serebrospinal (LCS) Meningitis',
+      svgType: 'agd_panel',
+      labPanel: { 'Tampilan': 'Keruh purulen', 'Leukosit LCS': '1.850 sel/µL (PMN 92%)', 'Glukosa LCS': '18 mg/dL (GDS 110)', 'Protein LCS': '260 mg/dL' },
+      vignette: 'Tn. G (29 th) demam tinggi 39.5°C, nyeri kepala hebat, kaku kuduk (+), Kernig (+).',
+      question: 'Pola LCS di atas khas untuk & terapi empiris CITO adalah:',
+      options: [
+        'Meningitis Bakterialis Akut (pleositosis PMN tinggi, glukosa sangat rendah <40% serum, protein sangat tinggi) — Deksametason IV + Seftriakson 2 g q12h IV segera!',
+        'Meningitis Viral (aseptik) — Biasanya limfosit dominan & glukosa normal',
+        'Meningitis TB — Biasanya limfosit/MN dominan & xantokromia',
+        'Perdarahan Subaraknoid — Dominan eritrosit tidak berkurang antar tabung'
+      ],
+      answer: 0,
+      explanation: 'LCS keruh dengan leukosit >1000/µL dominan PMN (>80%), rasio glukosa LCS/serum <0.4, dan protein sangat tinggi adalah profil klasik Meningitis Bakterialis Akut. Jangan tunda antibiotik IV + Deksametason!'
+    },
+    {
+      id: 'drill-agd-salisilat', type: 'AGD', title: 'Kasus AGD #5 — Gangguan Campuran (Intoksikasi Salisilat)',
+      svgType: 'agd_panel',
+      labPanel: { pH: '7.40', pCO2: '22 mmHg', HCO3: '13 mEq/L', 'Anion Gap': '24 mEq/L', 'Winter Exp': '25.5–29.5 mmHg' },
+      vignette: 'Nn. A (23 th) tinitus, mual muntah, takipnea dalam 30x/mnt pasca menelan banyak tablet aspirin 4 jam lalu.',
+      question: 'Mengapa pH tampak normal (7.40) padahal HCO3 turun (13) & PaCO2 (22) lebih rendah dari rumus Winter (25.5–29.5)?',
+      options: [
+        'Gangguan Asam-Basa Campuran: HAGMA (Asidosis Metabolik) + Alkalosis Respiratorik Primer (khas keracunan Salisilat / Sepsis dini)',
+        'AGD sepenuhnya normal — Pulangkan pasien',
+        'Asidosis Metabolik terkompensasi penuh murni (kompensasi tidak pernah menormalkan pH & melampaui batas Winter)',
+        'Asidosis Respiratorik kronik'
+      ],
+      answer: 0,
+      explanation: 'Hukum emas AGD: kompensasi fisiologis TIDAK pernah over-kompensasi. Karena PaCO2 aktual (22) lebih rendah dari batas bawah Rumus Winter (25.5) + AG 24 (HAGMA), ini adalah gangguan campuran klasik intoksikasi salisilat (stimulasi pusat napas + asidosis organik).'
+    },
+    {
+      id: 'drill-agd-nagma-diare', type: 'AGD', title: 'Kasus AGD #6 — Diare Profus + Anion Gap Normal (NAGMA)',
+      svgType: 'agd_panel',
+      labPanel: { pH: '7.28', pCO2: '29 mmHg', HCO3: '14 mEq/L', Na: '136 mEq/L', Cl: '112 mEq/L', 'Anion Gap': '10 mEq/L' },
+      vignette: 'Tn. Y (42 th) BAB cair >15x/hari selama 2 hari, lemas, napas cepat dalam, GDS 98 mg/dL, laktat normal.',
+      question: 'Klasifikasi gangguan asam-basa & mekanismenya adalah:',
+      options: [
+        'Asidosis Metabolik Anion Gap Normal / Hiperkloremik (NAGMA) terkompensasi respiratorik adekuat (Winter: 27–31 mmHg) akibat kehilangan bikarbonat via saluran cerna',
+        'Asidosis Metabolik HAGMA akibat Ketoasidosis Diabetikum',
+        'Alkalosis Metabolik akibat muntah berkepanjangan',
+        'Asidosis Respiratorik akut'
+      ],
+      answer: 0,
+      explanation: 'AG = 136 - (112 + 14) = 10 (Normal <=12) dengan Cl tinggi (112) = NAGMA hiperkloremik. Diare profus membuang HCO3- usus; Rumus Winter (1.5×14+8 = 29 ± 2) sesuai dengan PaCO2 aktual (29) → kompensasi respiratorik adekuat.'
+    },
+    {
+      id: 'drill-rad-efusi', type: 'RADIOLOGI', title: 'Kasus Radiologi #5 — Sesak Progresif + Perselubungan Basal (Meniscus Sign)',
+      svgType: 'rad_ptx',
+      vignette: 'Ny. E (48 th) sesak makin berat saat berbaring, perkusi redup di basal paru kanan, suara napas vesikuler & fremitus taktil menurun di kanan bawah.',
+      question: 'Gambaran klasik Foto Toraks PA tegak pada Efusi Pleura adalah:',
+      options: [
+        'Perselubungan homogen basal yang menumpulkan sudut kostofrenikus dengan tepi atas cekung naik ke lateral (Ellis-Damoiseau / Meniscus sign) — Konfirmasi USG / torakosentesis diagnostik',
+        'Hiperlusen avaskular perifer tanpa corakan paru — Pneumotoraks',
+        'Air bronchogram dalam kavitas dinding tebal — Abses paru',
+        'Kerley B lines bilateral + bat-wing hilar — Edema paru murni'
+      ],
+      answer: 0,
+      explanation: 'Efusi pleura bebas menumpulkan sudut kostofrenikus (~200–300 mL pada foto PA tegak) dan membentuk kurva cekung ke atas di lateral (Meniscus sign). Bila curiga efusi minimal, foto Lateral Decubitus dapat mendeteksi mulai 50 mL.'
+    },
+    {
+      id: 'drill-rad-sdh', type: 'RADIOLOGI', title: 'Kasus Radiologi #6 — Lansia Terjatuh + CT Kepala Lesi Bulan Sabit',
+      svgType: 'rad_edh',
+      vignette: 'Tn. W (74 th) riwayat jatuh terpeleset 2 minggu lalu, minum aspirin rutin, kini makin mengantuk, bicara melantur, & hemiparesis ringan kiri.',
+      question: 'Lesi berbentuk bulan sabit (konkaf/crescentic) yang MELEWATI garis sutura sepanjang hemisfer kanan pada CT Kepala Non-Kontras adalah:',
+      options: [
+        'Subdural Hematoma (SDH) — Akibat robekan bridging veins (sering pada lansia/atrofi otak/antikoagulan)',
+        'Epidural Hematoma (EDH) — Berbentuk bikonveks & tidak melewati sutura',
+        'Perdarahan Intraserebral (ICH) — Lesi intraparenkim basal ganglia',
+        'Meningioma kalsifikasi — Lesi ekstraaksial menempel dura kronik'
+      ],
+      answer: 0,
+      explanation: 'SDH berasal dari robekan vena jembatan (bridging veins) bertekanan rendah di ruang subdural sehingga darah menyebar mengikuti kontur permukaan otak membentuk bulan sabit (konkaf) yang melewati sutura (dibatasi falks/tentorium).'
     }
   ];
 
@@ -840,6 +1032,64 @@
         { q: 'Demam/hipotermia + fokus infeksi + akral hangat awal / dingin lanjut?', yes: 'Syok Sepsis (Distributif)', workup: 'Hour-1 Bundle: Laktat, kultur darah, antibiotik spektrum luas, kristaloid 30 mL/kg, Norepinefrin target MAP >=65' },
         { q: 'Nyeri dada / aritmia + JVP meningkat + ronki basah paru + akral dingin?', yes: 'Syok Kardiogenik', workup: 'EKG, Troponin, Ekokardiografi bed-side, inotropik/vasopresor (Norepinefrin/Dobutamin), revaskularisasi' },
         { q: 'JVP sangat tinggi + paru bersih + suara napas hilang / suara jantung menjauh / faktor DVT?', yes: 'Syok Obstruktif (Tension Pneumothorax / Tamponade / PE Masif)', workup: 'Needle decompression / perikardiosentesis / trombolisis PE sesuai etiologi (POCUS RUSH protocol)' }
+      ]
+    },
+    {
+      id: 'ddx-ikterus',
+      title: 'Ikterus / Kuning Akut',
+      icon: 'assets/icons/duo/stomach-gi.svg',
+      redFlags: ['Trias Charcot / Pentad Reynolds (demam + nyeri RUQ + ikterus + hipotensi + bingung = Kolangitis Akut -> ERCP cito!)', 'Ensefalopati hepatik + INR >=1.5 (Gagal Hati Akut -> ICU)', 'Ikterus neonatus muncul <24 jam atau telapak kaki (Kramer V -> risiko kernikterus!)'],
+      branches: [
+        { q: 'Dominan Bilirubin Indirek + anemia + retikulosit tinggi + LDH naik?', yes: 'Ikterus Pre-Hepatik (Anemia Hemolitik / Malaria / Def. G6PD)', workup: 'Apusan darah tepi, retikulosit, tes Coombs direk, apusan malaria tebal/tipis' },
+        { q: 'Dominan AST/ALT sangat tinggi (>5-10x) + prodromal mual/demam/lemas?', yes: 'Ikterus Hepatik (Hepatitis Virus Akut A/B/E, DILI / Parasetamol, Leptospirosis)', workup: 'IgM anti-HAV, HBsAg, IgM anti-HBc, INR, riwayat obat/jamu/banjir' },
+        { q: 'Dominan Bilirubin Direk + ALP/GGT tinggi + urin teh pekat + feses dempul?', yes: 'Ikterus Post-Hepatik / Obstruktif (Koledokolitiasis, Kolangitis, Ca Kaput Pankreas)', workup: 'USG Abdomen segera (cari dilatasi CBD), antibiotik IV bila kolangitis, MRCP/ERCP' }
+      ]
+    },
+    {
+      id: 'ddx-edema',
+      title: 'Edema / Bengkak (Tungkai & Anasarka)',
+      icon: 'assets/icons/duo/iv-drop.svg',
+      redFlags: ['Edema unilateral mendadak + nyeri betis + faktor imobilisasi (DVT -> risiko Emboli Paru!)', 'Edema + sesak ortopnea + JVP tinggi + ronki basah (Gagal Jantung Dekompensata / Edema Paru)', 'Ibu hamil >=20 mgg + edema + TD >=140/90 + proteinuria/nyeri kepala (Preeklampsia Berat!)'],
+      branches: [
+        { q: 'Edema bilateral + JVP meningkat + sesak saat berbaring/PND + ronki basal?', yes: 'Gagal Jantung Kongestif (ADHF)', workup: 'Foto Toraks, EKG, NT-proBNP, Ekokardiografi, Furosemid IV & restriksi cairan' },
+        { q: 'Edema periorbital pagi hari + urin berbusa + albumin rendah + proteinuria masif?', yes: 'Sindrom Nefrotik / Penyakit Ginjal Kronik (PGK)', workup: 'Urinalisis + protein urin 24 jam/ACR, ureum/kreatinin/eGFR, albumin, profil lipid' },
+        { q: 'Asites dominan + ikterus/spider nevi/eritema palmaris + albumin rendah?', yes: 'Sirosis Hepatis (Hipertensi Portal)', workup: 'USG Abdomen, fungsi hati/INR, parasentesis diagnostik (SAAG & PMN bila curiga SBP)' },
+        { q: 'Edema unilateral akut kemerahan + nyeri tekan betis / skor Wells DVT tinggi?', yes: 'Deep Vein Thrombosis (DVT) vs Selulitis', workup: 'USG Doppler kompresi vena ekstremitas bawah + D-Dimer, antikoagulan segera bila DVT (+)' }
+      ]
+    },
+    {
+      id: 'ddx-red-eye',
+      title: 'Mata Merah & Penurunan Visus Akut',
+      icon: 'assets/icons/duo/search-lens.svg',
+      redFlags: ['Mata merah + VISUS TURUN + nyeri hebat + mual muntah + pupil mid-dilatasi keras (Glaukoma Akut -> Rujuk CITO!)', 'Infiltrat/ulkus kornea + riwayat lensa kontak/trauma daun (Ulkus Kornea -> risiko perforasi!)', 'Trauma tembus/kimia mata (Irigasi NaCl >=2 L segera pada trauma kimia!)'],
+      branches: [
+        { q: 'Mata merah + visus NORMAL + sekret mukopurulen/berair + injeksi konjungtiva?', yes: 'Konjungtivitis (Bakterial / Viral / Alergi) atau Episkleritis', workup: 'Tetes antibiotik (Kloramfenikol/Levofloksasin) bila bakterial, lubrikan, edukasi higienitas; hindari steroid!' },
+        { q: 'Mata merah + visus TURUN + nyeri hebat/halo + kornea keruh + COA dangkal + TIO tinggi?', yes: 'Glaukoma Akut Sudut Tertutup (Kegawatan Oftalmologi!)', workup: 'Asetazolamid 500 mg PO + Timolol 0.5% + Manitol IV bila perlu → rujuk CITO Sp.M' },
+        { q: 'Mata merah + visus TURUN + fotofobia + injeksi siliar + pupil miosis/sinechia/sel COA?', yes: 'Uveitis Anterior Akut atau Keratitis / Ulkus Kornea', workup: 'Tes fluoresein (singkirkan defek epitel kornea sebelum steroid!), rujuk Sp.M segera' }
+      ]
+    },
+    {
+      id: 'ddx-vaginal-bleed',
+      title: 'Perdarahan Pervaginam / Hamil',
+      icon: 'assets/icons/duo/blood-drop.svg',
+      redFlags: ['Hamil muda + nyeri perut hebat + syok + nyeri goyang portio (Kehamilan Ektopik Terganggu / KET -> Laparotomi CITO!)', 'Hamil >=20 mgg + perdarahan merah segar TANPA nyeri (Plasenta Previa -> JANGAN lakukan VT!)', 'Pasca melahirkan + perdarahan >500 mL + uterus lembek (HPP Atonia -> Masase + Oksitosin + Traneksamat!)'],
+      branches: [
+        { q: 'Usia kehamilan <20 minggu + nyeri perut bawah/kram + tes kehamilan (+)?', yes: 'Abortus (Iminens/Insipiens/Inkomplit) vs KET vs Mola Hidatidosa', workup: 'Stabilisasi hemodinamik, USG pelvis/transvaginal, cek Hb/golongan darah; rujuk CITO bila KET' },
+        { q: 'Usia kehamilan >=20 minggu + perdarahan merah segar TANPA nyeri?', yes: 'Plasenta Previa (KONTRAINDIKASI VT!)', workup: 'Pasang 2 jalur IV, cek DJJ/CTG, USG lokasi plasenta, siapkan darah & rujuk Sp.OG' },
+        { q: 'Usia kehamilan >=20 minggu + darah gelap + nyeri perut hebat + uterus tegang seperti papan?', yes: 'Solusio Plasenta (Abruptio Placentae)', workup: 'Resusitasi cairan & darah, cek koagulasi (DIC) & DJJ, terminasi segera bersama Sp.OG' },
+        { q: 'Pasca persalinan <24 jam perdarahan masif?', yes: 'Perdarahan Postpartum Primer (4T: Tone, Trauma, Tissue, Thrombin)', workup: 'Masase fundus, Oksitosin IV/IM + Asam Traneksamat 1 g IV, cek laserasi & kelengkapan plasenta, tampon kondom kateter' }
+      ]
+    },
+    {
+      id: 'ddx-rash',
+      title: 'Ruam Kulit & Pruritus Akut',
+      icon: 'assets/icons/duo/palette.svg',
+      redFlags: ['Ruam + lesi mukosa mulut/mata/genital + bula/epidermolisis + riwayat obat baru (SJS / TEN -> STOP obat & rawat ICU/luka bakar!)', 'Urtikaria + angioedema bibir/lidah + sesak/hipotensi (Anafilaksis -> Epinefrin IM!)', 'Demam tinggi + purpura/petekie cepat meluas + kaku kuduk (Meningokokemia / DBD berat)'],
+      branches: [
+        { q: 'Ruam makulopapular/bula + nyeri kulit + erosi >=2 mukosa pasca obat (Allopurinol/Karbamazepin/Kotrimoksazol)?', yes: 'Sindrom Stevens-Johnson (SJS) / TEN / DRESS', workup: 'STOP segera semua obat tersangka, rawat inap, resusitasi cairan, perawatan luka steril & konsul Sp.KK/Mata' },
+        { q: 'Vesikel berkelompok di atas dasar eritematosa unilateral mengikuti dermatom + nyeri terbakar?', yes: 'Herpes Zoster (waspada Zoster Oftalmikus bila mengenai ujung hidung / Hutchinson sign!)', workup: 'Asiklovir 5x800 mg (atau Valasiklovir 3x1000 mg) 7 hari dalam <72 jam + analgetik' },
+        { q: 'Papul/plak eritematosa gatal hebat malam hari di sela jari/pergelangan + anggota keluarga/asrama ikut gatal?', yes: 'Skabies (Infestasi Sarcoptes scabiei)', workup: 'Permetrin 5% seluruh tubuh malam hari + obati seluruh kontak erat & cuci seprai air panas' },
+        { q: 'Plak eritematosa tepi aktif berskuama dengan central healing (gatal saat berkeringat)?', yes: 'Dermatofitosis (Tinea Korporis / Kruris)', workup: 'Kerokan kulit KOH 10% (hifa bersepta + artrospora), antijamur topikal (Mikonazol/Terbinafin) 2–4 minggu' }
       ]
     }
   ];

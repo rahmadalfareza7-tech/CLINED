@@ -228,6 +228,26 @@
   let cycleDurSec = 0.85;
   const decodedCache = new Map();
 
+  const AUSC_LS_KEY = 'clined_coass_ausc_v1';
+  function readAuscStore() {
+    try {
+      const raw = window.localStorage?.getItem(AUSC_LS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch { return {}; }
+  }
+  function saveAuscStore() {
+    try {
+      window.localStorage?.setItem(AUSC_LS_KEY, JSON.stringify({
+        quizScore: ui.quizScore,
+        quizTotal: ui.quizTotal,
+        updatedAt: Date.now()
+      }));
+      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+    } catch {}
+  }
+  const _savedAusc = readAuscStore();
+
   const ui = {
     cat: 'heart',          // 'heart' | 'lung' | 'quiz'
     selectedId: 'h_normal',
@@ -242,8 +262,8 @@
     quizTargetId: null,
     quizChoices: [],
     quizPicked: null,
-    quizScore: 0,
-    quizTotal: 0
+    quizScore: Math.max(0, Number(_savedAusc.quizScore) || 0),
+    quizTotal: Math.max(0, Number(_savedAusc.quizTotal) || 0)
   };
 
   function ensureAudio() {
@@ -1297,7 +1317,7 @@
                 ${[[0.75, '0.75× Pelan'], [1.0, '1× Asli'], [1.25, '1.25×']].map(([sp, lbl]) =>
                   `<button type="button" class="coass-pill-btn ${ui.playbackSpeed === sp ? 'active' : ''}" data-coass-act="ausc-speed" data-speed="${sp}" style="min-height:28px;padding:3px 9px;font-size:11.5px">${lbl}</button>`
                 ).join('')}
-              </div>` : ''}
+              </div>` : `<label class="coass-ausc-rate-wrap">${cur.cat === 'heart' ? 'HR' : 'RR'}: <b data-ausc-rate-lbl>${Number(ui.rateOverride) || cur.rateDef}</b> ${cur.cat === 'heart' ? 'bpm' : 'x/m'}<input type="range" class="coass-range coass-ausc-rate-inp" data-coass-ausc-rate="1" min="${cur.cat === 'heart' ? 45 : 10}" max="${cur.cat === 'heart' ? 150 : 34}" step="1" value="${Number(ui.rateOverride) || cur.rateDef}"></label>`}
             </div>
           </div>
 
@@ -1406,6 +1426,7 @@
       ui.quizPicked = btn.dataset.id;
       ui.quizTotal += 1;
       if (ui.quizPicked === ui.quizTargetId) ui.quizScore += 1;
+      saveAuscStore();
       rerender();
       return true;
     }
@@ -1420,10 +1441,12 @@
 
   function handleInput(el, rerender) {
     if (el.dataset.coassAuscRate) {
-      ui.rateOverride = Number(el.value) || null;
+      const rateVal = Number(el.value) || null;
+      ui.rateOverride = rateVal;
+      const lbl = el.parentElement?.querySelector?.('[data-ausc-rate-lbl]');
+      if (lbl && rateVal) lbl.textContent = String(rateVal);
       const playing = ui.playingId;
-      if (playing) { stop(); play(playing, rerender); }
-      else rerender();
+      if (playing) { stop(); play(playing, () => {}); }
       return true;
     }
     return false;

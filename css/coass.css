@@ -95,7 +95,7 @@
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 4px 0 8px;
+  padding: 4px 0 calc(96px + env(safe-area-inset-bottom, 0px));
   color: var(--text, #182429);
   font-family: var(--clined-font, "Nunito", "Plus Jakarta Sans", system-ui, sans-serif);
   box-sizing: border-box;
@@ -6094,6 +6094,87 @@ button.coass-pulse-stat:hover {
 :root.dark .coass-cohort-chip code {
   color: #38bdf8;
 }
+
+/* ── Auscultation Synthetic Rate Slider & Buku Saku Resep Puyer / Favorites (v418) ── */
+.coass-ausc-rate-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--surface-2, #f5f8f6);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text, #182429);
+}
+
+.coass-ausc-rate-inp {
+  width: 110px;
+  accent-color: var(--sky, #1cb0f6);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.coass-rx-puyer-card {
+  margin-bottom: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(28, 176, 246, 0.32);
+  background: rgba(28, 176, 246, 0.06);
+}
+
+.coass-rx-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #dfe6e2);
+  background: var(--card, #ffffff);
+  color: var(--muted, #60727a);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.coass-rx-fav-btn:hover {
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+.coass-rx-fav-btn.is-fav {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+:root.dark .coass-ausc-rate-wrap {
+  background: var(--surface-2, #16222c);
+  border-color: var(--line, #2a3946);
+  color: var(--text, #edf5f1);
+}
+
+:root.dark .coass-rx-puyer-card {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+:root.dark .coass-rx-fav-btn {
+  background: var(--card, #111b23);
+  border-color: var(--line, #2a3946);
+  color: var(--muted, #94a3b8);
+}
+
+:root.dark .coass-rx-fav-btn.is-fav {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
 
 
 

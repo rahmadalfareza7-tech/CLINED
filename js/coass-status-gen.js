@@ -21,7 +21,11 @@
     { id: 'obgyn', label: 'Obgyn', short: 'Obgyn', icon: 'heart-organ' },
     { id: 'neuro', label: 'Neurologi', short: 'Neurologi', icon: 'study-lab-brain' },
     { id: 'kulit', label: 'Kulit (DV)', short: 'Kulit', icon: 'palette' },
-    { id: 'psikiatri', label: 'Psikiatri', short: 'Psikiatri', icon: 'lightbulb' }
+    { id: 'psikiatri', label: 'Psikiatri', short: 'Psikiatri', icon: 'lightbulb' },
+    { id: 'mata', label: 'Mata', short: 'Mata', icon: 'search-lens' },
+    { id: 'tht', label: 'THT-KL', short: 'THT-KL', icon: 'sound' },
+    { id: 'igd_anestesi', label: 'IGD / Anestesi', short: 'IGD & Anestesi', icon: 'ambulance-igd' },
+    { id: 'forensik', label: 'Forensik (VeR)', short: 'Forensik', icon: 'shield-safe' }
   ];
 
   const IDAI_VACCINES = [
@@ -201,10 +205,49 @@
       aksis2: 'Belum ada diagnosis (ciri kepribadian belum menonjol)',
       aksis3: 'Tidak ada kondisi medik umum yang bermakna',
       aksis4: 'Masalah dukungan primer / pekerjaan / pendidikan (sebutkan)',
-      aksis5: 'GAF saat ini: 61–70 | GAF tertinggi 1 tahun terakhir: 81–90'
+      aksis5: 'GAF saat ini: 61–70 | GAF tertinggi 1 tahun terakhir: 81–90',
+
+      // Mata (Oftalmologi)
+      mataVisusOd: '6/6 (PH tetap)',
+      mataVisusOs: '6/6 (PH tetap)',
+      mataTio: 'OD: 15 mmHg / OS: 16 mmHg (digital N / Schiotz)',
+      mataGerak: 'Ortoforia, gerak bola mata bebas ke segala arah OD/OS',
+      mataPalpebra: 'Edema (-/-), hiperemis (-/-), sekret (-/-), ptosis (-/-)',
+      mataKonjungtiva: 'Injeksi konjungtiva (-/-), injeksi siliar (-/-), kemosis (-/-)',
+      mataKorneaCoa: 'Kornea jernih (+/+), infiltrat (-/-), COA dalam jernih (+/+)',
+      mataPupilLensa: 'Pupil bulat isokor 3 mm, RCL +/+, RAPD (-); Lensa jernih (+/+)',
+      mataFundus: 'Refleks fundus (+/+), papil N.II batas tegas, CDR 0.3, rasio A:V 2:3, makula refleks fovea (+)',
+
+      // THT-KL
+      thtTelingaAd: 'Aurikula normotia, CAE lapang, sekret (-), MT intak, refleks cahaya (+) arah jam 5',
+      thtTelingaAs: 'Aurikula normotia, CAE lapang, sekret (-), MT intak, refleks cahaya (+) arah jam 7',
+      thtGarputala: 'Rinne (+/+), Weber tidak ada lateralisasi, Schwabach sama dengan pemeriksa',
+      thtHidung: 'Kavum nasi lapang, septum di tengah, konka inferior eutrofi/livide (-), sekret (-), massa (-)',
+      thtTenggorok: 'Arkus faring simetris, uvula di tengah, tonsil T1/T1 tenang, kripta tidak melebar, detritus (-), dinding faring posterior tenang',
+      thtLeher: 'KGB servikal/submandibula tidak teraba membesar, trakea di tengah',
+
+      // IGD & Pra-Anestesi
+      igdAirway: 'Paten, bicara jelas, stridor/gurgling (-), proteksi C-spine (collar bila trauma)',
+      igdBreathing: 'Spontan, simetris, RR 20 x/mnt, SpO2 98% room air, vesikuler +/+, deviasi trakea (-)',
+      igdCirculation: 'Akral hangat, CRT <2 dtk, TD 120/80 mmHg, HR 84 x/mnt kuat reguler, perdarahan aktif (-)',
+      igdDisability: 'GCS E4V5M6 (15), pupil bulat isokor 3/3 mm RCL +/+, GDS stik 110 mg/dL, lateralisasi (-)',
+      igdExposure: 'Suhu 36.8°C, log-roll/jejas tersembunyi (-), cegah hipotermia',
+      igdAmple: 'Allergy (-), Medication (-), Past illness (-), Last meal (puasa >6 jam), Event (-)',
+      anesAsa: 'ASA II (atau ASA I–V + E bila emergensi)',
+      anesMallampati: 'Mallampati Kelas I · Buka mulut >3 jari · TMD >6.5 cm · Gerak leher bebas',
+      anesPlan: 'Rencana Anestesi Umum (ETT/LMA) / Spinal / Regional · Preoksigenasi, induksi & monitoring standar ASA',
+
+      // Forensik (Visum et Repertum — Pro Justitia)
+      verDasar: 'Surat Permintaan Visum (SPV) Kepolisian Resort/Sektor (No. & Tgl: ... · Tanpa Nama/NIK Asli)',
+      verJenis: 'Korban Hidup — Pemeriksaan Luka (atau Pemeriksaan Luar Jenazah)',
+      verKondisi: 'Kesadaran compos mentis, pakaian rapi/robek (...), kooperatif saat pemeriksaan',
+      verLuka1: 'Regio ..., jarak ... cm dari garis tengah tubuh dan ... cm di atas/bawah ..., tampak luka terbuka/memar/lecet ukuran ... × ... cm, tepi rata/tidak rata, sudut lancip/tumpul, jembatan jaringan (+/-), dasar jaringan otot/subkutis, perdarahan aktif (+/-)',
+      verLuka2: 'Tidak ditemukan tanda kekerasan lain pada bagian tubuh lainnya (atau tuliskan luka tambahan)',
+      verKesimpulan: 'Telah diperiksa seorang laki-laki/perempuan berusia sekitar ... tahun. Ditemukan luka ... akibat kekerasan tumpul/tajam. Luka tersebut menimbulkan/tidak menimbulkan penyakit atau halangan dalam menjalankan pekerjaan jabatan/pencaharian (kualifikasi luka KUHP Pasal 351 / 352 / 90).'
     };
   }
 
+  let lastCtx = {};
   let ui = {
     tpl: 'ipd_bedah',
     copies: 2, // 1 or 2 rangkap for exam print
@@ -296,7 +339,11 @@
       obgyn: 'Obstetri & Ginekologi (Obgyn)',
       neuro: 'Neurologi',
       kulit: 'Dermatologi & Venereologi (Kulit)',
-      psikiatri: 'Ilmu Kedokteran Jiwa (Psikiatri)'
+      psikiatri: 'Ilmu Kedokteran Jiwa (Psikiatri)',
+      mata: 'Ilmu Kesehatan Mata (Oftalmologi)',
+      tht: 'Ilmu Kesehatan THT-KL',
+      igd_anestesi: 'IGD & Ilmu Anestesiologi',
+      forensik: 'Ilmu Kedokteran Forensik (Visum et Repertum)'
     }[tpl] || 'Kepaniteraan Klinik';
 
     const bmiInfo = calcBmi(f.bb, f.tb);
@@ -580,6 +627,122 @@
           ['Monitoring Risiko & Follow-Up (Mx)', f.planMx || '-']
         ]
       });
+    } else if (tpl === 'mata') {
+      sections.push({
+        heading: 'II. ANAMNESIS OFTALMOLOGI',
+        rows: [
+          ['Keluhan Utama', f.chiefComplaint || '-'],
+          ['Riwayat Penyakit Sekarang', f.s7Onset || f.s7Penyerta || '-'],
+          ['RPD (Kacamata, DM, HT, Operasi Mata)', f.rpd || '-']
+        ]
+      });
+      sections.push({
+        heading: 'III. STATUS OFTALMOLOGIS (OD / OS)',
+        rows: [
+          ['Visus OD / OS (Koreksi / Pinhole)', `OD: ${f.mataVisusOd || '-'} | OS: ${f.mataVisusOs || '-'}`],
+          ['Tekanan Intraokular (TIO)', f.mataTio || '-'],
+          ['Kedudukan & Gerak Bola Mata', f.mataGerak || '-'],
+          ['Palpebra & Aparat Lakrimal', f.mataPalpebra || '-'],
+          ['Konjungtiva', f.mataKonjungtiva || '-'],
+          ['Kornea & Bilik Mata Depan (COA)', f.mataKorneaCoa || '-'],
+          ['Iris, Pupil (RCL/RAPD) & Lensa', f.mataPupilLensa || '-'],
+          ['Segmen Posterior / Funduskopi', f.mataFundus || '-']
+        ]
+      });
+      sections.push({
+        heading: 'IV. DIAGNOSIS & TATALAKSANA MATA',
+        rows: [
+          ['Diagnosis Kerja', f.dxKerja || '-'],
+          ['Diagnosis Banding (DDx)', f.ddx || '-'],
+          ['Terapi Tetes / Sistemik / Rujukan (Tx)', f.planTx || '-'],
+          ['Edukasi & Tanda Bahaya (Ex)', f.planEx || '-']
+        ]
+      });
+    } else if (tpl === 'tht') {
+      sections.push({
+        heading: 'II. ANAMNESIS THT-KL',
+        rows: [
+          ['Keluhan Utama', f.chiefComplaint || '-'],
+          ['Riwayat Penyakit Sekarang', f.s7Onset || f.s7Penyerta || '-'],
+          ['Riwayat Alergi / ISPA / Operasi THT', f.rpd || '-']
+        ]
+      });
+      sections.push({
+        heading: 'III. STATUS LOKALIS THT-KL',
+        rows: [
+          ['Telinga Kanan (AD · Otoskopi)', f.thtTelingaAd || '-'],
+          ['Telinga Kiri (AS · Otoskopi)', f.thtTelingaAs || '-'],
+          ['Tes Garputala (Rinne / Weber / Schwabach)', f.thtGarputala || '-'],
+          ['Hidung (Rinoskopi Anterior / Posterior)', f.thtHidung || '-'],
+          ['Orofaring, Tonsil (T0–T4) & Laring', f.thtTenggorok || '-'],
+          ['Leher & KGB Regional', f.thtLeher || '-']
+        ]
+      });
+      sections.push({
+        heading: 'IV. DIAGNOSIS & TATALAKSANA THT-KL',
+        rows: [
+          ['Penunjang (Audiometri / Foto Sinus)', f.penunjang || '-'],
+          ['Diagnosis Kerja', f.dxKerja || '-'],
+          ['Diagnosis Banding (DDx)', f.ddx || '-'],
+          ['Plan Terapi (Tx)', f.planTx || '-'],
+          ['Edukasi (Ex)', f.planEx || '-']
+        ]
+      });
+    } else if (tpl === 'igd_anestesi') {
+      sections.push({
+        heading: 'II. PRIMARY SURVEY (A–B–C–D–E) & TRIASE IGD',
+        rows: [
+          ['A · Airway & C-Spine', f.igdAirway || '-'],
+          ['B · Breathing & Ventilasi', f.igdBreathing || '-'],
+          ['C · Circulation & Perdarahan', f.igdCirculation || '-'],
+          ['D · Disability (GCS / Pupil / GDS)', f.igdDisability || '-'],
+          ['E · Exposure & Suhu', f.igdExposure || '-']
+        ]
+      });
+      sections.push({
+        heading: 'III. SECONDARY SURVEY (AMPLE) & EVALUASI PRA-ANESTESI',
+        rows: [
+          ['Keluhan Utama / Mekanisme Kejadian', f.chiefComplaint || '-'],
+          ['Riwayat AMPLE & Puasa', f.igdAmple || '-'],
+          ['Tanda Vital & Antropometri', `TD ${f.td} | Nadi ${f.nadi} | RR ${f.rr} | SpO2 ${f.spo2} | BB ${f.bb} kg`],
+          ['Klasifikasi Status Fisik ASA', f.anesAsa || '-'],
+          ['Evaluasi Jalan Napas (Mallampati / LEMON)', f.anesMallampati || '-'],
+          ['Rencana Teknik Anestesi & Monitoring', f.anesPlan || '-']
+        ]
+      });
+      sections.push({
+        heading: 'IV. DIAGNOSIS KERJA & RESUSITASI / PLAN',
+        rows: [
+          ['Penunjang CITO (Lab / EKG / AGD / Imaging)', f.penunjang || '-'],
+          ['Diagnosis Kerja', f.dxKerja || '-'],
+          ['Tindakan Resusitasi & Terapi IGD (Tx)', f.planTx || '-'],
+          ['Monitoring & Disposisi (ICU / OK / Bangsal)', f.planMx || '-']
+        ]
+      });
+    } else if (tpl === 'forensik') {
+      sections.push({
+        heading: 'II. PRO JUSTITIA & DASAR PEMERIKSAAN (VISUM ET REPERTUM)',
+        rows: [
+          ['Dasar Permintaan Visum (SPV)', f.verDasar || '-'],
+          ['Jenis Pemeriksaan', f.verJenis || '-'],
+          ['Keadaan Umum & Pakaian Korban', f.verKondisi || '-']
+        ]
+      });
+      sections.push({
+        heading: 'III. PEMBERITAAN (DESKRIPSI LUKA SISTEMATIS)',
+        rows: [
+          ['Temuan Luka Utama (Regio · Koordinat · Ukuran · Sifat)', f.verLuka1 || '-'],
+          ['Temuan Luka / Kekerasan Lainnya', f.verLuka2 || '-'],
+          ['Tindakan Medis / Penunjang Forensik', f.penunjang || '-']
+        ]
+      });
+      sections.push({
+        heading: 'IV. KESIMPULAN MEDIKO-LEGAL (KUALIFIKASI LUKA KUHP)',
+        rows: [
+          ['Kesimpulan Visum et Repertum', f.verKesimpulan || '-'],
+          ['Diagnosis Klinis & Terapi Luka', `${f.dxKerja || '-'} | ${f.planTx || '-'}`]
+        ]
+      });
     }
 
     return { staseTitle, hospName, sections };
@@ -798,6 +961,56 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
       f.aksis5 = 'GAF saat ini: 41–50 | GAF tertinggi 1 tahun terakhir: 71–80';
       f.planTx = 'Risperidon 2 mg PO 2x1 (titrasi bertahap) + Triheksifenidil 2 mg prn bila gejala ekstrapiramidal';
       f.planEx = 'Psikoedukasi keluarga (ekspresi emosi rendah, pengawasan minum obat rutin, deteksi tanda kekambuhan).';
+    } else if (tpl === 'mata') {
+      f.initial = 'Ny. M'; f.age = '58 tahun'; f.sex = 'Perempuan';
+      f.chiefComplaint = 'Mata kanan merah, nyeri hebat disertai mual muntah dan penglihatan buram mendadak 6 jam lalu';
+      f.s7Onset = 'Nyeri berdenyut mata kanan menjalar ke kepala, melihat halo pelangi di sekitar lampu, mual & muntah 2x.';
+      f.mataVisusOd = '1/60 (PH tidak membaik)'; f.mataVisusOs = '6/9 (PH 6/6)';
+      f.mataTio = 'OD: 48 mmHg (palpasi keras seperti batu) | OS: 16 mmHg';
+      f.mataKonjungtiva = 'OD: injeksi konjungtiva (+) dan injeksi siliar (+) hebat; OS: tenang';
+      f.mataKorneaCoa = 'OD: kornea edema keruh, COA sangat dangkal; OS: kornea jernih, COA agak dangkal';
+      f.mataPupilLensa = 'OD: pupil mid-dilatasi 6 mm vertikal, refleks cahaya (-); OS: bulat 3 mm RCL (+)';
+      f.dxKerja = 'Glaukoma Akut Sudut Tertutup Primer OD';
+      f.ddx = 'Uveitis Anterior Akut OD; Keratitis Akut OD';
+      f.planTx = 'Asetazolamid 500 mg PO loading → 250 mg q6h + Timolol 0.5% 2x1 gtt OD + Pilokarpin 2% (setelah TIO turun) + Manitol 20% IV bila perlu → Rujuk CITO Sp.M untuk LPI';
+      f.planEx = 'Edukasi kegawatan mata (risiko kebutaan permanen bila terlambat), jangan pakai obat tetes steroid/midriatikum sembarangan.';
+    } else if (tpl === 'tht') {
+      f.initial = 'An. D'; f.age = '7 tahun'; f.sex = 'Laki-laki';
+      f.chiefComplaint = 'Nyeri telinga kanan sejak 2 hari disertai demam dan pilek 5 hari';
+      f.s7Onset = 'Diawali batuk pilek 5 hari lalu, 2 hari terakhir mengeluh telinga kanan terasa penuh, nyeri berdenyut, rewel, demam 38.5°C, keluar cairan (-).';
+      f.thtTelingaAd = 'CAE lapang, sekret (-), Membran Timpani hiperemis, menonjol (bulging), refleks cahaya (-)';
+      f.thtTelingaAs = 'CAE lapang, MT intak putih mutiara, refleks cahaya (+) jam 7';
+      f.thtGarputala = 'AD: Rinne (-), Weber lateralisasi ke kanan (tuli konduktif AD)';
+      f.thtHidung = 'Konka inferior edema hiperemis, sekret mukopurulen bilateral (+/+)';
+      f.thtTenggorok = 'Tonsil T2/T2 hiperemis ringan, detritus (-), faring posterior hiperemis';
+      f.dxKerja = 'Otitis Media Akut (OMA) Stadium Supurasi AD';
+      f.ddx = 'Otitis Eksterna Difusa AD; Miringitis Bulosa AD';
+      f.planTx = 'Amoksisilin 80 mg/kg/hari bagi 3 dosis 7 hari + Parasetamol 10–15 mg/kg/kali q6h + cuci hidung NaCl 0.9%';
+      f.planEx = 'Kontrol 48–72 jam; segera ke IGD bila nyeri belakang telinga/bengkak (mastoiditis) atau keluar nanah (stadium perforasi).';
+    } else if (tpl === 'igd_anestesi') {
+      f.initial = 'Tn. R'; f.age = '34 tahun'; f.sex = 'Laki-laki';
+      f.chiefComplaint = 'KLL motor vs mobil 45 menit SMRS, nyeri paha kanan dan sesak ringan';
+      f.igdAirway = 'Paten, bicara kalimat pendek, dipasang Cervical Collar (kecurigaan cedera servikal)';
+      f.igdBreathing = 'RR 24 x/mnt, SpO2 96% dengan NRM 10 L/mnt, vesikuler +/+ simetris, jejas toraks (-)';
+      f.igdCirculation = 'TD 92/60 mmHg, HR 116 x/mnt lemah, akral dingin, CRT 3 dtk, IV line 16G bilateral + RL hangat 1000 mL';
+      f.igdDisability = 'GCS E4V5M6 (15), pupil bulat isokor 3/3 mm RCL +/+, GDS 124 mg/dL';
+      f.igdExposure = 'Deformitas + bengkak paha kanan tengah (fraktur tertutup femur dextra), bidai traksi terpasang, selimut hangat';
+      f.anesAsa = 'ASA IIE (Emergensi — Syok Hemoragik Kelas II terkompensasi)';
+      f.anesMallampati = 'Mallampati II · Buka mulut 3 jari · Proteksi C-spine (MILS bila intubasi)';
+      f.anesPlan = 'Resusitasi cairan + crossmatch PRC 2 kolf; rencana ORIF dengan Anestesi Spinal/Umum setelah hemodinamik stabil';
+      f.dxKerja = 'Syok Hemoragik Kelas II e.c. Fraktur Tertutup 1/3 Tengah Femur Dextra';
+      f.planTx = 'O2 NRM 10 L/mnt, RL hangat 1 L, Asam Traneksamat 1 g IV bolus 10 mnt, Ketorolak/Fentanil titrasi IV, konsul Ortopedi CITO';
+      f.planMx = 'Monitor TD/MAP (>65), HR, SpO2, produksi urin (>0.5 mL/kg/jam), & NVD distal tiap 15 mnt.';
+    } else if (tpl === 'forensik') {
+      f.initial = 'Tn. X'; f.age = '29 tahun'; f.sex = 'Laki-laki';
+      f.verDasar = 'SPV Polsek setempat (Nomor & Tanggal terlampir di berkas resmi; tanpa nama/NIK di aplikasi)';
+      f.verJenis = 'Korban Hidup — Pemeriksaan Luka Akibat Penganiayaan';
+      f.verKondisi = 'Korban datang sadar (GCS 15), kooperatif, memakai kaus berbercak darah di bahu kiri';
+      f.verLuka1 = 'Pada regio lengan atas kiri sisi luar, 12 cm di bawah puncak bahu, terdapat satu buah luka terbuka berbentuk celah berukuran panjang 4 cm, lebar 0.8 cm, dalam 1 cm; tepi luka rata, kedua sudut lancip, tidak terdapat jembatan jaringan, dasar jaringan otot, sekitar luka tidak memar';
+      f.verLuka2 = 'Pada regio pipi kanan, 4 cm di samping cuping hidung, terdapat luka memar berwarna merah kebiruan batas tidak tegas berukuran 3 × 2 cm';
+      f.verKesimpulan = 'Telah diperiksa seorang laki-laki berusia sekitar dua puluh sembilan tahun. Ditemukan luka terbuka akibat kekerasan tajam pada lengan atas kiri dan luka memar akibat kekerasan tumpul pada pipi kanan. Luka tersebut menimbulkan penyakit atau halangan dalam menjalankan pekerjaan jabatan/pencaharian untuk sementara waktu (KUHP Pasal 351 ayat 1).';
+      f.dxKerja = 'Vulnus Scissum Regio Brachii Sinistra + Vulnus Contusum Regio Buccalis Dextra';
+      f.planTx = 'Irigasi NaCl 0.9%, debridemen & hecting primer 4 jahitan Nylon 3-0, TT profilaksis, antibiotik & analgetik oral.';
     }
     ui.form = f;
   }
@@ -1153,8 +1366,8 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
         </div>`;
     }
 
-    // Psikiatri
-    return `
+    if (tpl === 'psikiatri') {
+      return `
       <div class="coass-dx-step">
         <div class="coass-dx-step-title"><span>1</span> Anamnesis Psikiatri</div>
         <div class="coass-grid-2">
@@ -1195,19 +1408,174 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
           ${fieldText('planEx', 'Psikoterapi & Psikoedukasi Keluarga', '', 2)}
         </div>
       </div>`;
+    }
+
+    if (tpl === 'mata') {
+      return `
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>1</span> Anamnesis Oftalmologi</div>
+          <div class="coass-grid-2">
+            ${fieldText('chiefComplaint', 'Keluhan Utama', 'Mata merah / buram / nyeri / silau')}
+            ${fieldText('rpd', 'RPD (Kacamata, DM, HT, Operasi Mata)')}
+          </div>
+          ${fieldText('s7Onset', 'Riwayat Penyakit Sekarang (Onset, Halo, Sekret, Trauma)', '', 2)}
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>2</span> Status Oftalmologis (OD / OS)</div>
+          <div class="coass-grid-2">
+            ${fieldText('mataVisusOd', 'Visus OD (Kanan · + Pinhole/Koreksi)')}
+            ${fieldText('mataVisusOs', 'Visus OS (Kiri · + Pinhole/Koreksi)')}
+            ${fieldText('mataTio', 'Tekanan Intraokular (TIO OD / OS)')}
+            ${fieldText('mataGerak', 'Kedudukan & Gerak Bola Mata')}
+          </div>
+          ${fieldText('mataPalpebra', 'Palpebra & Aparat Lakrimal')}
+          ${fieldText('mataKonjungtiva', 'Konjungtiva (Injeksi Konjungtiva vs Siliar)')}
+          ${fieldText('mataKorneaCoa', 'Kornea & Bilik Mata Depan (COA)')}
+          ${fieldText('mataPupilLensa', 'Iris, Pupil (RCL/RAPD) & Lensa')}
+          ${fieldText('mataFundus', 'Segmen Posterior / Funduskopi (Papil, CDR, Makula)', '', 2)}
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>3</span> Diagnosis &amp; Plan Oftalmologi</div>
+          <div class="coass-grid-2">
+            ${fieldText('dxKerja', 'Diagnosis Kerja')}
+            ${fieldText('ddx', 'Diagnosis Banding (DDx)')}
+            ${fieldText('planTx', 'Terapi Tetes / Sistemik / Rujukan', '', 2)}
+            ${fieldText('planEx', 'Edukasi & Red Flags Mata', '', 2)}
+          </div>
+        </div>`;
+    }
+
+    if (tpl === 'tht') {
+      return `
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>1</span> Anamnesis THT-KL</div>
+          <div class="coass-grid-2">
+            ${fieldText('chiefComplaint', 'Keluhan Utama', 'Nyeri telinga / otore / hidung tersumbat / nyeri telan')}
+            ${fieldText('rpd', 'Riwayat Alergi / ISPA / Operasi THT')}
+          </div>
+          ${fieldText('s7Onset', 'Riwayat Penyakit Sekarang', '', 2)}
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>2</span> Status Lokalis THT-KL (Otoskopi, Rinoskopi, Orofaring)</div>
+          ${fieldText('thtTelingaAd', 'Telinga Kanan (AD · Aurikula, CAE, Membran Timpani)')}
+          ${fieldText('thtTelingaAs', 'Telinga Kiri (AS · Aurikula, CAE, Membran Timpani)')}
+          ${fieldText('thtGarputala', 'Tes Garputala 512 Hz (Rinne / Weber / Schwabach)')}
+          ${fieldText('thtHidung', 'Hidung (Rinoskopi Anterior / Posterior, Septum, Konka, Sekret)')}
+          ${fieldText('thtTenggorok', 'Orofaring, Tonsil (T0–T4), Kripta, Detritus & Laring', '', 2)}
+          ${fieldText('thtLeher', 'Leher & KGB Regional')}
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>3</span> Penunjang, Diagnosis &amp; Plan THT-KL</div>
+          ${fieldText('penunjang', 'Penunjang (Audiometri / Timpanometri / Foto Sinus)')}
+          <div class="coass-grid-2">
+            ${fieldText('dxKerja', 'Diagnosis Kerja')}
+            ${fieldText('ddx', 'Diagnosis Banding (DDx)')}
+            ${fieldText('planTx', 'Plan Terapi (Tx)', '', 2)}
+            ${fieldText('planEx', 'Edukasi (Ex)', '', 2)}
+          </div>
+        </div>`;
+    }
+
+    if (tpl === 'igd_anestesi') {
+      return `
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>1</span> Primary Survey IGD (A–B–C–D–E)</div>
+          ${fieldText('igdAirway', 'A · Airway & Proteksi C-Spine')}
+          ${fieldText('igdBreathing', 'B · Breathing & Oksigenasi')}
+          ${fieldText('igdCirculation', 'C · Circulation, Nadi, TD, CRT & Perdarahan')}
+          ${fieldText('igdDisability', 'D · Disability (GCS, Pupil, GDS, Lateralisasi)')}
+          ${fieldText('igdExposure', 'E · Exposure, Jejas & Suhu')}
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>2</span> Secondary Survey (AMPLE) &amp; Evaluasi Pra-Anestesi</div>
+          ${fieldText('chiefComplaint', 'Keluhan Utama / Mekanisme Kejadian')}
+          ${fieldText('igdAmple', 'AMPLE (Allergy, Medication, Past Illness, Last Meal/Puasa, Event)', '', 2)}
+          <div class="coass-grid-3">
+            ${fieldText('td', 'TD')}
+            ${fieldText('nadi', 'Nadi')}
+            ${fieldText('spo2', 'SpO₂')}
+          </div>
+          <div class="coass-grid-2">
+            ${fieldText('anesAsa', 'Klasifikasi Fisik ASA (I–V + E)')}
+            ${fieldText('anesMallampati', 'Evaluasi Jalan Napas (Mallampati / LEMON)')}
+          </div>
+          ${fieldText('anesPlan', 'Rencana Teknik Anestesi & Monitoring ASA', '', 2)}
+        </div>
+        <div class="coass-dx-step">
+          <div class="coass-dx-step-title"><span>3</span> Penunjang CITO, Diagnosis &amp; Resusitasi</div>
+          ${fieldText('penunjang', 'Penunjang CITO (Lab, AGD, EKG, FAST, CT/Rontgen)', '', 2)}
+          ${fieldText('dxKerja', 'Diagnosis Kerja IGD')}
+          <div class="coass-grid-2">
+            ${fieldText('planTx', 'Tindakan Resusitasi & Terapi (Tx)', '', 2)}
+            ${fieldText('planMx', 'Monitoring & Disposisi (ICU / OK / Bangsal)', '', 2)}
+          </div>
+        </div>`;
+    }
+
+    // forensik
+    return `
+      <div class="coass-dx-step">
+        <div class="coass-dx-step-title"><span>1</span> Pro Justitia &amp; Dasar Permintaan Visum (VeR)</div>
+        ${fieldText('verDasar', 'Dasar Surat Permintaan Visum (SPV · Tanpa Nama/NIK Asli)')}
+        <div class="coass-grid-2">
+          ${fieldText('verJenis', 'Jenis Pemeriksaan (Korban Hidup / Jenazah)')}
+          ${fieldText('verKondisi', 'Keadaan Umum & Kondisi Pakaian Korban')}
+        </div>
+      </div>
+      <div class="coass-dx-step">
+        <div class="coass-dx-step-title"><span>2</span> Pemberitaan — Deskripsi Luka Baku Forensik</div>
+        ${fieldText('verLuka1', 'Luka Utama (Regio, Koordinat, Jenis, Ukuran P×L×D, Tepi, Sudut, Jembatan Jaringan, Dasar)', '', 4)}
+        ${fieldText('verLuka2', 'Luka Tambahan / Temuan Kekerasan Lainnya', '', 2)}
+        ${fieldText('penunjang', 'Tindakan Medis / Penunjang Forensik', '', 2)}
+      </div>
+      <div class="coass-dx-step">
+        <div class="coass-dx-step-title"><span>3</span> Kesimpulan Mediko-Legal &amp; Kualifikasi Luka (KUHP)</div>
+        ${fieldText('verKesimpulan', 'Kesimpulan Visum et Repertum (Kekerasan Tumpul/Tajam + Kualifikasi KUHP 351/352/90)', '', 3)}
+        <div class="coass-grid-2">
+          ${fieldText('dxKerja', 'Diagnosis Klinis Luka')}
+          ${fieldText('planTx', 'Penatalaksanaan Medis Luka')}
+        </div>
+      </div>`;
+  }
+
+  function patchStatusLiveDom(card) {
+    if (!card || typeof card.querySelector !== 'function') return false;
+    const f = ui.form;
+    const piiWarn = detectPiiInForm(f);
+    const plainTxt = buildPlainText(ui.tpl, f, lastCtx);
+
+    const piiSlot = card.querySelector('[data-sg-pii-slot]');
+    if (piiSlot) piiSlot.innerHTML = piiWarn ? `<div class="coass-alert-red" style="margin-bottom:10px">${esc(piiWarn)}</div>` : '';
+
+    const pre = card.querySelector('[data-sg-preview]');
+    if (pre) pre.textContent = plainTxt;
+
+    const stTitle = card.querySelector('[data-sg-sticky-title]');
+    if (stTitle) stTitle.textContent = f.initial || 'Pasien';
+
+    const stSub = card.querySelector('[data-sg-sticky-sub]');
+    if (stSub) stSub.textContent = piiWarn ? 'Hapus identitas pasien!' : `${ui.copies} rangkap siap ekspor`;
+
+    if (typeof card.querySelectorAll === 'function') {
+      card.querySelectorAll('[data-sg-export-btn]').forEach(btn => {
+        btn.disabled = Boolean(piiWarn);
+      });
+    }
+    return true;
   }
 
   function renderView(ctx = {}) {
+    lastCtx = ctx || {};
     const f = ui.form;
     const piiWarn = detectPiiInForm(f);
     const plainTxt = buildPlainText(ui.tpl, f, ctx);
     const drafts = readDrafts();
 
-    return `<div class="coass-card">
+    return `<div class="coass-card" data-sg-card>
       <div class="coass-card-head">
         <div>
           <h3>${duo('pen-write', 22, 'coass-ico coass-ico-lg')} Generator Status Pasien &amp; Status Ujian per Stase</h3>
-          <small>Format resmi 6 stase (IPD/Bedah, Anak, Obgyn, Neuro, Kulit, Psikiatri) · Zero-Patient-ID · Siap cetak 2 rangkap &amp; unduh Word (.doc).</small>
+          <small>Format resmi ${TEMPLATES.length} stase (IPD/Bedah, Anak, Obgyn, Neuro, Kulit, Psikiatri, Mata, THT-KL, IGD/Anestesi, Forensik VeR) · Zero-Patient-ID · Siap cetak 2 rangkap &amp; unduh Word (.doc).</small>
         </div>
         <div class="coass-row-actions">
           <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-toggle-drafts">Draf (${drafts.length})</button>
@@ -1219,7 +1587,7 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
       <div class="coass-sg-priv-bar">
         ${duo('shield-safe', 16)} <span><b>Zero-Patient-ID Aktif:</b> Gunakan inisial 1 huruf + Bed/Kode Kasus saja (mis. <code>Tn. A</code>, <code>Bed 4</code>). Jangan tulis Nama Lengkap, No. RM, atau NIK.</span>
       </div>
-      ${piiWarn ? `<div class="coass-alert-red" style="margin-bottom:10px">${esc(piiWarn)}</div>` : ''}
+      <div data-sg-pii-slot>${piiWarn ? `<div class="coass-alert-red" style="margin-bottom:10px">${esc(piiWarn)}</div>` : ''}</div>
 
       <div class="coass-subnav" role="tablist" aria-label="Pilih Template Stase">
         ${TEMPLATES.map(t => `<button type="button" class="coass-pill-btn ${ui.tpl === t.id ? 'active' : ''}" data-coass-act="sg-tpl" data-tpl="${t.id}">
@@ -1276,10 +1644,10 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
               </div>
             </div>
             <div class="coass-sg-export-actions">
-              <button type="button" class="coass-btn" data-coass-act="sg-print" ${piiWarn ? 'disabled' : ''}>Cetak / Simpan PDF (${ui.copies} Rangkap)</button>
-              <button type="button" class="coass-btn coass-btn-blue" data-coass-act="sg-word" ${piiWarn ? 'disabled' : ''}>Unduh Word (.doc)</button>
-              <button type="button" class="coass-btn coass-btn-wa" data-coass-act="sg-copy" ${piiWarn ? 'disabled' : ''}>Salin Teks Resmi</button>
-              <button type="button" class="coass-btn coass-btn-ghost" data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Simpan &amp; Sync Draf (HP ↔ Laptop)</button>
+              <button type="button" class="coass-btn" data-sg-export-btn data-coass-act="sg-print" ${piiWarn ? 'disabled' : ''}>Cetak / Simpan PDF (${ui.copies} Rangkap)</button>
+              <button type="button" class="coass-btn coass-btn-blue" data-sg-export-btn data-coass-act="sg-word" ${piiWarn ? 'disabled' : ''}>Unduh Word (.doc)</button>
+              <button type="button" class="coass-btn coass-btn-wa" data-sg-export-btn data-coass-act="sg-copy" ${piiWarn ? 'disabled' : ''}>Salin Teks Resmi</button>
+              <button type="button" class="coass-btn coass-btn-ghost" data-sg-export-btn data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Simpan &amp; Sync Draf (HP ↔ Laptop)</button>
             </div>
           </div>
 
@@ -1288,21 +1656,21 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
               <b>Pratinjau Status Resmi</b>
               <span class="coass-badge coass-badge-green">Siap Cetak</span>
             </div>
-            <pre class="coass-dx-pre coass-sg-pre">${esc(plainTxt)}</pre>
+            <pre class="coass-dx-pre coass-sg-pre" data-sg-preview>${esc(plainTxt)}</pre>
           </div>
         </aside>
       </div>
 
       <div class="coass-sticky-bar" role="region" aria-label="Aksi cepat status ujian">
         <div class="coass-sticky-meta">
-          <b>${esc(f.initial || 'Pasien')}</b>
-          <small>${piiWarn ? 'Hapus identitas pasien!' : `${ui.copies} rangkap siap ekspor`}</small>
+          <b data-sg-sticky-title>${esc(f.initial || 'Pasien')}</b>
+          <small data-sg-sticky-sub>${piiWarn ? 'Hapus identitas pasien!' : `${ui.copies} rangkap siap ekspor`}</small>
         </div>
         <div class="coass-sticky-btns">
-          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Sync Draf</button>
-          <button type="button" class="coass-btn coass-btn-wa coass-btn-sm" data-coass-act="sg-copy" ${piiWarn ? 'disabled' : ''}>Salin</button>
-          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="sg-word" ${piiWarn ? 'disabled' : ''}>Word</button>
-          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="sg-print" ${piiWarn ? 'disabled' : ''}>PDF (${ui.copies}×)</button>
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-sg-export-btn data-coass-act="sg-save-draft" ${piiWarn ? 'disabled' : ''}>Sync Draf</button>
+          <button type="button" class="coass-btn coass-btn-wa coass-btn-sm" data-sg-export-btn data-coass-act="sg-copy" ${piiWarn ? 'disabled' : ''}>Salin</button>
+          <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-sg-export-btn data-coass-act="sg-word" ${piiWarn ? 'disabled' : ''}>Word</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-sg-export-btn data-coass-act="sg-print" ${piiWarn ? 'disabled' : ''}>PDF (${ui.copies}×)</button>
         </div>
       </div>
     </div>`;
@@ -1425,6 +1793,9 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
     if (!el || !el.dataset || !el.dataset.sgInp) return false;
     const key = el.dataset.sgInp;
     ui.form[key] = el.value;
+    const card = typeof el.closest === 'function' ? el.closest('[data-sg-card]') : null;
+    const needsStructuralRerender = key === 'subStase' || key === 'obHpht' || key === 'obTfu' || key === 'obStation' || key.startsWith('bishop') || key === 'bb' || key === 'tb';
+    if (!needsStructuralRerender && card && patchStatusLiveDom(card)) return true;
     const pos = typeof el.selectionStart === 'number' ? el.selectionStart : null;
     rerender();
     const nextEl = document.querySelector(`[data-sg-inp="${key}"]`);

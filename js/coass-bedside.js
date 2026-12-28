@@ -224,7 +224,8 @@
     { num: 'CN VI', name: 'Abdusens', fn: 'Motorik m. rektus lateral (abduksi bola mata)', how: 'Minta pasien melirik jauh ke samping kiri dan kanan tanpa menggerakkan kepala.', pos: 'Mata tidak mampu melirik ke lateral (esotropia) disertai diplopia horizontal saat melihat ke sisi lesi.', meaning: 'Peningkatan TIK (false localizing sign karena jalur CN VI panjang!), sinus kavernosus, trauma, atau DM.' },
     { num: 'CN VII', name: 'Fasialis', fn: 'Motorik ekspresi wajah, pengecapan 2/3 anterior lidah, & sekresi lakrimal/saliva', how: 'Minta pasien mengerutkan dahi/angkat alis, menutup mata rapat melawan tahanan, menggembungkan pipi, dan tersenyum memperlihatkan gigi.', pos: 'Sentral (UMN): HANYA wajah bagian bawah lumpuh, DAHI MASIH BISA BERKERUT. Perifer (LMN): SELURUH separuh wajah (dahi + mata tak bisa tutup/lagoftalmos + sudut mulut jatuh) lumpuh.', meaning: 'Membedakan Stroke hemisfer kontralateral (CN VII Sentral) vs Bell\'s Palsy / otitis / tumor parotis (CN VII Perifer)!' },
     { num: 'CN VIII', name: 'Vestibulokoklearis', fn: 'Pendengaran (koklear) & keseimbangan (vestibular)', how: 'Uji bisik/gesek jari di kedua telinga, tes garpu tala Rinne & Weber (512 Hz), serta amati nistagmus/keseimbangan (Dix-Hallpike).', pos: 'Tuli sensorineural (Rinne +, Weber ke sisi sehat), tinitus, vertigo, atau nistagmus.', meaning: 'Tuli mendadak (SSNHL), Neuroma Akustik (Schwannoma vestibular), Penyakit Meniere, BPPV, atau labirinitis.' },
-    { num: 'CN IX & X', name: 'Glosofaringeus & Vagus', fn: 'Sensorik faring (IX), motorik palatum/faring/laring (X), refleks muntah, & parasimpatis', how: 'Minta pasien membuka mulut & berkata "Aaaah" sambil amati elevasi palatum mole & posisi uvula; dengarkan kualitas suara (serak/sengau) dan uji refleks muntah bila terindikasi.', pos: 'Palatum sisi lesi tidak terangkat, uvula tertarik/deviasi ke sisi SEHAT, suara serak (disfonia), atau disfagia/tersedak.', meaning: 'Lesi bulbar/medula oblongata (Stroke Wallenberg), sindrom Guillain-Barré, miastenia gravis, atau cedera n. laringeus rekurens pasca-operasi tiroid.' },
+    { num: 'CN IX', name: 'Glosofaringeus', fn: 'Sensorik faring & pengecapan 1/3 posterior lidah, aferen refleks muntah, & kelenjar parotis', how: 'Uji refleks muntah (sentuh ringan dinding faring posterior kiri & kanan dengan spatel kayu steril) dan tanyakan sensasi menelan / nyeri tajam paroksismal di pangkal lidah/tonsil.', pos: 'Hilangnya sensasi faring atau hilangnya aferen refleks muntah sisi lesi (uvula tidak terangkat saat sisi tersebut disentuh).', meaning: 'Lesi medula lateral (Sindrom Wallenberg), neuralgia glosofaringeus, atau massa foramen jugulare (sindrom Vernet bersama CN X & XI).' },
+    { num: 'CN X', name: 'Vagus', fn: 'Motorik palatum mole, faring, laring (pita suara), eferen refleks muntah, & parasimpatis torakoabdominal', how: 'Minta pasien membuka mulut & berkata "Aaaah" sambil amati elevasi palatum mole dan posisi uvula; nilai kualitas suara (serak/disfonia, suara sengau) dan refleks batuk.', pos: 'Palatum mole sisi lesi tertinggal/tidak terangkat, uvula tertarik/deviasi ke sisi SEHAT, suara serak (paresis pita suara), atau disfagia/tersedak cairan.', meaning: 'Lesi bulbar/medula oblongata, cedera n. laringeus rekurens pasca-tiroidektomi, aneurisma arkus aorta, atau miastenia gravis / GBS.' },
     { num: 'CN XI', name: 'Aksesorius', fn: 'Motorik m. trapezius & m. sternokleidomastoideus (SCM)', how: 'Minta pasien mengangkat kedua bahu melawan tahanan tangan pemeriksa (trapezius) dan menolehkan kepala ke kiri/kanan melawan tahanan pipi (SCM kontralateral!).', pos: 'Bahu ipsilateral jatuh/lemah dan kelemahan memutar kepala ke sisi berlawanan.', meaning: 'Cedera iatrogenik saat biopsi kelenjar leher posterior, trauma leher, atau lesi foramen jugulare.' },
     { num: 'CN XII', name: 'Hipoglosus', fn: 'Motorik intrinsik & ekstrinsik lidah', how: 'Amati lidah saat istirahat di dasar mulut (atrofi/fasikulasi?), lalu minta pasien menjulurkan lidah lurus ke depan dan mendorong pipi dari dalam.', pos: 'Lidah berdeviasi ke sisi LESI ("licks the lesion") disertai atrofi & fasikulasi pada lesi LMN.', meaning: 'Lesi nervus hipoglosus/medula medial (Stroke arteri spinalis anterior), ALS, atau trauma leher.' }
   ];
@@ -241,22 +242,56 @@
     { id: 'pr_ekg', title: 'Perekaman EKG 12-Lead Standar', tools: 'Mesin EKG + kertas kalibrasi (25 mm/dtk, 10 mm/mV), 4 elektroda ekstremitas (RA merah, LA kuning, LL hijau, RL hitam), 6 elektroda prekordial V1–V6, gel EKG, tisu.',
       steps: ['Buka logam/jam/HP, baringkan pasien tenang & rileks (cegah artefak tremor).', 'Pasang lead ekstremitas: RA (merah kanan atas), LA (kuning kiri atas), LL (hijau kiri bawah), RL (hitam kanan bawah — ground).', 'Pasang prekordial akurat: V1 (ICS 4 parasternal kanan), V2 (ICS 4 parasternal kiri), V4 (ICS 5 midklavikula kiri), V3 (tengah V2–V4), V5 (sejajar V4 aksila anterior), V6 (sejajar V4 midaksila).', 'Pastikan kalibrasi 25 mm/dtk & 10 mm/mV, rekam, tulis inisial pasien + tanggal/jam + keluhan saat rekam!'] },
     { id: 'pr_neb', title: 'Nebulisasi & Terapi Oksigen Bertahap', tools: 'Masker nebulizer + kompresor/O2, cairan obat (Salbutamol 2.5 mg / Ipratropium / Budesonide + NaCl 0.9% total 3–4 mL), nasal kanul / simple mask / NRM.',
-      steps: ['Posisikan pasien duduk tegak, ukur RR, SpO2, & auskultasi wheezing sebelum tindakan.', 'Masukkan obat ke wadah nebulizer (volume 3–4 mL), atur aliran O2 6–8 L/mnt hingga uap keluar optimal, hirup tenang 10–15 menit.', 'Panduan aliran O2: Nasal Kanul 1–6 L/mnt (FiO2 24–44%), Simple Mask 6–10 L/mnt (40–60%), NRM 10–15 L/mnt (80–95%; wajib kembangkan kantong reservoir dulu!).', 'Evaluasi ulang SpO2, RR, suara napas, & HR pasca-nebulisasi.'] }
+      steps: ['Posisikan pasien duduk tegak, ukur RR, SpO2, & auskultasi wheezing sebelum tindakan.', 'Masukkan obat ke wadah nebulizer (volume 3–4 mL), atur aliran O2 6–8 L/mnt hingga uap keluar optimal, hirup tenang 10–15 menit.', 'Panduan aliran O2: Nasal Kanul 1–6 L/mnt (FiO2 24–44%), Simple Mask 6–10 L/mnt (40–60%), NRM 10–15 L/mnt (80–95%; wajib kembangkan kantong reservoir dulu!).', 'Evaluasi ulang SpO2, RR, suara napas, & HR pasca-nebulisasi.'] },
+    { id: 'pr_agd', title: 'Punksi AGD Arteri Radialis', tools: 'Spuit AGD pre-heparinized (atau spuit 3 mL dibilas heparin 0.1 mL) + jarum 23G–25G, kapas alkohol 70%, kasa steril, plester, handscoon, kantong es/wadah kirim lab.',
+      steps: ['Lakukan Modified Allen Test terlebih dahulu — pastikan arteri ulnaris paten (<5–7 detik) sebelum menusuk a. radialis!', 'Ekstensikan pergelangan tangan 30° di atas gulungan handuk, palpasi pulsasi a. radialis dengan 2 jari, desinfeksi aseptik.', 'Tusuk bevel ke atas sudut 30–45° berlawanan arah aliran hingga darah merah terang mengisi spuit secara pulsatil (1–2 mL).', 'Tarik jarum, tekan kuat lokasi tusukan minimal 5 menit (10–15 mnt bila antikoagulan), keluarkan gelembung udara, tutup rapat, & kirim segera (<15 menit) dengan catatan FiO2 & suhu!'] },
+    { id: 'pr_inj', title: 'Injeksi IM / SC / IV & Skin Test Antibiotik', tools: 'Spuit 1 mL (skin test/SC) & 3–5 mL (IM/IV), jarum 26G–27G (IC/SC) & 21G–23G (IM), obat + pelarut aquabides/NaCl, kapas alkohol, pulpen penanda lingkaran, spuit adrenalin siaga.',
+      steps: ['Terapkan prinsip 6 Benar (pasien, obat, dosis, rute, waktu, dokumentasi) & cek riwayat alergi obat.', 'Skin Test (Intrakutan): encerkan antibiotik (mis. Ceftriaxone 1:100), suntik 0.1 mL sudut 10–15° di volar lengan bawah sampai terbentuk indurasi/wheal 3–5 mm, lingkari & baca 15 menit (positif bila indurasi melebar >5 mm + eritema/gatal).', 'Subkutan (insulin/heparin): sudut 45–90° cubit kulit abdomen/deltoid. Intramuskular (deltoid/vastus lateralis/ventrogluteal): sudut 90°, aspirasi singkat, injeksi perlahan.', 'Jangan recap jarum (buang langsung ke safety box), observasi reaksi alergi/anafilaksis 15–30 menit.'] },
+    { id: 'pr_tampon', title: 'Tampon Hidung Anterior (Epistaksis)', tools: 'Lampu kepala, spekulum hidung Killian, pinset bayonet, kasa pita steril (tampon boorzalf / vaselin + epinefrin 1:10.000 + lidokain 2%), suction, bengkok, handscoon.',
+      steps: ['Amankan ABC & cek TD (hipertensi emergensi sering memicu epistaksis!). Posisikan duduk condong ke depan, pencet cuping hidung (Trotter) 10–15 menit terlebih dulu.', 'Bersihkan bekuan darah dengan suction/tiup pelan, pasang kapas dekongestan + lidokain 5–10 mnt untuk identifikasi sumber perdarahan (Pleksus Kiesselbach anterior vs posterior).', 'Susun kasa pita berlapis-lapis seperti akordeon dari dasar rongga hidung ke atas (bukan didorong menggumpal!) menggunakan pinset bayonet & spekulum.', 'Periksa orofaring (pastikan tidak ada darah menetes ke tenggorokan = curiga epistaksis posterior!), pasang plester penahan di vestibulum, beri antibiotik profilaksis & jadwal lepas tampon 48 jam.'] },
+    { id: 'pr_serumen', title: 'Irigasi Telinga & Ekstraksi Serumen', tools: 'Lampu kepala, otoskop, spuit irigasi 50 mL/logam + air hangat 37°C, bengkok ginjal, handuk pelindung, cerumen hook/sendok serumen, kapas lidi, tetes pelunak (karbogliserin 10%).',
+      steps: ['WAJIB otoskopi dulu: pastikan TIDAK ada perforasi membran timpani, riwayat OMSK/operasi telinga, atau benda asing organik higroskopis (kacang/biji) — kontraindikasi irigasi!', 'Bila serumen keras/impaksi padat, lunakkan dulu dengan tetes karbogliserin 10% 3×3 tetes selama 3 hari.', 'Tarik daun telinga ke posterosuperior (dewasa) atau posteroinferior (anak), arahkan semprotan air hangat 37°C ke dinding posterosuperior liang telinga (JANGAN lurus ke gendang telinga!).', 'Periksa ulang liang telinga & membran timpani dengan otoskop, keringkan liang telinga, & pantau pusing/vertigo kalorik.'] },
+    { id: 'pr_nrp', title: 'Resusitasi Neonatus (NRP · Golden Minute)', tools: 'Infant warmer, handuk hangat, suction bulb/kateter, T-piece resuscitator / Balon Sungkup (Ambu bag neonatus) + O2 blender, pulse oksimeter pre-duktal (tangan kanan), laringoskop bilah lurus 0/00 + ETT 2.5–3.5.',
+      steps: ['Detik 0–30 (Langkah Awal): hangatkan, keringkan, posisikan kepala semi-ekstensi (sniffing), bersihkan jalan napas bila perlu, stimulasi taktil punggung/telapak kaki.', 'Detik 30–60: evaluasi napas & LDJ (laju denyut jantung). Bila apnea/megap-megap atau LDJ <100 x/mnt → MULAI VTP (Ventilasi Tekanan Positif) 40–60 x/mnt dengan udara ruangan (21% bayi cukup bulan; 21–30% prematur) dalam Golden Minute!', 'Bila setelah 15 dtk VTP dada tidak mengembang → koreksi MR. SOPA (Mask, Reposition, Suction, Open mouth, Pressure, Alternative airway/ETT).', 'Bila setelah 30 dtk VTP efektif LDJ tetap <60 x/mnt → Kompresi Dada (teknik 2 ibu jari, rasio 3:1 dengan VTP, FiO2 100%) + siapkan Epinefrin IV 0.01–0.03 mg/kg (1:10.000) via vena umbilikalis.'] },
+    { id: 'pr_apn', title: 'Asuhan Persalinan Normal (APN · 4 Kala)', tools: 'Partus set steril (2 klem Kelly, gunting episiotomi, gunting tali pusat, ½ Kocher, kasa, penjepit tali pusat), oksitosin 10 IU + spuit 3 mL, APD lengkap, handuk hangat bayi, doppler/Laennec.',
+      steps: ['Kala I: pantau kemajuan persalinan (pembukaan, penurunan kepala, his, DJJ, TTV) di Partograf WHO; pastikan tidak melewati garis waspada/bertindak.', 'Kala II (pembukaan lengkap 10 cm): pimpin meneran saat his, tahan perineum (manuver Ritgen) saat crowning, cek lilitan tali pusat, tunggu putaran paksi luar, lahirkan bahu anterior-posterior lalu sanggah-susur badan bayi.', 'Kala III (MAK III — cegah HPP!): cek janin tunggal → suntik Oksitosin 10 IU IM paha lateral dalam 1 menit → PTT (Peregangan Tali Pusat Terkendali) sambil dorso-kranial uterus → lahirkan plasenta + cek kelengkapan kotiledon & selaput + masase fundus 15 detik!', 'Kala IV (2 jam pascapersalinan): evaluasi laserasi jalan lahir/hecting, kontraksi uterus, perdarahan, kandung kemih, & TTV tiap 15 mnt (jam 1) dan tiap 30 mnt (jam 2) + IMD 1 jam.'] }
   ];
 
+  /* ── PERSISTENT STORAGE (CODE CHECKS + PROCEDURE CHECKS) ────────────── */
+  const BEDSIDE_LS_KEY = 'clined_coass_bedside_v1';
+  function readBedsideStore() {
+    try {
+      const raw = window.localStorage?.getItem(BEDSIDE_LS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch { return {}; }
+  }
+  function saveBedsideStore() {
+    try {
+      window.localStorage?.setItem(BEDSIDE_LS_KEY, JSON.stringify({
+        codeChecks: ui.codeChecks,
+        procChecks: ui.procChecks,
+        updatedAt: Date.now()
+      }));
+      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+    } catch {}
+  }
+
   /* ── LOCAL UI STATE ─────────────────────────────────────────────────── */
+  const _savedBed = readBedsideStore();
   const ui = {
     pumpPreset: 'ne',
     pumpOut: '',
-    scoreTab: 'egfr', // 'egfr' | 'ca' | 'cha2' | 'child' | 'news2' | 'alvarado' | 'panss'
+    scoreTab: 'egfr', // 'egfr' | 'qsofa' | 'news2' | 'alvarado' | 'centor' | 'apgar' | 'bishop' | 'hasbled' | 'heart' | 'nihss' | 'panss'
     scoreOut: '',
+    transfuseOut: '',
     selectedDrugs: [],
 
     labTab: 'agd', // 'agd' | 'hemato' | 'organs'
     labOut: '',
 
     codeSelected: 'cc_arrest',
-    codeChecks: {},
+    codeChecks: (_savedBed.codeChecks && typeof _savedBed.codeChecks === 'object') ? { ..._savedBed.codeChecks } : {},
     codeTimerSec: 120,
     codeTimerId: null,
 
@@ -265,17 +300,39 @@
     atlasQuery: '',
     atlasRecall: false,
     atlasRevealed: {},
-    procChecks: {}
+    procChecks: (_savedBed.procChecks && typeof _savedBed.procChecks === 'object') ? { ..._savedBed.procChecks } : {},
+
+    forms: {
+      pump: { weightKg: '60', doseVal: '0.1', amt: '4', totalMl: '50' },
+      egfr: { scr: '1.4', age: '55', sex: 'M' },
+      qsofa: { rr: false, ment: false, sbp: false },
+      news2: { rr: '22', spo2: '94', sbp: '105', hr: '104', temp: '38.2', avpu: '0' },
+      alvarado: { m: false, a: false, n: false, t: false, r: false, e: false, l: false, s: false },
+      centor: { fev: false, nocough: false, node: false, tonsil: false, age: '1' },
+      apgar: { a: '2', p: '2', g: '2', act: '2', r: '2' },
+      bishop: { dil: '1', eff: '1', sta: '1', cons: '1', pos: '1' },
+      hasbled: { h: false, renal: false, liver: false, s: false, b: false, l: false, e: false, d1: false, d2: false },
+      heart: { hist: '1', ecg: '1', age: '1', risk: '1', trop: '0' },
+      nihss: { loc: '0', gaze: '0', vis: '0', face: '1', arm: '2', leg: '1', lang: '1', dys: '0' },
+      panss: { p4: '3', p7: '3', g4: '3', g8: '3', g14: '3' },
+      transfuse: { prod: 'prc', kg: '60', hbNow: '6.8', hbTarget: '10', be: '-10', neoDay: '1', neoKg: '3.0' },
+      labAgd: { ph: '7.22', paco2: '24', hco3: '10', na: '138', cl: '102', alb: '3.2' },
+      labHemato: { hb: '9.2', mcv: '68', rbc: '4.2', wbc: '14500', plt: '85000', ht: '48' },
+      labOrgans: { ur: '88', cr: '1.8', age: '58', sex: 'M', ast: '160', alt: '240', alp: '110' }
+    }
   };
+
+  let atlasSearchTimer = null;
 
   function fmtMMSS(sec) {
     const s = Math.max(0, Number(sec) || 0);
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  /* ── FEATURE 1: SYRINGE PUMP, ADVANCED SCORES, & DRUG INTERACTIONS ──── */
+  /* ── FEATURE 1: SYRINGE PUMP, ADVANCED SCORES, TRANSFUSI, & DRUG INTERACTIONS ── */
   function renderSyringePumpTab() {
     const cur = PUMP_PRESETS.find(p => p.id === ui.pumpPreset) || PUMP_PRESETS[0];
+    const pf = ui.forms.pump;
     return `<div class="coass-list-item">
       <div class="coass-subnav" style="margin-bottom:8px">
         ${PUMP_PRESETS.map(p => `<button type="button" class="coass-pill-btn ${p.id === cur.id ? 'active' : ''}" data-coass-act="bed-pump-preset" data-id="${esc(p.id)}">${esc(p.name.split(' ')[0])}</button>`).join('')}
@@ -285,12 +342,12 @@
         <input type="hidden" name="doseUnit" value="${esc(cur.unit)}">
         <input type="hidden" name="amtUnit" value="${esc(cur.amtUnit)}">
         <div class="coass-grid-3">
-          <div class="coass-field"><label>Berat Badan (kg)</label><input name="weightKg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
-          <div class="coass-field"><label>Dosis Target (${esc(cur.unit.replace(/_/g, '/'))})</label><input name="doseVal" type="number" step="0.01" min="0" class="coass-input" value="${cur.defDose}" required></div>
-          <div class="coass-field"><label>Sediaan dalam Spuit (${esc(cur.amtUnit)})</label><input name="amt" type="number" step="0.1" min="0.1" class="coass-input" value="${cur.amt}" required></div>
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="weightKg" type="number" step="0.5" min="1" class="coass-input" value="${esc(pf.weightKg)}" required></div>
+          <div class="coass-field"><label>Dosis Target (${esc(cur.unit.replace(/_/g, '/'))})</label><input name="doseVal" type="number" step="0.01" min="0" class="coass-input" value="${esc(pf.doseVal)}" required></div>
+          <div class="coass-field"><label>Sediaan dalam Spuit (${esc(cur.amtUnit)})</label><input name="amt" type="number" step="0.1" min="0.1" class="coass-input" value="${esc(pf.amt)}" required></div>
         </div>
         <div class="coass-grid-2">
-          <div class="coass-field"><label>Total Volume Pengenceran (mL)</label><input name="totalMl" type="number" step="1" min="1" class="coass-input" value="${cur.vol}" required></div>
+          <div class="coass-field"><label>Total Volume Pengenceran (mL)</label><input name="totalMl" type="number" step="1" min="1" class="coass-input" value="${esc(pf.totalMl)}" required></div>
           <div class="coass-field" style="display:flex;align-items:flex-end"><button type="submit" class="coass-btn" style="width:100%">${duo('calculator', 15, 'coass-ico')} Hitung Kecepatan (mL/jam)</button></div>
         </div>
       </form>
@@ -300,100 +357,195 @@
 
   function renderAdvancedScoresTab() {
     const t = ui.scoreTab;
+    const f = ui.forms;
+    const optSel = (cur, val) => (String(cur) === String(val) ? 'selected' : '');
     return `<div class="coass-list-item">
       <div class="coass-subnav" style="margin-bottom:10px">
         ${[
-          ['egfr', 'eGFR CKD-EPI 2021'],
-          ['ca', 'Kalsium Terkoreksi'],
-          ['cha2', 'CHA2DS2-VA (AF)'],
-          ['child', 'Child-Pugh'],
+          ['egfr', 'eGFR CKD-EPI'],
+          ['qsofa', 'qSOFA (Sepsis)'],
           ['news2', 'NEWS2 (EWS)'],
           ['alvarado', 'Alvarado (Bedah)'],
+          ['centor', 'Centor / McIsaac'],
+          ['apgar', 'APGAR (Neonatus)'],
+          ['bishop', 'Bishop (Obgyn)'],
+          ['hasbled', 'HAS-BLED (AF)'],
+          ['heart', 'HEART (Nyeri Dada)'],
+          ['nihss', 'NIHSS (Stroke)'],
           ['panss', 'PANSS-EC (Jiwa)']
         ].map(([id, lbl]) => `<button type="button" class="coass-pill-btn ${t === id ? 'active' : ''}" data-coass-act="bed-score-tab" data-tab="${id}">${lbl}</button>`).join('')}
       </div>
 
       ${t === 'egfr' ? `<form data-coass-submit="bed-score-egfr">
         <div class="coass-grid-3">
-          <div class="coass-field"><label>Kreatinin Serum (mg/dL)</label><input name="scr" type="number" step="0.01" min="0.1" class="coass-input" value="1.4" required></div>
-          <div class="coass-field"><label>Usia (tahun)</label><input name="age" type="number" min="18" max="110" class="coass-input" value="55" required></div>
-          <div class="coass-field"><label>Jenis Kelamin</label><select name="sex" class="coass-select"><option value="M">Laki-laki</option><option value="F">Perempuan</option></select></div>
+          <div class="coass-field"><label>Kreatinin Serum (mg/dL)</label><input name="scr" type="number" step="0.01" min="0.1" class="coass-input" value="${esc(f.egfr.scr)}" required></div>
+          <div class="coass-field"><label>Usia (tahun)</label><input name="age" type="number" min="18" max="110" class="coass-input" value="${esc(f.egfr.age)}" required></div>
+          <div class="coass-field"><label>Jenis Kelamin</label><select name="sex" class="coass-select"><option value="M" ${optSel(f.egfr.sex, 'M')}>Laki-laki</option><option value="F" ${optSel(f.egfr.sex, 'F')}>Perempuan</option></select></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Hitung eGFR &amp; Stadium KDIGO</button>
       </form>` : ''}
 
-      ${t === 'ca' ? `<form data-coass-submit="bed-score-ca">
-        <div class="coass-grid-2">
-          <div class="coass-field"><label>Kalsium Total Serum (mg/dL)</label><input name="ca" type="number" step="0.1" class="coass-input" value="7.8" required></div>
-          <div class="coass-field"><label>Albumin Serum (g/dL)</label><input name="alb" type="number" step="0.1" class="coass-input" value="2.5" required></div>
-        </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung Kalsium Terkoreksi</button>
-      </form>` : ''}
-
-      ${t === 'cha2' ? `<form data-coass-submit="bed-score-cha2">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">ESC 2024 AFib: kategori jenis kelamin (Sc) dihapus → gunakan <b>CHA2DS2-VA</b>!</div>
+      ${t === 'qsofa' ? `<form data-coass-submit="bed-score-qsofa">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Skrining cepat sepsis bedside (Sepsis-3): ≥2 poin menandakan risiko tinggi perburukan/ICU → aktifkan Hour-1 Bundle!</div>
         <div class="coass-chip-bar" style="margin-bottom:10px">
-          <label class="coass-chip"><input type="checkbox" name="c" value="1"> CHF / LVEF ≤40% (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="h" value="1"> Hipertensi (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="a2" value="2"> Usia ≥75 th (+2)</label>
-          <label class="coass-chip"><input type="checkbox" name="d" value="1"> Diabetes Melitus (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="s2" value="2"> Stroke / TIA / TE (+2)</label>
-          <label class="coass-chip"><input type="checkbox" name="v" value="1"> Penyakit Vaskular (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="a1" value="1"> Usia 65–74 th (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="rr" value="1" ${f.qsofa.rr ? 'checked' : ''}> Laju Napas RR ≥22 x/mnt (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="ment" value="1" ${f.qsofa.ment ? 'checked' : ''}> Perubahan Kesadaran / GCS &lt;15 (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="sbp" value="1" ${f.qsofa.sbp ? 'checked' : ''}> TD Sistolik ≤100 mmHg (+1)</label>
         </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung CHA2DS2-VA</button>
-      </form>` : ''}
-
-      ${t === 'child' ? `<form data-coass-submit="bed-score-child">
-        <div class="coass-grid-3">
-          <div class="coass-field"><label>Bilirubin Total (mg/dL)</label><select name="bil" class="coass-select"><option value="1">&lt;2 (+1)</option><option value="2">2–3 (+2)</option><option value="3">&gt;3 (+3)</option></select></div>
-          <div class="coass-field"><label>Albumin (g/dL)</label><select name="alb" class="coass-select"><option value="1">&gt;3.5 (+1)</option><option value="2">2.8–3.5 (+2)</option><option value="3">&lt;2.8 (+3)</option></select></div>
-          <div class="coass-field"><label>INR</label><select name="inr" class="coass-select"><option value="1">&lt;1.7 (+1)</option><option value="2">1.7–2.2 (+2)</option><option value="3">&gt;2.2 (+3)</option></select></div>
-          <div class="coass-field"><label>Asites</label><select name="asc" class="coass-select"><option value="1">Tidak ada (+1)</option><option value="2">Ringan/Terkontrol (+2)</option><option value="3">Sedang–Berat (+3)</option></select></div>
-          <div class="coass-field"><label>Ensefalopati Hepatik</label><select name="enc" class="coass-select"><option value="1">Tidak ada (+1)</option><option value="2">Grade 1–2 (+2)</option><option value="3">Grade 3–4 (+3)</option></select></div>
-        </div>
-        <button type="submit" class="coass-btn coass-btn-sm">Hitung Skor Child-Pugh</button>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung qSOFA</button>
       </form>` : ''}
 
       ${t === 'news2' ? `<form data-coass-submit="bed-score-news2">
         <div class="coass-grid-3">
-          <div class="coass-field"><label>RR (x/mnt)</label><input name="rr" type="number" class="coass-input" value="22"></div>
-          <div class="coass-field"><label>SpO2 (%)</label><input name="spo2" type="number" class="coass-input" value="94"></div>
-          <div class="coass-field"><label>TD Sistolik (mmHg)</label><input name="sbp" type="number" class="coass-input" value="105"></div>
-          <div class="coass-field"><label>Nadi (x/mnt)</label><input name="hr" type="number" class="coass-input" value="104"></div>
-          <div class="coass-field"><label>Suhu (°C)</label><input name="temp" type="number" step="0.1" class="coass-input" value="38.2"></div>
-          <div class="coass-field"><label>Kesadaran &amp; O2</label><select name="avpu" class="coass-select"><option value="0">Alert, Udara Ruangan</option><option value="2">Alert + Suplementasi O2 (+2)</option><option value="3">CVPU / Confusion (+3)</option><option value="5">CVPU + Suplementasi O2 (+5)</option></select></div>
+          <div class="coass-field"><label>RR (x/mnt)</label><input name="rr" type="number" class="coass-input" value="${esc(f.news2.rr)}"></div>
+          <div class="coass-field"><label>SpO2 (%)</label><input name="spo2" type="number" class="coass-input" value="${esc(f.news2.spo2)}"></div>
+          <div class="coass-field"><label>TD Sistolik (mmHg)</label><input name="sbp" type="number" class="coass-input" value="${esc(f.news2.sbp)}"></div>
+          <div class="coass-field"><label>Nadi (x/mnt)</label><input name="hr" type="number" class="coass-input" value="${esc(f.news2.hr)}"></div>
+          <div class="coass-field"><label>Suhu (°C)</label><input name="temp" type="number" step="0.1" class="coass-input" value="${esc(f.news2.temp)}"></div>
+          <div class="coass-field"><label>Kesadaran &amp; O2</label><select name="avpu" class="coass-select"><option value="0" ${optSel(f.news2.avpu, '0')}>Alert, Udara Ruangan</option><option value="2" ${optSel(f.news2.avpu, '2')}>Alert + Suplementasi O2 (+2)</option><option value="3" ${optSel(f.news2.avpu, '3')}>CVPU / Confusion (+3)</option><option value="5" ${optSel(f.news2.avpu, '5')}>CVPU + Suplementasi O2 (+5)</option></select></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Hitung NEWS2</button>
       </form>` : ''}
 
       ${t === 'alvarado' ? `<form data-coass-submit="bed-score-alvarado">
         <div class="coass-chip-bar" style="margin-bottom:10px">
-          <label class="coass-chip"><input type="checkbox" name="m" value="1"> Migrasi nyeri RLQ (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="a" value="1"> Anoreksia (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="n" value="1"> Mual / Muntah (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="t" value="2"> Nyeri tekan RLQ (+2)</label>
-          <label class="coass-chip"><input type="checkbox" name="r" value="1"> Rebound tenderness (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="e" value="1"> Demam ≥37.3°C (+1)</label>
-          <label class="coass-chip"><input type="checkbox" name="l" value="2"> Leukosit &gt;10.000 (+2)</label>
-          <label class="coass-chip"><input type="checkbox" name="s" value="1"> Shift to the left (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="m" value="1" ${f.alvarado.m ? 'checked' : ''}> Migrasi nyeri RLQ (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="a" value="1" ${f.alvarado.a ? 'checked' : ''}> Anoreksia (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="n" value="1" ${f.alvarado.n ? 'checked' : ''}> Mual / Muntah (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="t" value="2" ${f.alvarado.t ? 'checked' : ''}> Nyeri tekan RLQ (+2)</label>
+          <label class="coass-chip"><input type="checkbox" name="r" value="1" ${f.alvarado.r ? 'checked' : ''}> Rebound tenderness (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="e" value="1" ${f.alvarado.e ? 'checked' : ''}> Demam ≥37.3°C (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="l" value="2" ${f.alvarado.l ? 'checked' : ''}> Leukosit &gt;10.000 (+2)</label>
+          <label class="coass-chip"><input type="checkbox" name="s" value="1" ${f.alvarado.s ? 'checked' : ''}> Shift to the left (+1)</label>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Hitung Skor Alvarado</button>
+      </form>` : ''}
+
+      ${t === 'centor' ? `<form data-coass-submit="bed-score-centor">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Modified Centor (McIsaac) untuk membedakan faringitis Streptokokus Grup A vs virus (keputusan antibiotik):</div>
+        <div class="coass-chip-bar" style="margin-bottom:8px">
+          <label class="coass-chip"><input type="checkbox" name="fev" value="1" ${f.centor.fev ? 'checked' : ''}> Demam &gt;38°C (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="nocough" value="1" ${f.centor.nocough ? 'checked' : ''}> Tidak ada batuk (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="node" value="1" ${f.centor.node ? 'checked' : ''}> Limfadenopati servikal anterior nyeri (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="tonsil" value="1" ${f.centor.tonsil ? 'checked' : ''}> Tonsil bengkak / eksudat (+1)</label>
+        </div>
+        <div class="coass-grid-2" style="margin-bottom:8px">
+          <div class="coass-field"><label>Kelompok Usia (McIsaac)</label><select name="age" class="coass-select"><option value="1" ${optSel(f.centor.age, '1')}>3–14 tahun (+1)</option><option value="0" ${optSel(f.centor.age, '0')}>15–44 tahun (0)</option><option value="-1" ${optSel(f.centor.age, '-1')}>≥45 tahun (-1)</option></select></div>
+          <div class="coass-field" style="display:flex;align-items:flex-end"><button type="submit" class="coass-btn coass-btn-sm" style="width:100%">Hitung Centor / McIsaac</button></div>
+        </div>
+      </form>` : ''}
+
+      ${t === 'apgar' ? `<form data-coass-submit="bed-score-apgar">
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Appearance (Warna Kulit)</label><select name="a" class="coass-select"><option value="0" ${optSel(f.apgar.a, '0')}>0 · Biru / pucat seluruh tubuh</option><option value="1" ${optSel(f.apgar.a, '1')}>1 · Tubuh merah, ekstremitas biru</option><option value="2" ${optSel(f.apgar.a, '2')}>2 · Merah muda seluruh tubuh</option></select></div>
+          <div class="coass-field"><label>Pulse (Denyut Jantung)</label><select name="p" class="coass-select"><option value="0" ${optSel(f.apgar.p, '0')}>0 · Tidak ada</option><option value="1" ${optSel(f.apgar.p, '1')}>1 · &lt;100 x/mnt</option><option value="2" ${optSel(f.apgar.p, '2')}>2 · ≥100 x/mnt</option></select></div>
+          <div class="coass-field"><label>Grimace (Refleks)</label><select name="g" class="coass-select"><option value="0" ${optSel(f.apgar.g, '0')}>0 · Tidak ada respons</option><option value="1" ${optSel(f.apgar.g, '1')}>1 · Meringis / gerak lemah</option><option value="2" ${optSel(f.apgar.g, '2')}>2 · Menangis kuat / batuk</option></select></div>
+          <div class="coass-field"><label>Activity (Tonus Otot)</label><select name="act" class="coass-select"><option value="0" ${optSel(f.apgar.act, '0')}>0 · Lemah / flaksid</option><option value="1" ${optSel(f.apgar.act, '1')}>1 · Fleksi sedikit ekstremitas</option><option value="2" ${optSel(f.apgar.act, '2')}>2 · Gerak aktif &amp; fleksi baik</option></select></div>
+          <div class="coass-field"><label>Respiration (Usaha Napas)</label><select name="r" class="coass-select"><option value="0" ${optSel(f.apgar.r, '0')}>0 · Tidak bernapas</option><option value="1" ${optSel(f.apgar.r, '1')}>1 · Lambat / ireguler / merintih</option><option value="2" ${optSel(f.apgar.r, '2')}>2 · Baik, menangis kuat</option></select></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Skor APGAR</button>
+      </form>` : ''}
+
+      ${t === 'bishop' ? `<form data-coass-submit="bed-score-bishop">
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Dilatasi Serviks</label><select name="dil" class="coass-select"><option value="0" ${optSel(f.bishop.dil, '0')}>0 · Tertutup</option><option value="1" ${optSel(f.bishop.dil, '1')}>1 · 1–2 cm</option><option value="2" ${optSel(f.bishop.dil, '2')}>2 · 3–4 cm</option><option value="3" ${optSel(f.bishop.dil, '3')}>3 · ≥5 cm</option></select></div>
+          <div class="coass-field"><label>Pendataran (Effacement)</label><select name="eff" class="coass-select"><option value="0" ${optSel(f.bishop.eff, '0')}>0 · 0–30%</option><option value="1" ${optSel(f.bishop.eff, '1')}>1 · 40–50%</option><option value="2" ${optSel(f.bishop.eff, '2')}>2 · 60–70%</option><option value="3" ${optSel(f.bishop.eff, '3')}>3 · ≥80%</option></select></div>
+          <div class="coass-field"><label>Station (Penurunan)</label><select name="sta" class="coass-select"><option value="0" ${optSel(f.bishop.sta, '0')}>0 · -3</option><option value="1" ${optSel(f.bishop.sta, '1')}>1 · -2</option><option value="2" ${optSel(f.bishop.sta, '2')}>2 · -1 / 0</option><option value="3" ${optSel(f.bishop.sta, '3')}>3 · +1 / +2</option></select></div>
+          <div class="coass-field"><label>Konsistensi Serviks</label><select name="cons" class="coass-select"><option value="0" ${optSel(f.bishop.cons, '0')}>0 · Keras (Firm)</option><option value="1" ${optSel(f.bishop.cons, '1')}>1 · Sedang</option><option value="2" ${optSel(f.bishop.cons, '2')}>2 · Lunak (Soft)</option></select></div>
+          <div class="coass-field"><label>Posisi Serviks</label><select name="pos" class="coass-select"><option value="0" ${optSel(f.bishop.pos, '0')}>0 · Posterior</option><option value="1" ${optSel(f.bishop.pos, '1')}>1 · Tengah</option><option value="2" ${optSel(f.bishop.pos, '2')}>2 · Anterior</option></select></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung Skor Bishop</button>
+      </form>` : ''}
+
+      ${t === 'hasbled' ? `<form data-coass-submit="bed-score-hasbled">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Pasangan wajib CHA2DS2-VA pada Fibrilasi Atrium: nilai faktor risiko perdarahan mayor yang bisa dimodifikasi (skor ≥3 bukan kontraindikasi mutlak, tetapi perlu kontrol ketat!).</div>
+        <div class="coass-chip-bar" style="margin-bottom:10px">
+          <label class="coass-chip"><input type="checkbox" name="h" value="1" ${f.hasbled.h ? 'checked' : ''}> Hipertensi tak terkontrol (&gt;160) (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="renal" value="1" ${f.hasbled.renal ? 'checked' : ''}> Gangguan Ginjal (Cr &gt;2.26 / HD) (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="liver" value="1" ${f.hasbled.liver ? 'checked' : ''}> Gangguan Hati (Sirosis / Bili &gt;2×) (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="s" value="1" ${f.hasbled.s ? 'checked' : ''}> Riwayat Stroke (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="b" value="1" ${f.hasbled.b ? 'checked' : ''}> Riwayat / Predisposisi Perdarahan (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="l" value="1" ${f.hasbled.l ? 'checked' : ''}> INR Labil (TTR &lt;60%) (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="e" value="1" ${f.hasbled.e ? 'checked' : ''}> Usia &gt;65 tahun (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="d1" value="1" ${f.hasbled.d1 ? 'checked' : ''}> Obat Antiplatelet / NSAID (+1)</label>
+          <label class="coass-chip"><input type="checkbox" name="d2" value="1" ${f.hasbled.d2 ? 'checked' : ''}> Alkohol ≥8 gelas/minggu (+1)</label>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung HAS-BLED</button>
+      </form>` : ''}
+
+      ${t === 'heart' ? `<form data-coass-submit="bed-score-heart">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Stratifikasi risiko MACE 6 minggu pada Nyeri Dada IGD (0–3 rendah, 4–6 sedang, 7–10 tinggi):</div>
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>History (Anamnesis)</label><select name="hist" class="coass-select"><option value="0" ${optSel(f.heart.hist, '0')}>0 · Sedikit mencurigakan</option><option value="1" ${optSel(f.heart.hist, '1')}>1 · Cukup mencurigakan</option><option value="2" ${optSel(f.heart.hist, '2')}>2 · Sangat mencurigakan (tipikal SKA)</option></select></div>
+          <div class="coass-field"><label>EKG Awal</label><select name="ecg" class="coass-select"><option value="0" ${optSel(f.heart.ecg, '0')}>0 · Normal</option><option value="1" ${optSel(f.heart.ecg, '1')}>1 · Gangguan repolarisasi non-spesifik</option><option value="2" ${optSel(f.heart.ecg, '2')}>2 · Depresi ST bermakna</option></select></div>
+          <div class="coass-field"><label>Age (Usia)</label><select name="age" class="coass-select"><option value="0" ${optSel(f.heart.age, '0')}>0 · &lt;45 tahun</option><option value="1" ${optSel(f.heart.age, '1')}>1 · 45–64 tahun</option><option value="2" ${optSel(f.heart.age, '2')}>2 · ≥65 tahun</option></select></div>
+          <div class="coass-field"><label>Risk Factors (HT/DM/Merokok/Dislip/Fam)</label><select name="risk" class="coass-select"><option value="0" ${optSel(f.heart.risk, '0')}>0 · Tidak ada faktor risiko</option><option value="1" ${optSel(f.heart.risk, '1')}>1 · 1–2 faktor risiko</option><option value="2" ${optSel(f.heart.risk, '2')}>2 · ≥3 faktor atau riwayat PJK/Stroke</option></select></div>
+          <div class="coass-field"><label>Troponin Awal</label><select name="trop" class="coass-select"><option value="0" ${optSel(f.heart.trop, '0')}>0 · ≤ Batas normal</option><option value="1" ${optSel(f.heart.trop, '1')}>1 · 1–3× batas atas normal</option><option value="2" ${optSel(f.heart.trop, '2')}>2 · &gt;3× batas atas normal</option></select></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung HEART Score</button>
+      </form>` : ''}
+
+      ${t === 'nihss' ? `<form data-coass-submit="bed-score-nihss">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Skrining defisit neurologis stroke akut (domain inti bedside IGD untuk konsul Neurologi &amp; trombolisis):</div>
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Kesadaran (LOC 0–3)</label><select name="loc" class="coass-select"><option value="0" ${optSel(f.nihss.loc, '0')}>0 · Sadar penuh</option><option value="1" ${optSel(f.nihss.loc, '1')}>1 · Somnolen</option><option value="2" ${optSel(f.nihss.loc, '2')}>2 · Sopor</option><option value="3" ${optSel(f.nihss.loc, '3')}>3 · Koma</option></select></div>
+          <div class="coass-field"><label>Gerak Bola Mata (0–2)</label><select name="gaze" class="coass-select"><option value="0" ${optSel(f.nihss.gaze, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.gaze, '1')}>1 · Paresis parsial</option><option value="2" ${optSel(f.nihss.gaze, '2')}>2 · Deviasi konjugat penuh</option></select></div>
+          <div class="coass-field"><label>Lapang Pandang (0–3)</label><select name="vis" class="coass-select"><option value="0" ${optSel(f.nihss.vis, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.vis, '1')}>1 · Hemianopsia parsial</option><option value="2" ${optSel(f.nihss.vis, '2')}>2 · Hemianopsia komplit</option><option value="3" ${optSel(f.nihss.vis, '3')}>3 · Buta kortikal bilateral</option></select></div>
+          <div class="coass-field"><label>Paresis Wajah (0–3)</label><select name="face" class="coass-select"><option value="0" ${optSel(f.nihss.face, '0')}>0 · Simetris</option><option value="1" ${optSel(f.nihss.face, '1')}>1 · Minor (lipatan nasolabial datar)</option><option value="2" ${optSel(f.nihss.face, '2')}>2 · Parsial bawah</option><option value="3" ${optSel(f.nihss.face, '3')}>3 · Komplit</option></select></div>
+          <div class="coass-field"><label>Motorik Lengan Terlemah (0–4)</label><select name="arm" class="coass-select"><option value="0" ${optSel(f.nihss.arm, '0')}>0 · Tidak jatuh 10 dtk</option><option value="1" ${optSel(f.nihss.arm, '1')}>1 · Drift (&lt;10 dtk)</option><option value="2" ${optSel(f.nihss.arm, '2')}>2 · Jatuh ke kasur (melawan gravitasi)</option><option value="3" ${optSel(f.nihss.arm, '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.arm, '4')}>4 · Tidak ada gerak</option></select></div>
+          <div class="coass-field"><label>Motorik Tungkai Terlemah (0–4)</label><select name="leg" class="coass-select"><option value="0" ${optSel(f.nihss.leg, '0')}>0 · Tidak jatuh 5 dtk</option><option value="1" ${optSel(f.nihss.leg, '1')}>1 · Drift (&lt;5 dtk)</option><option value="2" ${optSel(f.nihss.leg, '2')}>2 · Jatuh ke kasur</option><option value="3" ${optSel(f.nihss.leg, '3')}>3 · Tak mampu lawan gravitasi</option><option value="4" ${optSel(f.nihss.leg, '4')}>4 · Tidak ada gerak</option></select></div>
+          <div class="coass-field"><label>Bahasa / Afasia (0–3)</label><select name="lang" class="coass-select"><option value="0" ${optSel(f.nihss.lang, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.lang, '1')}>1 · Afasia ringan–sedang</option><option value="2" ${optSel(f.nihss.lang, '2')}>2 · Afasia berat</option><option value="3" ${optSel(f.nihss.lang, '3')}>3 · Afasia global / mutisme</option></select></div>
+          <div class="coass-field"><label>Disartria (0–2)</label><select name="dys" class="coass-select"><option value="0" ${optSel(f.nihss.dys, '0')}>0 · Normal</option><option value="1" ${optSel(f.nihss.dys, '1')}>1 · Pelo ringan–sedang</option><option value="2" ${optSel(f.nihss.dys, '2')}>2 · Pelo berat / anartria</option></select></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">Hitung NIHSS Bedside</button>
       </form>` : ''}
 
       ${t === 'panss' ? `<form data-coass-submit="bed-score-panss">
         <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Skor tiap item 1 (tidak ada) s.d. 7 (sangat berat). Total 5–35 (≥15: indikasi trankuilasi cepat / rawat inap akut):</div>
         <div class="coass-grid-3">
-          <div class="coass-field"><label>P4 Gaduh Gelisah (1–7)</label><input name="p4" type="number" min="1" max="7" class="coass-input" value="3"></div>
-          <div class="coass-field"><label>P7 Permusuhan (1–7)</label><input name="p7" type="number" min="1" max="7" class="coass-input" value="3"></div>
-          <div class="coass-field"><label>G4 Ketegangan (1–7)</label><input name="g4" type="number" min="1" max="7" class="coass-input" value="3"></div>
-          <div class="coass-field"><label>G8 Tidak Kooperatif (1–7)</label><input name="g8" type="number" min="1" max="7" class="coass-input" value="3"></div>
-          <div class="coass-field"><label>G14 Pengendalian Impuls (1–7)</label><input name="g14" type="number" min="1" max="7" class="coass-input" value="3"></div>
+          <div class="coass-field"><label>P4 Gaduh Gelisah (1–7)</label><input name="p4" type="number" min="1" max="7" class="coass-input" value="${esc(f.panss.p4)}"></div>
+          <div class="coass-field"><label>P7 Permusuhan (1–7)</label><input name="p7" type="number" min="1" max="7" class="coass-input" value="${esc(f.panss.p7)}"></div>
+          <div class="coass-field"><label>G4 Ketegangan (1–7)</label><input name="g4" type="number" min="1" max="7" class="coass-input" value="${esc(f.panss.g4)}"></div>
+          <div class="coass-field"><label>G8 Tidak Kooperatif (1–7)</label><input name="g8" type="number" min="1" max="7" class="coass-input" value="${esc(f.panss.g8)}"></div>
+          <div class="coass-field"><label>G14 Pengendalian Impuls (1–7)</label><input name="g14" type="number" min="1" max="7" class="coass-input" value="${esc(f.panss.g14)}"></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Hitung PANSS-EC</button>
       </form>` : ''}
 
       ${ui.scoreOut ? `<div class="coass-result-box" style="margin-top:10px">${ui.scoreOut}</div>` : ''}
+    </div>`;
+  }
+
+  function renderTransfuseTab() {
+    const tf = ui.forms.transfuse;
+    const optSel = (cur, val) => (String(cur) === String(val) ? 'selected' : '');
+    return `<div class="coass-list-item">
+      <div class="coass-card-head" style="margin-bottom:8px">
+        <div>
+          <b>Transfusi Darah (PRC/WB/TC) · Bikarbonat BE · Cairan Neonatus</b>
+          <div style="font-size:12px;color:var(--muted)">Hitung kebutuhan kantong darah dari ΔHb × BB, defisit Natrium Bikarbonat (Meylon), &amp; cairan rumatan neonatus hari 1–7.</div>
+        </div>
+      </div>
+      <form data-coass-submit="bed-transfuse-calc">
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Produk Darah</label><select name="prod" class="coass-select">
+            <option value="prc" ${optSel(tf.prod, 'prc')}>PRC (ΔHb × BB × 4 mL)</option>
+            <option value="wb" ${optSel(tf.prod, 'wb')}>Whole Blood (ΔHb × BB × 6 mL)</option>
+            <option value="tc" ${optSel(tf.prod, 'tc')}>Trombosit / TC (1 unit / 10 kgBB)</option>
+          </select></div>
+          <div class="coass-field"><label>Berat Badan (kg)</label><input name="kg" type="number" step="0.5" min="1" class="coass-input" value="${esc(tf.kg)}" required></div>
+          <div class="coass-field"><label>Hb Sekarang / Target (g/dL)</label><div style="display:flex;gap:6px"><input name="hbNow" type="number" step="0.1" class="coass-input" value="${esc(tf.hbNow)}" aria-label="Hb sekarang"><input name="hbTarget" type="number" step="0.1" class="coass-input" value="${esc(tf.hbTarget)}" aria-label="Hb target"></div></div>
+        </div>
+        <div class="coass-grid-3" style="margin-bottom:8px">
+          <div class="coass-field"><label>Base Excess AGD (mEq/L · opsional)</label><input name="be" type="number" step="0.5" class="coass-input" value="${esc(tf.be)}" placeholder="-10"></div>
+          <div class="coass-field"><label>Cairan Neonatus · Hari Hidup (1–7)</label><select name="neoDay" class="coass-select">
+            ${[1, 2, 3, 4, 5, 6, 7].map(d => `<option value="${d}" ${optSel(tf.neoDay, d)}>Hari ke-${d} (${[60, 80, 100, 120, 140, 150, 150][d - 1]} mL/kg/hr)</option>`).join('')}
+          </select></div>
+          <div class="coass-field"><label>BB Neonatus (kg)</label><input name="neoKg" type="number" step="0.1" min="0.5" max="6" class="coass-input" value="${esc(tf.neoKg)}"></div>
+        </div>
+        <button type="submit" class="coass-btn coass-btn-sm">${duo('blood-drop', 15, 'coass-ico')} Hitung Transfusi, Bikarbonat &amp; Neonatus</button>
+      </form>
+      ${ui.transfuseOut ? `<div class="coass-result-box" style="margin-top:10px">${ui.transfuseOut}</div>` : ''}
     </div>`;
   }
 
@@ -423,6 +575,7 @@
   /* ── FEATURE 2: INTERPRETER LAB & AGD OTOMATIS ──────────────────────── */
   function renderLabInterpreterView() {
     const t = ui.labTab;
+    const f = ui.forms;
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
@@ -439,36 +592,36 @@
 
       ${t === 'agd' ? `<form class="coass-list-item" data-coass-submit="bed-lab-agd">
         <div class="coass-grid-3">
-          <div class="coass-field"><label>pH Arteri (7.35–7.45)</label><input name="ph" type="number" step="0.01" class="coass-input" value="7.22" required></div>
-          <div class="coass-field"><label>PaCO2 (35–45 mmHg)</label><input name="paco2" type="number" step="0.5" class="coass-input" value="24" required></div>
-          <div class="coass-field"><label>HCO3 (22–26 mEq/L)</label><input name="hco3" type="number" step="0.5" class="coass-input" value="10" required></div>
-          <div class="coass-field"><label>Natrium (135–145)</label><input name="na" type="number" step="0.5" class="coass-input" value="138"></div>
-          <div class="coass-field"><label>Klorida (98–106)</label><input name="cl" type="number" step="0.5" class="coass-input" value="102"></div>
-          <div class="coass-field"><label>Albumin (3.5–5.0 g/dL)</label><input name="alb" type="number" step="0.1" class="coass-input" value="3.2"></div>
+          <div class="coass-field"><label>pH Arteri (7.35–7.45)</label><input name="ph" type="number" step="0.01" class="coass-input" value="${esc(f.labAgd.ph)}" required></div>
+          <div class="coass-field"><label>PaCO2 (35–45 mmHg)</label><input name="paco2" type="number" step="0.5" class="coass-input" value="${esc(f.labAgd.paco2)}" required></div>
+          <div class="coass-field"><label>HCO3 (22–26 mEq/L)</label><input name="hco3" type="number" step="0.5" class="coass-input" value="${esc(f.labAgd.hco3)}" required></div>
+          <div class="coass-field"><label>Natrium (135–145)</label><input name="na" type="number" step="0.5" class="coass-input" value="${esc(f.labAgd.na)}"></div>
+          <div class="coass-field"><label>Klorida (98–106)</label><input name="cl" type="number" step="0.5" class="coass-input" value="${esc(f.labAgd.cl)}"></div>
+          <div class="coass-field"><label>Albumin (3.5–5.0 g/dL)</label><input name="alb" type="number" step="0.1" class="coass-input" value="${esc(f.labAgd.alb)}"></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Analisis AGD Lengkap</button>
       </form>` : ''}
 
       ${t === 'hemato' ? `<form class="coass-list-item" data-coass-submit="bed-lab-hemato">
         <div class="coass-grid-3">
-          <div class="coass-field"><label>Hb (g/dL)</label><input name="hb" type="number" step="0.1" class="coass-input" value="9.2" required></div>
-          <div class="coass-field"><label>MCV (80–100 fL)</label><input name="mcv" type="number" step="0.5" class="coass-input" value="68" required></div>
-          <div class="coass-field"><label>RBC (juta/µL · Mentzer)</label><input name="rbc" type="number" step="0.1" class="coass-input" value="4.2"></div>
-          <div class="coass-field"><label>Leukosit (/µL)</label><input name="wbc" type="number" step="100" class="coass-input" value="14500"></div>
-          <div class="coass-field"><label>Trombosit (/µL)</label><input name="plt" type="number" step="1000" class="coass-input" value="85000"></div>
-          <div class="coass-field"><label>Hematokrit (%)</label><input name="ht" type="number" step="0.5" class="coass-input" value="48"></div>
+          <div class="coass-field"><label>Hb (g/dL)</label><input name="hb" type="number" step="0.1" class="coass-input" value="${esc(f.labHemato.hb)}" required></div>
+          <div class="coass-field"><label>MCV (80–100 fL)</label><input name="mcv" type="number" step="0.5" class="coass-input" value="${esc(f.labHemato.mcv)}" required></div>
+          <div class="coass-field"><label>RBC (juta/µL · Mentzer)</label><input name="rbc" type="number" step="0.1" class="coass-input" value="${esc(f.labHemato.rbc)}"></div>
+          <div class="coass-field"><label>Leukosit (/µL)</label><input name="wbc" type="number" step="100" class="coass-input" value="${esc(f.labHemato.wbc)}"></div>
+          <div class="coass-field"><label>Trombosit (/µL)</label><input name="plt" type="number" step="1000" class="coass-input" value="${esc(f.labHemato.plt)}"></div>
+          <div class="coass-field"><label>Hematokrit (%)</label><input name="ht" type="number" step="0.5" class="coass-input" value="${esc(f.labHemato.ht)}"></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Analisis Darah Rutin</button>
       </form>` : ''}
 
       ${t === 'organs' ? `<form class="coass-list-item" data-coass-submit="bed-lab-organs">
         <div class="coass-grid-3">
-          <div class="coass-field"><label>Ureum (mg/dL)</label><input name="ur" type="number" step="1" class="coass-input" value="88"></div>
-          <div class="coass-field"><label>Kreatinin (mg/dL)</label><input name="cr" type="number" step="0.01" class="coass-input" value="1.8"></div>
-          <div class="coass-field"><label>Usia &amp; JK</label><div style="display:flex;gap:6px"><input name="age" type="number" class="coass-input" value="58" style="width:65%"><select name="sex" class="coass-select"><option value="M">L</option><option value="F">P</option></select></div></div>
-          <div class="coass-field"><label>SGOT / AST (U/L)</label><input name="ast" type="number" class="coass-input" value="160"></div>
-          <div class="coass-field"><label>SGPT / ALT (U/L)</label><input name="alt" type="number" class="coass-input" value="240"></div>
-          <div class="coass-field"><label>ALP (U/L · normal &lt;147)</label><input name="alp" type="number" class="coass-input" value="110"></div>
+          <div class="coass-field"><label>Ureum (mg/dL)</label><input name="ur" type="number" step="1" class="coass-input" value="${esc(f.labOrgans.ur)}"></div>
+          <div class="coass-field"><label>Kreatinin (mg/dL)</label><input name="cr" type="number" step="0.01" class="coass-input" value="${esc(f.labOrgans.cr)}"></div>
+          <div class="coass-field"><label>Usia &amp; JK</label><div style="display:flex;gap:6px"><input name="age" type="number" class="coass-input" value="${esc(f.labOrgans.age)}" style="width:65%"><select name="sex" class="coass-select"><option value="M" ${f.labOrgans.sex === 'M' ? 'selected' : ''}>L</option><option value="F" ${f.labOrgans.sex === 'F' ? 'selected' : ''}>P</option></select></div></div>
+          <div class="coass-field"><label>SGOT / AST (U/L)</label><input name="ast" type="number" class="coass-input" value="${esc(f.labOrgans.ast)}"></div>
+          <div class="coass-field"><label>SGPT / ALT (U/L)</label><input name="alt" type="number" class="coass-input" value="${esc(f.labOrgans.alt)}"></div>
+          <div class="coass-field"><label>ALP (U/L · normal &lt;147)</label><input name="alp" type="number" class="coass-input" value="${esc(f.labOrgans.alp)}"></div>
         </div>
         <button type="submit" class="coass-btn coass-btn-sm">Analisis Ginjal &amp; Hati</button>
       </form>` : ''}
@@ -656,7 +809,14 @@
 
   /* ── ACTION / INPUT / SUBMIT HANDLERS ───────────────────────────────── */
   function handleAction(act, btn, rerender) {
-    if (act === 'bed-pump-preset') { ui.pumpPreset = btn.dataset.id || 'ne'; ui.pumpOut = ''; rerender(); return true; }
+    if (act === 'bed-pump-preset') {
+      ui.pumpPreset = btn.dataset.id || 'ne';
+      const cur = PUMP_PRESETS.find(p => p.id === ui.pumpPreset) || PUMP_PRESETS[0];
+      ui.forms.pump = { weightKg: ui.forms.pump.weightKg || '60', doseVal: String(cur.defDose), amt: String(cur.amt), totalMl: String(cur.vol) };
+      ui.pumpOut = '';
+      rerender();
+      return true;
+    }
     if (act === 'bed-score-tab') { ui.scoreTab = btn.dataset.tab || 'egfr'; ui.scoreOut = ''; rerender(); return true; }
     if (act === 'bed-drug-toggle') {
       const id = btn.dataset.id;
@@ -693,6 +853,7 @@
       ui.codeTimerId = null;
       ui.codeTimerSec = 120;
       ui.codeChecks = {};
+      saveBedsideStore();
       rerender();
       return true;
     }
@@ -715,14 +876,43 @@
   }
 
   function handleInput(el, rerender) {
-    if (el.dataset.coassBedCc) { ui.codeChecks[el.dataset.coassBedCc] = el.checked; rerender(); return true; }
-    if (el.dataset.coassBedPr) { ui.procChecks[el.dataset.coassBedPr] = el.checked; rerender(); return true; }
-    if (el.dataset.coassBedSearch === 'atlas') { ui.atlasQuery = el.value || ''; rerender(); return true; }
+    if (el.dataset.coassBedCc) {
+      ui.codeChecks[el.dataset.coassBedCc] = el.checked;
+      saveBedsideStore();
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassBedPr) {
+      ui.procChecks[el.dataset.coassBedPr] = el.checked;
+      saveBedsideStore();
+      rerender();
+      return true;
+    }
+    if (el.dataset.coassBedSearch === 'atlas') {
+      ui.atlasQuery = el.value || '';
+      const pos = typeof el.selectionStart === 'number' ? el.selectionStart : null;
+      clearTimeout(atlasSearchTimer);
+      atlasSearchTimer = setTimeout(() => {
+        rerender();
+        const nextEl = document.querySelector('[data-coass-bed-search="atlas"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (pos !== null) nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+      }, 120);
+      return true;
+    }
     return false;
   }
 
   function handleSubmit(kind, fd, rerender) {
     if (kind === 'bed-pump-calc') {
+      ui.forms.pump = {
+        weightKg: String(fd.get('weightKg') ?? '60'),
+        doseVal: String(fd.get('doseVal') ?? '0'),
+        amt: String(fd.get('amt') ?? '1'),
+        totalMl: String(fd.get('totalMl') ?? '50')
+      };
       const w = Math.max(1, Number(fd.get('weightKg')) || 60);
       const d = Math.max(0, Number(fd.get('doseVal')) || 0);
       const amt = Math.max(0.001, Number(fd.get('amt')) || 1);
@@ -752,6 +942,7 @@
       return true;
     }
     if (kind === 'bed-score-egfr') {
+      ui.forms.egfr = { scr: String(fd.get('scr') ?? '1.4'), age: String(fd.get('age') ?? '55'), sex: String(fd.get('sex') || 'M') };
       const cr = Math.max(0.1, Number(fd.get('scr')) || 1);
       const age = Math.max(18, Math.min(110, Number(fd.get('age')) || 40));
       const isF = String(fd.get('sex')) === 'F';
@@ -759,6 +950,16 @@
       const egfr = Math.round(142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.2) * Math.pow(0.9938, age) * (isF ? 1.012 : 1));
       const st = egfr >= 90 ? 'G1 (Normal)' : (egfr >= 60 ? 'G2 (Ringan)' : (egfr >= 45 ? 'G3a' : (egfr >= 30 ? 'G3b' : (egfr >= 15 ? 'G4 (Berat)' : 'G5 (Gagal Ginjal / RRT)'))));
       ui.scoreOut = `<b>eGFR (CKD-EPI 2021): ${egfr} mL/mnt/1.73m²</b> · Stadium KDIGO: <b>${st}</b>.${egfr < 30 ? '<br>Peringatan: Tunda Metformin & sesuaikan dosis antibiotik/obat renal.' : ''}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-qsofa') {
+      ui.forms.qsofa = { rr: Boolean(fd.get('rr')), ment: Boolean(fd.get('ment')), sbp: Boolean(fd.get('sbp')) };
+      const s = (ui.forms.qsofa.rr ? 1 : 0) + (ui.forms.qsofa.ment ? 1 : 0) + (ui.forms.qsofa.sbp ? 1 : 0);
+      const rec = s >= 2
+        ? 'POSITIF (≥2): Risiko tinggi mortalitas/ICU! Segera nilai SOFA penuh, ukur laktat, kultur darah, antibiotik spektrum luas <1 jam, & kristaloid 30 mL/kg bila hipotensi/laktat ≥4.'
+        : 'Skor <2: Tetap pantau klinis & NEWS2 secara serial bila dicurigai infeksi (qSOFA negatif tidak menyingkirkan sepsis dini).';
+      ui.scoreOut = `<b>Skor qSOFA (Sepsis-3): ${s}/3</b> → ${rec}`;
       rerender();
       return true;
     }
@@ -785,6 +986,14 @@
       return true;
     }
     if (kind === 'bed-score-news2') {
+      ui.forms.news2 = {
+        rr: String(fd.get('rr') ?? '22'),
+        spo2: String(fd.get('spo2') ?? '94'),
+        sbp: String(fd.get('sbp') ?? '105'),
+        hr: String(fd.get('hr') ?? '104'),
+        temp: String(fd.get('temp') ?? '38.2'),
+        avpu: String(fd.get('avpu') ?? '0')
+      };
       const rr = Number(fd.get('rr')) || 16, sp = Number(fd.get('spo2')) || 98, sbp = Number(fd.get('sbp')) || 120, hr = Number(fd.get('hr')) || 80, tp = Number(fd.get('temp')) || 37, av = Number(fd.get('avpu')) || 0;
       const pRR = (rr <= 8 || rr >= 25) ? 3 : (rr >= 21 ? 2 : (rr <= 11 ? 1 : 0));
       const pSp = sp <= 91 ? 3 : (sp <= 93 ? 2 : (sp <= 95 ? 1 : 0));
@@ -798,20 +1007,134 @@
       return true;
     }
     if (kind === 'bed-score-alvarado') {
-      const s = ['m', 'a', 'n', 't', 'r', 'e', 'l', 's'].reduce((acc, k) => acc + (Number(fd.get(k)) || 0), 0);
+      const keys = ['m', 'a', 'n', 't', 'r', 'e', 'l', 's'];
+      keys.forEach(k => { ui.forms.alvarado[k] = Boolean(fd.get(k)); });
+      const s = keys.reduce((acc, k) => acc + (Number(fd.get(k)) || 0), 0);
       const rec = s >= 7 ? 'Sangat sugestif Apendisitis Akut (≥7) → konsul Bedah segera.' : (s >= 5 ? 'Kemungkinan Apendisitis (5–6) → observasi & USG/CT Abdomen.' : 'Kecil kemungkinan Apendisitis (0–4).');
       ui.scoreOut = `<b>Skor Alvarado: ${s}/10</b> → ${rec}`;
       rerender();
       return true;
     }
+    if (kind === 'bed-score-centor') {
+      ui.forms.centor = {
+        fev: Boolean(fd.get('fev')),
+        nocough: Boolean(fd.get('nocough')),
+        node: Boolean(fd.get('node')),
+        tonsil: Boolean(fd.get('tonsil')),
+        age: String(fd.get('age') ?? '0')
+      };
+      const s = (ui.forms.centor.fev ? 1 : 0) + (ui.forms.centor.nocough ? 1 : 0) + (ui.forms.centor.node ? 1 : 0) + (ui.forms.centor.tonsil ? 1 : 0) + (Number(ui.forms.centor.age) || 0);
+      const rec = s >= 4
+        ? 'Risiko tinggi GAS (≥4 · ~51–53%): pertimbangkan antibiotik empiris (Amoksisilin 500 mg 3×1 / 10 hari atau Penisilin V) atau konfirmasi RADT.'
+        : (s >= 2 ? 'Risiko sedang (2–3 · ~11–35%): idealnya lakukan RADT/kultur tenggorok; beri antibiotik bila positif atau klinis sangat sugestif.' : 'Risiko sangat rendah (≤1 · <10%): kemungkinan besar VIRUS → cukup terapi simtomatik, TIDAK perlu antibiotik!');
+      ui.scoreOut = `<b>Skor Centor / McIsaac: ${s}</b> → ${rec}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-apgar') {
+      ui.forms.apgar = { a: String(fd.get('a') ?? '2'), p: String(fd.get('p') ?? '2'), g: String(fd.get('g') ?? '2'), act: String(fd.get('act') ?? '2'), r: String(fd.get('r') ?? '2') };
+      const s = ['a', 'p', 'g', 'act', 'r'].reduce((acc, k) => acc + (Number(ui.forms.apgar[k]) || 0), 0);
+      const rec = s >= 7
+        ? 'Bayi Bugar (7–10): perawatan rutin, IMD, hangatkan & pantau.'
+        : (s >= 4 ? 'Asfiksia Sedang (4–6): stimulasi, bersihkan jalan napas, evaluasi VTP / O2 sesuai NRP, nilai ulang menit ke-5.' : 'Asfiksia Berat (0–3): RESUSITASI NEONATUS SEGERA (VTP → Kompresi Dada bila LDJ <60), ulangi APGAR tiap 5 mnt sampai menit ke-20!');
+      ui.scoreOut = `<b>Skor APGAR: ${s}/10</b> → ${rec}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-bishop') {
+      ui.forms.bishop = { dil: String(fd.get('dil') ?? '1'), eff: String(fd.get('eff') ?? '1'), sta: String(fd.get('sta') ?? '1'), cons: String(fd.get('cons') ?? '1'), pos: String(fd.get('pos') ?? '1') };
+      const s = ['dil', 'eff', 'sta', 'cons', 'pos'].reduce((acc, k) => acc + (Number(ui.forms.bishop[k]) || 0), 0);
+      const rec = s >= 8
+        ? 'Serviks Matang / Favorable (≥8): peluang tinggi berhasil induksi persalinan pervaginam (Oksitosin drip / amniotomi).'
+        : (s >= 6 ? 'Borderline (6–7): pertimbangkan pematangan serviks atau induksi sesuai indikasi obstetri.' : 'Serviks Belum Matang (≤5): perlu pematangan serviks (ripening — Misoprostol dosis rendah / kateter Foley transservikal) sebelum Oksitosin.');
+      ui.scoreOut = `<b>Skor Bishop: ${s}/13</b> → ${rec}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-hasbled') {
+      const keys = ['h', 'renal', 'liver', 's', 'b', 'l', 'e', 'd1', 'd2'];
+      keys.forEach(k => { ui.forms.hasbled[k] = Boolean(fd.get(k)); });
+      const s = keys.reduce((acc, k) => acc + (ui.forms.hasbled[k] ? 1 : 0), 0);
+      const rec = s >= 3
+        ? 'Risiko Perdarahan TINGGI (≥3): BUKAN kontraindikasi mutlak antikoagulan! Kontrol ketat TD (<140), stop NSAID/alkohol, pertimbangkan PPI, & follow-up lebih rapat.'
+        : 'Risiko perdarahan rendah–sedang (0–2): antikoagulan aman diberikan sesuai skor CHA2DS2-VA dengan pemantauan rutin.';
+      ui.scoreOut = `<b>Skor HAS-BLED: ${s}/9</b> → ${rec}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-heart') {
+      ui.forms.heart = { hist: String(fd.get('hist') ?? '1'), ecg: String(fd.get('ecg') ?? '1'), age: String(fd.get('age') ?? '1'), risk: String(fd.get('risk') ?? '1'), trop: String(fd.get('trop') ?? '0') };
+      const s = ['hist', 'ecg', 'age', 'risk', 'trop'].reduce((acc, k) => acc + (Number(ui.forms.heart[k]) || 0), 0);
+      const rec = s >= 7
+        ? 'RISIKO TINGGI (7–10 · MACE ~50–65%): rawat ICCU/HCU, terapi SKA penuh (DAPT + antikoagulan), & strategi invasif dini (PCI)!'
+        : (s >= 4 ? 'RISIKO SEDANG (4–6 · MACE ~12–17%): rawat observasi, serial Troponin + EKG, evaluasi kardiologi.' : 'RISIKO RENDAH (0–3 · MACE <2%): pertimbangkan rawat jalan aman bila Troponin serial negatif & EKG normal.');
+      ui.scoreOut = `<b>HEART Score: ${s}/10</b> → ${rec}`;
+      rerender();
+      return true;
+    }
+    if (kind === 'bed-score-nihss') {
+      const keys = ['loc', 'gaze', 'vis', 'face', 'arm', 'leg', 'lang', 'dys'];
+      keys.forEach(k => { ui.forms.nihss[k] = String(fd.get(k) ?? '0'); });
+      const s = keys.reduce((acc, k) => acc + (Number(ui.forms.nihss[k]) || 0), 0);
+      const cls = s === 0 ? 'Tidak ada defisit (0)' : (s <= 4 ? 'Stroke Ringan (1–4)' : (s <= 15 ? 'Stroke Sedang (5–15 · kandidat kuat trombolisis bila CT non-ICH & onset ≤4.5 jam!)' : 'Stroke Berat (>15 · waspada LVO / kandidat trombektomi mekanik + ICU)'));
+      ui.scoreOut = `<b>NIHSS Bedside (Domain Inti): ${s}</b> → <b>${cls}</b>.`;
+      rerender();
+      return true;
+    }
     if (kind === 'bed-score-panss') {
+      ['p4', 'p7', 'g4', 'g8', 'g14'].forEach(k => { ui.forms.panss[k] = String(fd.get(k) ?? '3'); });
       const s = ['p4', 'p7', 'g4', 'g8', 'g14'].reduce((acc, k) => acc + Math.max(1, Math.min(7, Number(fd.get(k)) || 1)), 0);
       const rec = s >= 20 ? 'Agitasi Berat (≥20) → risiko tinggi bahaya, segera trankuilasi cepat IM & pengamanan.' : (s >= 15 ? 'Agitasi Sedang–Bermakna (15–19) → de-eskalasi + pertimbangkan antipsikotik oral/IM.' : 'Agitasi Ringan (<15) → de-eskalasi verbal & terapi oral.');
       ui.scoreOut = `<b>Total PANSS-EC: ${s}/35</b> → ${rec}`;
       rerender();
       return true;
     }
+    if (kind === 'bed-transfuse-calc') {
+      ui.forms.transfuse = {
+        prod: String(fd.get('prod') || 'prc'),
+        kg: String(fd.get('kg') ?? '60'),
+        hbNow: String(fd.get('hbNow') ?? '6.8'),
+        hbTarget: String(fd.get('hbTarget') ?? '10'),
+        be: String(fd.get('be') ?? ''),
+        neoDay: String(fd.get('neoDay') ?? '1'),
+        neoKg: String(fd.get('neoKg') ?? '3.0')
+      };
+      const prod = ui.forms.transfuse.prod;
+      const kg = Math.max(1, Number(fd.get('kg')) || 60);
+      const hbNow = Math.max(1, Number(fd.get('hbNow')) || 7);
+      const hbTarget = Math.max(hbNow, Number(fd.get('hbTarget')) || 10);
+      const deltaHb = Math.max(0, hbTarget - hbNow);
+      const lines = [];
+      if (prod === 'tc') {
+        const units = Math.max(1, Math.round(kg / 10));
+        lines.push(`<b>Transfusi Trombosit (TC):</b> ±<b>${units} unit TC</b> (atau 1 kantong Aferesis) untuk BB ${kg} kg · 1 unit/10 kgBB menaikkan trombosit ~20.000–50.000/µL.`);
+      } else {
+        const factor = prod === 'wb' ? 6 : 4;
+        const ml = Math.round(deltaHb * kg * factor);
+        const bagVol = prod === 'wb' ? 350 : 250;
+        const bags = Math.max(1, Math.ceil(ml / bagVol));
+        lines.push(`<b>Transfusi ${prod.toUpperCase()}:</b> ΔHb ${deltaHb.toFixed(1)} × ${kg} kg × ${factor} = <b>${ml} mL</b> (~<b>${bags} kantong</b> @${bagVol} mL). Berikan 1 kantong/2–4 jam (hati-hati TACO pada gagal jantung/lansia; cek Hb pascatransfusi!).`);
+      }
+      const beRaw = String(fd.get('be') ?? '').trim();
+      if (beRaw !== '' && Number.isFinite(Number(beRaw)) && Number(beRaw) < 0) {
+        const defMeq = Math.round(0.3 * kg * Math.abs(Number(beRaw)));
+        const halfMeq = Math.round(defMeq / 2);
+        lines.push(`<b>Koreksi Bikarbonat (Meylon 8.4% = 1 mEq/mL):</b> Defisit total 0.3 × ${kg} × |${Number(beRaw)}| = <b>${defMeq} mEq</b>. Berikan ½ dosis dulu (<b>${halfMeq} mEq / mL</b>) pelan hanya bila asidosis metabolik berat pH &lt;7.10 + ventilasi adekuat, lalu cek ulang AGD.`);
+      }
+      const neoDay = Math.max(1, Math.min(7, Number(fd.get('neoDay')) || 1));
+      const neoKg = Math.max(0.5, Number(fd.get('neoKg')) || 3.0);
+      const mlPerKg = [60, 80, 100, 120, 140, 150, 150][neoDay - 1];
+      const neoTotal = Math.round(mlPerKg * neoKg);
+      lines.push(`<b>Cairan Rumatan Neonatus (Hari ke-${neoDay}, BB ${neoKg} kg):</b> ${mlPerKg} mL/kg/hr = <b>${neoTotal} mL/24 jam</b> (<b>${(neoTotal / 24).toFixed(1)} mL/jam</b> · D10% hari 1–2, tambah elektrolit mulai hari ≥2–3).`);
+      ui.transfuseOut = lines.join('<br>');
+      rerender();
+      return true;
+    }
     if (kind === 'bed-lab-agd') {
+      ui.forms.labAgd = {
+        ph: String(fd.get('ph') ?? '7.22'), paco2: String(fd.get('paco2') ?? '24'), hco3: String(fd.get('hco3') ?? '10'),
+        na: String(fd.get('na') ?? '138'), cl: String(fd.get('cl') ?? '102'), alb: String(fd.get('alb') ?? '3.2')
+      };
       const ph = Number(fd.get('ph')), co2 = Number(fd.get('paco2')), hco3 = Number(fd.get('hco3')), na = Number(fd.get('na')) || 140, cl = Number(fd.get('cl')) || 104, alb = Number(fd.get('alb')) || 4.0;
       let prim = 'Normal';
       if (ph < 7.35) prim = (hco3 < 22 && co2 > 45) ? 'Asidosis Campuran (Metabolik + Respiratorik)' : (hco3 < 22 ? 'Asidosis Metabolik' : (co2 > 45 ? 'Asidosis Respiratorik' : 'Asidemia Ringan'));
@@ -835,6 +1158,10 @@
       return true;
     }
     if (kind === 'bed-lab-hemato') {
+      ui.forms.labHemato = {
+        hb: String(fd.get('hb') ?? '9.2'), mcv: String(fd.get('mcv') ?? '68'), rbc: String(fd.get('rbc') ?? '4.2'),
+        wbc: String(fd.get('wbc') ?? '14500'), plt: String(fd.get('plt') ?? '85000'), ht: String(fd.get('ht') ?? '48')
+      };
       const hb = Number(fd.get('hb')) || 12, mcv = Number(fd.get('mcv')) || 85, rbc = Number(fd.get('rbc')) || 4.5, wbc = Number(fd.get('wbc')) || 8000, plt = Number(fd.get('plt')) || 250000, ht = Number(fd.get('ht')) || 40;
       const lines = [];
       if (hb < 12) {
@@ -852,6 +1179,10 @@
       return true;
     }
     if (kind === 'bed-lab-organs') {
+      ui.forms.labOrgans = {
+        ur: String(fd.get('ur') ?? '88'), cr: String(fd.get('cr') ?? '1.8'), age: String(fd.get('age') ?? '58'),
+        sex: String(fd.get('sex') || 'M'), ast: String(fd.get('ast') ?? '160'), alt: String(fd.get('alt') ?? '240'), alp: String(fd.get('alp') ?? '110')
+      };
       const ur = Number(fd.get('ur')) || 30, cr = Math.max(0.1, Number(fd.get('cr')) || 1), age = Number(fd.get('age')) || 50, isF = String(fd.get('sex')) === 'F';
       const ast = Number(fd.get('ast')) || 30, alt = Math.max(1, Number(fd.get('alt')) || 30), alp = Math.max(1, Number(fd.get('alp')) || 100);
       const bun = ur / 2.14, bunCr = (bun / cr).toFixed(1);
@@ -877,6 +1208,7 @@
     PROCEDURES,
     renderSyringePumpTab,
     renderAdvancedScoresTab,
+    renderTransfuseTab,
     renderDrugInteractTab,
     renderLabInterpreterView,
     renderCodeCardsView,

@@ -1,4 +1,4 @@
-const SW_VERSION = 'v417-hemo-slider-live';
+const SW_VERSION = 'v418-coass-complete';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

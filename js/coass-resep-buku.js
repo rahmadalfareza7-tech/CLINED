@@ -945,13 +945,42 @@
       null)
   ];
 
+  const RX_FAV_LS_KEY = 'clined_coass_rx_fav_v1';
+  function readRxFavs() {
+    try {
+      const raw = window.localStorage?.getItem(RX_FAV_LS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.ids) ? parsed.ids : []);
+      return arr.filter(x => typeof x === 'string' && x);
+    } catch { return []; }
+  }
+  function saveRxFavs(ids) {
+    try {
+      const uniq = [...new Set(ids.filter(Boolean))];
+      window.localStorage?.setItem(RX_FAV_LS_KEY, JSON.stringify({ ids: uniq, updatedAt: Date.now() }));
+      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+    } catch {}
+  }
+
   let ui = {
     query: '',
     dept: 'Semua',
-    patientMode: 'all', // 'all' | 'adult' | 'pedi' | 'preg' | 'ckd'
+    patientMode: 'all', // 'all' | 'fav' | 'pedi' | 'preg' | 'ckd'
     childKg: 14,
-    expandedId: null
+    expandedId: null,
+    favIds: readRxFavs(),
+    showPuyer: false,
+    puyer: {
+      drug: 'Parasetamol',
+      kg: '14',
+      mgKgDose: '12',
+      freq: '3',
+      packs: '10',
+      tabMg: '500',
+      signaNote: 'pc bila demam'
+    }
   };
+  let rxSearchTimer = null;
 
   function calcPediDose(pedi, kg) {
     const w = Number(kg);
@@ -984,18 +1013,68 @@
     };
   }
 
+  function toRoman(n) {
+    const num = Math.max(1, Math.min(60, Math.round(Number(n) || 10)));
+    const map = [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    let r = num, out = '';
+    for (const [v, s] of map) { while (r >= v) { out += s; r -= v; } }
+    return out;
+  }
+
+  function calcPuyerRecipe(p = ui.puyer) {
+    const drug = String(p.drug || 'Obat').trim() || 'Obat';
+    const kg = Math.max(1, Math.min(80, Number(p.kg) || 14));
+    const mgKg = Math.max(0.05, Number(p.mgKgDose) || 10);
+    const freq = Math.max(1, Math.min(6, Math.round(Number(p.freq) || 3)));
+    const packs = Math.max(1, Math.min(60, Math.round(Number(p.packs) || 10)));
+    const tabMg = Math.max(0.5, Number(p.tabMg) || 500);
+    const signaNote = String(p.signaNote || 'pc').trim();
+
+    const perPackRaw = kg * mgKg;
+    const perPackMg = perPackRaw >= 50 ? Math.round(perPackRaw / 5) * 5 : +(perPackRaw.toFixed(1));
+    const totalMg = +(perPackMg * packs).toFixed(1);
+    const tabsNeeded = +(totalMg / tabMg).toFixed(2);
+    const tabsRoundUp = Math.ceil(tabsNeeded * 2) / 2;
+    const roman = toRoman(packs);
+    const rxText = [
+      `R/ ${drug} ${perPackMg} mg`,
+      `   SL q.s.`,
+      `   m.f. pulv. dtd No. ${roman}`,
+      `   S ${freq} dd pulv I${signaNote ? ' ' + signaNote : ''}`,
+      `---`,
+      `Catatan Farmasi: BB ${kg} kg × ${mgKg} mg/kg/kali = ${perPackMg} mg/bungkus · Total ${totalMg} mg = ${tabsNeeded} tab @${tabMg} mg (siapkan ±${tabsRoundUp} tab).`
+    ].join('\n');
+
+    return { drug, kg, mgKg, freq, packs, roman, tabMg, perPackMg, totalMg, tabsNeeded, tabsRoundUp, rxText };
+  }
+
+  function renderPuyerOutputHtml(res) {
+    return `<div class="coass-rx-pad" style="margin-top:8px">
+      <div class="coass-rx-line">
+        <span class="coass-rx-r">R/</span>
+        <div class="coass-rx-drug">
+          <div><b>${esc(res.drug)} ${res.perPackMg} mg</b> · <span class="coass-rx-qty">m.f. pulv. dtd No. ${res.roman}</span></div>
+          <div class="coass-rx-sig">S ${res.freq} dd pulv I ${esc(ui.puyer.signaNote || '')}</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:12px;margin-top:6px;line-height:1.45">
+      <b>Kebutuhan Gerus Farmasi:</b> ${res.perPackMg} mg/bungkus × ${res.packs} bungkus = <b>${res.totalMg} mg total</b> → <b>${res.tabsNeeded} tablet</b> @${res.tabMg} mg (siapkan ±<b>${res.tabsRoundUp} tab</b>).
+    </div>`;
+  }
+
   function filterItems(query = ui.query, dept = ui.dept, mode = ui.patientMode) {
     const q = String(query || '').trim().toLowerCase();
     const toks = q ? q.split(/\s+/).filter(Boolean) : [];
+    const favSet = new Set(ui.favIds || []);
     return FORMULARY.filter(item => {
+      if (mode === 'fav' && !favSet.has(item.id)) return false;
       if (dept && dept !== 'Semua' && item.dept !== dept) return false;
       if (mode === 'pedi' && !item.pedi && item.dept !== 'Anak (IKA)') return false;
-      if (mode === 'preg' && item.preg.status === 'avoid' && !q) {
-        // Still show all items when filtering pregnancy so coass sees warnings & replacements!
-      }
       if (!toks.length) return true;
       const rxTxt = item.rx.map(r => r.join(' ')).join(' ');
-      const hay = `${item.title} ${item.dept} ${item.kw} ${rxTxt} ${item.allergy} ${item.preg.text} ${item.ckd.text}`.toLowerCase();
+      const pediTxt = item.pedi ? `${item.pedi.drug} ${item.pedi.note || ''}` : '';
+      const hay = `${item.title} ${item.dept} ${item.kw} ${rxTxt} ${pediTxt} ${item.allergy} ${item.preg.text} ${item.ckd.text}`.toLowerCase();
       return toks.every(t => hay.includes(t));
     });
   }
@@ -1036,19 +1115,43 @@
   function renderView() {
     const hits = filterItems(ui.query, ui.dept, ui.patientMode);
     const kg = Number(ui.childKg) || 14;
+    const favSet = new Set(ui.favIds || []);
+    const puyerRes = ui.showPuyer ? calcPuyerRecipe(ui.puyer) : null;
 
     return `<div class="coass-card">
       <div class="coass-card-head">
         <div>
           <h3>${duo('pill-capsule', 22, 'coass-ico coass-ico-lg')} Buku Saku Resep Cepat SKDI 4A (${FORMULARY.length} Penyakit)</h3>
-          <small>Cari cepat diagnosis saat jaga poli/IGD → langsung tampil resep jadi <b>R/</b> generik, alternatif alergi, dosis otomatis anak (mg/kg → mL), &amp; keamanan Hamil/CKD.</small>
+          <small>Cari cepat diagnosis atau nama obat saat jaga poli/IGD → langsung tampil resep jadi <b>R/</b> generik, favorit jaga, puyer anak, dosis otomatis anak (mg/kg → mL), &amp; keamanan Hamil/CKD.</small>
+        </div>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-sm ${ui.showPuyer ? '' : 'coass-btn-ghost'}" data-coass-act="rx-toggle-puyer">${ui.showPuyer ? 'Tutup Puyer' : 'Kalkulator Puyer Anak'}</button>
         </div>
       </div>
+
+      ${ui.showPuyer ? `<div class="coass-list-item coass-rx-puyer-card" data-rx-puyer-box style="margin-bottom:10px">
+        <div class="coass-card-head" style="margin-bottom:6px">
+          <div>
+            <b>Kalkulator Racikan Puyer Anak (m.f. pulv. dtd)</b>
+            <div style="font-size:12px;color:var(--muted)">Konversi otomatis mg/kg/kali → jumlah bungkus &amp; total tablet sediaan yang digerus farmasi.</div>
+          </div>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rx-copy-puyer">Salin Resep Puyer</button>
+        </div>
+        <div class="coass-grid-3" style="margin-bottom:6px">
+          <div class="coass-field"><label>Nama Obat</label><input type="text" class="coass-input" data-rx-puyer="drug" value="${esc(ui.puyer.drug)}" placeholder="Amoksisilin / Parasetamol"></div>
+          <div class="coass-field"><label>BB Anak (kg)</label><input type="number" step="0.5" min="1" max="80" class="coass-input" data-rx-puyer="kg" value="${esc(ui.puyer.kg)}"></div>
+          <div class="coass-field"><label>Dosis (mg/kg/kali)</label><input type="number" step="0.5" min="0.1" class="coass-input" data-rx-puyer="mgKgDose" value="${esc(ui.puyer.mgKgDose)}"></div>
+          <div class="coass-field"><label>Frekuensi (×/hari)</label><input type="number" min="1" max="6" class="coass-input" data-rx-puyer="freq" value="${esc(ui.puyer.freq)}"></div>
+          <div class="coass-field"><label>Jumlah Bungkus (No.)</label><input type="number" min="1" max="60" class="coass-input" data-rx-puyer="packs" value="${esc(ui.puyer.packs)}"></div>
+          <div class="coass-field"><label>Kekuatan Tablet Sediaan (mg)</label><input type="number" step="1" min="1" class="coass-input" data-rx-puyer="tabMg" value="${esc(ui.puyer.tabMg)}"></div>
+        </div>
+        <div data-rx-puyer-out>${renderPuyerOutputHtml(puyerRes)}</div>
+      </div>` : ''}
 
       <div class="coass-rx-toolbar">
         <div class="coass-calc-search-row" style="margin-bottom:8px">
           <span class="coass-calc-search-ico" aria-hidden="true">${duo('search-lens', 18)}</span>
-          <input type="search" class="coass-calc-search-inp" data-rx-inp="query" value="${esc(ui.query)}" placeholder="Cari penyakit / obat (mis. ISK bumil, OMA, CAP, tifoid, skabies, gout, asma)..." autocomplete="off">
+          <input type="search" class="coass-calc-search-inp" data-rx-inp="query" value="${esc(ui.query)}" placeholder="Cari penyakit atau nama obat (mis. Amoksisilin, ISK bumil, OMA, CAP, tifoid, skabies)..." autocomplete="off">
           ${ui.query ? '<button type="button" class="coass-calc-search-clr" data-coass-act="rx-clear" aria-label="Hapus pencarian">✕</button>' : ''}
         </div>
 
@@ -1056,6 +1159,7 @@
           <div class="coass-row-actions">
             ${[
               ['all', 'Semua Mode'],
+              ['fav', `★ Favorit (${favSet.size})`],
               ['pedi', 'Anak (Auto mg/kg)'],
               ['preg', 'Sorot Ibu Hamil'],
               ['ckd', 'Sorot CKD / eGFR']
@@ -1073,12 +1177,13 @@
       </div>
 
       <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px">
-        Menampilkan <b>${hits.length}</b> dari ${FORMULARY.length} penyakit SKDI 4A${ui.patientMode === 'pedi' ? ` · Dosis anak dihitung otomatis untuk BB <b>${kg} kg</b>` : ''}.
+        Menampilkan <b>${hits.length}</b> dari ${FORMULARY.length} penyakit SKDI 4A${ui.patientMode === 'pedi' ? ` · Dosis anak dihitung otomatis untuk BB <b>${kg} kg</b>` : ''}${ui.patientMode === 'fav' ? ' · Daftar resep favorit jaga tersimpan' : ''}.
       </div>
 
       <div class="coass-rx-list">
         ${hits.map(it => {
           const pediCalc = it.pedi ? calcPediDose(it.pedi, kg) : null;
+          const isFav = favSet.has(it.id);
           const pregLbl = it.preg.status === 'safe' ? 'Hamil: Aman' : (it.preg.status === 'avoid' ? 'Hamil: Hindari/Ganti' : 'Hamil: Hati-hati');
           const ckdLbl = it.ckd.status === 'safe' ? 'CKD: Aman' : (it.ckd.status === 'avoid' ? 'CKD: Hindari/Ganti' : 'CKD: Sesuaikan');
           return `<article class="coass-rx-card">
@@ -1093,6 +1198,7 @@
                 <h4 class="coass-rx-title">${esc(it.title)}</h4>
               </div>
               <div class="coass-row-actions">
+                <button type="button" class="coass-pill-btn coass-rx-fav-btn ${isFav ? 'active' : ''}" data-coass-act="rx-fav" data-id="${esc(it.id)}" aria-pressed="${isFav}" title="Simpan ke Favorit Jaga">${isFav ? '★ Favorit' : '☆ Pin'}</button>
                 <button type="button" class="coass-btn coass-btn-sm" data-coass-act="rx-copy" data-id="${esc(it.id)}">Salin R/</button>
                 ${pediCalc ? `<button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="rx-copy-pedi" data-id="${esc(it.id)}">Salin Anak (${kg} kg)</button>` : ''}
               </div>
@@ -1122,7 +1228,7 @@
             </div>
           </article>`;
         }).join('') || `<div class="coass-empty-box">
-          <b>Tidak ada penyakit yang cocok dengan "${esc(ui.query)}".</b>
+          <b>${ui.patientMode === 'fav' ? 'Belum ada resep yang di-pin ke Favorit Jaga.' : `Tidak ada penyakit yang cocok dengan "${esc(ui.query)}".`}</b>
           <div style="margin-top:8px"><button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="rx-clear">Tampilkan Semua ${FORMULARY.length} Resep</button></div>
         </div>`}
       </div>
@@ -1147,6 +1253,30 @@
       rerender();
       return true;
     }
+    if (act === 'rx-fav') {
+      const id = btn.dataset.id;
+      if (id) {
+        const set = new Set(ui.favIds || []);
+        if (set.has(id)) set.delete(id);
+        else set.add(id);
+        ui.favIds = [...set];
+        saveRxFavs(ui.favIds);
+        rerender();
+      }
+      return true;
+    }
+    if (act === 'rx-toggle-puyer') {
+      ui.showPuyer = !ui.showPuyer;
+      if (ui.showPuyer && ui.childKg) ui.puyer.kg = String(ui.childKg);
+      rerender();
+      return true;
+    }
+    if (act === 'rx-copy-puyer') {
+      const res = calcPuyerRecipe(ui.puyer);
+      navigator.clipboard?.writeText(res.rxText).catch(() => {});
+      window.showToast?.('Resep Puyer (m.f. pulv. dtd) disalin ke clipboard!');
+      return true;
+    }
     if (act === 'rx-copy' || act === 'rx-copy-pedi') {
       const item = FORMULARY.find(x => x.id === btn.dataset.id);
       if (item) {
@@ -1160,10 +1290,35 @@
   }
 
   function handleInput(el, rerender) {
-    if (!el || !el.dataset || !el.dataset.rxInp) return false;
+    if (!el || !el.dataset) return false;
+    if (el.dataset.rxPuyer) {
+      const k = el.dataset.rxPuyer;
+      ui.puyer[k] = el.value;
+      const box = typeof el.closest === 'function' ? el.closest('[data-rx-puyer-box]') : null;
+      const out = box?.querySelector?.('[data-rx-puyer-out]');
+      if (out) {
+        out.innerHTML = renderPuyerOutputHtml(calcPuyerRecipe(ui.puyer));
+        return true;
+      }
+      rerender();
+      return true;
+    }
+    if (!el.dataset.rxInp) return false;
     const key = el.dataset.rxInp;
     ui[key] = el.value;
     const pos = typeof el.selectionStart === 'number' ? el.selectionStart : null;
+    if (key === 'query') {
+      clearTimeout(rxSearchTimer);
+      rxSearchTimer = setTimeout(() => {
+        rerender();
+        const nextEl = document.querySelector('[data-rx-inp="query"]');
+        if (nextEl) {
+          nextEl.focus();
+          try { if (pos !== null) nextEl.setSelectionRange(pos, pos); } catch {}
+        }
+      }, 130);
+      return true;
+    }
     rerender();
     const nextEl = document.querySelector(`[data-rx-inp="${key}"]`);
     if (nextEl) {
@@ -1177,6 +1332,7 @@
     DEPTS,
     FORMULARY,
     calcPediDose,
+    calcPuyerRecipe,
     filterItems,
     formatCopyRx,
     renderView,

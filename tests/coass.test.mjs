@@ -272,10 +272,10 @@ test('Frontend datasets completeness (144 Knowledge Hub cases across 19 official
   assert.equal(ukDepts.size, 18, 'UKMPPD vignettes must cover all 18 exam-assessed stases');
   assert.ok(wRot.CLINED_COASS_ROTATION.FLASH_DRILLS.length >= 38, 'Flash-Drills must cover official stases (>=38 cards)');
 
-  assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 10);
+  assert.equal(wData.CLINED_COASS_DATA.DDX_TREES.length, 15);
   assert.equal(wData.CLINED_COASS_DATA.SBAR_SCENARIOS.length, 12);
   assert.ok(wData.CLINED_COASS_DATA.FORNAS_DRUGS.length >= 30);
-  assert.ok(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length >= 22);
+  assert.ok(wData.CLINED_COASS_DATA.PENUNJANG_DRILLS.length >= 32);
   assert.equal(wData.CLINED_COASS_DATA.KIE_VISUALS.length, 8);
   assert.ok(wData.CLINED_COASS_DATA.OSCE_STATIONS.length >= 14);
 
@@ -728,7 +728,7 @@ test('Clinical Suite v372: /pearls & /rotations API routes, frontend bedside/lea
   assert.equal(wBed.CLINED_COASS_BEDSIDE.PUMP_PRESETS.length, 7);
   assert.equal(wBed.CLINED_COASS_BEDSIDE.CODE_CARDS.length, 15);
   assert.ok(wBed.CLINED_COASS_BEDSIDE.PF_MANEUVERS.length >= 18);
-  assert.equal(wBed.CLINED_COASS_BEDSIDE.PROCEDURES.length, 6);
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.PROCEDURES.length, 12);
 
   const wLrn = loadBrowserScript('js/coass-learning.js', { localStorage: { getItem: () => null, setItem: () => {} } });
   assert.equal(wLrn.CLINED_COASS_LEARNING.STASE_19.length, 19);
@@ -787,7 +787,7 @@ test('PF-Guide & Real Stethoscope Heart/Lung Audio Auscultation v376: 19 sounds,
   for (const m of wBed.CLINED_COASS_BEDSIDE.PF_MANEUVERS) {
     assert.ok(m.how && m.pos && m.meaning, `PF maneuver ${m.name} must have 3-point how/pos/meaning`);
   }
-  assert.equal(wBed.CLINED_COASS_BEDSIDE.CRANIAL_NERVES_12.length, 11); // CN I-VIII, IX&X, XI, XII (all 12 cranial nerves)
+  assert.equal(wBed.CLINED_COASS_BEDSIDE.CRANIAL_NERVES_12.length, 12); // CN I-XII (each cranial nerve separate)
 
   const auscSrc = fs.readFileSync(path.join(ROOT, 'js/coass-auscultation.js'), 'utf8');
   assert.equal((auscSrc.match(/\son(?:click|change|input|submit|keydown|keyup)\s*=/gi) || []).length, 0);
@@ -1038,14 +1038,14 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   const C = sharedWin.CLINED_COASS_CLINICAL_UI;
 
   // 1. Expanded datasets integrity
-  assert.equal(D.RESEP_CASES.length, 8);
+  assert.equal(D.RESEP_CASES.length, 12);
   const fornasIds = new Set(D.FORNAS_DRUGS.map(d => d.id));
   for (const rc of D.RESEP_CASES) {
     for (const rid of rc.requiredIds) assert.ok(fornasIds.has(rid), `Missing required Fornas ID ${rid} in ${rc.id}`);
     for (const fid of rc.forbiddenIds) assert.ok(fornasIds.has(fid), `Missing forbidden Fornas ID ${fid} in ${rc.id}`);
   }
-  assert.equal(D.PENUNJANG_DRILLS.length, 22);
-  assert.equal(D.PENUNJANG_DRILLS.filter(d => d.type === 'RADIOLOGI').length, 4);
+  assert.equal(D.PENUNJANG_DRILLS.length, 32);
+  assert.equal(D.PENUNJANG_DRILLS.filter(d => d.type === 'RADIOLOGI').length, 6);
   assert.equal(D.OSCE_STATIONS.length, 14);
   assert.equal(R.FLASH_DRILLS.length, 57);
 
@@ -1082,7 +1082,7 @@ test('Co-Ass Learning Pro v394: expanded Resep/Penunjang/OSCE/Flash-Drill datase
   assert.equal(pulse.dailyDone, 1);
   assert.equal(pulse.ukFlagged, 1);
   assert.equal(pulse.drillMastered, 1);
-  assert.equal(pulse.penunjangTotal, 22);
+  assert.equal(pulse.penunjangTotal, 32);
   L.stopTimers();
 
   // 4. Penunjang Pro persistence + Radiologi SVG + Resep case evaluator + OSCE history
@@ -1480,7 +1480,7 @@ test('Co-Ass v409: 6-Stase Exam Status Generator (IPD/Bedah, Anak, Obgyn, Neuro,
   const wSg = loadBrowserScript('js/coass-status-gen.js', { localStorage: { getItem: () => '[]', setItem: () => {} } });
   const sg = wSg.CLINED_COASS_STATUS_GEN;
   assert.ok(sg);
-  assert.equal(sg.TEMPLATES.length, 6);
+  assert.equal(sg.TEMPLATES.length, 10);
 
   // Obgyn auto calculations: HPL Naegele + TBJ Johnson-Toshach + Bishop Score
   const obMetrics = sg.calcObgynMetrics({
@@ -1610,3 +1610,190 @@ test('Co-Ass v412: Buku Saku Resep 100+ SKDI 4A, CRDT Draft Sync (HP<->Laptop), 
   coassActive = false;
   assert.equal(guard.isCoassOfflineSafe('resep-buku'), false);
 });
+
+test('Co-Ass v418: Complete UX fixes, 11 deduplicated scores + transfusion, 12 CN/Procs, Puyer/Favorites, 10 Status templates, 7 Diagnostics & CRDT sync', async () => {
+  const lsMap = new Map();
+  let syncPushCount = 0;
+  const mockStorage = {
+    getItem(k) { return lsMap.has(k) ? lsMap.get(k) : null; },
+    setItem(k, v) { lsMap.set(k, String(v)); },
+    removeItem(k) { lsMap.delete(k); }
+  };
+
+  // 1. CSS clearance & zero-!important check
+  const css = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.equal((css.match(/!important/g) || []).length, 0, 'css/coass.css must remain strictly 0 !important');
+  assert.match(css, /padding:\s*4px 0 calc\(96px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(css, /\.coass-ausc-rate-wrap/);
+  assert.match(css, /\.coass-rx-puyer-card/);
+  assert.match(css, /\.coass-rx-fav-btn/);
+
+  const makeWin = () => ({ localStorage: mockStorage, CLINED_ONLINE_SYNC: { schedulePush() { syncPushCount++; } }, showToast() {} });
+
+  // 2. Bedside v418: 12 separate CN, 12 Procedures, deduplicated 11 Advanced Scores, Transfusion/Meylon/Neonatus, Form persistence, & LS persistence
+  const wBed = loadBrowserScript('js/coass-bedside.js', {
+    localStorage: mockStorage,
+    window: makeWin()
+  });
+  const B = wBed.CLINED_COASS_BEDSIDE;
+  assert.equal(B.CRANIAL_NERVES_12.length, 12);
+  assert.ok(B.CRANIAL_NERVES_12.some(c => c.num === 'CN IX'));
+  assert.ok(B.CRANIAL_NERVES_12.some(c => c.num === 'CN X'));
+  assert.equal(B.PROCEDURES.length, 12);
+  assert.ok(B.PROCEDURES.some(p => p.id === 'pr_nrp'));
+  assert.ok(B.PROCEDURES.some(p => p.id === 'pr_apn'));
+
+  const advHtml = B.renderAdvancedScoresTab();
+  for (const sub of ['egfr', 'qsofa', 'news2', 'alvarado', 'centor', 'apgar', 'bishop', 'hasbled', 'heart', 'nihss', 'panss']) {
+    assert.match(advHtml, new RegExp(`data-tab="${sub}"`), `Missing score tab ${sub}`);
+  }
+  assert.doesNotMatch(advHtml, /data-tab="(?:ca|cha2|child)"/, 'Duplicate MDCalc scores must not appear in Advanced Scores tab strip');
+
+  // Form value persistence across submit + qSOFA calculation
+  B.handleAction('bed-score-tab', { dataset: { tab: 'qsofa' } }, () => {});
+  const fakeFd = (vals) => ({
+    get: k => (Object.prototype.hasOwnProperty.call(vals, k) ? vals[k] : null)
+  });
+  B.handleSubmit('bed-score-qsofa', fakeFd({ rr: '1', ment: '1' }), () => {});
+  const qsofaOut = B.renderAdvancedScoresTab();
+  assert.match(qsofaOut, /qSOFA.*2\/3/i);
+
+  // Transfusi PRC + Bikarbonat + Neonatus calculator
+  B.handleSubmit('bed-transfuse-calc', fakeFd({
+    prod: 'prc', kg: '50', hbNow: '7.0', hbTarget: '10.0',
+    be: '-10', neoKg: '3.0', neoDay: '3'
+  }), () => {});
+  const tfHtml = B.renderTransfuseTab();
+  assert.match(tfHtml, /600 mL/, 'PRC = 4 × 3 × 50 = 600 mL');
+  assert.match(tfHtml, /150 mEq/, 'Bikarbonat total = 0.3 × 50 × 10 = 150 mEq');
+  assert.match(tfHtml, /300 mL\/24 jam/, 'Neonatus hari 3 = 100 × 3 = 300 mL/24 jam');
+  assert.match(tfHtml, /value="50"/, 'Submitted BB must persist in form input');
+
+  // Bedside checklist persistence
+  B.handleInput({ dataset: { coassBedPr: 'pr_nrp:0' }, checked: true }, () => {});
+  const savedBed = JSON.parse(mockStorage.getItem('clined_coass_bedside_v1'));
+  assert.equal(savedBed.procChecks['pr_nrp:0'], true);
+  assert.ok(syncPushCount >= 1);
+
+  // 3. Auscultation v418: BPM/RR slider live update without rerender & persistent blind quiz score
+  const wAusc = loadBrowserScript('js/coass-auscultation.js', {
+    localStorage: mockStorage,
+    window: makeWin()
+  });
+  const A = wAusc.CLINED_COASS_AUSCULTATION;
+  const rateLbl = { textContent: '' };
+  let auscRerender = 0;
+  A.handleInput({
+    dataset: { coassAuscRate: '1' },
+    value: '118',
+    parentElement: { querySelector: sel => (sel === '[data-ausc-rate-lbl]' ? rateLbl : null) }
+  }, () => { auscRerender++; });
+  assert.equal(auscRerender, 0, 'Auscultation rate slider must update label in-place without calling rerender()');
+  assert.match(rateLbl.textContent, /118/);
+
+  // 4. Buku Saku Resep 4A v418: Favorites persistence + Pediatric Puyer calculator & live DOM patching
+  const wRx = loadBrowserScript('js/coass-resep-buku.js', {
+    localStorage: mockStorage,
+    window: makeWin()
+  });
+  const RX = wRx.CLINED_COASS_RESEP_BUKU;
+  const puyer = RX.calcPuyerRecipe({ drug: 'Parasetamol', kg: 14, mgKgDose: 12, freq: 3, packs: 10, tabMg: 500, signaNote: 'pc bila demam' });
+  assert.equal(puyer.perPackMg, 170);
+  assert.equal(puyer.totalMg, 1700);
+  assert.equal(puyer.tabsNeeded, 3.4);
+  assert.equal(puyer.tabsRoundUp, 3.5);
+  assert.match(puyer.rxText, /m\.f\. pulv\. dtd No\. X/);
+
+  const puyerOutNode = { innerHTML: '' };
+  let rxRerender = 0;
+  RX.handleInput({
+    dataset: { rxPuyer: 'kg' },
+    value: '20',
+    closest: () => ({ querySelector: sel => (sel === '[data-rx-puyer-out]' ? puyerOutNode : null) })
+  }, () => { rxRerender++; });
+  assert.equal(rxRerender, 0, 'Puyer calculator inputs must patch output in-place without rerender()');
+  assert.match(puyerOutNode.innerHTML, /240 mg/);
+
+  RX.handleAction('rx-fav', { dataset: { id: 'oma' } }, () => {});
+  const savedFav = JSON.parse(mockStorage.getItem('clined_coass_rx_fav_v1'));
+  assert.ok(savedFav.ids.includes('oma'));
+  const favFiltered = RX.filterItems('', 'Semua', 'fav');
+  assert.equal(favFiltered.length, 1);
+  assert.equal(favFiltered[0].id, 'oma');
+
+  // 5. Status Pasien v418: 10 templates (+Mata, THT-KL, IGD/Anestesi, Forensik VeR) & zero-teardown live preview
+  const wSg = loadBrowserScript('js/coass-status-gen.js', { localStorage: mockStorage, window: makeWin() });
+  const SG = wSg.CLINED_COASS_STATUS_GEN;
+  for (const tplId of ['mata', 'tht', 'igd_anestesi', 'forensik']) {
+    SG.handleAction('sg-tpl', { dataset: { tpl: tplId } }, () => {});
+    SG.handleAction('sg-fill-sample', { dataset: {} }, () => {});
+    const viewHtml = SG.renderView({});
+    assert.match(viewHtml, /data-sg-card/);
+    assert.match(viewHtml, /data-sg-preview/);
+    assert.doesNotMatch(viewHtml, /\son(?:click|change|input)=/i);
+  }
+  const previewNode = { textContent: '' };
+  const piiNode = { innerHTML: '' };
+  const stTitle = { textContent: '' };
+  const stSub = { textContent: '' };
+  const exportBtn = { disabled: false };
+  const sgCard = {
+    querySelector: sel => ({ '[data-sg-preview]': previewNode, '[data-sg-pii-slot]': piiNode, '[data-sg-sticky-title]': stTitle, '[data-sg-sticky-sub]': stSub }[sel] || null),
+    querySelectorAll: () => [exportBtn]
+  };
+  let sgRerender = 0;
+  SG.handleInput({ dataset: { sgInp: 'verLuka1' }, value: 'Luka robek regio frontal 3x1 cm tepi tidak rata', closest: () => sgCard }, () => { sgRerender++; });
+  assert.equal(sgRerender, 0, 'Status Pasien typing must patch preview in-place without rebuilding DOM');
+  assert.match(previewNode.textContent, /Luka robek regio frontal 3x1 cm/);
+
+  // 6. Baca Penunjang v418: 7 modalities (+BNO 3 Posisi, Fraktur Ortopedi, CTG & Partograf)
+  const wDx = loadBrowserScript('js/coass-diagnostics.js');
+  const DX = wDx.CLINED_COASS_DIAGNOSTICS;
+  const bno = DX.analyzeBno({ dilatation: 'small_bowel', rectalGas: 'kosong', stepLadder: true, freeAir: true, riglerSign: true, stone: 'ginjal_ureter' });
+  assert.ok(bno.impressions.some(x => /PNEUMOPERITONEUM/.test(x)));
+  assert.ok(bno.impressions.some(x => /Ileus Obstruktif Letak Tinggi/.test(x)));
+  assert.ok(bno.alerts.some(a => /laparotomi cito/i.test(a)));
+
+  const fx = DX.analyzeFracture({ bone: 'Tibia', side: 'Dextra', loc: '1/3 tengah', pattern: 'kominutif', displacement: 'displaced', openGrade: 'G3C', nvd: 'terganggu', compartment: true });
+  assert.match(fx.reportText, /Gustilo-Anderson Derajat IIIC/);
+  assert.ok(fx.alerts.some(a => /SINDROM KOMPARTEMEN/.test(a)));
+  assert.ok(fx.alerts.some(a => /NVD TERGANGGU/.test(a)));
+
+  const ctg = DX.analyzeCtg({ baseline: 95, variability: 'absent', accel: 'tidak', decel: 'lambat', his: 7, partograph: 'bertindak' });
+  assert.match(ctg.cat, /KATEGORI III/);
+  assert.ok(ctg.alerts.some(a => /TAKISISTOLE/.test(a)));
+  assert.ok(ctg.alerts.some(a => /GARIS BERTINDAK/.test(a)));
+
+  const dxHtml = DX.renderView();
+  assert.match(dxHtml, /data-tab="bno"/);
+  assert.match(dxHtml, /data-tab="fx"/);
+  assert.match(dxHtml, /data-tab="ctg"/);
+
+  // 7. CRDT sync parity in lib/sync-merge.mjs for the 3 new Co-Ass keys
+  const { isValidSyncKey, mergeJsonKey } = await import('../lib/sync-merge.mjs');
+  for (const k of ['clined_coass_bedside_v1', 'clined_coass_ausc_v1', 'clined_coass_rx_fav_v1']) {
+    assert.equal(isValidSyncKey(k), true, `${k} must be a valid sync key`);
+  }
+  const mBed = JSON.parse(mergeJsonKey(
+    'clined_coass_bedside_v1',
+    JSON.stringify({ codeChecks: { 'cc_arrest:0': true }, procChecks: {}, updatedAt: 200 }),
+    JSON.stringify({ codeChecks: {}, procChecks: { 'pr_iv:0': true }, updatedAt: 100 })
+  ).value);
+  assert.equal(mBed.codeChecks['cc_arrest:0'], true);
+
+  const mAusc = JSON.parse(mergeJsonKey(
+    'clined_coass_ausc_v1',
+    JSON.stringify({ quizScore: 7, quizTotal: 10, updatedAt: 100 }),
+    JSON.stringify({ quizScore: 9, quizTotal: 12, updatedAt: 200 })
+  ).value);
+  assert.equal(mAusc.quizScore, 9);
+  assert.equal(mAusc.quizTotal, 12);
+
+  const mFav = JSON.parse(mergeJsonKey(
+    'clined_coass_rx_fav_v1',
+    JSON.stringify({ ids: ['oma', 'cap'], updatedAt: 300 }),
+    JSON.stringify({ ids: ['isk_bumil'], updatedAt: 100 })
+  ).value);
+  assert.deepEqual(mFav.ids, ['oma', 'cap']);
+});
+
