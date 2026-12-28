@@ -190,14 +190,18 @@ test('Rotation 19 Stase supports per-stase reset and reset-all on frontend & bac
   assert.match(coassBackend, /subPath === '\/rotations' && method === 'DELETE'/);
 });
 
-test('ECG Mastery Guide covers 6 basic chapters, 5 axis states, 18 real pink-grid patterns, 14 drills, and persistence', () => {
+test('ECG Mastery Guide covers 7 chapters, 12-lead hospital sheet, 12 Sinus/Asinus rhythms, 24 patterns, 16 drills, and medical art', () => {
   const { win, store } = loadScripts(['js/coass-ecg-guide.js']);
   const ecg = win.CLINED_COASS_ECG_GUIDE;
-  assert.equal(ecg.CHAPTERS.length, 6);
-  assert.equal(ecg.PATTERNS.length, 18);
-  assert.equal(ecg.DRILL_QS.length, 14);
+  assert.equal(ecg.CHAPTERS.length, 7);
+  assert.equal(ecg.SINUS_RHYTHMS.length, 12);
+  assert.equal(ecg.PATTERNS.length, 24);
+  assert.equal(ecg.DRILL_QS.length, 16);
 
-  // Verify every referenced ECG strip image physically exists on disk
+  // Verify anatomical illustrations & every referenced ECG strip image physically exist on disk
+  for (const rel of ['assets/ecg/ecg_anat_conduction.jpg', 'assets/ecg/ecg_anat_chest_leads.jpg', 'assets/ecg/heart-vascularization.svg']) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing ECG anatomical asset: ${rel}`);
+  }
   for (const p of ecg.PATTERNS) {
     if (p.img) {
       const full = path.join(ROOT, p.img);
@@ -211,6 +215,14 @@ test('ECG Mastery Guide covers 6 basic chapters, 5 axis states, 18 real pink-gri
     }
   }
 
+  // 12-lead hospital printout contains all 12 leads + 10s rhythm strip + STEMI cases
+  const sheetNormal = ecg.render12LeadSheetSvg('normal', 'all');
+  for (const lead of ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'RHYTHM STRIP']) {
+    assert.ok(sheetNormal.includes(lead), `12-lead sheet missing ${lead}`);
+  }
+  const sheetStemi = ecg.render12LeadSheetSvg('stemi_ant', 'anterior');
+  assert.match(sheetStemi, /STEMI Anterior/);
+
   // Axis calculation accuracy (including -30 deg Lead II tie-breaker)
   assert.match(ecg.calcAxis('pos', 'pos', 'pos').label, /Normal/i);
   assert.match(ecg.calcAxis('pos', 'neg', 'pos').label, /Normal/i);
@@ -221,14 +233,20 @@ test('ECG Mastery Guide covers 6 basic chapters, 5 axis states, 18 real pink-gri
   // Render & state persistence to clined_coass_ecg_mastery_v1
   let html = ecg.renderView();
   assert.match(html, /Belajar Baca EKG dari Nol/);
-  assert.match(html, /Bab 1/);
+  assert.match(html, /ecg_anat_conduction\.jpg/);
   ecg.handleAction('ecg-ch-done', { dataset: { id: 'ch1' } }, () => {});
   const saved = JSON.parse(store.get('clined_coass_ecg_mastery_v1') || '{}');
   assert.equal(saved.chapters.ch1, true);
 
-  // Switch to Lab, Atlas, and Drill tabs
+  // Switch through Sinus vs Asinus, 12-Lead/HR/Axis Lab, Atlas, and Drill tabs
+  ecg.handleAction('ecg-tab', { dataset: { tab: 'sinus' } }, () => {});
+  const sinusHtml = ecg.renderView();
+  assert.match(sinusHtml, /Sinus Aritmia/);
+  assert.match(sinusHtml, /Junctional Escape/);
+  assert.match(sinusHtml, /Idioventricular/);
   ecg.handleAction('ecg-tab', { dataset: { tab: 'lab' } }, () => {});
   assert.match(ecg.renderView(), /1500 ÷/);
+  assert.match(ecg.renderView(), /RHYTHM STRIP/);
   ecg.handleAction('ecg-tab', { dataset: { tab: 'atlas' } }, () => {});
   assert.match(ecg.renderView(), /ekg_pro_aflutter\.jpg/);
   ecg.handleAction('ecg-tab', { dataset: { tab: 'drill' } }, () => {});

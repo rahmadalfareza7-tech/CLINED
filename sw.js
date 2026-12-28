@@ -1,4 +1,4 @@
-const SW_VERSION = 'v426-ecg-mastery-guide';
+const SW_VERSION = 'v427-ecg-12lead-sinus-pro';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;

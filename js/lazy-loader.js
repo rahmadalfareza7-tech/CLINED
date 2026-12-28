@@ -75,7 +75,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=48'],
+      styles: ['css/coass.css?v=49'],
       scripts: [
         'js/coass-data.js?v=9',
         'js/coass-skdi-2026.js?v=2',
@@ -91,10 +91,10 @@
         'js/coass-resep-buku.js?v=5',
         'js/coass-ward-tools.js?v=1',
         'js/coass-visual-planner.js?v=1',
-        'js/coass-ecg-guide.js?v=1',
+        'js/coass-ecg-guide.js?v=2',
         'js/coass-learning.js?v=13',
         'js/coass-clinical.js?v=23',
-        'js/coass-app.js?v=52'
+        'js/coass-app.js?v=53'
       ]
     },
     admin: {

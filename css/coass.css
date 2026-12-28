@@ -8240,6 +8240,272 @@ button.coass-pulse-stat:hover {
   border-color: #6b2c3e;
 }
 
+/* ── ECG Mastery Pro Visuals, 12-Lead Printout & Sinus/Asinus v427 ──── */
+.coass-shell .coass-ecg-tabs {
+  flex-wrap: wrap;
+}
+
+.coass-shell .coass-ecg-diagram-wrap.is-clean {
+  background: #ffffff;
+  padding: 12px;
+}
+
+.coass-shell .coass-ecg-anat-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.05fr) 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .coass-shell .coass-ecg-anat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coass-shell .coass-ecg-anat-fig {
+  margin: 0;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: #ffffff;
+  text-align: center;
+}
+
+.coass-shell .coass-ecg-anat-img {
+  display: block;
+  width: 100%;
+  max-height: 310px;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+
+.coass-shell .coass-ecg-anat-fig figcaption {
+  margin-top: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.coass-shell .coass-ecg-anat-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-ecg-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: #f8fafc;
+}
+
+.coass-shell .coass-ecg-step-card > div > b {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.coass-shell .coass-ecg-step-card small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.coass-shell .coass-ecg-step-dot {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  background: #0284c7;
+}
+
+.coass-shell .coass-ecg-step-card.is-amber {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+.coass-shell .coass-ecg-step-card.is-amber .coass-ecg-step-dot { background: #d97706; }
+
+.coass-shell .coass-ecg-step-card.is-sky {
+  background: #f0f9ff;
+  border-color: #7dd3fc;
+}
+.coass-shell .coass-ecg-step-card.is-sky .coass-ecg-step-dot { background: #0284c7; }
+
+.coass-shell .coass-ecg-step-card.is-green {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+.coass-shell .coass-ecg-step-card.is-green .coass-ecg-step-dot { background: #16a34a; }
+
+.coass-shell .coass-ecg-step-card.is-violet {
+  background: #faf5ff;
+  border-color: #d8b4fe;
+}
+.coass-shell .coass-ecg-step-card.is-violet .coass-ecg-step-dot { background: #9333ea; }
+
+.coass-shell .coass-ecg-lead-legend {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: #f8fafc;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.coass-shell .coass-ecg-lead-legend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coass-shell .coass-ecg-dot {
+  flex: 0 0 28px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.coass-shell .coass-ecg-coronary-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid #fecdd3;
+  background: #fff5f7;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1e293b;
+}
+
+.coass-shell .coass-ecg-coronary-mini img {
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+}
+
+.coass-shell .coass-ecg-sheet-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-ecg-sheet-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--card, #ffffff);
+  border: 1.5px solid var(--line, #dbe4de);
+}
+
+.coass-shell .coass-ecg-tb-lbl {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--muted, #475569);
+  align-self: center;
+}
+
+.coass-shell .coass-ecg-sheet-scroll {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 2px solid #e88f9d;
+  background: #fff4f5;
+  -webkit-overflow-scrolling: touch;
+}
+
+.coass-shell .coass-ecg-sheet-svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+.coass-shell .coass-ecg-rhy-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.coass-shell .coass-ecg-meta-pill {
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: var(--surface, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.coass-shell .coass-ecg-meta-pill small {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.coass-shell .coass-ecg-meta-pill b {
+  font-size: 12.2px;
+  font-weight: 800;
+  color: var(--text, #0f172a);
+  line-height: 1.35;
+}
+
+:root.dark .coass-shell .coass-ecg-diagram-wrap.is-clean {
+  background: #17201d;
+  border-color: #2c3c35;
+}
+
+:root.dark .coass-shell .coass-ecg-anat-fig {
+  background: #ffffff;
+  border-color: #2c3c35;
+}
+
+:root.dark .coass-shell .coass-ecg-lead-legend,
+:root.dark .coass-shell .coass-ecg-meta-pill,
+:root.dark .coass-shell .coass-ecg-sheet-toolbar {
+  background: #17201d;
+  border-color: #2c3c35;
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-ecg-meta-pill b {
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-ecg-coronary-mini {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #edf5f1;
+}
+
 
 
 
