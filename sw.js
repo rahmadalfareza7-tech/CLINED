@@ -1,4 +1,4 @@
-const SW_VERSION = 'v425-rotation-reset';
+const SW_VERSION = 'v426-ecg-mastery-guide';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
@@ -65,6 +65,7 @@ const CORE = [
   './js/coass-resep-buku.js',
   './js/coass-ward-tools.js',
   './js/coass-visual-planner.js',
+  './js/coass-ecg-guide.js',
   './js/coass-learning.js',
   './js/coass-clinical.js',
   './js/coass-app.js',

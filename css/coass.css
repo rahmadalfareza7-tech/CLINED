@@ -8113,6 +8113,133 @@ button.coass-pulse-stat:hover {
   color: #86ef60;
 }
 
+/* ── ECG Mastery Guide (Basic -> Pro) v426 ───────────────────────────── */
+@media (min-width: 681px) {
+  .coass-shell .coass-home-grid > .coass-home-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.coass-shell .coass-ecg-diagram-wrap {
+  margin: 10px 0 12px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 2px solid var(--line, #dbe4de);
+  background: #fff5f7;
+  overflow: hidden;
+}
+
+.coass-shell .coass-ecg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.coass-shell .coass-ecg-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-ecg-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: var(--surface, #f8fafc);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text, #1c282e);
+}
+
+.coass-shell .coass-ecg-pt-num {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.coass-shell .coass-ecg-axis-wrap {
+  display: grid;
+  grid-template-columns: minmax(175px, 215px) 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 540px) {
+  .coass-shell .coass-ecg-axis-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coass-shell .coass-ecg-axis-svg {
+  display: block;
+  width: 100%;
+  max-width: 215px;
+  margin: 0 auto;
+  height: auto;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: #ffffff;
+}
+
+.coass-shell .coass-ecg-axis-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coass-shell .coass-ecg-strip-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+  border: 1.5px solid #fecdd3;
+  background: #fff5f7;
+}
+
+.coass-shell .coass-ecg-strip-img.is-drill {
+  max-height: 220px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.coass-shell .coass-range {
+  width: 100%;
+  accent-color: #e11d48;
+  cursor: pointer;
+}
+
+:root.dark .coass-shell .coass-ecg-diagram-wrap {
+  background: #23191d;
+  border-color: #4c2a35;
+}
+
+:root.dark .coass-shell .coass-ecg-point {
+  background: #17201d;
+  border-color: #2c3c35;
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-ecg-axis-svg {
+  border-color: #3a4f46;
+}
+
+:root.dark .coass-shell .coass-ecg-strip-img {
+  border-color: #6b2c3e;
+}
+
 
 
 

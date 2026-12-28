@@ -189,3 +189,51 @@ test('Rotation 19 Stase supports per-stase reset and reset-all on frontend & bac
   const coassBackend = fs.readFileSync(path.join(ROOT, 'lib/coass.mjs'), 'utf8');
   assert.match(coassBackend, /subPath === '\/rotations' && method === 'DELETE'/);
 });
+
+test('ECG Mastery Guide covers 6 basic chapters, 5 axis states, 18 real pink-grid patterns, 14 drills, and persistence', () => {
+  const { win, store } = loadScripts(['js/coass-ecg-guide.js']);
+  const ecg = win.CLINED_COASS_ECG_GUIDE;
+  assert.equal(ecg.CHAPTERS.length, 6);
+  assert.equal(ecg.PATTERNS.length, 18);
+  assert.equal(ecg.DRILL_QS.length, 14);
+
+  // Verify every referenced ECG strip image physically exists on disk
+  for (const p of ecg.PATTERNS) {
+    if (p.img) {
+      const full = path.join(ROOT, p.img);
+      assert.ok(fs.existsSync(full), `Missing ECG strip image: ${p.img}`);
+    }
+  }
+  for (const q of ecg.DRILL_QS) {
+    if (q.img) {
+      const full = path.join(ROOT, q.img);
+      assert.ok(fs.existsSync(full), `Missing ECG drill image: ${q.img}`);
+    }
+  }
+
+  // Axis calculation accuracy (including -30 deg Lead II tie-breaker)
+  assert.match(ecg.calcAxis('pos', 'pos', 'pos').label, /Normal/i);
+  assert.match(ecg.calcAxis('pos', 'neg', 'pos').label, /Normal/i);
+  assert.match(ecg.calcAxis('pos', 'neg', 'neg').label, /LAD|Left Axis/i);
+  assert.match(ecg.calcAxis('neg', 'pos', 'pos').label, /RAD|Right Axis/i);
+  assert.match(ecg.calcAxis('neg', 'neg', 'neg').label, /Ekstrem|Extreme/i);
+
+  // Render & state persistence to clined_coass_ecg_mastery_v1
+  let html = ecg.renderView();
+  assert.match(html, /Belajar Baca EKG dari Nol/);
+  assert.match(html, /Bab 1/);
+  ecg.handleAction('ecg-ch-done', { dataset: { id: 'ch1' } }, () => {});
+  const saved = JSON.parse(store.get('clined_coass_ecg_mastery_v1') || '{}');
+  assert.equal(saved.chapters.ch1, true);
+
+  // Switch to Lab, Atlas, and Drill tabs
+  ecg.handleAction('ecg-tab', { dataset: { tab: 'lab' } }, () => {});
+  assert.match(ecg.renderView(), /1500 ÷/);
+  ecg.handleAction('ecg-tab', { dataset: { tab: 'atlas' } }, () => {});
+  assert.match(ecg.renderView(), /ekg_pro_aflutter\.jpg/);
+  ecg.handleAction('ecg-tab', { dataset: { tab: 'drill' } }, () => {});
+  ecg.handleAction('ecg-drill-ans', { dataset: { idx: String(ecg.DRILL_QS[0].ans) } }, () => {});
+  const savedAfterQuiz = JSON.parse(store.get('clined_coass_ecg_mastery_v1') || '{}');
+  assert.equal(savedAfterQuiz.quizTotal, 1);
+  assert.equal(savedAfterQuiz.quizCorrect, 1);
+});

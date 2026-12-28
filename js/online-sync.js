@@ -75,6 +75,7 @@
     'clined_coass_skills_v1',
     'clined_coass_spot_v1',
     'clined_coass_planner_v1',
+    'clined_coass_ecg_mastery_v1',
     'clined_exam_plan_v1',
     'alpha5_block_stat_reset_v1',
   ]);
@@ -1521,7 +1522,7 @@
         const merged = { ids, updatedAt: Math.max(lt, st) };
         return { value: JSON.stringify(merged), dirty: !jsonDeepEqual(merged, srv) };
       }
-      if (['clined_coass_ward_v1', 'clined_coass_skills_v1', 'clined_coass_spot_v1', 'clined_coass_planner_v1'].includes(key) && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
+      if (['clined_coass_ward_v1', 'clined_coass_skills_v1', 'clined_coass_spot_v1', 'clined_coass_planner_v1', 'clined_coass_ecg_mastery_v1'].includes(key) && loc && srv && typeof loc === 'object' && typeof srv === 'object' && !Array.isArray(loc) && !Array.isArray(srv)) {
         const lt = Number(loc.updatedAt) || 0, st = Number(srv.updatedAt) || 0;
         if (lt > st) return { value: JSON.stringify(loc), dirty: !jsonDeepEqual(loc, srv) };
         if (st > lt) return { value: JSON.stringify(srv), dirty: false };

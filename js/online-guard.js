@@ -11,7 +11,7 @@
   const OFFLINE_SAFE_COASS_VIEWS = new Set([
     'home', 'mod01', 'mod02', 'mod03', 'mod04', 'mod05', 'mod06', 'mod07', 'mod08', 'mod09', 'mod11',
     'code-cards', 'lab-interp', 'dx-reader', 'status-gen', 'resep-buku',
-    'ward-visite', 'iv-guide', 'skills-log', 'spot-atlas', 'ukmppd-planner',
+    'ward-visite', 'iv-guide', 'skills-log', 'spot-atlas', 'ukmppd-planner', 'ecg-guide',
     'auscultation', 'exam-atlas', 'normal-values', 'drill', 'guidelines'
   ]);
 

@@ -238,6 +238,7 @@
   function rxUI() { return window.CLINED_COASS_RESEP_BUKU; }
   function wardUI() { return window.CLINED_COASS_WARD; }
   function vpUI() { return window.CLINED_COASS_VP; }
+  function ecgGuideUI() { return window.CLINED_COASS_ECG_GUIDE; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -1503,8 +1504,9 @@
       { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop asli, Kuis Suara & Kuis Landmark Anatomi', icon: 'coass-ausc-wave', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
-      // Tab 2: Belajar & Soal (1 Hero + 6 cards — 2x3 symmetrical)
+      // Tab 2: Belajar & Soal (1 Hero + 7 cards — balanced grid)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
+      { tab: 'belajar', view: 'ecg-guide', title: 'Belajar EKG dari Nol', desc: '6 bab dasar kertas & P-QRS-T, Lab HR/Aksis, 18 strip grid pink & drill bertahap', icon: 'coass-ecg-guide', tint: 'rose', kw: 'belajar ekg ecg dasar basic kertas kotak kecil besar kalibrasi gelombang p qrs t pr qt aksis hr irama afib aflutter svt vt vf av blok rbbb lbbb wpw stemi perikarditis hiperkalemia hipokalemia' },
       { tab: 'belajar', view: 'ukmppd-planner', title: 'Planner UKMPPD H-90', desc: 'Jadwal otomatis berbasis stase terlemah & prediksi lulus CBT ≥66%', icon: 'coass-study-plan', tint: 'green', kw: 'ukmppd study planner jadwal belajar otomatis h-90 passing grade cbt osce target soal kelemahan' },
       { tab: 'belajar', view: 'spot-atlas', title: 'Atlas Visual Spot-Dx', desc: '24 ilustrasi khas Kulit, Funduskopi, Otoskopi & Mikroskopi PK + Kuis', icon: 'coass-spot-atlas', tint: 'violet', kw: 'atlas visual spot diagnosis kulit efloresensi psoriasis zoster tinea mata funduskopi papiledema glaukoma crao tht otoskopi oma omsk mikroskopi pk silinder malaria aml' },
       { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
@@ -2011,6 +2013,7 @@
       else if (state.view === 'skills-log') modHtml = wardUI()?.renderSkillsLogView?.() || '';
       else if (state.view === 'spot-atlas') modHtml = vpUI()?.renderSpotAtlasView?.() || '';
       else if (state.view === 'ukmppd-planner') modHtml = vpUI()?.renderUkmppdPlannerView?.() || '';
+      else if (state.view === 'ecg-guide') modHtml = ecgGuideUI()?.renderView?.() || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
@@ -2044,6 +2047,7 @@
         'skills-log': 'Keterampilan SKDI & Alat',
         'spot-atlas': 'Atlas Visual Spot-Dx',
         'ukmppd-planner': 'Planner UKMPPD H-90',
+        'ecg-guide': 'Belajar EKG dari Nol',
         'dx-reader': 'Baca Penunjang (Jaga)',
         'status-gen': 'Status Pasien & Ujian',
         'mod06': 'Kalkulator Jaga',
@@ -2208,6 +2212,7 @@
       if (rxUI()?.handleAction?.(act, btn, render)) return;
       if (wardUI()?.handleAction?.(act, btn, render)) return;
       if (vpUI()?.handleAction?.(act, btn, render, v => { state.view = v; window.scrollTo(0, 0); render(); })) return;
+      if (ecgGuideUI()?.handleAction?.(act, btn, render)) return;
 
       if (act === 'rot-reset-one') {
         const dept = String(btn.dataset.dept || '').trim();
@@ -3050,6 +3055,7 @@
       rxUI()?.handleInput?.(el, render);
       wardUI()?.handleInput?.(el, render);
       vpUI()?.handleInput?.(el, render);
+      ecgGuideUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -3153,6 +3159,7 @@
       rxUI()?.handleInput?.(el, render);
       wardUI()?.handleInput?.(el, render);
       vpUI()?.handleInput?.(el, render);
+      ecgGuideUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;
@@ -3936,6 +3943,7 @@
           k === 'clined_coass_penunjang_prog_v1' ||
           k === 'clined_coass_osce_hist_v1' ||
           k === 'clined_coass_status_drafts_v1' ||
+          k === 'clined_coass_ecg_mastery_v1' ||
           k === 'clined_coass_guide_done_v1'
         );
         if (!relevant) return;
