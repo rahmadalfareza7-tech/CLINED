@@ -199,7 +199,7 @@
         'js/coass-resep-buku.js?v=6',
         'js/coass-ward-tools.js?v=2',
         'js/coass-visual-planner.js?v=3',
-        'js/coass-ecg-guide.js?v=5',
+        'js/coass-ecg-guide.js?v=6',
         'js/coass-learning.js?v=15',
         'js/coass-clinical.js?v=24',
         'js/coass-app.js?v=56'

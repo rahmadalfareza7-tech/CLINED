@@ -682,7 +682,7 @@
     if (kind === 'leads') {
       return `<div class="coass-ecg-anat-grid">
         <figure class="coass-ecg-anat-fig">
-          <img class="coass-ecg-anat-img" src="assets/ecg/ecg_anat_chest_leads.jpg?v=2" alt="Ilustrasi Posisi Elektroda Dada V1 sampai V6">
+          <img class="coass-ecg-anat-img" src="assets/ecg/ecg_anat_chest_leads.jpg?v=3" alt="Ilustrasi Posisi Elektroda Dada V1 sampai V6">
           <figcaption>Posisi 6 Elektroda Dada (V1–V6) + 4 Elektroda Ekstremitas (RA Merah, LA Kuning, LL Hijau, RL Hitam)</figcaption>
         </figure>
         <div class="coass-ecg-anat-steps">
