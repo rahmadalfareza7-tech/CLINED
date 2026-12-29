@@ -3,7 +3,7 @@
   'use strict';
   if (!('serviceWorker' in navigator)) return;
 
-  const APP_SW_VERSION = 'v437-slide-master-bimbel-penuh';
+  const APP_SW_VERSION = 'v438-slide-master-geh2-adaptive';
   const BUSY_VIEWS = new Set(['quiz', 'duelPage', 'flashcards', 'clinicalQuestPage', 'mejaJagaIgdPage', 'rujukLangkaPage', 'blokLysisPage', 'cbtTryoutPage', 'studyTimerPage', 'userBankPage', 'coassPage']);
   let seenController = !!navigator.serviceWorker.controller;
   let pending = false, dismissed = false, reloading = false, banner = null, poll = null, reloadTimer = null, lastCheck = 0;

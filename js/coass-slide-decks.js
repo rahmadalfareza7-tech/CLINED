@@ -121,11 +121,34 @@
         { label: 'Cheat Sheet H-1', page: 65 }
       ],
       kw: 'gastroenterohepatologi geh 1 gastro saluran cerna kandidiasis oral leukoplakia parotitis mumps angina ludwig akalasia bird beak mallory weiss boerhaave dispepsia gastritis eps pds ulkus peptikum gaster duodenum forrest h pylori bqt vonoprazan gerd gerdq los angeles barrett ibs rome iv ibd kolitis ulseratif lead pipe pseudopolip p-anca crohn cobblestone string sign asca diare who rencana a b c alergi susu sapi intoleransi laktosa clinitest celiac disentri shigella amoeba entamoeba histolytica charcot leyden e coli etec ehec hus kolera vibrio keracunan makanan botulisme polip divertikulitis ca kolorektal apple core perforasi pneumoperitoneum'
+    },
+    {
+      id: 'ipd-05',
+      code: 'IPD-05',
+      cat: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
+      title: 'Gastroenterohepatologi (GEH) 2',
+      subtitle: 'PSCBA & PSCBB (Baveno VII & ACG 2023) · Ikterik · Hepatitis A–E, Serologi HBV, DIH & Reye · MASLD/AFLD · Abses Hepar · Sirosis, Asites/SAAG, SBP & Ensefalopati · Hepatoma · 4 Bilier · Pankreatitis (WATERFALL) & Ca Pankreas',
+      skdi: 'SKDI 2 – 4A',
+      slides: 72,
+      drills: 20,
+      sizeLabel: '9,8 MB',
+      pdfUrl: 'assets/coass/slides/ipd-05-geh-2.pdf',
+      downloadName: 'IPD-05_Gastroenterohepatologi_2_CLINED_Master_Deck.pdf',
+      thumb: 'assets/coass/slides/thumb/ipd-05.jpg',
+      guidelines: ['Baveno VII', 'ACG 2023–2024', 'WHO HBV/HCV 2024', 'EASL MASLD', 'TG18'],
+      topics: ['PSCBA & PSCBB', 'Ikterik & Hepatitis A–E', 'Serologi HBV & Reye', 'MASLD vs AFLD & Abses', 'Sirosis, SAAG, SBP & HE', 'Hepatoma & 4 Bilier', 'Pankreatitis & Ca Pankreas'],
+      quickJumps: [
+        { label: 'Cover', page: 1 },
+        { label: 'Materi Inti', page: 3 },
+        { label: 'Mulai Drill (20 Soal)', page: 31 },
+        { label: 'Cheat Sheet H-1', page: 71 }
+      ],
+      kw: 'gastroenterohepatologi geh 2 hepatobilier pankreas pscba pscbb scba scbb baveno vii varises esofagus evl terlipressin octreotide forrest mallory weiss boerhaave acg 2023 divertikulosis ikterik jaundice hepatitis a b c d e serologi hbv window period hbig tenofovir daa dih sindrom reye masld nafld afld de ritis bright liver abses hepar amoeba piogenik ludwig sign anchovy paste sirosis sekasih child pugh asites saag spironolakton furosemid sbp pmn 250 hrs ensefalopati hepatikum west haven asterixis laktulosa rifaximin hepatoma hcc afp bclc kolelitiasis 4f koledokolitiasis kolesistitis murphy kolangitis charcot reynold ercp pankreatitis akut atlanta grey turner cullen lipase waterfall ca pankreas courvoisier trousseau virchow sister mary joseph ca 19-9 whipple'
     }
   ];
 
   const ROADMAP_UPCOMING = [
-    { code: 'IPD-05', cat: 'IPD', title: 'Gastroenterohepatologi (GEH) 2', topics: 'Hepatitis A–E, Sirosis, Asites/SBP, Kolelitiasis, Pankreatitis & SCBA/SCBB' },
     { code: 'IPD-06', cat: 'IPD', title: 'Endokrinologi & Metabolik 1', topics: 'DM Tipe 1/2 (PERKENI/ADA), KAD, HHS, Hipoglikemia & Sindrom Metabolik' },
     { code: 'IPD-07', cat: 'IPD', title: 'Endokrinologi & Metabolik 2', topics: 'Hipertiroid/Badai Tiroid, Hipotiroid, Cushing, Addison, Feokromositoma & Dislipidemia' },
     { code: 'IPD-08', cat: 'IPD', title: 'Nefrologi & Hipertensi', topics: 'AKI, PGK (KDIGO 2024), Sindrom Nefrotik/Nefritik, ISK, Batu Saluran Kemih & Elektrolit' },
