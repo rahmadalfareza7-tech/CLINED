@@ -159,13 +159,76 @@
   let dirtySince = 0;
   let remotePullTimer = 0;
 
+  const UUID_RE = /^[0-9a-f-]{36}$/i;
+
+  function migrateLegacyQueueInto(list) {
+    let changed = false;
+    try {
+      const legacyRaw = localStorage.getItem(LEGACY_QUEUE);
+      if (legacyRaw !== null) {
+        let parsed = [];
+        try {
+          const v = JSON.parse(legacyRaw);
+          if (Array.isArray(v)) parsed = v;
+        } catch {}
+        const existingKeys = new Set(list.map(op => op?.key));
+        for (const op of parsed) {
+          if (!op || !safe(op.key) || (op.type !== 'set' && op.type !== 'delete')) continue;
+          if (existingKeys.has(op.key)) continue;
+          list.push({
+            id: UUID_RE.test(op.id || '') ? op.id : uuid(),
+            type: op.type,
+            key: op.key,
+            ...(op.type === 'set' ? { value: String(op.value ?? '') } : {}),
+            updatedAt: op.updatedAt || new Date().toISOString()
+          });
+          existingKeys.add(op.key);
+          changed = true;
+        }
+        nativeRemove(LEGACY_QUEUE);
+      }
+    } catch {
+      try { nativeRemove(LEGACY_QUEUE); } catch {}
+    }
+    return changed;
+  }
+
   function getQueue() {
     if (!memQueue) {
-      const raw = read(QUEUE, []);
-      const arr = Array.isArray(raw) ? raw : [];
-      const cleaned = arr.filter(op => op && safe(op.key) && (op.type === 'set' || op.type === 'delete'));
-      memQueue = cleaned;
-      if (cleaned.length !== arr.length) {
+      let rawArr = [];
+      let rawWasCorrupt = false;
+      try {
+        const rawStr = localStorage.getItem(QUEUE);
+        if (rawStr !== null) {
+          const parsed = JSON.parse(rawStr);
+          if (Array.isArray(parsed)) rawArr = parsed;
+          else rawWasCorrupt = true;
+        }
+      } catch {
+        rawWasCorrupt = true;
+      }
+      let normalized = false;
+      const cleaned = [];
+      for (const op of rawArr) {
+        if (!op || !safe(op.key) || (op.type !== 'set' && op.type !== 'delete')) {
+          normalized = true;
+          continue;
+        }
+        if (!UUID_RE.test(op.id || '')) {
+          cleaned.push({ ...op, id: uuid() });
+          normalized = true;
+        } else {
+          cleaned.push(op);
+        }
+      }
+      const migrated = migrateLegacyQueueInto(cleaned);
+      memQueue = cleaned.slice(-200);
+      if (rawWasCorrupt || normalized || migrated || cleaned.length !== rawArr.length) {
+        try { nativeSet(QUEUE, JSON.stringify(memQueue)); } catch {}
+      }
+    } else if (localStorage.getItem(LEGACY_QUEUE) !== null) {
+      if (migrateLegacyQueueInto(memQueue)) {
+        memQueue = memQueue.slice(-200);
         try { nativeSet(QUEUE, JSON.stringify(memQueue)); } catch {}
       }
     }
@@ -1836,7 +1899,7 @@
       changed = true;
     }
 
-    if (restoreXP !== null || rePush.length || healedKeys.length) {
+    if (cleanQueued.length || restoreXP !== null || rePush.length || healedKeys.length) {
       flushQueueNow();
     }
 
@@ -2078,14 +2141,24 @@
       body: JSON.stringify({ clientId: CLIENT_ID, operations: group })
     });
     const accepted = saved.changes || {};
-    const confirmed = group.filter(op => Object.prototype.hasOwnProperty.call(accepted, op.key));
+    const ackedSet = new Set(Array.isArray(saved.ackedIds) ? saved.ackedIds : []);
+    const confirmed = group.filter(op => ackedSet.has(op.id) || Object.prototype.hasOwnProperty.call(accepted, op.key));
     if (confirmed.length) {
       const ids = new Set(confirmed.map(op => op.id));
       setQueue(getQueue().filter(op => !ids.has(op.id)), true);
-    } else if (group.length === 1) {
-      // Single-op POST succeeded (200 OK) without server accepting the key -> server rejected key/size; drop to prevent infinite loop.
-      const badId = group[0].id;
-      setQueue(getQueue().filter(op => op.id !== badId), true);
+    }
+    const unconfirmed = group.filter(op => !ackedSet.has(op.id) && !Object.prototype.hasOwnProperty.call(accepted, op.key));
+    if (unconfirmed.length) {
+      if (group.length === 1 || Array.isArray(saved.ackedIds)) {
+        // Server returned 200 OK and omitted/rejected these ops -> drop to prevent infinite stuck queue.
+        const dropIds = new Set(unconfirmed.map(op => op.id));
+        setQueue(getQueue().filter(op => !dropIds.has(op.id)), true);
+      } else {
+        // Legacy/mock server without ackedIds: isolate unconfirmed ops one-by-one so any valid op lands and bad ops drop cleanly.
+        for (const singleOp of unconfirmed) {
+          await postOperationsGroup([singleOp]);
+        }
+      }
     }
     apply(accepted);
     if (saved.unlocked100k?.unlocked) window.CLINED_XP_100K?.onUnlock?.(saved.unlocked100k);
@@ -2323,6 +2396,89 @@
     return { ok: true, status: 200, syncedAt: Date.now() };
   }
 
+  async function prepareForLogout({ timeoutMs = 10_000 } = {}) {
+    try { window.dispatchEvent(new Event('clined:before-sync-flush')); } catch {}
+    getQueue(); // auto-migrates/purges legacy v2 queue & normalizes corrupt/non-UUID entries
+    flushQueueNow();
+
+    if (getQueue().length === 0) {
+      try { window.CLINED_XP?.flush?.(); } catch {}
+      return { ok: true, pendingCount: 0, status: 200, reason: 'already_clean' };
+    }
+    if (!navigator.onLine) {
+      return {
+        ok: false,
+        offline: true,
+        pendingCount: getQueue().length,
+        status: 0,
+        error: 'Kamu sedang offline. Sambungkan internet agar progres tersinkron sebelum keluar.'
+      };
+    }
+
+    if (!localStorage.getItem(ACTIVE_USER)) {
+      try {
+        const me = typeof window.authCurrentUser === 'function' ? window.authCurrentUser() : null;
+        if (me?.id) switchUser(me.id);
+      } catch {}
+    }
+    if (!localStorage.getItem(ACTIVE_USER)) {
+      return { ok: true, pendingCount: 0, status: 200, reason: 'no_active_user' };
+    }
+
+    retryAttempt = 0;
+    retryBackoffUntil = 0;
+    clearTimeout(retryTimer);
+    retryTimer = 0;
+
+    const deadline = Date.now() + Math.max(1500, Number(timeoutMs) || 10_000);
+    const raceBudget = promise => {
+      const rem = deadline - Date.now();
+      if (rem <= 0) return Promise.resolve('__TIMEOUT__');
+      let tid = 0;
+      const timer = new Promise(resolve => {
+        tid = setTimeout(() => resolve('__TIMEOUT__'), rem);
+      });
+      return Promise.race([
+        Promise.resolve(promise).then(() => '__DONE__', () => '__DONE__'),
+        timer
+      ]).finally(() => { if (tid) clearTimeout(tid); });
+    };
+
+    let timedOut = false;
+    if (activeSyncPromise) {
+      const r = await raceBudget(activeSyncPromise);
+      if (r === '__TIMEOUT__') timedOut = true;
+    }
+
+    for (let pass = 0; pass < 3 && !timedOut && getQueue().length > 0; pass++) {
+      if (Date.now() >= deadline) { timedOut = true; break; }
+      const r = await raceBudget(sync({ force: true }));
+      if (r === '__TIMEOUT__') { timedOut = true; break; }
+      if (lastSyncError) break;
+    }
+
+    flushQueueNow();
+    const pendingCount = getQueue().length;
+    const status = Number(lastSyncError?.status) || 0;
+
+    if (status === 401) {
+      return { ok: true, reason: 'session_expired', status: 401, pendingCount };
+    }
+    if (pendingCount === 0) {
+      try { window.CLINED_XP?.flush?.(); } catch {}
+      return { ok: true, pendingCount: 0, status: 200 };
+    }
+    return {
+      ok: false,
+      timedOut,
+      pendingCount,
+      status,
+      error: timedOut
+        ? 'Koneksi lambat saat menyinkronkan progres.'
+        : (lastSyncError?.message || 'Sebagian progres belum sempat dikirim ke server.')
+    };
+  }
+
   let manualSyncBusy = false;
   if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
     document.addEventListener('click', async e => {
@@ -2418,6 +2574,9 @@
     clientId: CLIENT_ID,
     sync,
     forceSyncNow,
+    prepareForLogout,
+    getPendingCount: () => getQueue().length,
+    flushQueueNow,
     switchUser,
     clearLocalLearningData,
     onRemoteUpdate,

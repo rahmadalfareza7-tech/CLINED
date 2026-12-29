@@ -1096,3 +1096,61 @@ test('v379: scanUnsyncedLocalKeys detects brand-new keys after initial full pull
     laptop.cleanup();
   }
 });
+
+test('v432: prepareForLogout auto-migrates legacy v2 queue, cleans non-UUID/corrupt entries, drains cleanly, and breaks 401 & offline deadlocks', async () => {
+  const server = createMockServer();
+  const phone = createDeviceEnv(server, {
+    clined_active_user_id_v3: 'user-logout-1',
+    // Simulate a leftover legacy v2 queue entry + a non-UUID op in v3 that previously blocked logout forever
+    clined_online_sync_queue_v2: JSON.stringify([
+      { id: 'legacy-non-uuid', type: 'set', key: 'gaster_v11_xp', value: '3100', updatedAt: '2026-12-28T10:00:00Z' }
+    ]),
+    clined_online_sync_queue_v3: JSON.stringify([
+      { id: 'bad-id-123', type: 'set', key: 'clined_materi_best_v1', value: JSON.stringify({ 'KEDKEL|m2': { pct: 95, score: 19, total: 20, at: 9000 } }), updatedAt: '2026-12-28T10:01:00Z' }
+    ])
+  });
+
+  try {
+    const res = await phone.syncApi.prepareForLogout({ timeoutMs: 4000 });
+    assert.equal(res.ok, true, 'prepareForLogout must succeed after migrating v2 and normalizing non-UUID v3 ops');
+    assert.equal(res.pendingCount, 0);
+    assert.equal(phone.localStorage.getItem('clined_online_sync_queue_v2'), null, 'Legacy v2 queue must be removed so it can never block logout again');
+    assert.deepEqual(JSON.parse(phone.localStorage.getItem('clined_online_sync_queue_v3') || '[]'), [], 'v3 queue in localStorage must be synchronously flushed empty');
+    assert.equal(server.state['gaster_v11_xp']?.value, '3100', 'Migrated v2 XP must land on server');
+    assert.equal(JSON.parse(server.state['clined_materi_best_v1']?.value || '{}')['KEDKEL|m2']?.pct, 95);
+
+    // Offline scenario: must return structured failure immediately (0ms hang) so authLogout can offer "Tetap Keluar"
+    phone.localStorage.setItem('gaster_v11_xp', '3200');
+    phone.window.navigator.onLine = false;
+    const offRes = await phone.syncApi.prepareForLogout({ timeoutMs: 4000 });
+    assert.equal(offRes.ok, false);
+    assert.equal(offRes.offline, true);
+    assert.ok(offRes.pendingCount >= 1);
+
+    // 401 Expired session scenario: must NOT deadlock user inside expired account!
+    phone.window.navigator.onLine = true;
+    phone.window.fetch = async () => ({
+      ok: false,
+      status: 401,
+      headers: { get: () => null },
+      json: async () => ({ error: 'Sesi habis.' })
+    });
+    const unauthRes = await phone.syncApi.prepareForLogout({ timeoutMs: 4000 });
+    assert.equal(unauthRes.ok, true, 'Expired session (401) must unblock logout instead of trapping user in Catch-22');
+    assert.equal(unauthRes.reason, 'session_expired');
+  } finally {
+    phone.cleanup();
+  }
+});
+
+test('v432: server /api/sync returns ackedIds and app.js authLogout provides Tetap Keluar escape hatch', () => {
+  const syncSrv = fs.readFileSync(new URL('../lib/sync.mjs', import.meta.url), 'utf8');
+  const appJs = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(syncSrv, /const ackedIds = \[\]/);
+  assert.match(syncSrv, /ackedIds\.push\(opId\)/);
+  assert.match(syncSrv, /changes: accepted, ackedIds,/);
+  assert.match(appJs, /sync\.prepareForLogout\(\{timeoutMs:10000\}\)/);
+  assert.match(appJs, /Tetap Keluar/);
+  assert.match(appJs, /authLogout\(\{silent:true\}\)/);
+});
+

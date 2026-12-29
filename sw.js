@@ -1,4 +1,4 @@
-const SW_VERSION = 'v431-zero-fail-loader';
+const SW_VERSION = 'v432-instant-logout-sync';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 450;

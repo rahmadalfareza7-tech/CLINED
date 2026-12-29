@@ -235,9 +235,10 @@ test('v431 zero-fail lazy module loader, single-file dist bundles, 502-proof SW 
   const updJs = readRel('js/update-notice.js');
   const bundler = readRel('tools/build-bundles.mjs');
 
-  // 1. Version parity
-  assert.match(swJs, /const SW_VERSION = 'v431-zero-fail-loader'/);
-  assert.match(updJs, /const APP_SW_VERSION = 'v431-zero-fail-loader'/);
+  // 1. Version parity (single exact pin lives in meja-jaga-igd.test.mjs)
+  const swVer = swJs.match(/const SW_VERSION = '([^']+)'/)?.[1];
+  const updVer = updJs.match(/const APP_SW_VERSION = '([^']+)'/)?.[1];
+  assert.ok(swVer && updVer && swVer === updVer, `SW_VERSION (${swVer}) must match APP_SW_VERSION (${updVer})`);
 
   // 2. Single-file lazy bundle emission in build-bundles.mjs (Strict-CSP <meta>, no inline script)
   assert.match(bundler, /function extractLazyBundles\(/);

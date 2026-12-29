@@ -4198,43 +4198,75 @@ async function authSubmit(event){
   catch(error){authSetError('accountFormError',error?.message||'Akun tidak dapat diproses.');}
   finally{authBusy=false;}
 }
-async function authLogout(){
+async function authLogout(opts){
+  const isSilent=Boolean(opts&&typeof opts==='object'&&opts.silent===true);
   const logoutButton=$('logoutAccountBtn');
-  if(logoutButton)logoutButton.disabled=true;
+  const origLabel=logoutButton?logoutButton.textContent:'';
+  if(logoutButton){
+    logoutButton.disabled=true;
+    logoutButton.textContent='Menyinkronkan…';
+  }
+  let redirecting=false;
   try{
-    const queueKey='clined_online_sync_queue_v3';
-    const legacyQueueKey='clined_online_sync_queue_v2';
-    const pending=()=>{
-      try{
-        const current=JSON.parse(localStorage.getItem(queueKey)||'[]');
-        const legacy=JSON.parse(localStorage.getItem(legacyQueueKey)||'[]');
-        return (Array.isArray(current)?current.length:0)+(Array.isArray(legacy)?legacy.length:0);
-      }catch{return 1;}
-    };
-
-    if(!navigator.onLine){
-      throw Error('Kamu sedang offline. Sambungkan internet dan coba logout lagi agar progres tersinkron.');
-    }
-
     const sync=window.CLINED_ONLINE_SYNC;
-    if(sync?.sync)await sync.sync({force:true});
-
-    if(pending()>0){
-      throw Error('Progres masih menunggu sinkronisasi. Coba lagi beberapa saat sebelum logout.');
+    let prep={ok:true,pendingCount:0};
+    if(sync?.prepareForLogout){
+      prep=await sync.prepareForLogout({timeoutMs:10000});
+    }else{
+      try{localStorage.removeItem('clined_online_sync_queue_v2');}catch{}
+      if(!navigator.onLine){
+        prep={ok:false,offline:true,pendingCount:1,error:'Kamu sedang offline. Sambungkan internet agar progres tersinkron sebelum keluar.'};
+      }else if(sync?.sync){
+        await sync.sync({force:true});
+      }
     }
 
-    await authApi('/logout',{method:'POST',body:'{}'});
+    if(!prep.ok){
+      if(isSilent)return;
+      const pendingLabel=prep.pendingCount>0
+        ?`Ada **${prep.pendingCount} perubahan lokal** yang belum terkirim. Progres tetap tersimpan di perangkat ini — kamu tetap bisa keluar sekarang untuk ganti akun.`
+        :'Progres tetap tersimpan di perangkat ini — kamu tetap bisa keluar sekarang untuk ganti akun.';
+      const forceLeave=typeof window.clinedConfirm==='function'
+        ?await window.clinedConfirm({
+          title:'Sinkronisasi belum selesai',
+          lines:[prep.error||'Sebagian progres belum sempat dikirim ke server.',pendingLabel],
+          ok:'Tetap Keluar',
+          cancel:'Batal',
+          tone:'warn'
+        })
+        :true;
+      if(!forceLeave){
+        showToast('Logout dibatalkan. Sambungkan internet lalu klik Sinkronkan atau Keluar lagi.');
+        return;
+      }
+      try{sync?.flushBeacon?.();}catch{}
+    }
+
+    if(logoutButton)logoutButton.textContent='Keluar…';
+    try{
+      await Promise.race([
+        authApi('/logout',{method:'POST',body:'{}'}),
+        new Promise(resolve=>setTimeout(resolve,6000))
+      ]);
+    }catch(logoutErr){
+      console.warn('CLINED /api/logout warning:',logoutErr);
+    }
     authServerUser=null;
     window.dispatchEvent(new Event('clined:auth-logout'));
     // Pertahankan data belajar lokal setelah logout.
     // Jangan panggil switchUser('') karena fungsi tersebut menghapus
     // data belajar, cursor, dan antrean sinkronisasi.
     // Logout manual harus kembali ke landing page (index.html).
+    redirecting=true;
     location.href='./index.html';
   }catch(error){
     console.error('CLINED logout ditunda:',error);
     showToast(error?.message||'Logout gagal. Progres belajar tetap disimpan di perangkat ini.');
-    if(logoutButton)logoutButton.disabled=false;
+  }finally{
+    if(logoutButton&&!redirecting){
+      logoutButton.disabled=false;
+      if(origLabel)logoutButton.textContent=origLabel;
+    }
   }
 }
 function renderAccountAuthState(){
@@ -4774,7 +4806,7 @@ document.addEventListener('click',e=>{
     if(!active()||loggingOut)return;
     if(Date.now()-last<LIMIT)return;
     loggingOut=true;
-    Promise.resolve(typeof authLogout==='function'?authLogout():null).finally(()=>{loggingOut=false;last=Date.now();save();});
+    Promise.resolve(typeof authLogout==='function'?authLogout({silent:true}):null).finally(()=>{loggingOut=false;last=Date.now();save();});
   };
   ['pointerdown','keydown','touchstart','wheel','scroll','click'].forEach(type=>window.addEventListener(type,touch,{passive:true,capture:true}));
   document.addEventListener('visibilitychange',()=>{
