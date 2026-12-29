@@ -239,6 +239,7 @@
   function wardUI() { return window.CLINED_COASS_WARD; }
   function vpUI() { return window.CLINED_COASS_VP; }
   function ecgGuideUI() { return window.CLINED_COASS_ECG_GUIDE; }
+  function slidesUI() { return window.CLINED_COASS_SLIDES; }
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
@@ -1545,8 +1546,9 @@
       { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '30 suara stetoskop (jantung & paru), Kuis Suara & Kuis Landmark Anatomi', icon: 'coass-ausc-wave', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
-      // Tab 2: Belajar & Soal (1 Hero + 7 cards — balanced grid)
+      // Tab 2: Belajar & Soal (1 Hero + 8 cards — 2x4 symmetrical grid)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
+      { tab: 'belajar', view: 'slide-decks', title: 'Slide Master UKMPPD', desc: 'Deck presentasi 16:9 siap baca (Kardio 1–2 & Pulmo), 30 drill 1-by-1 & Cheat Sheet H-1', icon: 'coass-slide-deck', tint: 'sky', kw: 'slide master ppt presentasi deck 16:9 kardiologi pulmonologi asma gina 2025 ppok gold 2026 tb bpalm stemi aritmia acls hipertensi efusi pleura emboli paru cheat sheet h-1 goodnotes pdf' },
       { tab: 'belajar', view: 'ecg-guide', title: 'Belajar EKG dari Nol', desc: '8 bab (incl. fisiologi Ganong & Harrison), 12-lead RS, Sinus vs Asinus, HR/Aksis & 24 pola', icon: 'coass-ecg-guide', tint: 'rose', kw: 'belajar ekg ecg dasar basic fisiologi kelistrikan potensial aksi fase 0 1 2 3 4 kanal ion if ih ina ica ganong sherwood harrison kertas 12 lead sadapan sinus asinus non sinus aritmia pause junctional idioventricular kotak kecil besar kalibrasi gelombang p qrs t pr qt aksis hr irama afib aflutter svt vt vf av blok rbbb lbbb wpw stemi perikarditis hiperkalemia hipokalemia' },
       { tab: 'belajar', view: 'ukmppd-planner', title: 'Planner UKMPPD H-90', desc: 'Radar 16 stase, jadwal otomatis berbasis stase terlemah & prediksi lulus CBT ≥66%', icon: 'coass-study-plan', tint: 'green', kw: 'ukmppd study planner grafik hexagonal radar spider 16 stase jadwal belajar otomatis h-90 passing grade cbt osce target soal kelemahan' },
       { tab: 'belajar', view: 'spot-atlas', title: 'Atlas Visual Spot-Dx', desc: '24 ilustrasi khas Kulit, Funduskopi, Otoskopi & Mikroskopi PK + Kuis', icon: 'coass-spot-atlas', tint: 'violet', kw: 'atlas visual spot diagnosis kulit efloresensi psoriasis zoster tinea mata funduskopi papiledema glaukoma crao tht otoskopi oma omsk mikroskopi pk silinder malaria aml' },
@@ -1600,6 +1602,12 @@
       .slice(0, 3);
     if (ccList.length) {
       groups.push({ label: 'Code Blue & Algoritma IGD', tag: 'Code IGD', items: ccList.map(it => ({ kind: 'code', id: it.id, title: it.title, sub: it.trigger || it.badge || 'Algoritma Darurat' })) });
+    }
+    const slideList = (window.CLINED_COASS_SLIDES?.READY_DECKS || [])
+      .filter(it => `${it.code} ${it.title} ${it.subtitle} ${it.dept} ${(it.guidelines || []).join(' ')} ${it.kw || ''}`.toLowerCase().includes(query))
+      .slice(0, 4);
+    if (slideList.length) {
+      groups.push({ label: 'Slide Master UKMPPD (16:9)', tag: 'Slide 16:9', items: slideList.map(it => ({ kind: 'slide-deck', id: it.id, title: `${it.code} · ${it.title}`, sub: `${it.slides} Slide · ${it.skdi} · ${it.drills} Soal Drill` })) });
     }
     const ecgList = (window.CLINED_COASS_ECG_GUIDE?.PATTERNS || [])
       .filter(it => `${it.title} ${it.cat} ${it.ciri || ''} ${it.tx || ''}`.toLowerCase().includes(query))
@@ -2103,6 +2111,7 @@
         modHtml = vpUI()?.renderUkmppdPlannerView?.(ctx) || '';
       }
       else if (state.view === 'ecg-guide') modHtml = ecgGuideUI()?.renderView?.() || '';
+      else if (state.view === 'slide-decks') modHtml = slidesUI()?.renderView?.() || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
       else if (state.view === 'pearls') modHtml = lrnUI()?.renderPearlsView?.(ctx) || '';
@@ -2137,6 +2146,7 @@
         'spot-atlas': 'Atlas Visual Spot-Dx',
         'ukmppd-planner': 'Planner UKMPPD H-90',
         'ecg-guide': 'Belajar EKG dari Nol',
+        'slide-decks': 'Slide Master UKMPPD',
         'dx-reader': 'Baca Penunjang (Jaga)',
         'status-gen': 'Status Pasien & Ujian',
         'mod06': 'Kalkulator Jaga',
@@ -2302,6 +2312,7 @@
       if (wardUI()?.handleAction?.(act, btn, render)) return;
       if (vpUI()?.handleAction?.(act, btn, render, v => { state.view = v; window.scrollTo(0, 0); render(); })) return;
       if (ecgGuideUI()?.handleAction?.(act, btn, render)) return;
+      if (slidesUI()?.handleAction?.(act, btn, render)) return;
 
       if (act === 'rot-reset-one') {
         const dept = String(btn.dataset.dept || '').trim();
@@ -2389,6 +2400,9 @@
         } else if (kind === 'ecg') {
           ecgGuideUI()?.focusPattern?.(id);
           state.view = 'ecg-guide';
+        } else if (kind === 'slide-deck') {
+          slidesUI()?.focusDeck?.(id);
+          state.view = 'slide-decks';
         } else if (kind === 'spot') {
           vpUI()?.focusSpotCase?.(id);
           state.view = 'spot-atlas';
@@ -3174,6 +3188,7 @@
       wardUI()?.handleInput?.(el, render);
       vpUI()?.handleInput?.(el, render, 'input');
       ecgGuideUI()?.handleInput?.(el, render);
+      slidesUI()?.handleInput?.(el, render);
     });
 
     host.addEventListener('change', e => {
@@ -3278,6 +3293,7 @@
       wardUI()?.handleInput?.(el, render);
       vpUI()?.handleInput?.(el, render, 'change');
       ecgGuideUI()?.handleInput?.(el, render);
+      slidesUI()?.handleInput?.(el, render);
     });
 
     let formBusy = false;

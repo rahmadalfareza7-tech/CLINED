@@ -1,4 +1,4 @@
-const SW_VERSION = 'v435-ecg-anatomical-heart';
+const SW_VERSION = 'v436-slide-master-ukmppd';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 450;
@@ -80,6 +80,7 @@ const CORE = [
   './js/coass-ward-tools.js',
   './js/coass-visual-planner.js',
   './js/coass-ecg-guide.js',
+  './js/coass-slide-decks.js',
   './js/coass-learning.js',
   './js/coass-clinical.js',
   './js/coass-app.js',
@@ -296,6 +297,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Biarkan browser langsung menangani PDF & HTTP 206 Range agar PDF.js streaming cepat tanpa memenuhi CacheStorage.
+  if (/\.pdf$/i.test(url.pathname) || req.headers.has('range')) return;
 
   // CLINED adalah aplikasi online: endpoint /api/ selalu jaringan langsung (tidak pernah disajikan dari cache offline).
   if (url.pathname.startsWith('/api/')) {

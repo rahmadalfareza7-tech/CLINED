@@ -2,7 +2,8 @@
 // oleh Vercel (lihat api/[...path].mjs) — Vercel jalanin serverless function, bukan
 // server yang nyala terus, jadi createServer(...).listen(...) di sini diabaikan di sana.
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { handleRequest } from './lib/app.mjs';
@@ -22,7 +23,7 @@ try {
 } catch (err) {
   console.warn('Auto-build bundle dilewati:', err?.message || err);
 }
-const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.woff2':'font/woff2','.woff':'font/woff','.webmanifest':'application/manifest+json'};
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.pdf':'application/pdf','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.woff2':'font/woff2','.woff':'font/woff','.webmanifest':'application/manifest+json'};
 const compressibleExt = new Set(['.html','.js','.mjs','.css','.json','.txt','.xml','.svg','.webmanifest']);
 const privateFiles = new Set(['server.mjs','local-server.mjs','seed-question-banks.mjs','vercel.json','package.json','package-lock.json','dockerfile','readme.md','.env','.env.example','deploy.sh','manifest.json']);
 const privateDirs = ['data/','seed-data/','banks/','lib/','api/','storage/','db/','tools/','scripts/','tests/','json/','node_modules/'];
@@ -85,6 +86,49 @@ async function staticFile(req,res){
   const isLongStatic=rel.startsWith('assets/')||['.png','.jpg','.jpeg','.webp','.woff2','.woff','.svg'].includes(ext);
   const noCache=!isVersionedDist && !isLongStatic && ['.html','.js','.mjs','.css','.webmanifest'].includes(ext);
   try{
+    if(ext==='.pdf'){
+      const st=await stat(file);
+      if(!st.isFile())return send404(req,res);
+      const total=st.size;
+      const cacheCtl=isLongStatic?'public, max-age=604800':'public, max-age=3600';
+      securityHeaders(res);
+      const range=String(req.headers.range||'');
+      if(range && range.startsWith('bytes=')){
+        const m=range.match(/^bytes=(\d*)-(\d*)$/);
+        if(!m){
+          res.writeHead(416,{'Content-Range':`bytes */${total}`});
+          return res.end();
+        }
+        let start=m[1]===''?Math.max(0,total-Number(m[2])):Number(m[1]);
+        let end=m[2]===''?total-1:Number(m[2]);
+        if(Number.isNaN(start)||Number.isNaN(end)||start>end||start>=total){
+          res.writeHead(416,{'Content-Range':`bytes */${total}`});
+          return res.end();
+        }
+        end=Math.min(end,total-1);
+        res.writeHead(206,{
+          'Content-Type':'application/pdf',
+          'Accept-Ranges':'bytes',
+          'Content-Range':`bytes ${start}-${end}/${total}`,
+          'Content-Length':end-start+1,
+          'Cache-Control':cacheCtl
+        });
+        if(req.method==='HEAD')return res.end();
+        const stream=createReadStream(file,{start,end});
+        stream.on('error',()=>{try{res.destroy();}catch{}});
+        return stream.pipe(res);
+      }
+      res.writeHead(200,{
+        'Content-Type':'application/pdf',
+        'Accept-Ranges':'bytes',
+        'Content-Length':total,
+        'Cache-Control':cacheCtl
+      });
+      if(req.method==='HEAD')return res.end();
+      const stream=createReadStream(file);
+      stream.on('error',()=>{try{res.destroy();}catch{}});
+      return stream.pipe(res);
+    }
     let content;
     if(rel==='app.html'){
       try{ content=await readFile(resolve(root,'dist/app.bundle.html')); }

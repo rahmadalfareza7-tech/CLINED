@@ -451,4 +451,51 @@ test('Co-Ass v434: 16-Stase Competency Radar Chart covers all stases except Ruhu
   assert.equal((css.match(/!important/g) || []).length, 0);
 });
 
+test('v436 Slide Master UKMPPD: 3 ready 16:9 Master Decks (IPD-01..03), roadmap, sync persistence & valid PDF/thumb assets', () => {
+  const { win, store } = loadScripts(['js/coass-slide-decks.js']);
+  const sd = win.CLINED_COASS_SLIDES;
+  assert.ok(sd, 'CLINED_COASS_SLIDES must register on window');
+  assert.equal(sd.READY_DECKS.length, 3);
+  assert.equal(sd.READY_DECKS.length + sd.ROADMAP_UPCOMING.length, 40);
+
+  // Every ready deck must reference an existing PDF and JPEG thumbnail on disk
+  for (const d of sd.READY_DECKS) {
+    assert.ok(fs.existsSync(path.join(ROOT, d.pdfUrl)), `Missing PDF: ${d.pdfUrl}`);
+    assert.ok(fs.existsSync(path.join(ROOT, d.thumb)), `Missing thumbnail: ${d.thumb}`);
+    assert.ok(d.slides >= 40);
+    assert.ok(d.quickJumps.length >= 4);
+  }
+
+  // Render view cleanly without inline event handlers or raw OS emojis
+  const html = sd.renderView();
+  assert.match(html, /Slide Master UKMPPD/);
+  assert.match(html, /IPD-01/);
+  assert.match(html, /IPD-02/);
+  assert.match(html, /IPD-03/);
+  assert.doesNotMatch(html, /\son(?:click|change|input)=/i);
+
+  // Bookmark & category filter actions persist to clined_coass_slides_v1
+  let renders = 0;
+  sd.handleAction('sd-bookmark', { dataset: { id: 'ipd-03' } }, () => { renders++; });
+  assert.equal(renders, 1);
+  const saved = JSON.parse(store.get('clined_coass_slides_v1') || '{}');
+  assert.equal(saved.progress['ipd-03'].bookmarked, true);
+
+  sd.handleAction('sd-toggle-roadmap', { dataset: {} }, () => { renders++; });
+  assert.match(sd.renderView(), /IPD-04/);
+
+  // Wired into coass-app.js, lazy-loader.js, online-sync.js, sw.js & local-server.mjs (.pdf Range)
+  const appJs = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  const lazyJs = fs.readFileSync(path.join(ROOT, 'js/lazy-loader.js'), 'utf8');
+  const syncJs = fs.readFileSync(path.join(ROOT, 'js/online-sync.js'), 'utf8');
+  const srvJs = fs.readFileSync(path.join(ROOT, 'local-server.mjs'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.match(appJs, /view:\s*'slide-decks'/);
+  assert.match(lazyJs, /coass-slide-decks\.js\?v=/);
+  assert.match(syncJs, /clined_coass_slides_v1/);
+  assert.match(srvJs, /'\.pdf':'application\/pdf'/);
+  assert.equal((css.match(/!important/g) || []).length, 0);
+});
+
+
 

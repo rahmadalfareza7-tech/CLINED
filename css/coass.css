@@ -8978,6 +8978,783 @@ button.coass-pulse-stat:hover {
   }
 }
 
+/* ════════════════════════════════════════════════════════════════════════
+   SLIDE MASTER UKMPPD (16:9 Presentation Catalog & Built-in PDF.js Viewer)
+   ════════════════════════════════════════════════════════════════════════ */
+.coass-shell .coass-sd-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.coass-shell .coass-sd-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6fbf8 100%);
+  border: 2px solid #d7e5dc;
+  box-shadow: 0 4px 0 #d7e5dc;
+}
+
+.coass-shell .coass-sd-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.coass-shell .coass-sd-hero-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.coass-shell .coass-sd-hero-ico {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: #ebf6ff;
+  border: 2px solid #bae6fd;
+  box-shadow: 0 3px 0 #bae6fd;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.coass-shell .coass-sd-hero-title h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #0e5a8a;
+}
+
+.coass-shell .coass-sd-hero-title p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #475569;
+  font-weight: 600;
+}
+
+.coass-shell .coass-sd-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(66px, 1fr));
+  gap: 8px;
+}
+
+.coass-shell .coass-sd-stat {
+  background: #ffffff;
+  border: 2px solid #dbe4ec;
+  box-shadow: 0 3px 0 #dbe4ec;
+  border-radius: 13px;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.coass-shell .coass-sd-stat b {
+  display: block;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0e5a8a;
+  line-height: 1.15;
+}
+
+.coass-shell .coass-sd-stat small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.coass-shell .coass-sd-stat.is-green {
+  background: #eef9e6;
+  border-color: #b7e892;
+  box-shadow: 0 3px 0 #b7e892;
+}
+
+.coass-shell .coass-sd-stat.is-green b {
+  color: #2f7d00;
+}
+
+.coass-shell .coass-sd-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.coass-shell .coass-sd-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+
+.coass-shell .coass-sd-search-ico {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.coass-shell .coass-sd-search {
+  width: 100%;
+  padding-left: 34px;
+}
+
+.coass-shell .coass-sd-cats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.coass-shell .coass-sd-cat {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 2px solid #d5dfe6;
+  box-shadow: 0 2px 0 #d5dfe6;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12.2px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.coass-shell .coass-sd-cat span {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #eef3f7;
+  color: #475569;
+}
+
+.coass-shell .coass-sd-cat.is-active {
+  background: #0e5a8a;
+  border-color: #0b466c;
+  box-shadow: 0 2px 0 #093756;
+  color: #ffffff;
+}
+
+.coass-shell .coass-sd-cat.is-active span {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.coass-shell .coass-sd-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.coass-shell .coass-sd-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 2px solid #d5dfe6;
+  box-shadow: 0 4px 0 #d5dfe6;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.15s ease;
+}
+
+.coass-shell .coass-sd-card:hover {
+  transform: translateY(-2px);
+  border-color: #1cb0f6;
+}
+
+.coass-shell .coass-sd-card.is-done {
+  border-color: #8ce047;
+  box-shadow: 0 4px 0 #b7e892;
+}
+
+.coass-shell .coass-sd-card.is-focus {
+  border-color: #0e5a8a;
+  box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.28), 0 4px 0 #0e5a8a;
+}
+
+.coass-shell .coass-sd-thumb-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid #e2e8f0;
+  background: #f1f5f9;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.coass-shell .coass-sd-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.22s ease;
+}
+
+.coass-shell .coass-sd-card:hover .coass-sd-thumb {
+  transform: scale(1.025);
+}
+
+.coass-shell .coass-sd-thumb-code {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(14, 90, 138, 0.92);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.coass-shell .coass-sd-thumb-slides {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.coass-shell .coass-sd-thumb-done {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #58cc02;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.coass-shell .coass-sd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px 14px;
+  flex: 1;
+}
+
+.coass-shell .coass-sd-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.coass-shell .coass-sd-bm-btn {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 2px solid #dbe4ec;
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.coass-shell .coass-sd-bm-btn.is-on {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.coass-shell .coass-sd-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.coass-shell .coass-sd-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #475569;
+  font-weight: 600;
+  flex: 1;
+}
+
+.coass-shell .coass-sd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.coass-shell .coass-sd-gl-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ebf6ff;
+  color: #0e5a8a;
+  border: 1px solid #bae6fd;
+}
+
+.coass-shell .coass-sd-prog-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coass-shell .coass-sd-prog-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.coass-shell .coass-sd-prog-meta b {
+  color: #2f7d00;
+}
+
+.coass-shell .coass-sd-prog-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.coass-shell .coass-sd-prog-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #58cc02, #1cb0f6);
+  transition: width 0.25s ease;
+}
+
+.coass-shell .coass-sd-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.coass-shell .coass-sd-primary-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.coass-shell .coass-sd-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.coass-shell .coass-sd-roadmap-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1.5px dashed #cbd5e1;
+  background: #f8fafc;
+}
+
+.coass-shell .coass-sd-roadmap-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.coass-shell .coass-sd-soon-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.coass-shell .coass-sd-roadmap-item b {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.coass-shell .coass-sd-roadmap-item small {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* ── Built-in 16:9 PDF.js Presentation Modal ── */
+body.coass-sd-modal-open {
+  overflow: hidden;
+}
+
+.coass-sd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(15, 23, 42, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.coass-sd-modal-card {
+  width: min(1240px, 100%);
+  height: min(92vh, 860px);
+  background: #ffffff;
+  border-radius: 20px;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.coass-sd-modal-card:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  border: 0;
+}
+
+.coass-sd-viewer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  border-bottom: 2px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.coass-sd-viewer-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.coass-sd-viewer-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0e5a8a;
+}
+
+.coass-sd-viewer-title small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.coass-sd-viewer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.coass-sd-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 16px;
+  border-bottom: 1.5px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.coass-sd-jumps,
+.coass-sd-zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.coass-sd-jump-chip,
+.coass-sd-zoom-btn {
+  appearance: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 11.8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.coass-sd-jump-chip.is-active,
+.coass-sd-zoom-btn.is-active {
+  background: #0e5a8a;
+  border-color: #0e5a8a;
+  color: #ffffff;
+}
+
+.coass-sd-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  position: relative;
+}
+
+.coass-sd-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #f1f5f9;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.coass-sd-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #58cc02;
+  animation: coassSdSpin 0.8s linear infinite;
+}
+
+@keyframes coassSdSpin {
+  to { transform: rotate(360deg); }
+}
+
+.coass-sd-canvas-shell {
+  margin: auto;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  background: #ffffff;
+  line-height: 0;
+}
+
+.coass-sd-canvas-shell canvas {
+  display: block;
+}
+
+.coass-sd-viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-top: 2px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.coass-sd-page-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.coass-sd-page-input {
+  width: 58px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 2px solid #cbd5e1;
+  text-align: center;
+  font-weight: 900;
+  font-size: 13px;
+  color: #0e5a8a;
+  background: #ffffff;
+}
+
+.coass-sd-prog-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.coass-sd-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #58cc02, #1cb0f6);
+  transition: width 0.2s ease;
+}
+
+/* Dark theme overrides for Slide Master UKMPPD */
+:root.dark .coass-shell .coass-sd-hero {
+  background: linear-gradient(180deg, #16211e 0%, #121b18 100%);
+  border-color: #273932;
+  box-shadow: 0 4px 0 #1f2e28;
+}
+
+:root.dark .coass-shell .coass-sd-hero-ico {
+  background: #132836;
+  border-color: #1e4b66;
+  box-shadow: 0 3px 0 #153549;
+}
+
+:root.dark .coass-shell .coass-sd-hero-title h2,
+:root.dark .coass-shell .coass-sd-stat b {
+  color: #7dd3fc;
+}
+
+:root.dark .coass-shell .coass-sd-hero-title p,
+:root.dark .coass-shell .coass-sd-sub,
+:root.dark .coass-shell .coass-sd-stat small,
+:root.dark .coass-shell .coass-sd-roadmap-item small {
+  color: #94a3b8;
+}
+
+:root.dark .coass-shell .coass-sd-stat,
+:root.dark .coass-shell .coass-sd-card,
+:root.dark .coass-shell .coass-sd-cat {
+  background: #141d1a;
+  border-color: #273731;
+  box-shadow: 0 3px 0 #1d2a25;
+  color: #e2e8f0;
+}
+
+:root.dark .coass-shell .coass-sd-stat.is-green {
+  background: #162816;
+  border-color: #2f5e21;
+  box-shadow: 0 3px 0 #234618;
+}
+
+:root.dark .coass-shell .coass-sd-stat.is-green b,
+:root.dark .coass-shell .coass-sd-prog-meta b {
+  color: #7ce829;
+}
+
+:root.dark .coass-shell .coass-sd-cat span {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+:root.dark .coass-shell .coass-sd-cat.is-active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+:root.dark .coass-shell .coass-sd-title,
+:root.dark .coass-shell .coass-sd-roadmap-item b {
+  color: #f1f5f9;
+}
+
+:root.dark .coass-shell .coass-sd-gl-pill {
+  background: #132836;
+  border-color: #1e4b66;
+  color: #7dd3fc;
+}
+
+:root.dark .coass-shell .coass-sd-bm-btn,
+:root.dark .coass-shell .coass-sd-roadmap-item {
+  background: #101815;
+  border-color: #273731;
+}
+
+:root.dark .coass-shell .coass-sd-soon-pill {
+  background: #1e293b;
+  color: #94a3b8;
+}
+
+:root.dark .coass-sd-modal-card,
+:root.dark .coass-sd-viewer-toolbar {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+:root.dark .coass-sd-viewer-top,
+:root.dark .coass-sd-viewer-bar {
+  background: #111c2d;
+  border-color: #334155;
+}
+
+:root.dark .coass-sd-viewer-title h3 {
+  color: #7dd3fc;
+}
+
+:root.dark .coass-sd-page-ctrl {
+  color: #e2e8f0;
+}
+
+:root.dark .coass-sd-page-input {
+  background: #0f172a;
+  border-color: #475569;
+  color: #7dd3fc;
+}
+
+:root.dark .coass-sd-jump-chip,
+:root.dark .coass-sd-zoom-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+@media (max-width: 980px) {
+  .coass-shell .coass-sd-grid,
+  .coass-shell .coass-sd-roadmap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .coass-shell .coass-sd-grid,
+  .coass-shell .coass-sd-roadmap-grid {
+    grid-template-columns: 1fr;
+  }
+  .coass-shell .coass-sd-hero-stats {
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .coass-sd-modal-backdrop {
+    padding: 0;
+  }
+  .coass-sd-modal-card {
+    height: 100vh;
+    border-radius: 0;
+    border: 0;
+  }
+  .coass-sd-prog-track {
+    display: none;
+  }
+  .coass-sd-viewer-bar {
+    justify-content: space-between;
+  }
+}
+
+
 
 
 

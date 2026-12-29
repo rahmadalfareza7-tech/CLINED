@@ -76,6 +76,7 @@
     'clined_coass_spot_v1',
     'clined_coass_planner_v1',
     'clined_coass_ecg_mastery_v1',
+    'clined_coass_slides_v1',
     'clined_exam_plan_v1',
     'alpha5_block_stat_reset_v1',
   ]);
