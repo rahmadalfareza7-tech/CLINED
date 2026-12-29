@@ -342,7 +342,8 @@
         dueAt = 0;
       }
     }
-    const nextRec = { ...prev, ok: isOk, at: now };
+    const qObj = getAllUkmppdQuestions().find(x => String(x.id) === String(qid));
+    const nextRec = { ...prev, ok: isOk, at: now, ...(qObj?.dept ? { dept: qObj.dept } : {}) };
     if (srStage !== undefined) nextRec.srStage = srStage;
     if (dueAt > 0) nextRec.dueAt = dueAt;
     else delete nextRec.dueAt;
@@ -1091,6 +1092,8 @@
     const drillStats = window.CLINED_COASS_ROTATION?.getDrillSummary?.() || { mastered: 0, total: 57 };
     const penunjangStats = window.CLINED_COASS_CLINICAL_UI?.getPenunjangSummary?.() || { mastered: 0, total: 22 };
     const osceCount = window.CLINED_COASS_CLINICAL_UI?.getOsceHistoryCount?.() || 0;
+    const ecgStats = window.CLINED_COASS_ECG_GUIDE?.getMasterySummary?.() || { chDone: 0, chTotal: 8, patDone: 0, patTotal: 24 };
+    const spotStats = window.CLINED_COASS_VP?.getSpotSummary?.() || { mastered: 0, total: 24 };
 
     let focusAction = {
       title: `Kejar Target Harian UKMPPD (${daily.doneIds.length}/10 soal)`,
@@ -1124,6 +1127,13 @@
         target: 'ukmppd',
         dept: weakestStase.dept
       };
+    } else if (daily.doneIds.length >= 10 && ecgStats.patDone < ecgStats.patTotal) {
+      focusAction = {
+        title: `Target harian tuntas! Lanjut kuasai EKG (${ecgStats.patDone}/${ecgStats.patTotal} pola)`,
+        cta: 'Belajar EKG ›',
+        act: 'go',
+        view: 'ecg-guide'
+      };
     } else if (daily.doneIds.length >= 10) {
       focusAction = {
         title: 'Target harian tercapai! Uji hafalan cepat di Flash-Drill',
@@ -1153,6 +1163,12 @@
       drillTotal: drillStats.total,
       penunjangMastered: penunjangStats.mastered,
       penunjangTotal: penunjangStats.total,
+      ecgChDone: ecgStats.chDone,
+      ecgChTotal: ecgStats.chTotal,
+      ecgPatDone: ecgStats.patDone,
+      ecgPatTotal: ecgStats.patTotal,
+      spotDone: spotStats.mastered,
+      spotTotal: spotStats.total,
       osceCount,
       weakestStase,
       focusAction

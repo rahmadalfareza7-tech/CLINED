@@ -499,14 +499,25 @@
         ${renderDrillVisual(cur)}
         <div style="font-weight:800;margin-bottom:8px">${esc(cur.question)}</div>
         <div>
-          ${cur.options.map((opt, optIdx) => {
-            let cls = '';
-            if (uiState.drillPicked !== null) {
-              if (optIdx === cur.answer) cls = 'is-correct';
-              else if (optIdx === uiState.drillPicked) cls = 'is-wrong';
+          ${(() => {
+            const items = (cur.options || []).map((opt, origIdx) => ({ opt, origIdx }));
+            let h = 2166136261;
+            const key = String(cur.id || cur.title || 'pen');
+            for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+            for (let i = items.length - 1; i > 0; i--) {
+              h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+              const j = h % (i + 1);
+              const tmp = items[i]; items[i] = items[j]; items[j] = tmp;
             }
-            return `<button type="button" class="coass-option-btn ${cls}" data-coass-act="drill-pick" data-opt="${optIdx}">${String.fromCharCode(65 + optIdx)}. ${esc(opt)}</button>`;
-          }).join('')}
+            return items.map(({ opt, origIdx }, dispIdx) => {
+              let cls = '';
+              if (uiState.drillPicked !== null) {
+                if (origIdx === cur.answer) cls = 'is-correct';
+                else if (origIdx === uiState.drillPicked) cls = 'is-wrong';
+              }
+              return `<button type="button" class="coass-option-btn ${cls}" data-coass-act="drill-pick" data-opt="${origIdx}">${String.fromCharCode(65 + dispIdx)}. ${esc(opt)}</button>`;
+            }).join('');
+          })()}
         </div>
         ${uiState.drillPicked !== null ? `<div class="coass-result-box">
           <div><b>${uiState.drillPicked === cur.answer ? `${duoIco('check-circle')} Tepat!` : `${duoIco('x-circle')} Kurang Tepat`}</b></div>
@@ -1547,8 +1558,7 @@
     }
     if (act === 'sbar-copy') {
       const txt = `S: ${uiState.sbarDraft.S}\nB: ${uiState.sbarDraft.B}\nA: ${uiState.sbarDraft.A}\nR: ${uiState.sbarDraft.R}`;
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      window.showToast?.('Teks konsul SBAR disalin.');
+      window.CLINED_COASS_COPY?.(txt, 'Teks konsul SBAR disalin.');
       return true;
     }
     if (act === 'fornas-pick') {
@@ -1692,8 +1702,7 @@
     }
     if (act === 'resep-copy') {
       const txt = uiState.resepItems.map(it => `R/ ${it.drug} ${it.strength} ${it.form} No. ${it.qty}\n   ${it.signa}`).join('\n\n');
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      window.showToast?.('Draft E-Resep disalin.');
+      window.CLINED_COASS_COPY?.(txt, 'Draft E-Resep disalin.');
       return true;
     }
     if (act === 'drill-cat') {
@@ -1807,8 +1816,7 @@
     }
     if (act === 'kie-copy') {
       const found = (data.KIE_VISUALS || []).find(k => k.id === el.dataset.id);
-      if (found) navigator.clipboard?.writeText(found.waText).catch(() => {});
-      window.showToast?.('Teks edukasi pasien disalin.');
+      if (found) window.CLINED_COASS_COPY?.(found.waText, 'Teks edukasi pasien disalin.');
       return true;
     }
     if (act === 'appraise-tab') {
@@ -1884,8 +1892,7 @@
       const found = (window.CLINED_COASS_CLINICAL?.TOPICS || []).find(t => t.slug === el.dataset.slug);
       if (found) {
         const txt = `[${found.department} · SKDI ${found.skdi}] ${found.title}\n1. Pendekatan: ${found.approach}\n2. Penunjang: ${found.workup}\n3. Interpretasi: ${found.interpretation}\n4. Tatalaksana: ${found.management}\nRed Flags: ${found.redFlags}\nAcuan: ${found.refEdition}`;
-        navigator.clipboard?.writeText(txt).catch(() => {});
-        window.showToast?.('Ringkasan kasus klinis disalin.');
+        window.CLINED_COASS_COPY?.(txt, 'Ringkasan kasus klinis disalin.');
       }
       return true;
     }
@@ -1917,8 +1924,7 @@
           (found.keyUpdates || []).map(u => `• ${u}`).join('\n') +
           (found.redFlags ? `\nRed Flags: ${found.redFlags}` : '') +
           (found.sourceUrl ? `\nSumber resmi: ${found.sourceUrl}` : '');
-        navigator.clipboard?.writeText(text).catch(() => {});
-        window.showToast?.('Ringkasan guideline disalin.');
+        window.CLINED_COASS_COPY?.(text, 'Ringkasan guideline disalin.');
       }
       return true;
     }

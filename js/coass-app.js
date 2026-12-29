@@ -242,6 +242,47 @@
   function coassData() { return window.CLINED_COASS_DATA || {}; }
   function skdi2026() { return window.CLINED_COASS_SKDI_2026 || null; }
 
+  function copyTextSafe(text, okMsg = 'Berhasil disalin ke clipboard!') {
+    const str = String(text ?? '');
+    if (!str) return Promise.resolve(false);
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, str.length);
+        const ok = Boolean(document.execCommand && document.execCommand('copy'));
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(str).then(() => {
+        if (okMsg) window.showToast?.(okMsg);
+        return true;
+      }).catch(() => {
+        const ok = fallbackCopy();
+        if (ok && okMsg) window.showToast?.(okMsg);
+        else window.showToast?.('Tidak dapat menyalin otomatis. Tahan & salin teks secara manual.', true);
+        return ok;
+      });
+    }
+    const ok = fallbackCopy();
+    if (ok && okMsg) window.showToast?.(okMsg);
+    else window.showToast?.('Tidak dapat menyalin otomatis. Tahan & salin teks secara manual.', true);
+    return Promise.resolve(ok);
+  }
+  window.CLINED_COASS_COPY = copyTextSafe;
+
   function normDept(d) {
     return skdi2026()?.normalizeDept ? skdi2026().normalizeDept(d) : String(d || 'Ilmu Penyakit Dalam');
   }
@@ -1494,14 +1535,14 @@
     return [
       // Tab 1: Jaga IGD (10 cards — 2x5 symmetrical, 100% Offline-Safe saat sinyal RS hilang)
       { tab: 'jaga', view: 'resep-buku', title: 'Buku Saku Resep 4A', desc: '113 penyakit (62 dosis anak): R/, cetak blanko, puyer, bumil & CKD', icon: 'coass-rx-book', tint: 'green', kw: 'buku saku resep cepat skdi 4a obat dosis anak sirup puyer racikan favorit cetak blanko mg kg ml bumil hamil ckd ginjal isk oma cap tifoid skabies asma dm hipertensi' },
-      { tab: 'jaga', view: 'iv-guide', title: 'Oplos Obat IV & Y-Site', desc: '24 obat injeksi IGD/bangsal: pelarut, kecepatan bolus/drip & cek Y-site', icon: 'coass-iv-drip', tint: 'rose', kw: 'oplos rekonstitusi obat injeksi iv y-site kompatibilitas pelarut ceftriaxone fenitoin amiodaron omeprazole furosemide kcl mgso4 albumin drip bolus bangsal' },
+      { tab: 'jaga', view: 'iv-guide', title: 'Oplos Obat IV & Y-Site', desc: '34 obat injeksi IGD/ICU/bangsal: pelarut, bolus/drip & 57 cek Y-site', icon: 'coass-iv-drip', tint: 'rose', kw: 'oplos rekonstitusi obat injeksi iv y-site kompatibilitas pelarut ceftriaxone fenitoin amiodaron omeprazole furosemide kcl mgso4 albumin norepinefrin dobutamin dopamin midazolam insulin heparin meylon nahco3 gentamisin vancomycin cefepime drip bolus bangsal icu' },
       { tab: 'jaga', view: 'ward-visite', title: 'Visite & Balance Cairan', desc: 'Follow-up SOAP multi-hari, IWL/diuresis & skrip visite DPJP 90 dtk', icon: 'coass-ward-visite', tint: 'sky', kw: 'visite bangsal harian soap follow up multi hari balance cairan iwl insensible water loss diuresis oliguria skrip presentasi dpjp morning report' },
       { tab: 'jaga', view: 'dx-reader', title: 'Baca Penunjang (Jaga)', desc: '7 alat: EKG, CXR/CTR, CT Kepala, BNO, Fraktur, CTG & Cairan', icon: 'coass-dx-ecg', tint: 'sky', kw: 'baca penunjang ekg 8 langkah teritori koroner stemi foto toraks cxr ripe ctr ct kepala ncct edh sdh sah ich bno polos abdomen ileus fraktur gustilo ctg partograf light criteria efusi pleura saag asites sbp lcs urinalisis dpjp' },
       { tab: 'jaga', view: 'status-gen', title: 'Status Pasien & Ujian', desc: 'Format resmi 10 stase (incl. Mata, THT, IGD, Visum) · Cetak & Sync', icon: 'coass-status-chart', tint: 'sky', kw: 'generator status pasien ujian stase ipd bedah sacred 7 look feel move anak idai antropometri obgyn leopold bishop hpl neurologi nervus kranial refleks kulit efloresensi psikiatri mata visus tht otoskopi igd anestesi asa forensik visum et repertum cetak pdf word sync' },
       { tab: 'jaga', view: 'mod06', title: 'Kalkulator Jaga (20 Alat)', desc: 'WHO/CDC, Imunisasi IDAI, IWL, 14 Syringe Pump, MELD-Na, Wells DVT, PERC & GBS', icon: 'coass-calc-med', tint: 'green', kw: 'kalkulator who cdc imunisasi idai catch up balance iwl pedz gir map cardiac output syringe pump transfusi prc bikarbonat qsofa apgar bishop centor heart nihss wells dvt perc meld na glasgow blatchford mdcalc cairan elektrolit dosis anak' },
       { tab: 'jaga', view: 'code-cards', title: 'Code Cards IGD', desc: '15 algoritma gawat darurat & timer CPR 2 mnt', icon: 'coass-code-blue', tint: 'rose', kw: 'code blue igd acls anafilaksis kad sepsis kejang stemi stroke hpp eklampsia darurat' },
       { tab: 'jaga', view: 'lab-interp', title: 'Lab & AGD', desc: 'Winter, kompensasi AGD, Anion Gap, Mentzer, KDIGO & R-Factor', icon: 'lab-flask', tint: 'sky', kw: 'lab agd analisa gas darah winter anion gap hematologi mentzer ginjal hati r-factor' },
-      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '19 suara stetoskop asli, Kuis Suara & Kuis Landmark Anatomi', icon: 'coass-ausc-wave', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
+      { tab: 'jaga', view: 'auscultation', title: 'Auskultasi Audio', desc: '30 suara stetoskop (jantung & paru), Kuis Suara & Kuis Landmark Anatomi', icon: 'coass-ausc-wave', tint: 'amber', kw: 'auskultasi stetoskop suara jantung murmur gallop paru wheezing ronki stridor landmark katup' },
       { tab: 'jaga', view: 'normal-values', title: 'Nilai Normal Lab & SI', desc: '72 parameter Dewasa/Anak/Bumil + Konverter mg/dL↔mmol/L', icon: 'scale-balance', tint: 'violet', kw: 'nilai normal lab laboratorium rujukan dewasa anak pediatri bumil ibu hamil konversi satuan mg dl mmol l umol kalium hb kreatinin bilirubin' },
 
       // Tab 2: Belajar & Soal (1 Hero + 7 cards — balanced grid)
@@ -1516,7 +1557,7 @@
 
       // Tab 3: Stase & Logbook (1 Hero + 4 cards — 2x2 symmetrical)
       { tab: 'stase', view: 'mod08', featured: true, cta: 'Buka Logbook ›', badge: 'SKDI 2026 · 19 Stase', title: 'Logbook Penyakit SKDI 2026 & Poli', desc: 'Quick-Log 15 detik, daftar penyakit SKDI 19 stase, jadwal poli & verifikasi TTD DPJP', icon: 'coass-skdi-logbook', tint: 'green', kw: 'logbook skdi 2026 kompetensi hands on poli ttd dpjp penyakit' },
-      { tab: 'stase', view: 'skills-log', title: 'Keterampilan SKDI & Alat', desc: '36 prosedur 4A (Obs/Asst/Mandiri) + ukuran benang, Foley, Abocath & ETT', icon: 'coass-skills-kit', tint: 'rose', kw: 'keterampilan klinis prosedur skdi 4a hecting jahit luka kateter foley ngt abocath ett lma ukuran benang angkat jahitan' },
+      { tab: 'stase', view: 'skills-log', title: 'Keterampilan SKDI & Alat', desc: '36 prosedur 4A (Obs/Asst/Mandiri) + cetak PDF/CSV & ukuran alat', icon: 'coass-skills-kit', tint: 'rose', kw: 'keterampilan klinis prosedur skdi 4a hecting jahit luka kateter foley ngt abocath ett lma ukuran benang angkat jahitan ekspor csv pdf' },
       { tab: 'stase', view: 'tasks', title: 'Tugas & PR Stase', desc: 'Checklist Minggu 1–4, referat & berkas ujian', icon: 'check-circle', tint: 'sky', kw: 'tugas pr stase checklist minggu referat lapkas jurding berkas ujian' },
       { tab: 'stase', view: 'aplus', title: 'Buku Aplusan RS', desc: 'Panduan Day-1, profil DPJP, jadwal poli & PJJ', icon: 'coass-aplusan', tint: 'amber', kw: 'aplusan rs day 1 dpjp profil poli pjj orientasi' },
       { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & Starter Pack H-7', icon: 'coass-roadmap-19', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
@@ -1542,11 +1583,47 @@
     if (rxList.length) {
       groups.push({ label: 'Buku Saku Resep 4A', tag: 'Resep', items: rxList.map(it => ({ kind: 'resep', id: it.id, title: it.title, sub: `${it.dept}${it.pedi ? ' · Ada Dosis Anak' : ''}` })) });
     }
+    const ivList = (window.CLINED_COASS_WARD?.IV_DRUGS || [])
+      .filter(it => `${it.name} ${it.cat} ${it.prep} ${it.allow} ${it.forbid}`.toLowerCase().includes(query))
+      .slice(0, 4);
+    if (ivList.length) {
+      groups.push({ label: 'Oplos Obat IV & Y-Site', tag: 'Obat IV', items: ivList.map(it => ({ kind: 'iv', id: it.id, title: it.name, sub: `${it.cat} · ${it.rate}` })) });
+    }
+    const calcList = CALC_CARDS
+      .filter(it => `${it.title} ${it.desc} ${it.kw || ''}`.toLowerCase().includes(query))
+      .slice(0, 4);
+    if (calcList.length) {
+      groups.push({ label: 'Kalkulator Jaga (20 Alat)', tag: 'Kalkulator', items: calcList.map(it => ({ kind: 'calc', id: it.id, title: it.title, sub: it.desc })) });
+    }
     const ccList = (window.CLINED_COASS_BEDSIDE?.CODE_CARDS || [])
       .filter(it => `${it.title} ${it.badge || ''} ${it.trigger || ''}`.toLowerCase().includes(query))
       .slice(0, 3);
     if (ccList.length) {
       groups.push({ label: 'Code Blue & Algoritma IGD', tag: 'Code IGD', items: ccList.map(it => ({ kind: 'code', id: it.id, title: it.title, sub: it.trigger || it.badge || 'Algoritma Darurat' })) });
+    }
+    const ecgList = (window.CLINED_COASS_ECG_GUIDE?.PATTERNS || [])
+      .filter(it => `${it.title} ${it.cat} ${it.ciri || ''} ${it.tx || ''}`.toLowerCase().includes(query))
+      .slice(0, 4);
+    if (ecgList.length) {
+      groups.push({ label: 'Belajar EKG dari Nol (24 Pola)', tag: 'EKG', items: ecgList.map(it => ({ kind: 'ecg', id: it.id, title: it.title, sub: `${it.cat} · ${it.urg}` })) });
+    }
+    const spotList = (window.CLINED_COASS_VP?.SPOT_CASES || [])
+      .filter(it => `${it.title} ${it.dx} ${it.dept} ${it.clue || ''}`.toLowerCase().includes(query))
+      .slice(0, 4);
+    if (spotList.length) {
+      groups.push({ label: 'Atlas Visual Spot-Dx (24 Kasus)', tag: 'Spot-Dx', items: spotList.map(it => ({ kind: 'spot', id: it.id, title: it.title, sub: `${it.dept} · ${it.dx}` })) });
+    }
+    const skillList = (window.CLINED_COASS_WARD?.SKDI_SKILLS || [])
+      .filter(it => `${it.name} ${it.dept} ${it.tip || ''}`.toLowerCase().includes(query))
+      .slice(0, 3);
+    if (skillList.length) {
+      groups.push({ label: 'Keterampilan Klinis SKDI 4A', tag: 'Prosedur', items: skillList.map(it => ({ kind: 'skill', id: it.id, title: it.name, sub: `${it.dept} · SKDI ${it.skdi}` })) });
+    }
+    const auscList = (window.CLINED_COASS_AUSCULTATION?.SOUNDS || [])
+      .filter(it => `${it.name} ${it.cat} ${it.site || ''} ${it.finding || ''} ${it.meaning || ''}`.toLowerCase().includes(query))
+      .slice(0, 3);
+    if (auscList.length) {
+      groups.push({ label: 'Auskultasi Audio Stetoskop', tag: 'Audio', items: auscList.map(it => ({ kind: 'ausc', id: it.id, title: it.name, sub: `${it.cat === 'heart' ? 'Jantung' : 'Paru'} · ${it.site || ''}` })) });
     }
     const topicList = (window.CLINED_COASS_CLINICAL?.TOPICS || [])
       .filter(it => `${it.title} ${it.department} ${it.skdi || ''}`.toLowerCase().includes(query))
@@ -1578,6 +1655,12 @@
     if (osceList.length) {
       groups.push({ label: 'Simulasi OSCE', tag: 'OSCE', items: osceList.map(it => ({ kind: 'osce', id: it.id, title: it.title, sub: `${it.dept} · 15 menit` })) });
     }
+    const nvList = (window.CLINED_EXAM_TOOLKIT?.NORMAL_VALUES || [])
+      .filter(it => `${it.name || ''} ${it.cat || ''} ${it.abbr || ''} ${it.note || ''}`.toLowerCase().includes(query))
+      .slice(0, 3);
+    if (nvList.length) {
+      groups.push({ label: 'Nilai Normal Lab & SI (72 Parameter)', tag: 'Nilai Lab', items: nvList.map(it => ({ kind: 'normval', id: it.name || '', title: it.name || it.abbr, sub: `${it.cat || 'Lab'} · ${it.adult || it.val || ''}` })) });
+    }
     return groups;
   }
 
@@ -1594,7 +1677,7 @@
       <div class="coass-pulse-head">
         <div>
           <b>${duoIco('medal-badge', 16)} Pulse Belajar Co-Ass Hari Ini</b>
-          <small>Pantau target UKMPPD, review Clinical Pearls, penguasaan materi &amp; drill klinis.</small>
+          <small>Pantau target UKMPPD, review Clinical Pearls, penguasaan EKG, Atlas Visual &amp; drill klinis.</small>
         </div>
         ${p.streak > 0 ? `<span class="coass-badge coass-badge-amber">${duoIco('xp-bolt', 12, 'coass-ico coass-ico-sm')} ${p.streak} Hari</span>` : ''}
       </div>
@@ -1607,13 +1690,13 @@
           <b>${p.pearlsDue}</b>
           <small>Pearls Jatuh Tempo</small>
         </button>
-        <button type="button" class="coass-pulse-stat" data-coass-act="go" data-view="mod09">
-          <b>${p.casesDone}/${p.casesTotal}</b>
-          <small>Kasus · GL ${p.glDone}/${p.glTotal}</small>
+        <button type="button" class="coass-pulse-stat ${(p.ecgPatDone || 0) >= (p.ecgPatTotal || 24) ? 'is-green' : ''}" data-coass-act="go" data-view="ecg-guide">
+          <b>${p.ecgChDone || 0}/${p.ecgChTotal || 8} · ${p.ecgPatDone || 0}/${p.ecgPatTotal || 24}</b>
+          <small>EKG Bab · Pola</small>
         </button>
-        <button type="button" class="coass-pulse-stat" data-coass-act="go" data-view="drill">
-          <b>${p.drillMastered}/${p.drillTotal}</b>
-          <small>Drill · Penunjang ${p.penunjangMastered}/${p.penunjangTotal}</small>
+        <button type="button" class="coass-pulse-stat ${(p.spotDone || 0) >= (p.spotTotal || 24) ? 'is-green' : ''}" data-coass-act="go" data-view="spot-atlas">
+          <b>${p.spotDone || 0}/${p.spotTotal || 24}</b>
+          <small>Spot-Dx · Drill ${p.drillMastered}/${p.drillTotal}</small>
         </button>
       </div>
       <div class="coass-pulse-focus">
@@ -2012,7 +2095,10 @@
       else if (state.view === 'iv-guide') modHtml = wardUI()?.renderIvGuideView?.() || '';
       else if (state.view === 'skills-log') modHtml = wardUI()?.renderSkillsLogView?.() || '';
       else if (state.view === 'spot-atlas') modHtml = vpUI()?.renderSpotAtlasView?.() || '';
-      else if (state.view === 'ukmppd-planner') modHtml = vpUI()?.renderUkmppdPlannerView?.() || '';
+      else if (state.view === 'ukmppd-planner') {
+        lrnUI()?.ensureBankLoaded?.(render);
+        modHtml = vpUI()?.renderUkmppdPlannerView?.() || '';
+      }
       else if (state.view === 'ecg-guide') modHtml = ecgGuideUI()?.renderView?.() || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';
       else if (state.view === 'exam-atlas') modHtml = bedUI()?.renderExamAtlasView?.() || '';
@@ -2255,8 +2341,7 @@
         if (entry) {
           const s = entry.subjective_json || {}, o = entry.objective_json || {}, a = entry.assessment_json || {}, p = entry.planning_json || {};
           const txt = `[LAPJAG ${entry.department} · ${entry.university_tag} · ${String(entry.entry_date || '').slice(0, 10)}]\nPasien: ${entry.patient_code}\nS: ${s.rps || '-'}${s.rpd ? `\nRPD/RPK: ${s.rpd}` : ''}\nO: ${o.ms1 || o.main || '-'}${o.ms2 ? `\n${o.ms2}` : ''}\nA: ${entry.template_type === 'psikiatri' ? `Aksis I: ${a.aksis1 || '-'} | Aksis II/III: ${a.aksis23 || '-'} | Aksis IV/V: ${a.aksis45 || '-'}` : (a.main || '-')}\nP: ${p.pharm || '-'}${p.nonpharm ? `\nNon-Farmako: ${p.nonpharm}` : ''}`;
-          navigator.clipboard?.writeText(txt).catch(() => {});
-          window.showToast?.('Format LAPJAG rapi disalin ke clipboard!');
+          copyTextSafe(txt, 'Format LAPJAG rapi disalin ke clipboard!');
         }
         return;
       }
@@ -2287,9 +2372,41 @@
         if (kind === 'resep') {
           rxUI()?.focusRecipe?.(id);
           state.view = 'resep-buku';
+        } else if (kind === 'iv') {
+          wardUI()?.focusIvDrug?.(id);
+          state.view = 'iv-guide';
+        } else if (kind === 'calc') {
+          state.copilotTab = 'calc';
+          state.calcTab = id || null;
+          state.calcOut = '';
+          state.view = 'mod06';
         } else if (kind === 'code') {
           bedUI()?.focusCodeCard?.(id);
           state.view = 'code-cards';
+        } else if (kind === 'ecg') {
+          ecgGuideUI()?.focusPattern?.(id);
+          state.view = 'ecg-guide';
+        } else if (kind === 'spot') {
+          vpUI()?.focusSpotCase?.(id);
+          state.view = 'spot-atlas';
+        } else if (kind === 'skill') {
+          wardUI()?.focusSkill?.(id);
+          state.view = 'skills-log';
+        } else if (kind === 'ausc') {
+          auscUI()?.focusSound?.(id);
+          state.view = 'auscultation';
+        } else if (kind === 'normval') {
+          if (typeof window.openNormalValues === 'function') window.openNormalValues();
+          else {
+            const m = document.getElementById('normalValuesModal');
+            if (m) { m.hidden = false; window.CLINED_EXAM_TOOLKIT?.onNormalValuesOpen?.(); }
+          }
+          const nvSearch = document.getElementById('nvSearchInput');
+          if (nvSearch && id) {
+            nvSearch.value = id;
+            nvSearch.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          return;
         } else if (kind === 'topic') {
           clinicalUI()?.setKhQuery?.(id);
           state.view = 'mod09';
@@ -2590,8 +2707,7 @@
       if (act === 'soap-copy') {
         const d = state.soapDraft;
         const txt = `[${d.bed || 'Bed ?'}]\nS: ${d.s}\nO: ${d.o}\nA: ${d.a}\nP: ${d.p}`;
-        navigator.clipboard?.writeText(txt).catch(() => {});
-        window.showToast?.('SOAP Zero-Patient-ID disalin!');
+        copyTextSafe(txt, 'SOAP Zero-Patient-ID disalin!');
         return;
       }
       if (act === 'soap-clear') {
@@ -2616,8 +2732,7 @@
         return;
       }
       if (act === 'room-copy-code') {
-        navigator.clipboard?.writeText(btn.dataset.code || '').catch(() => {});
-        window.showToast?.('Kode Room disalin!');
+        copyTextSafe(btn.dataset.code || '', 'Kode Room disalin!');
         return;
       }
       if (act === 'referat-open') {
@@ -3054,7 +3169,7 @@
       sgUI()?.handleInput?.(el, render);
       rxUI()?.handleInput?.(el, render);
       wardUI()?.handleInput?.(el, render);
-      vpUI()?.handleInput?.(el, render);
+      vpUI()?.handleInput?.(el, render, 'input');
       ecgGuideUI()?.handleInput?.(el, render);
     });
 
@@ -3158,7 +3273,7 @@
       sgUI()?.handleInput?.(el, render);
       rxUI()?.handleInput?.(el, render);
       wardUI()?.handleInput?.(el, render);
-      vpUI()?.handleInput?.(el, render);
+      vpUI()?.handleInput?.(el, render, 'change');
       ecgGuideUI()?.handleInput?.(el, render);
     });
 

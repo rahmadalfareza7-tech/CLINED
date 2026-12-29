@@ -101,7 +101,17 @@
     { id: 'mgso4', name: 'MgSO4 40% (10 g/25 mL Flacon)', cat: 'Obgyn/IGD', prep: 'PEB/Eklampsia Loading: 4 g (10 mL MgSO4 40%) + 10 mL aquabides/NaCl 0,9% IV pelan 15–20 mnt. Maintenance: 6 g dalam 500 mL RL (28 tpm = 1 g/jam).', allow: 'NaCl 0,9%, D5%, RL, WFI', forbid: 'Jangan gabung Y-site dengan Ceftriaxone, Kalsium Glukonas, atau NaHCO3. Cek refleks patella, RR ≥16, & urin ≥30 mL/jam!', rate: 'Loading 15–20 mnt · Maint 1–2 g/jam', stab: '24 jam setelah diencerkan' },
     { id: 'kcl', name: 'KCl 7,46% (25 mEq/25 mL Otsu)', cat: 'Elektrolit/IGD', prep: 'JANGAN PERNAH BOLUS IV! Vena perifer: encerkan 25 mEq dalam ≥500–1000 mL NaCl 0,9% (konsentrasi ≤40 mEq/L, kecepatan ≤10 mEq/jam). Konsentrasi >40 mEq/L WAJIB CVC!', allow: 'NaCl 0,9% (utama pada hipokalemia), RL, D5%', forbid: 'DILARANG bolus murni (henti jantung VF/asistol fatal!). Jangan campur dengan Amiodaron atau Diazepam.', rate: 'Perifer ≤10 mEq/jam (≤40 mEq/L) · CVC ≤20 mEq/jam + EKG', stab: 'Kocok kolf infus merata setelah dicampur (cegah layering!)' },
     { id: 'amio', name: 'Amiodaron 150 mg/3 mL Ampul', cat: 'Kardio/ICU', prep: 'VT stabil/AF: 150 mg encerkan dalam 100 mL D5% drip 10 mnt → lanjut drip 300–450 mg dalam 50–250 mL D5% (1 mg/mnt 6 jam → 0,5 mg/mnt 18 jam).', allow: 'HANYA D5% (rekomendasi utama)!', forbid: 'Hindari NaCl 0,9% (presipitasi/tidak stabil). Inkompatibel Y-site dengan Heparin, NaHCO3, Furosemide, Aminofilin, Ceftriaxone!', rate: '150 mg / 10 mnt → 1 mg/mnt (6 jam) → 0,5 mg/mnt', stab: 'Konsentrasi >2 mg/mL WAJIB jalur vena sentral (flebitis berat)' },
-    { id: 'alb', name: 'Albumin 20% / 25% (100 mL Botol)', cat: 'IPD/ICU', prep: 'Siap infus dengan set infus khusus (ventilasi udara bila botol kaca). Hati-hati TACO/edema paru pada gagal jantung!', allow: 'Premix siap pakai (boleh dibilas NaCl 0,9% / D5%)', forbid: 'DILARANG encerkan dengan WFI/Aquabides (menyebabkan hemolisis hipotonik fatal!). Jangan campur obat lain di jalur yang sama.', rate: 'Albumin 20%: 1–2 mL/mnt (100 mL habis 1–2 jam)', stab: 'Habiskan dalam 4 jam setelah tutup ditusuk' }
+    { id: 'alb', name: 'Albumin 20% / 25% (100 mL Botol)', cat: 'IPD/ICU', prep: 'Siap infus dengan set infus khusus (ventilasi udara bila botol kaca). Hati-hati TACO/edema paru pada gagal jantung!', allow: 'Premix siap pakai (boleh dibilas NaCl 0,9% / D5%)', forbid: 'DILARANG encerkan dengan WFI/Aquabides (menyebabkan hemolisis hipotonik fatal!). Jangan campur obat lain di jalur yang sama.', rate: 'Albumin 20%: 1–2 mL/mnt (100 mL habis 1–2 jam)', stab: 'Habiskan dalam 4 jam setelah tutup ditusuk' },
+    { id: 'ne', name: 'Norepinefrin 4 mg/4 mL Ampul (Vascon)', cat: 'ICU/Vasopresor', prep: 'Encerkan 4 mg dalam 50 mL D5% (80 mcg/mL) atau 8 mg dalam 50 mL D5% (160 mcg/mL); dosis 0,05–1 mcg/kg/mnt via syringe pump.', allow: 'D5% (utama — cegah oksidasi), D5NS', forbid: 'JANGAN campur dengan NaHCO3 (Meylon) atau larutan basa (langsung terinaktivasi!). Waspada ekstravasasi nekrosis — utamakan CVC!', rate: 'Titrasi syringe pump target MAP ≥65 mmHg', stab: '24 jam dalam D5%; buang bila berubah warna cokelat/merah muda' },
+    { id: 'dobu', name: 'Dobutamin 250 mg/5 mL Vial', cat: 'ICU/Vasopresor', prep: 'Encerkan 250 mg dalam 50 mL NaCl 0,9% / D5% (5000 mcg/mL); dosis inotropik 2–20 mcg/kg/mnt via syringe pump.', allow: 'D5%, NaCl 0,9%, RL', forbid: 'INKOMPATIBEL dengan larutan basa (NaHCO3, Furosemide, Heparin, Acyclovir, Cefepime).', rate: 'Syringe pump 2–20 mcg/kg/mnt (pantau takikardia/aritmia)', stab: '24 jam (warna merah muda ringan masih normal akibat oksidasi ringan)' },
+    { id: 'dopa', name: 'Dopamin 200 mg/5 mL Ampul', cat: 'ICU/Vasopresor', prep: 'Encerkan 200 mg dalam 50 mL D5% / NaCl 0,9% (4000 mcg/mL); dosis 2–20 mcg/kg/mnt via syringe pump.', allow: 'D5%, NaCl 0,9%, RL', forbid: 'DILARANG campur NaHCO3 (langsung terinaktivasi!), Furosemide, Insulin, atau Gentamisin di jalur sama!', rate: 'Syringe pump 2–20 mcg/kg/mnt (hindari vena perifer kecil)', stab: '24 jam setelah diencerkan' },
+    { id: 'mida', name: 'Midazolam 15 mg/3 mL Ampul', cat: 'Anestesi/ICU', prep: 'Bolus sedasi/kejang: encerkan 5 mg dalam 5 mL NaCl 0,9% (1 mg/mL) IV pelan ≥2 mnt. Drip ICU: 15–50 mg dalam 50 mL NaCl 0,9%/D5%.', allow: 'NaCl 0,9%, D5%, RL', forbid: 'Inkompatibel Y-site dengan Furosemide, Omeprazole, Pantoprazole, Deksametason, NaHCO3, & Albumin. Siapkan BVM!', rate: 'Bolus ≥2 menit · Drip 0,02–0,1 mg/kg/jam', stab: '24 jam pada suhu ruang' },
+    { id: 'ri', name: 'Insulin Regular (RI) 100 IU/mL', cat: 'Endokrin/ICU', prep: 'Drip KAD/HHS: 50 IU RI + NaCl 0,9% ad 50 mL (1 IU/mL); bilas selang infus 10–20 mL pertama (insulin menempel di plastik PVC!).', allow: 'NaCl 0,9% (pilihan utama), D5%', forbid: 'Inkompatibel Y-site dengan Dopamin, Norepinefrin, Phenytoin, NaHCO3, & Aminofilin. Cek K+ ≥3,3 mEq/L sebelum mulai!', rate: 'KAD: 0,1 IU/kg/jam (target turun GDS 50–75 mg/dL/jam)', stab: '24 jam dalam NaCl 0,9% suhu ruang' },
+    { id: 'hep', name: 'Heparin (UFH) 25.000 IU/5 mL Vial', cat: 'Kardio/ICU', prep: 'Drip ACS/DVT: 25.000 IU dalam 50 mL NaCl 0,9% (500 IU/mL) atau 250 mL D5%/NaCl 0,9% (100 IU/mL). Bolus 60–80 IU/kg → 12–18 IU/kg/jam.', allow: 'NaCl 0,9%, D5%, RL', forbid: 'Inkompatibel Y-site dengan Amiodaron, Dobutamin, Levofloxacin, Gentamisin, Vancomycin, & Diazepam! Pantau aPTT tiap 6 jam.', rate: 'Syringe pump terukur + cek aPTT (target 1,5–2,5× kontrol)', stab: '24 jam setelah diencerkan' },
+    { id: 'nahco3', name: 'Natrium Bikarbonat 8,4% (Meylon · 25 mEq/25 mL)', cat: 'Elektrolit/IGD', prep: 'Asidosis berat (pH <7,1) / hiperkalemia: encerkan 1:1 dalam D5% atau NaCl 0,9% (hindari hiperosmolaritas & nekrosis jaringan pada perifer).', allow: 'D5%, NaCl 0,9%, WFI (bila pengenceran isotonis)', forbid: 'BERSIFAT BASA KUAT! Inkompatibel dengan HAMPIR SEMUA vasopresor (NE, Dopamin, Dobutamin), Ca Glukonas, MgSO4, Midazolam, Insulin, Ondansetron, Amiodaron!', rate: 'Bolus pelan 2–5 mnt (emergensi) atau drip 30–60 mnt', stab: 'Gunakan segera; wajib bilas jalur sebelum-sesudah' },
+    { id: 'genta', name: 'Gentamisin 80 mg/2 mL Ampul', cat: 'Antibiotik', prep: 'Encerkan dosis (3–5 mg/kg/24j once-daily) dalam 50–100 mL NaCl 0,9% atau D5% drip 30–60 menit.', allow: 'NaCl 0,9%, D5%, RL', forbid: 'DILARANG campur dalam jalur sama dengan Beta-Laktam (Ceftriaxone, Cefotaxime, Ampisilin-Sulbaktam, Meropenem, Cefepime) — inaktivasi kimia! Juga konflik Heparin & Furosemide.', rate: 'Drip 30–60 menit (cegah nefrotoksisitas & ototoksisitas)', stab: '24 jam setelah diencerkan' },
+    { id: 'vanco', name: 'Vancomycin 500 mg / 1 g Vial', cat: 'Antibiotik', prep: 'Rekonstitusi 500 mg dengan 10 mL WFI, lalu encerkan ke ≥100–250 mL NaCl 0,9%/D5% (konsentrasi ≤5 mg/mL untuk vena perifer!).', allow: 'NaCl 0,9%, D5%, RL', forbid: 'JANGAN infus cepat (<60 mnt) → Red Man Syndrome & hipotensi! Inkompatibel Y-site dengan Heparin, Omeprazole, Deksametason, Cefepime, & NaHCO3.', rate: 'Maks 10 mg/mnt (1 g WAJIB ≥60–120 menit!)', stab: '24 jam suhu ruang / 14 hari kulkas' },
+    { id: 'cefep', name: 'Cefepime 1 g Vial', cat: 'Antibiotik', prep: 'Larutkan 1 g dalam 10 mL WFI, lalu encerkan ke 50–100 mL NaCl 0,9% / D5% drip 30 mnt (atau extended infusion 3 jam pada sepsis/febrile neutropenia).', allow: 'NaCl 0,9%, D5%, RL, WFI', forbid: 'Inkompatibel Y-site dengan Gentamisin, Metronidazole, Vancomycin, Metoclopramide, & Dobutamin.', rate: 'Drip 30 menit (sesuaikan dosis bila eGFR <60!)', stab: '24 jam suhu ruang' }
   ];
 
   // Y-Site incompatibility rules (checked bidirectionally)
@@ -109,24 +119,72 @@
     { a: 'ceftri', b: 'cagluc', sev: 'INKOMPATIBEL FATAL', msg: 'Ceftriaxone + Kalsium membentuk presipitat garam kalsium-ceftriaxone yang dapat fatal! Wajib jalur terpisah atau bilas NaCl 0,9% menyeluruh (kontraindikasi mutlak pada neonatus!).' },
     { a: 'ceftri', b: 'mgso4', sev: 'INKOMPATIBEL', msg: 'Ceftriaxone tidak kompatibel dengan MgSO4 dalam jalur Y-site yang sama → gunakan jalur terpisah atau bilas NaCl 0,9%.' },
     { a: 'ceftri', b: 'amio', sev: 'INKOMPATIBEL', msg: 'Ceftriaxone + Amiodaron membentuk kekeruhan/endapan → wajib jalur terpisah.' },
+    { a: 'ceftri', b: 'genta', sev: 'INKOMPATIBEL', msg: 'Ceftriaxone + Gentamisin saling menginaktivasi di jalur Y-site → berikan terpisah & bilas NaCl 0,9%.' },
+    { a: 'ceftri', b: 'vanco', sev: 'INKOMPATIBEL', msg: 'Ceftriaxone + Vancomycin membentuk endapan putih → wajib bilas menyeluruh atau jalur terpisah!' },
+    { a: 'cefota', b: 'genta', sev: 'INKOMPATIBEL', msg: 'Cefotaxime + Gentamisin inkompatibel (inaktivasi aminoglikosida oleh beta-laktam) → pisahkan jalur.' },
+    { a: 'cefota', b: 'nahco3', sev: 'INKOMPATIBEL', msg: 'Cefotaxime tidak stabil pada pH basa NaHCO3 → wajib jalur terpisah!' },
+    { a: 'ampsul', b: 'genta', sev: 'INKOMPATIBEL', msg: 'Ampicillin-Sulbactam menginaktivasi Gentamisin bila bertemu di jalur Y-site → bilas NaCl 0,9% atau beri jeda.' },
+    { a: 'cefep', b: 'genta', sev: 'INKOMPATIBEL', msg: 'Cefepime + Gentamisin inkompatibel di Y-site → pisahkan jalur.' },
+    { a: 'cefep', b: 'metro', sev: 'INKOMPATIBEL', msg: 'Cefepime + Metronidazole menimbulkan perubahan warna/endapan → bilas NaCl 0,9% antar pemberian.' },
+    { a: 'cefep', b: 'vanco', sev: 'INKOMPATIBEL', msg: 'Cefepime + Vancomycin dapat membentuk kekeruhan (terutama konsentrasi tinggi) → pisahkan jalur.' },
+    { a: 'cefep', b: 'metoc', sev: 'INKOMPATIBEL', msg: 'Cefepime + Metoclopramide inkompatibel di Y-site → bilas NaCl 0,9%.' },
+    { a: 'cefep', b: 'dobu', sev: 'INKOMPATIBEL', msg: 'Cefepime + Dobutamin inkompatibel → gunakan lumen CVC terpisah untuk inotropik!' },
     { a: 'pheny', b: '*', sev: 'INKOMPATIBEL MUTLAK', msg: 'Fenitoin (pH ~12) sangat mudah mengkristal bila bertemu obat lain atau dekstrosa! WAJIB jalur tunggal & bilas NaCl 0,9% sebelum-sesudah.' },
     { a: 'diaz', b: '*', sev: 'INKOMPATIBEL MUTLAK', msg: 'Diazepam injeksi langsung mengendap bila dicampur dengan obat IV lain → berikan tunggal lewat vena besar & bilas NaCl 0,9%.' },
     { a: 'alb', b: '*', sev: 'JALUR TERPISAH', msg: 'Albumin 20%/25% sebaiknya diberikan pada jalur tersendiri dan JANGAN dicampur obat/WFI dalam jalur yang sama.' },
+    { a: 'nahco3', b: 'ne', sev: 'INKOMPATIBEL FATAL', msg: 'NaHCO3 (Meylon) langsung menginaktivasi Norepinefrin! Pasien syok bisa drop mendadak — WAJIB jalur terpisah!' },
+    { a: 'nahco3', b: 'dopa', sev: 'INKOMPATIBEL FATAL', msg: 'NaHCO3 langsung menginaktivasi Dopamin (katekolamin rusak di pH basa) → WAJIB jalur terpisah!' },
+    { a: 'nahco3', b: 'dobu', sev: 'INKOMPATIBEL FATAL', msg: 'NaHCO3 menginaktivasi & mengendapkan Dobutamin → WAJIB jalur terpisah!' },
+    { a: 'nahco3', b: 'cagluc', sev: 'INKOMPATIBEL FATAL', msg: 'NaHCO3 + Kalsium Glukonas langsung membentuk endapan Kalsium Karbonat (kapur!) → WAJIB bilas atau jalur terpisah!' },
+    { a: 'nahco3', b: 'mgso4', sev: 'INKOMPATIBEL', msg: 'NaHCO3 + MgSO4 membentuk endapan karbonat → wajib jalur terpisah.' },
+    { a: 'nahco3', b: 'amio', sev: 'INKOMPATIBEL', msg: 'NaHCO3 + Amiodaron membentuk endapan → wajib jalur terpisah.' },
+    { a: 'nahco3', b: 'mida', sev: 'INKOMPATIBEL', msg: 'NaHCO3 + Midazolam langsung mengendap → pisahkan jalur.' },
+    { a: 'nahco3', b: 'ri', sev: 'INKOMPATIBEL', msg: 'NaHCO3 + Insulin Regular tidak kompatibel di Y-site → pisahkan jalur.' },
+    { a: 'nahco3', b: 'ondan', sev: 'INKOMPATIBEL', msg: 'NaHCO3 + Ondansetron membentuk presipitat putih → bilas NaCl 0,9%.' },
+    { a: 'nahco3', b: 'vanco', sev: 'INKOMPATIBEL', msg: 'NaHCO3 + Vancomycin inkompatibel → wajib jalur terpisah.' },
     { a: 'furo', b: 'ondan', sev: 'INKOMPATIBEL', msg: 'Furosemide (basa) + Ondansetron (asam) membentuk endapan putih segera → bilas NaCl 0,9% antar pemberian.' },
     { a: 'furo', b: 'metoc', sev: 'INKOMPATIBEL', msg: 'Furosemide + Metoclopramide membentuk endapan → pisahkan jalur atau bilas NaCl 0,9%.' },
     { a: 'furo', b: 'amio', sev: 'INKOMPATIBEL', msg: 'Furosemide + Amiodaron membentuk presipitat segera → wajib jalur terpisah!' },
     { a: 'furo', b: 'levo', sev: 'INKOMPATIBEL', msg: 'Furosemide + Levofloxacin inkompatibel di Y-site → bilas NaCl 0,9% sebelum & sesudah.' },
+    { a: 'furo', b: 'dobu', sev: 'INKOMPATIBEL', msg: 'Furosemide (pH ~9) + Dobutamin langsung membentuk kekeruhan/endapan → wajib lumen terpisah!' },
+    { a: 'furo', b: 'dopa', sev: 'INKOMPATIBEL', msg: 'Furosemide + Dopamin inkompatibel di Y-site → pisahkan jalur vasopresor!' },
+    { a: 'furo', b: 'mida', sev: 'INKOMPATIBEL', msg: 'Furosemide + Midazolam membentuk endapan putih segera → pisahkan jalur!' },
+    { a: 'furo', b: 'genta', sev: 'INKOMPATIBEL', msg: 'Furosemide + Gentamisin inkompatibel di Y-site & sinergis ototoksik → pisahkan jalur.' },
     { a: 'omep', b: 'ondan', sev: 'INKOMPATIBEL', msg: 'Omeprazole (basa kuat) + Ondansetron mengendap/berubah warna → bilas NaCl 0,9%.' },
     { a: 'omep', b: 'metoc', sev: 'INKOMPATIBEL', msg: 'Omeprazole + Metoclopramide tidak kompatibel dalam satu jalur → bilas NaCl 0,9%.' },
+    { a: 'omep', b: 'mida', sev: 'INKOMPATIBEL', msg: 'Omeprazole + Midazolam langsung mengendap → wajib jalur terpisah / bilas NaCl 0,9%.' },
+    { a: 'omep', b: 'vanco', sev: 'INKOMPATIBEL', msg: 'Omeprazole + Vancomycin membentuk presipitat → wajib jalur terpisah.' },
     { a: 'panto', b: 'ondan', sev: 'HATI-HATI / BILAS', msg: 'Pantoprazole bersifat basa — sangat disarankan bilas NaCl 0,9% sebelum & sesudah agar tidak mengendap dengan obat lain.' },
+    { a: 'panto', b: 'mida', sev: 'INKOMPATIBEL', msg: 'Pantoprazole + Midazolam membentuk kekeruhan/presipitat → wajib bilas atau jalur terpisah.' },
+    { a: 'hep', b: 'amio', sev: 'INKOMPATIBEL', msg: 'Heparin + Amiodaron membentuk endapan segera → wajib jalur sentral terpisah!' },
+    { a: 'hep', b: 'dobu', sev: 'INKOMPATIBEL', msg: 'Heparin + Dobutamin membentuk kekeruhan → pisahkan lumen CVC.' },
+    { a: 'hep', b: 'levo', sev: 'INKOMPATIBEL', msg: 'Heparin + Levofloxacin membentuk endapan → pisahkan jalur.' },
+    { a: 'hep', b: 'genta', sev: 'INKOMPATIBEL', msg: 'Heparin + Gentamisin inkompatibel di Y-site → pisahkan jalur.' },
+    { a: 'hep', b: 'vanco', sev: 'INKOMPATIBEL', msg: 'Heparin + Vancomycin membentuk presipitat (terutama konsentrasi tinggi) → wajib jalur terpisah!' },
+    { a: 'dexa', b: 'mida', sev: 'INKOMPATIBEL', msg: 'Deksametason + Midazolam membentuk endapan → pisahkan jalur.' },
+    { a: 'dexa', b: 'vanco', sev: 'INKOMPATIBEL', msg: 'Deksametason + Vancomycin inkompatibel → bilas NaCl 0,9% atau pisahkan jalur.' },
+    { a: 'ri', b: 'ne', sev: 'HATI-HATI / JALUR TERPISAH', msg: 'Vasopresor (Norepinefrin) sebaiknya pada lumen khusus tanpa dicampur drip Insulin agar perubahan laju tidak memicu lonjakan TD/hipoglikemia.' },
+    { a: 'ri', b: 'dopa', sev: 'INKOMPATIBEL', msg: 'Insulin Regular + Dopamin tidak kompatibel dalam satu jalur Y-site → pisahkan lumen.' },
     { a: 'cagluc', b: 'mp', sev: 'INKOMPATIBEL', msg: 'Kalsium Glukonas + Metilprednisolon membentuk presipitat → wajib bilas atau jalur terpisah.' },
     { a: 'cagluc', b: 'mgso4', sev: 'HATI-HATI / ANTAGONIS', msg: 'Kalsium adalah antagonis fisiologis Magnesium (antidotum intoksikasi MgSO4) — jangan diberikan bersamaan di 1 jalur!' },
     { a: 'levo', b: 'mgso4', sev: 'INKOMPATIBEL', msg: 'Kation Mg²⁺ mengkelat/mengendapkan Levofloxacin di jalur Y-site → pisahkan jalur!' },
     { a: 'levo', b: 'cagluc', sev: 'INKOMPATIBEL', msg: 'Kation Ca²⁺ mengkelat Levofloxacin → wajib jalur terpisah.' },
     { a: 'amio', b: 'kcl', sev: 'HATI-HATI', msg: 'Gunakan jalur sentral khusus untuk Amiodaron drip agar tidak tercampur bolus/infus KCl pekat.' },
     { a: 'keto', b: 'ondan', sev: 'KOMPATIBEL', msg: 'Ketorolac & Ondansetron umumnya kompatibel pada Y-site, namun tetap bilas ringan NaCl 0,9% setelah bolus.' },
-    { a: 'ceftri', b: 'metro', sev: 'KOMPATIBEL', msg: 'Ceftriaxone & Metronidazole kompatibel dalam NaCl 0,9% (kombinasi klasik infeksi intra-abdomen), namun tetap beri jeda/bilas standar.' }
+    { a: 'ceftri', b: 'metro', sev: 'KOMPATIBEL', msg: 'Ceftriaxone & Metronidazole kompatibel dalam NaCl 0,9% (kombinasi klasik infeksi intra-abdomen), namun tetap beri jeda/bilas standar.' },
+    { a: 'ne', b: 'dobu', sev: 'KOMPATIBEL', msg: 'Norepinefrin & Dobutamin umumnya kompatibel pada Y-site CVC dalam D5%/NaCl 0,9%, namun hindari bolus di lumen yang sama.' }
   ];
+
+  function parseAgeYears(ageSex, isPedi) {
+    const s = String(ageSex || '').toLowerCase();
+    const bln = s.match(/(\d+(?:[.,]\d+)?)\s*(?:bln|bulan|mo)/);
+    if (bln) return Math.max(0.1, Number(bln[1].replace(',', '.')) / 12);
+    const hr = s.match(/(\d+)\s*(?:hari|hr|day)/);
+    if (hr) return Math.max(0.05, Number(hr[1]) / 365);
+    const th = s.match(/(\d+(?:[.,]\d+)?)/);
+    if (th) return Math.max(0.1, Number(th[1].replace(',', '.')));
+    return isPedi ? 5 : 30;
+  }
 
   function checkYSite(idA, idB) {
     if (!idA || !idB || idA === idB) return null;
@@ -263,7 +321,7 @@
     try {
       data.updatedAt = Date.now();
       localStorage.setItem(WARD_KEY, JSON.stringify(data));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 
@@ -279,7 +337,7 @@
     try {
       data.updatedAt = Date.now();
       localStorage.setItem(SKILLS_KEY, JSON.stringify(data));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 
@@ -288,6 +346,7 @@
     selectedPatientId: '',
     showAddPatient: false,
     showAddLog: false,
+    editingLogId: '',
     ivQuery: '',
     ivCat: 'ALL',
     ysiteA: 'ceftri',
@@ -299,22 +358,28 @@
     ettKg: 18
   };
 
+  function calcPatientBalance(pat, log) {
+    const isPedi = pat.dept === 'Anak';
+    return calcFluidBalance({
+      ageType: isPedi ? 'pedi' : 'adult',
+      ageYears: parseAgeYears(pat.ageSex, isPedi),
+      weightKg: pat.weightKg,
+      tempC: log.temp,
+      inIv: log.inIv,
+      inOral: log.inOral,
+      inOther: log.inOther,
+      outUrine: log.outUrine,
+      outDrain: log.outDrain
+    });
+  }
+
   function buildVisiteScript(pat) {
     if (!pat) return '';
     const logs = pat.logs || [];
     const cur = logs[logs.length - 1];
     const prev = logs.length >= 2 ? logs[logs.length - 2] : null;
     if (!cur) return `Izin melaporkan Dok, pasien ${pat.bed} (${pat.ageSex}, BB ${pat.weightKg} kg) dengan diagnosis ${pat.dx}. Belum ada catatan follow-up harian.`;
-    const bal = calcFluidBalance({
-      ageType: pat.dept === 'Anak' ? 'pedi' : 'adult',
-      weightKg: pat.weightKg,
-      tempC: cur.temp,
-      inIv: cur.inIv,
-      inOral: cur.inOral,
-      inOther: cur.inOther,
-      outUrine: cur.outUrine,
-      outDrain: cur.outDrain
-    });
+    const bal = calcPatientBalance(pat, cur);
     const trendNote = prev
       ? `Dibanding Hari ke-${prev.day} (TD ${prev.td}, N ${prev.hr}, S ${prev.temp}°C), hari ini TD ${cur.td}, N ${cur.hr}, RR ${cur.rr}, S ${cur.temp}°C, SpO2 ${cur.spo2}%.`
       : `TTV saat ini TD ${cur.td}, N ${cur.hr}x/mnt, RR ${cur.rr}x/mnt, S ${cur.temp}°C, SpO2 ${cur.spo2}%.`;
@@ -339,17 +404,11 @@
     if (active) ui.selectedPatientId = active.id;
 
     const latestLog = active && active.logs?.length ? active.logs[active.logs.length - 1] : null;
-    const latestBal = (active && latestLog) ? calcFluidBalance({
-      ageType: active.dept === 'Anak' ? 'pedi' : 'adult',
-      weightKg: active.weightKg,
-      tempC: latestLog.temp,
-      inIv: latestLog.inIv,
-      inOral: latestLog.inOral,
-      inOther: latestLog.inOther,
-      outUrine: latestLog.outUrine,
-      outDrain: latestLog.outDrain
-    }) : null;
+    const editLog = active && ui.editingLogId ? (active.logs || []).find(x => x.id === ui.editingLogId) || null : null;
+    const formSeed = editLog || latestLog;
+    const latestBal = (active && latestLog) ? calcPatientBalance(active, latestLog) : null;
     const scriptText = active ? buildVisiteScript(active) : '';
+    const waHref = scriptText ? `https://wa.me/?text=${encodeURIComponent(scriptText)}` : '#';
 
     return `<div class="coass-card">
       <div class="coass-card-head">
@@ -367,7 +426,7 @@
           <div class="coass-field"><label>Stase</label><select name="dept" class="coass-select">
             ${['IPD', 'Bedah', 'Anak', 'Obgyn', 'Neurologi', 'Kardiologi', 'Respirasi', 'ICU/Anestesi', 'Psikiatri'].map(d => `<option value="${d}">${d}</option>`).join('')}
           </select></div>
-          <div class="coass-field"><label>Usia / JK</label><input name="ageSex" class="coass-input" placeholder="48 th / P" required></div>
+          <div class="coass-field"><label>Usia / JK</label><input name="ageSex" class="coass-input" placeholder="48 th / P (atau 8 bln / L)" required></div>
           <div class="coass-field"><label>Berat Badan (kg)</label><input name="weightKg" type="number" step="0.5" min="1" class="coass-input" value="60" required></div>
           <div class="coass-field" style="grid-column:span 2"><label>Diagnosis Kerja Utama</label><input name="dx" class="coass-input" placeholder="mis. Sepsis ec CAP + AKI Stage 1" required></div>
         </div>
@@ -418,52 +477,53 @@
 
           ${ui.showAddLog ? `<form class="coass-list-item" data-coass-submit="ward-add-log" style="margin:10px 0">
             <input type="hidden" name="patientId" value="${esc(active.id)}">
-            <b style="display:block;margin-bottom:8px">Catat Follow-Up SOAP &amp; Balance Cairan — Hari ke-${(active.logs || []).length + 1}</b>
+            <input type="hidden" name="logId" value="${esc(editLog?.id || '')}">
+            <b style="display:block;margin-bottom:8px">${editLog ? `Edit Follow-Up SOAP — Hari ke-${editLog.day}` : `Catat Follow-Up SOAP &amp; Balance Cairan — Hari ke-${(active.logs || []).length + 1}`}</b>
             <div class="coass-grid-3">
-              <div class="coass-field"><label>TD (mmHg)</label><input name="td" class="coass-input" value="${esc(latestLog?.td || '120/80')}" required></div>
-              <div class="coass-field"><label>Nadi (x/mnt)</label><input name="hr" type="number" class="coass-input" value="${esc(latestLog?.hr || 84)}"></div>
-              <div class="coass-field"><label>RR (x/mnt)</label><input name="rr" type="number" class="coass-input" value="${esc(latestLog?.rr || 20)}"></div>
-              <div class="coass-field"><label>Suhu (°C)</label><input name="temp" type="number" step="0.1" class="coass-input" value="${esc(latestLog?.temp || 36.8)}"></div>
-              <div class="coass-field"><label>SpO2 (%)</label><input name="spo2" type="number" class="coass-input" value="${esc(latestLog?.spo2 || 98)}"></div>
-              <div class="coass-field"><label>Lab Singkat (opsional)</label><input name="lab" class="coass-input" placeholder="Hb 10,5 · Cr 1,2 · K 3,8"></div>
+              <div class="coass-field"><label>TD (mmHg)</label><input name="td" class="coass-input" value="${esc(formSeed?.td || '120/80')}" required></div>
+              <div class="coass-field"><label>Nadi (x/mnt)</label><input name="hr" type="number" class="coass-input" value="${esc(formSeed?.hr ?? 84)}"></div>
+              <div class="coass-field"><label>RR (x/mnt)</label><input name="rr" type="number" class="coass-input" value="${esc(formSeed?.rr ?? 20)}"></div>
+              <div class="coass-field"><label>Suhu (°C)</label><input name="temp" type="number" step="0.1" class="coass-input" value="${esc(formSeed?.temp ?? 36.8)}"></div>
+              <div class="coass-field"><label>SpO2 (%)</label><input name="spo2" type="number" class="coass-input" value="${esc(formSeed?.spo2 ?? 98)}"></div>
+              <div class="coass-field"><label>Lab Singkat (opsional)</label><input name="lab" class="coass-input" value="${esc(editLog?.lab || '')}" placeholder="Hb 10,5 · Cr 1,2 · K 3,8"></div>
             </div>
             <div class="coass-grid-3">
-              <div class="coass-field"><label>Input IV (mL/24j)</label><input name="inIv" type="number" class="coass-input" value="1000"></div>
-              <div class="coass-field"><label>Input Oral / NGT (mL)</label><input name="inOral" type="number" class="coass-input" value="600"></div>
-              <div class="coass-field"><label>Input Lain/Transfusi (mL)</label><input name="inOther" type="number" class="coass-input" value="0"></div>
-              <div class="coass-field"><label>Output Urin (mL/24j)</label><input name="outUrine" type="number" class="coass-input" value="1200"></div>
-              <div class="coass-field"><label>Drain / Muntah / Diare (mL)</label><input name="outDrain" type="number" class="coass-input" value="0"></div>
-              <div class="coass-field"><label>IWL Otomatis</label><div class="coass-calc-stat-pill">Dihitung otomatis dari BB &amp; Suhu</div></div>
+              <div class="coass-field"><label>Input IV (mL/24j)</label><input name="inIv" type="number" class="coass-input" value="${esc(editLog?.inIv ?? 1000)}"></div>
+              <div class="coass-field"><label>Input Oral / NGT (mL)</label><input name="inOral" type="number" class="coass-input" value="${esc(editLog?.inOral ?? 600)}"></div>
+              <div class="coass-field"><label>Input Lain/Transfusi (mL)</label><input name="inOther" type="number" class="coass-input" value="${esc(editLog?.inOther ?? 0)}"></div>
+              <div class="coass-field"><label>Output Urin (mL/24j)</label><input name="outUrine" type="number" class="coass-input" value="${esc(editLog?.outUrine ?? 1200)}"></div>
+              <div class="coass-field"><label>Drain / Muntah / Diare (mL)</label><input name="outDrain" type="number" class="coass-input" value="${esc(editLog?.outDrain ?? 0)}"></div>
+              <div class="coass-field"><label>IWL Otomatis</label><div class="coass-calc-stat-pill">Otomatis dari BB, Usia &amp; Suhu</div></div>
             </div>
             <div class="coass-grid-2">
-              <div class="coass-field"><label>S (Subjektif)</label><textarea name="s" class="coass-textarea" rows="2" placeholder="Keluhan pasien hari ini..." required></textarea></div>
-              <div class="coass-field"><label>O (Objektif Fokus)</label><textarea name="o" class="coass-textarea" rows="2" placeholder="PF fokus, JVP, paru, abdomen..."></textarea></div>
-              <div class="coass-field"><label>A (Assessment)</label><textarea name="a" class="coass-textarea" rows="2" placeholder="Diagnosis kerja & respons terapi..."></textarea></div>
-              <div class="coass-field"><label>P (Plan Hari Ini)</label><textarea name="p" class="coass-textarea" rows="2" placeholder="Rencana terapi, cek lab, edukasi..."></textarea></div>
+              <div class="coass-field"><label>S (Subjektif)</label><textarea name="s" class="coass-textarea" rows="2" placeholder="Keluhan pasien hari ini..." required>${esc(editLog?.s || '')}</textarea></div>
+              <div class="coass-field"><label>O (Objektif Fokus)</label><textarea name="o" class="coass-textarea" rows="2" placeholder="PF fokus, JVP, paru, abdomen...">${esc(editLog?.o || '')}</textarea></div>
+              <div class="coass-field"><label>A (Assessment)</label><textarea name="a" class="coass-textarea" rows="2" placeholder="Diagnosis kerja & respons terapi...">${esc(editLog?.a || '')}</textarea></div>
+              <div class="coass-field"><label>P (Plan Hari Ini)</label><textarea name="p" class="coass-textarea" rows="2" placeholder="Rencana terapi, cek lab, edukasi...">${esc(editLog?.p || '')}</textarea></div>
             </div>
             <div class="coass-row-actions">
-              <button type="submit" class="coass-btn coass-btn-sm">Simpan Follow-Up</button>
+              <button type="submit" class="coass-btn coass-btn-sm">${editLog ? 'Simpan Perubahan' : 'Simpan Follow-Up'}</button>
               <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="ward-toggle-log">Batal</button>
             </div>
           </form>` : ''}
 
           <div class="coass-table-wrap" style="margin-top:8px">
             <table class="coass-table">
-              <thead><tr><th>Hari</th><th>TTV (TD · N · RR · S · SpO2)</th><th>Balance 24j &amp; Diuresis</th><th>Ringkasan SOAP &amp; Lab</th></tr></thead>
+              <thead><tr><th>Hari</th><th>TTV (TD · N · RR · S · SpO2)</th><th>Balance 24j &amp; Diuresis</th><th>Ringkasan SOAP &amp; Lab</th><th>Aksi</th></tr></thead>
               <tbody>
                 ${(active.logs || []).slice().reverse().map(lg => {
-                  const b = calcFluidBalance({
-                    ageType: active.dept === 'Anak' ? 'pedi' : 'adult',
-                    weightKg: active.weightKg,
-                    tempC: lg.temp,
-                    inIv: lg.inIv, inOral: lg.inOral, inOther: lg.inOther,
-                    outUrine: lg.outUrine, outDrain: lg.outDrain
-                  });
+                  const b = calcPatientBalance(active, lg);
                   return `<tr>
                     <td><b>H-${lg.day}</b><div style="font-size:11px;color:var(--muted)">${esc(lg.date || '')}</div></td>
                     <td><b>${esc(lg.td)}</b> · N ${esc(lg.hr)}<br><small>RR ${esc(lg.rr)} · ${esc(lg.temp)}°C · ${esc(lg.spo2)}%</small></td>
                     <td><b>${b.balance >= 0 ? '+' : ''}${b.balance} mL</b><br><small>Urin ${b.urine} (${b.diuresis} mL/kg/j) · IWL ${b.iwlPeriod}</small></td>
                     <td style="font-size:12px"><b>S:</b> ${esc(lg.s)}<br><b>O:</b> ${esc(lg.o)}<br><b>A:</b> ${esc(lg.a)} · <b>P:</b> ${esc(lg.p)}${lg.lab ? `<br><span class="coass-badge coass-badge-blue">${esc(lg.lab)}</span>` : ''}</td>
+                    <td>
+                      <div class="coass-row-actions">
+                        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="ward-edit-log" data-id="${esc(lg.id)}">Edit</button>
+                        <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="ward-del-log" data-id="${esc(lg.id)}">Hapus</button>
+                      </div>
+                    </td>
                   </tr>`;
                 }).join('')}
               </tbody>
@@ -474,7 +534,10 @@
         <div class="coass-result-box">
           <div class="coass-card-head" style="margin-bottom:6px">
             <b>${duo('coass-sbar-call', 16)} Skrip Presentasi Visite DPJP (60–90 Detik)</b>
-            <button type="button" class="coass-btn coass-btn-sm" data-coass-act="ward-copy-script">Salin Skrip Visite</button>
+            <div class="coass-row-actions">
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="ward-copy-script">Salin Skrip</button>
+              <a class="coass-btn coass-btn-wa coass-btn-sm" href="${esc(waHref)}" target="_blank" rel="noopener noreferrer">${duo('phone-wa', 15)} WA</a>
+            </div>
           </div>
           <pre class="coass-pre-script">${esc(scriptText)}</pre>
         </div>
@@ -497,7 +560,7 @@
       <div class="coass-card-head">
         <div>
           <h3>${duo('coass-iv-drip', 26, 'coass-ico coass-ico-lg')} Panduan Pengoplosan Obat IV &amp; Kompatibilitas Y-Site</h3>
-          <small>${IV_DRUGS.length} obat injeksi utama IGD/bangsal RS Indonesia: pelarut yang boleh/dilarang, kecepatan bolus vs drip, stabilitas, &amp; cek Y-site.</small>
+          <small>${IV_DRUGS.length} obat injeksi utama IGD/ICU/bangsal RS Indonesia: pelarut yang boleh/dilarang, kecepatan bolus vs drip, stabilitas, &amp; ${YSITE_RULES.length} aturan cek Y-site.</small>
         </div>
       </div>
 
@@ -521,7 +584,7 @@
       </div>
 
       <div class="coass-field" style="margin-bottom:8px">
-        <input type="search" class="coass-input" data-coass-ward-inp="ivQuery" value="${esc(ui.ivQuery)}" placeholder="Cari obat injeksi (mis. Ceftriaxone, Fenitoin, Amiodaron, Omeprazole, KCl, Furosemide)...">
+        <input type="search" class="coass-input" data-coass-ward-inp="ivQuery" value="${esc(ui.ivQuery)}" placeholder="Cari ${IV_DRUGS.length} obat injeksi (mis. Ceftriaxone, Norepinefrin, Meylon, Midazolam, Vancomycin, Fenitoin, KCl)...">
       </div>
       <div class="coass-subnav" style="margin-bottom:10px">
         ${cats.map(c => `<button type="button" class="coass-pill-btn ${ui.ivCat === c ? 'active' : ''}" data-coass-act="iv-cat" data-cat="${esc(c)}">${c === 'ALL' ? `Semua (${IV_DRUGS.length})` : esc(c)}</button>`).join('')}
@@ -555,6 +618,49 @@
     </div>`;
   }
 
+  function exportSkillsCsv() {
+    const store = readSkillsData();
+    const items = store.items || {};
+    const rows = [['Stase', 'Keterampilan Klinis', 'Level SKDI', 'Target Mandiri', 'Observasi', 'Asistensi', 'Mandiri', 'Status']];
+    for (const s of SKDI_SKILLS) {
+      const st = items[s.id] || { obs: 0, asst: 0, mandiri: 0 };
+      const status = st.mandiri >= s.target ? 'Target Tercapai' : (st.mandiri > 0 ? 'Progres Mandiri' : 'Belum Mandiri');
+      rows.push([s.dept, s.name, s.skdi, s.target, st.obs, st.asst, st.mandiri, status]);
+    }
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `logbook-keterampilan-skdi2026-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    window.showToast?.('Rekap Logbook Keterampilan SKDI (.csv) berhasil diunduh!');
+  }
+
+  function printSkillsLogbook() {
+    const store = readSkillsData();
+    const items = store.items || {};
+    const user = window.authCurrentUser?.() || {};
+    const rowsHtml = SKDI_SKILLS.map((s, i) => {
+      const st = items[s.id] || { obs: 0, asst: 0, mandiri: 0 };
+      const ok = st.mandiri >= s.target ? '✓ Tercapai' : `${st.mandiri}/${s.target}`;
+      return `<tr><td>${i + 1}</td><td>${esc(s.dept)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.skdi)}</td><td>${st.obs}</td><td>${st.asst}</td><td><b>${st.mandiri}</b></td><td>${ok}</td><td></td></tr>`;
+    }).join('');
+    const html = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Rekap Logbook Keterampilan SKDI 2026</title><style>body{font-family:system-ui,-apple-system,sans-serif;padding:24px;color:#0f172a;font-size:12px}h1{font-size:18px;margin:0 0 4px}p{margin:0 0 14px;color:#475569}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9;font-weight:800}.sig{margin-top:28px;display:flex;justify-content:space-between}</style></head><body><h1>Rekap Logbook Keterampilan Klinis SKDI 2026</h1><p>Dokter Muda: <b>${esc(user.name || user.username || '-')}</b> · Dicetak via CLINED Mode Co-Ass (${new Date().toLocaleDateString('id-ID')})</p><table><thead><tr><th>No</th><th>Stase</th><th>Keterampilan Klinis</th><th>SKDI</th><th>Obs</th><th>Asst</th><th>Mandiri</th><th>Target</th><th>Paraf DPJP</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="sig"><div>Dokter Muda,<br><br><br>( ${esc(user.name || '________________')} )</div><div>Mengetahui, DPJP Pembimbing<br><br><br>( ________________________ )</div></div></body></html>`;
+    const w = window.open('', '_blank', 'noopener,noreferrer');
+    if (!w) {
+      window.showToast?.('Popup diblokir browser. Gunakan tombol Ekspor CSV atau izinkan popup untuk cetak PDF.');
+      return;
+    }
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    try { w.focus(); setTimeout(() => { try { w.print(); } catch {} }, 200); } catch {}
+  }
+
   /* ── VIEW #4: LOGBOOK KETERAMPILAN KLINIS SKDI 2026 & UKURAN ALAT ─────── */
   function renderSkillsLogView() {
     const store = readSkillsData();
@@ -586,6 +692,10 @@
         <div>
           <h3>${duo('coass-skills-kit', 26, 'coass-ico coass-ico-lg')} Keterampilan Klinis SKDI 2026 &amp; Ukuran Alat</h3>
           <small>Lacak target prosedur klinis (Observasi · Asistensi · Mandiri) + tabel cepat ukuran benang, Abocath, Foley, NGT, &amp; ETT.</small>
+        </div>
+        <div class="coass-row-actions">
+          <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="skills-export-csv">Ekspor CSV</button>
+          <button type="button" class="coass-btn coass-btn-sm" data-coass-act="skills-print">Cetak / PDF</button>
         </div>
       </div>
 
@@ -697,31 +807,101 @@
     </div>`;
   }
 
+  function focusIvDrug(id) {
+    const found = IV_DRUGS.find(d => d.id === id);
+    if (!found) return;
+    ui.ivCat = 'ALL';
+    ui.ivQuery = found.name.split(' ')[0];
+    ui.ysiteA = found.id;
+  }
+
+  function focusSkill(id) {
+    const found = SKDI_SKILLS.find(s => s.id === id);
+    if (!found) return;
+    ui.skillsTab = 'log';
+    ui.skillsDept = found.dept;
+    ui.skillsQuery = found.name.split(' ')[0];
+  }
+
   /* ── ACTION / INPUT / SUBMIT HANDLERS ───────────────────────────────── */
   function handleAction(act, btn, rerender) {
     if (act === 'ward-toggle-add') { ui.showAddPatient = !ui.showAddPatient; rerender(); return true; }
-    if (act === 'ward-toggle-log') { ui.showAddLog = !ui.showAddLog; rerender(); return true; }
-    if (act === 'ward-pick') { ui.selectedPatientId = btn.dataset.id || ''; ui.showAddLog = false; rerender(); return true; }
+    if (act === 'ward-toggle-log') { ui.showAddLog = !ui.showAddLog; if (!ui.showAddLog) ui.editingLogId = ''; rerender(); return true; }
+    if (act === 'ward-pick') { ui.selectedPatientId = btn.dataset.id || ''; ui.showAddLog = false; ui.editingLogId = ''; rerender(); return true; }
+    if (act === 'ward-edit-log') {
+      ui.editingLogId = btn.dataset.id || '';
+      ui.showAddLog = Boolean(ui.editingLogId);
+      rerender();
+      return true;
+    }
+    if (act === 'ward-del-log') {
+      const logId = btn.dataset.id;
+      const d = readWardData();
+      const pat = (d.patients || []).find(x => x.id === ui.selectedPatientId);
+      if (!pat || !logId) return true;
+      const doDel = () => {
+        pat.logs = (pat.logs || []).filter(l => l.id !== logId).map((l, idx) => ({ ...l, day: idx + 1 }));
+        if (ui.editingLogId === logId) { ui.editingLogId = ''; ui.showAddLog = false; }
+        saveWardData(d);
+        window.showToast?.('Catatan follow-up harian dihapus.');
+        rerender();
+      };
+      if (typeof window.clinedConfirm === 'function') {
+        window.clinedConfirm({
+          title: 'Hapus catatan follow-up ini?',
+          text: 'Urutan hari rawat setelahnya akan disesuaikan otomatis.',
+          ok: 'Ya, Hapus',
+          cancel: 'Batal',
+          tone: 'danger'
+        }).then(ok => { if (ok) doDel(); });
+      } else {
+        doDel();
+      }
+      return true;
+    }
     if (act === 'ward-del-patient') {
       const id = btn.dataset.id;
       const d = readWardData();
-      d.patients = (d.patients || []).filter(p => p.id !== id);
-      saveWardData(d);
-      if (ui.selectedPatientId === id) ui.selectedPatientId = d.patients[0]?.id || '';
-      rerender();
+      const pat = (d.patients || []).find(p => p.id === id);
+      const doDelPat = () => {
+        d.patients = (d.patients || []).filter(p => p.id !== id);
+        saveWardData(d);
+        if (ui.selectedPatientId === id) ui.selectedPatientId = d.patients[0]?.id || '';
+        ui.editingLogId = '';
+        ui.showAddLog = false;
+        window.showToast?.('Pasien bangsal dihapus.');
+        rerender();
+      };
+      if (typeof window.clinedConfirm === 'function') {
+        window.clinedConfirm({
+          title: `Hapus ${pat?.bed || 'pasien bangsal'}?`,
+          text: `Seluruh ${(pat?.logs || []).length} catatan SOAP & balance cairan pasien ini akan dihapus permanen.`,
+          ok: 'Ya, Hapus Pasien',
+          cancel: 'Batal',
+          tone: 'danger'
+        }).then(ok => { if (ok) doDelPat(); });
+      } else {
+        doDelPat();
+      }
       return true;
     }
     if (act === 'ward-copy-script') {
       const d = readWardData();
       const pat = (d.patients || []).find(p => p.id === ui.selectedPatientId) || d.patients[0];
       const txt = buildVisiteScript(pat);
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      window.showToast?.('Skrip visite 60–90 detik disalin ke clipboard!');
+      if (typeof window.CLINED_COASS_COPY === 'function') {
+        window.CLINED_COASS_COPY(txt, 'Skrip visite 60–90 detik disalin ke clipboard!');
+      } else {
+        navigator.clipboard?.writeText(txt).catch(() => {});
+        window.showToast?.('Skrip visite 60–90 detik disalin ke clipboard!');
+      }
       return true;
     }
     if (act === 'iv-cat') { ui.ivCat = btn.dataset.cat || 'ALL'; rerender(); return true; }
     if (act === 'skills-tab') { ui.skillsTab = btn.dataset.tab === 'sizes' ? 'sizes' : 'log'; rerender(); return true; }
     if (act === 'skills-dept') { ui.skillsDept = btn.dataset.dept || 'ALL'; rerender(); return true; }
+    if (act === 'skills-export-csv') { exportSkillsCsv(); return true; }
+    if (act === 'skills-print') { printSkillsLogbook(); return true; }
     if (act === 'skill-step') {
       const id = btn.dataset.id, field = btn.dataset.field, delta = Number(btn.dataset.delta) || 0;
       if (id && ['obs', 'asst', 'mandiri'].includes(field)) {
@@ -774,6 +954,7 @@
       saveWardData(d);
       ui.selectedPatientId = id;
       ui.showAddPatient = false;
+      ui.editingLogId = '';
       ui.showAddLog = true;
       window.showToast?.('Pasien bangsal ditambahkan! Silakan catat follow-up Hari ke-1.');
       rerender();
@@ -781,6 +962,7 @@
     }
     if (kind === 'ward-add-log') {
       const pid = String(fd.get('patientId') || '');
+      const editId = String(fd.get('logId') || '').trim();
       const s = String(fd.get('s') || '').trim();
       const o = String(fd.get('o') || '').trim();
       const a = String(fd.get('a') || '').trim();
@@ -792,10 +974,7 @@
       const pat = (d.patients || []).find(x => x.id === pid);
       if (pat) {
         pat.logs = pat.logs || [];
-        pat.logs.push({
-          id: 'lg_' + Date.now().toString(36),
-          day: pat.logs.length + 1,
-          date: new Date().toISOString().slice(0, 10),
+        const payload = {
           td: String(fd.get('td') || '120/80').trim(),
           hr: Number(fd.get('hr')) || 80,
           rr: Number(fd.get('rr')) || 20,
@@ -807,10 +986,26 @@
           outUrine: Number(fd.get('outUrine')) || 0,
           outDrain: Number(fd.get('outDrain')) || 0,
           s, o, a, p, lab
-        });
-        saveWardData(d);
-        ui.showAddLog = false;
-        window.showToast?.(`Follow-up Hari ke-${pat.logs.length} tersimpan & disinkronkan!`);
+        };
+        const existing = editId ? pat.logs.find(l => l.id === editId) : null;
+        if (existing) {
+          Object.assign(existing, payload);
+          saveWardData(d);
+          ui.showAddLog = false;
+          ui.editingLogId = '';
+          window.showToast?.(`Follow-up Hari ke-${existing.day} diperbarui & disinkronkan!`);
+        } else {
+          pat.logs.push({
+            id: 'lg_' + Date.now().toString(36),
+            day: pat.logs.length + 1,
+            date: new Date().toISOString().slice(0, 10),
+            ...payload
+          });
+          saveWardData(d);
+          ui.showAddLog = false;
+          ui.editingLogId = '';
+          window.showToast?.(`Follow-up Hari ke-${pat.logs.length} tersimpan & disinkronkan!`);
+        }
       }
       rerender();
       return true;
@@ -823,9 +1018,14 @@
     YSITE_RULES,
     SKDI_SKILLS,
     TOOL_SIZES,
+    parseAgeYears,
     calcFluidBalance,
     checkYSite,
     buildVisiteScript,
+    focusIvDrug,
+    focusSkill,
+    exportSkillsCsv,
+    printSkillsLogbook,
     renderWardVisiteView,
     renderIvGuideView,
     renderSkillsLogView,

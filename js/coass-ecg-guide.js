@@ -33,7 +33,7 @@
     try {
       st.updatedAt = Date.now();
       localStorage.setItem(ECG_KEY, JSON.stringify(st));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 
@@ -1371,7 +1371,7 @@
         <div class="coass-list-item">
           <div class="coass-card-head" style="margin-bottom:8px">
             <b>2. Simulator Hitung Heart Rate (HR)</b>
-            <span class="coass-badge ${hrTone}">${hrVal} bpm · ${hrCat}</span>
+            <span class="coass-badge ${hrTone}" data-ecg-hr-badge="1">${hrVal} bpm · ${hrCat}</span>
           </div>
           <div class="coass-row-actions" style="margin-bottom:10px">
             <button type="button" class="coass-pill-btn ${ui.hrMode === 'reg' ? 'active' : ''}" data-coass-act="ecg-hrmode" data-mode="reg">Irama Reguler (1500 ÷ KK)</button>
@@ -1379,12 +1379,12 @@
           </div>
 
           ${ui.hrMode === 'reg' ? `
-            <div class="coass-ecg-diagram-wrap">${renderHrSimSvg(rrSm)}</div>
+            <div class="coass-ecg-diagram-wrap" data-ecg-hr-diagram="1">${renderHrSimSvg(rrSm)}</div>
             <div class="coass-field" style="margin-top:8px">
-              <label>Geser Jarak R–R: <b>${rrLg} Kotak Besar (${rrSm} Kotak Kecil)</b></label>
+              <label>Geser Jarak R–R: <b data-ecg-hr-label="1">${rrLg} Kotak Besar (${rrSm} Kotak Kecil)</b></label>
               <input type="range" min="6" max="42" step="1" class="coass-range" data-coass-ecg-inp="rrSmall" value="${rrSm}">
             </div>
-            <div class="coass-result-box" style="margin-top:8px">
+            <div class="coass-result-box" style="margin-top:8px" data-ecg-hr-result="1">
               <b>Rumus Eksak:</b> 1500 ÷ ${rrSm} kotak kecil = <b>${hrReg} bpm</b><br>
               <b>Rumus Cepat:</b> 300 ÷ ${rrLg} kotak besar = <b>${Math.round(300 / rrLg)} bpm</b><br>
               <small>Hafalan deret kotak besar: <b>1 KB=300 · 2 KB=150 · 3 KB=100 · 4 KB=75 · 5 KB=60 · 6 KB=50</b>.</small>
@@ -1464,7 +1464,8 @@
           const isM = Boolean(st.patterns[p.id]);
           const show = !ui.atlasRecall || Boolean(ui.atlasRevealed[p.id]);
           const urgCls = p.urg === 'CODE BLUE' ? 'coass-badge-red' : (p.urg === 'CITO' ? 'coass-badge-amber' : (p.urg === 'NORMAL' ? 'coass-badge-green' : 'coass-badge-blue'));
-          return `<article class="coass-spot-card ${isM ? 'is-mastered' : ''}">
+          const isFocused = ui.focusPatId === p.id;
+          return `<article class="coass-spot-card ${isM ? 'is-mastered' : ''} ${isFocused ? 'is-focused' : ''}">
             <div class="coass-spot-art">${renderPatternVisual(p)}</div>
             <div class="coass-spot-body">
               <div class="coass-study-badges">
@@ -1487,8 +1488,28 @@
     `;
   }
 
+  function getShuffledDrillOpts(q) {
+    const items = (q?.opts || []).map((opt, origIdx) => ({ opt, origIdx }));
+    if (items.length <= 1) return items;
+    let h = 2166136261;
+    const key = String(q?.id || q?.q || 'ecg');
+    for (let i = 0; i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    for (let i = items.length - 1; i > 0; i--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      const j = h % (i + 1);
+      const tmp = items[i];
+      items[i] = items[j];
+      items[j] = tmp;
+    }
+    return items;
+  }
+
   function renderDrillTab(st) {
     const q = DRILL_QS[ui.drillIdx % DRILL_QS.length];
+    const shuffled = getShuffledDrillOpts(q);
     let qVis = '';
     if (q.img) qVis = `<img class="coass-ecg-strip-img is-drill" src="${esc(q.img)}" alt="Strip EKG Latihan">`;
     else if (q.rhythmId) qVis = renderRhythmStripSvg(SINUS_RHYTHMS.find(x => x.id === q.rhythmId) || SINUS_RHYTHMS[0], `dr_${q.id}`);
@@ -1513,10 +1534,10 @@
       </div>` : ''}
 
       <div class="coass-spot-opts">
-        ${q.opts.map((opt, idx) => {
+        ${shuffled.map(({ opt, origIdx }, dispIdx) => {
           const picked = ui.drillPicked !== null;
-          const cls = picked ? (idx === q.ans ? 'is-ok' : (idx === ui.drillPicked ? 'is-bad' : '')) : '';
-          return `<button type="button" class="coass-spot-opt ${cls}" data-coass-act="ecg-drill-ans" data-idx="${idx}" ${picked ? 'disabled' : ''}>${esc(opt)}</button>`;
+          const cls = picked ? (origIdx === q.ans ? 'is-ok' : (origIdx === ui.drillPicked ? 'is-bad' : '')) : '';
+          return `<button type="button" class="coass-spot-opt ${cls}" data-coass-act="ecg-drill-ans" data-idx="${origIdx}" ${picked ? 'disabled' : ''}>${String.fromCharCode(65 + dispIdx)}. ${esc(opt)}</button>`;
         }).join('')}
       </div>
 
@@ -1530,6 +1551,22 @@
         </div>
       ` : ''}
     </div>`;
+  }
+
+  function focusPattern(id) {
+    const found = PATTERNS.find(p => p.id === id);
+    if (!found) return;
+    ui.tab = 'atlas';
+    ui.atlasCat = found.cat;
+    ui.atlasRecall = false;
+    ui.focusPatId = found.id;
+  }
+
+  function getMasterySummary() {
+    const st = readStore();
+    const chDone = CHAPTERS.filter(c => st.chapters[c.id]).length;
+    const patDone = PATTERNS.filter(p => st.patterns[p.id]).length;
+    return { chDone, chTotal: CHAPTERS.length, patDone, patTotal: PATTERNS.length, quizCorrect: st.quizCorrect, quizTotal: st.quizTotal };
   }
 
   /* ════════════════════════════════════════════════════════════════════════
@@ -1588,7 +1625,7 @@
       rerender();
       return true;
     }
-    if (act === 'ecg-atlas-cat') { ui.atlasCat = btn.dataset.cat || 'ALL'; rerender(); return true; }
+    if (act === 'ecg-atlas-cat') { ui.atlasCat = btn.dataset.cat || 'ALL'; ui.focusPatId = ''; rerender(); return true; }
     if (act === 'ecg-recall') { ui.atlasRecall = !ui.atlasRecall; ui.atlasRevealed = {}; rerender(); return true; }
     if (act === 'ecg-pat-reveal') { const id = btn.dataset.id; if (id) ui.atlasRevealed[id] = true; rerender(); return true; }
     if (act === 'ecg-pat-master') {
@@ -1628,7 +1665,31 @@
   function handleInput(el, rerender) {
     const key = el?.dataset?.coassEcgInp;
     if (!key) return false;
-    ui[key] = Number(el.value) || ui[key];
+    const val = Number(el.value) || ui[key];
+    ui[key] = val;
+    if (key === 'rrSmall') {
+      // Patch HR simulator DOM in-place so touch/mouse range dragging NEVER breaks on iOS/Android
+      const rrSm = Math.max(6, Math.min(42, val));
+      const rrLg = +(rrSm / 5).toFixed(1);
+      const hrReg = Math.round(1500 / rrSm);
+      const hrCat = hrReg < 60 ? 'Bradikardia (<60 bpm)' : (hrReg > 100 ? 'Takikardia (>100 bpm)' : 'Normal (60–100 bpm)');
+      const hrTone = hrReg < 60 || hrReg > 100 ? 'coass-badge-amber' : 'coass-badge-green';
+      const card = el.closest('.coass-list-item') || document;
+      const badge = card.querySelector('[data-ecg-hr-badge]');
+      if (badge) {
+        badge.className = `coass-badge ${hrTone}`;
+        badge.textContent = `${hrReg} bpm · ${hrCat}`;
+      }
+      const diag = card.querySelector('[data-ecg-hr-diagram]');
+      if (diag) diag.innerHTML = renderHrSimSvg(rrSm);
+      const lbl = card.querySelector('[data-ecg-hr-label]');
+      if (lbl) lbl.textContent = `${rrLg} Kotak Besar (${rrSm} Kotak Kecil)`;
+      const res = card.querySelector('[data-ecg-hr-result]');
+      if (res) {
+        res.innerHTML = `<b>Rumus Eksak:</b> 1500 ÷ ${rrSm} kotak kecil = <b>${hrReg} bpm</b><br><b>Rumus Cepat:</b> 300 ÷ ${rrLg} kotak besar = <b>${Math.round(300 / rrLg)} bpm</b><br><small>Hafalan deret kotak besar: <b>1 KB=300 · 2 KB=150 · 3 KB=100 · 4 KB=75 · 5 KB=60 · 6 KB=50</b>.</small>`;
+      }
+      return true;
+    }
     rerender();
     const next = document.querySelector(`[data-coass-ecg-inp="${key}"]`);
     if (next) next.focus();
@@ -1643,6 +1704,9 @@
     PATTERNS,
     DRILL_QS,
     calcAxis,
+    getShuffledDrillOpts,
+    focusPattern,
+    getMasterySummary,
     render12LeadSheetSvg,
     renderRhythmStripSvg,
     renderView,

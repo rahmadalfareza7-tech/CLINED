@@ -334,7 +334,7 @@
         procChecks: ui.procChecks,
         updatedAt: Date.now()
       }));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 

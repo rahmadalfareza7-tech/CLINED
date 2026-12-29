@@ -1721,8 +1721,7 @@ ${Array.from({ length: nCopies }, (_, i) => oneCopy(i)).join('\n')}
     }
     if (act === 'sg-copy') {
       if (detectPiiInForm(ui.form)) { window.showToast?.('Hapus identitas pasien terlebih dahulu!'); return true; }
-      navigator.clipboard?.writeText(buildPlainText(ui.tpl, ui.form, ctx)).catch(() => {});
-      window.showToast?.('Status resmi disalin ke clipboard!');
+      window.CLINED_COASS_COPY?.(buildPlainText(ui.tpl, ui.form, ctx), 'Status resmi disalin ke clipboard!');
       return true;
     }
     if (act === 'sg-word') {

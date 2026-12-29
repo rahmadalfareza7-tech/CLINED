@@ -8543,6 +8543,23 @@ button.coass-pulse-stat:hover {
   color: #cbd5e1;
 }
 
+.coass-shell .coass-spot-quiz-q {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.coass-shell .coass-spot-card.is-focused {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+}
+
+:root.dark .coass-shell .coass-spot-card.is-focused {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+}
+
 
 
 

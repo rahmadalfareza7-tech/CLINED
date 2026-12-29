@@ -183,7 +183,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=51'],
+      styles: ['css/coass.css?v=52'],
       scripts: [
         'js/coass-data.js?v=9',
         'js/coass-skdi-2026.js?v=2',
@@ -191,18 +191,18 @@
         'js/coass-data-clinical.js?v=3',
         'js/coass-store.js?v=4',
         'js/coass-rotation.js?v=9',
-        'js/coass-auscultation.js?v=7',
-        'js/coass-bedside.js?v=9',
+        'js/coass-auscultation.js?v=8',
+        'js/coass-bedside.js?v=10',
         'js/coass-calculators.js?v=6',
-        'js/coass-diagnostics.js?v=4',
-        'js/coass-status-gen.js?v=6',
-        'js/coass-resep-buku.js?v=5',
-        'js/coass-ward-tools.js?v=1',
-        'js/coass-visual-planner.js?v=1',
-        'js/coass-ecg-guide.js?v=4',
-        'js/coass-learning.js?v=13',
-        'js/coass-clinical.js?v=23',
-        'js/coass-app.js?v=54'
+        'js/coass-diagnostics.js?v=5',
+        'js/coass-status-gen.js?v=7',
+        'js/coass-resep-buku.js?v=6',
+        'js/coass-ward-tools.js?v=2',
+        'js/coass-visual-planner.js?v=2',
+        'js/coass-ecg-guide.js?v=5',
+        'js/coass-learning.js?v=14',
+        'js/coass-clinical.js?v=24',
+        'js/coass-app.js?v=55'
       ]
     },
     admin: {

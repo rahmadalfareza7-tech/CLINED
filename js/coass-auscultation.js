@@ -259,7 +259,7 @@
         lmTotal: ui.lmTotal,
         updatedAt: Date.now()
       }));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
   const _savedAusc = readAuscStore();
@@ -1536,12 +1536,22 @@
     return false;
   }
 
+  function focusSound(id) {
+    const found = SOUNDS.find(s => s.id === id);
+    if (!found) return;
+    stop();
+    ui.mode = 'explore';
+    ui.cat = found.cat;
+    ui.selectedId = found.id;
+  }
+
   window.CLINED_COASS_AUSCULTATION = {
     SOUNDS,
     COMPARE_PAIRS,
     CHEST_VALVES,
     LUNG_ZONES,
     LANDMARK_QUIZ,
+    focusSound,
     play,
     stop,
     renderPanel,

@@ -1741,14 +1741,12 @@
     }
     if (act === 'dx-copy-report') {
       const rep = getActiveReport();
-      navigator.clipboard?.writeText(rep.reportText || '').catch(() => {});
-      window.showToast?.('Kalimat bacaan resmi disalin ke clipboard!');
+      window.CLINED_COASS_COPY?.(rep.reportText || '', 'Kalimat bacaan resmi disalin ke clipboard!');
       return true;
     }
     if (act === 'dx-copy-dpjp') {
       const rep = analyzeEcg(ui.ecg);
-      navigator.clipboard?.writeText(rep.dpjpScript || '').catch(() => {});
-      window.showToast?.('Naskah lapor DPJP disalin ke clipboard!');
+      window.CLINED_COASS_COPY?.(rep.dpjpScript || '', 'Naskah lapor DPJP disalin ke clipboard!');
       return true;
     }
     return false;

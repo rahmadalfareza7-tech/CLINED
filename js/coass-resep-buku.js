@@ -998,7 +998,7 @@
     try {
       const uniq = [...new Set(ids.filter(Boolean))];
       window.localStorage?.setItem(RX_FAV_LS_KEY, JSON.stringify({ ids: uniq, updatedAt: Date.now() }));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 
@@ -1314,16 +1314,14 @@
     }
     if (act === 'rx-copy-puyer') {
       const res = calcPuyerRecipe(ui.puyer);
-      navigator.clipboard?.writeText(res.rxText).catch(() => {});
-      window.showToast?.('Resep Puyer (m.f. pulv. dtd) disalin ke clipboard!');
+      window.CLINED_COASS_COPY?.(res.rxText, 'Resep Puyer (m.f. pulv. dtd) disalin ke clipboard!');
       return true;
     }
     if (act === 'rx-copy' || act === 'rx-copy-pedi') {
       const item = FORMULARY.find(x => x.id === btn.dataset.id);
       if (item) {
         const txt = formatCopyRx(item, act === 'rx-copy-pedi', ui.childKg);
-        navigator.clipboard?.writeText(txt).catch(() => {});
-        window.showToast?.(act === 'rx-copy-pedi' ? `Resep Anak (${ui.childKg} kg) disalin!` : 'Format Resep R/ disalin ke clipboard!');
+        window.CLINED_COASS_COPY?.(txt, act === 'rx-copy-pedi' ? `Resep Anak (${ui.childKg} kg) disalin!` : 'Format Resep R/ disalin ke clipboard!');
       }
       return true;
     }

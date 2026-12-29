@@ -88,13 +88,72 @@
     { id: 'sp_aml', dept: 'Mikroskopi PK', svg: 'auer_rod', title: 'Mieloblas dengan Auer Rod (AML)', clue: 'Sel blas besar berinti kromatin halus dengan nukleoli prominen + inklusi sitoplasma berbentuk jarum merah (Auer rod).', dx: 'Leukemia Mieloid Akut (AML)', opts: ['Leukemia Mieloid Akut (AML)', 'Leukemia Limfoblastik Akut (ALL)', 'CML Fase Kronis', 'Reaksi Leukemoid'], tx: 'Patognomonik AML (terutama APL M3 bila faggot cells + DIC → segera rujuk hemato-onkologi untuk ATRA + suportif!).' }
   ];
 
-  /* ── DATA #7: 19 STASE OFFICIAL LIST FOR UKMPPD PLANNER ─────────────────── */
+  /* ── DATA #7: OFFICIAL UKMPPD / SKDI 2026 CLINICAL STASE LIST ──────────── */
   const PLANNER_DEPTS = [
-    'Ilmu Penyakit Dalam', 'Ilmu Kesehatan Anak', 'Obstetri & Ginekologi', 'Ilmu Bedah',
-    'Neurologi', 'Psikiatri', 'Dermatovenereologi', 'Ilmu Kesehatan Mata',
-    'THT-KL', 'Kardiologi', 'Respirasi / Pulmonologi', 'Anestesi & IGD',
-    'Radiologi', 'Patologi Klinik', 'Forensik & Bioetik', 'IKM & Kedokteran Keluarga'
+    'Ilmu Penyakit Dalam',
+    'Ilmu Kesehatan Anak',
+    'Ilmu Obstetri dan Ginekologi',
+    'Ilmu Penyakit Bedah',
+    'Ilmu Penyakit Saraf',
+    'Ilmu Kedokteran Jiwa',
+    'Ilmu Kesehatan Kulit dan Kelamin',
+    'Ilmu Kesehatan Mata',
+    'Ilmu Kes Telinga Hidung & Tenggorokan',
+    'Ilmu Anestesi',
+    'Ilmu Radiologi',
+    'Ilmu Kedokteran Forensik',
+    'Ilmu Kesehatan Masyarakat',
+    'Ilmu Kedokteran Keluarga',
+    'Kardiologi',
+    'Respirasi / Pulmonologi',
+    'Patologi Klinik'
   ];
+
+  function normalizePlannerDept(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const norm = window.CLINED_COASS_SKDI_2026?.normalizeDept ? window.CLINED_COASS_SKDI_2026.normalizeDept(s) : s;
+    const exact = PLANNER_DEPTS.find(p => p.toLowerCase() === norm.toLowerCase() || p.toLowerCase() === s.toLowerCase());
+    if (exact) return exact;
+    const low = `${s} ${norm}`.toLowerCase();
+    if (/\b(kardio|jantung|cardio)/.test(low)) return 'Kardiologi';
+    if (/\b(respirasi|pulmo|paru)/.test(low)) return 'Respirasi / Pulmonologi';
+    if (/\b(patologi klinik|pk\b|mikroskopi)/.test(low)) return 'Patologi Klinik';
+    if (/\b(anak\b|pediatri|ika\b|neonat)/.test(low)) return 'Ilmu Kesehatan Anak';
+    if (/\b(obgyn|obstetri|ginekologi|kandungan|kebidanan)/.test(low)) return 'Ilmu Obstetri dan Ginekologi';
+    if (/\b(bedah|surgery|orto|urologi)/.test(low)) return 'Ilmu Penyakit Bedah';
+    if (/\b(saraf|neuro)/.test(low)) return 'Ilmu Penyakit Saraf';
+    if (/\b(jiwa|psikiatri)/.test(low)) return 'Ilmu Kedokteran Jiwa';
+    if (/\b(kulit|kelamin|dermato|dve?\b)/.test(low)) return 'Ilmu Kesehatan Kulit dan Kelamin';
+    if (/\b(mata\b|oftalmo)/.test(low)) return 'Ilmu Kesehatan Mata';
+    if (/\b(tht|telinga|hidung|tenggorok)/.test(low)) return 'Ilmu Kes Telinga Hidung & Tenggorokan';
+    if (/\b(anestesi|icu\b|igd\b|gawat)/.test(low)) return 'Ilmu Anestesi';
+    if (/\b(radiologi|rontgen|ct\b)/.test(low)) return 'Ilmu Radiologi';
+    if (/\b(forensik|bioetik|medikolegal)/.test(low)) return 'Ilmu Kedokteran Forensik';
+    if (/\b(kedkel|keluarga)/.test(low)) return 'Ilmu Kedokteran Keluarga';
+    if (/\b(ikm\b|masyarakat|komunitas|epidemiologi)/.test(low)) return 'Ilmu Kesehatan Masyarakat';
+    if (/\b(ipd\b|penyakit dalam|interna)/.test(low)) return 'Ilmu Penyakit Dalam';
+    return null;
+  }
+
+  function getShuffledSpotOpts(c) {
+    const arr = Array.isArray(c?.opts) ? c.opts.slice() : [];
+    if (arr.length <= 1) return arr;
+    let h = 2166136261;
+    const key = String(c?.id || c?.dx || 'spot');
+    for (let i = 0; i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    for (let i = arr.length - 1; i > 0; i--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      const j = h % (i + 1);
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
 
   /* ── STORAGE HELPERS ────────────────────────────────────────────────── */
   function readSpotStore() {
@@ -109,7 +168,7 @@
     try {
       st.updatedAt = Date.now();
       localStorage.setItem(SPOT_KEY, JSON.stringify(st));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 
@@ -133,7 +192,7 @@
     try {
       st.updatedAt = Date.now();
       localStorage.setItem(PLANNER_KEY, JSON.stringify(st));
-      window.CLINED_ONLINE_SYNC?.schedulePush?.();
+      (window.CLINED_ONLINE_SYNC?.markDirty || window.CLINED_ONLINE_SYNC?.schedulePush)?.();
     } catch {}
   }
 
@@ -144,22 +203,46 @@
     try { ukProg = JSON.parse(localStorage.getItem('clined_coass_ukmppd_prog_v1') || '{}') || {}; } catch {}
     try { osceHist = JSON.parse(localStorage.getItem('clined_coass_osce_hist_v1') || '[]') || []; } catch {}
 
-    const answered = ukProg.answered && typeof ukProg.answered === 'object' ? ukProg.answered : {};
     const deptStats = {};
     PLANNER_DEPTS.forEach(d => { deptStats[d] = { right: 0, total: 0 }; });
 
-    let totalRight = 0, totalDone = 0;
-    Object.values(answered).forEach(entry => {
-      if (!entry || typeof entry !== 'object') return;
-      totalDone += 1;
-      if (entry.correct) totalRight += 1;
-      const d = String(entry.dept || '').trim();
-      const matched = PLANNER_DEPTS.find(p => p.toLowerCase().includes(d.toLowerCase()) || d.toLowerCase().includes(p.split(' ')[0].toLowerCase()));
-      if (matched) {
-        deptStats[matched].total += 1;
-        if (entry.correct) deptStats[matched].right += 1;
+    // Build qid -> dept lookup from loaded UKMPPD bank (for real clined_coass_ukmppd_prog_v1.items)
+    const qDeptById = new Map();
+    try {
+      const allQs = window.CLINED_COASS_LEARNING?.getAllUkmppdQuestions?.() || [];
+      for (const q of allQs) {
+        if (q && q.id) qDeptById.set(String(q.id), q.dept || q.department || '');
       }
-    });
+    } catch {}
+
+    let totalRight = 0, totalDone = 0;
+    const seenIds = new Set();
+    const recordEntry = (qid, isOk, rawDept) => {
+      if (qid && seenIds.has(qid)) return;
+      if (qid) seenIds.add(qid);
+      totalDone += 1;
+      if (isOk) totalRight += 1;
+      const matched = normalizePlannerDept(rawDept || (qid ? qDeptById.get(qid) : ''));
+      if (matched && deptStats[matched]) {
+        deptStats[matched].total += 1;
+        if (isOk) deptStats[matched].right += 1;
+      }
+    };
+
+    // 1. Primary canonical store: ukProg.items ({ [qid]: { ok: boolean, dept?: string } })
+    const itemsMap = ukProg.items && typeof ukProg.items === 'object' ? ukProg.items : {};
+    for (const [qid, rec] of Object.entries(itemsMap)) {
+      if (!rec || typeof rec !== 'object' || typeof rec.ok !== 'boolean') continue;
+      recordEntry(String(qid), rec.ok, rec.dept);
+    }
+
+    // 2. Fallback / test format: ukProg.answered ({ [qid]: { correct: boolean, dept?: string } })
+    const answeredMap = ukProg.answered && typeof ukProg.answered === 'object' ? ukProg.answered : {};
+    for (const [qid, entry] of Object.entries(answeredMap)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const isOk = typeof entry.correct === 'boolean' ? entry.correct : Boolean(entry.ok);
+      recordEntry(String(qid), isOk, entry.dept);
+    }
 
     const cbtAcc = totalDone > 0 ? Math.round((totalRight / totalDone) * 100) : 0;
     const osceAvg = osceHist.length ? Math.round(osceHist.reduce((a, x) => a + (Number(x.pct) || 0), 0) / osceHist.length) : 0;
@@ -178,7 +261,7 @@
       ? { name: 'Fase Final & Tryout Penuh (H-14 s.d. H-1)', desc: 'Fokus Tryout CBT 150 soal berwaktu, Circuit OSCE 6–10 stasiun, dan review Clinical Pearls / Red Flags.', tone: 'red' }
       : (daysLeft <= 45
         ? { name: 'Fase Intensif Stase Terlemah (H-45 s.d. H-15)', desc: 'Kejar ketertinggalan di 6 stase akurasi terendah + latihan baca EKG/Radiologi & resep Fornas setiap hari.', tone: 'amber' }
-        : { name: 'Fase Fondasi & Cakupan Merata (H-90 s.d. H-46)', desc: 'Sisir seluruh 16 bidang UKMPPD secara merata, bangun bank Clinical Pearls, & mulai latihan OSCE rutin.', tone: 'green' });
+        : { name: 'Fase Fondasi & Cakupan Merata (H-90 s.d. H-46)', desc: 'Sisir seluruh bidang klinis UKMPPD secara merata, bangun bank Clinical Pearls, & mulai latihan OSCE rutin.', tone: 'green' });
 
     // Generate 7-day rolling schedule prioritizing weakest depts
     const qDay = Math.max(10, Math.min(200, Number(plan.questionsPerDay) || 40));
@@ -197,7 +280,7 @@
           : (plan.focusMode === 'cbt'
             ? `${qDay} Soal UKMPPD (${primary.dept} & ${secondary.dept}) + Review Spaced Repetition`
             : `${qDay} Soal ${primary.dept} (${Math.round(hrs * 60 * 0.6)} mnt) + 1 Stasiun OSCE / Atlas Visual (${secondary.dept})`));
-      return { iso, dayLbl, dept: primary.dept, task, isTryoutDay };
+      return { iso, dayLbl, dept: isTryoutDay ? 'ALL' : primary.dept, task, isTryoutDay };
     });
 
     const cbtPassLikely = totalDone >= 50 && cbtAcc >= 66;
@@ -210,9 +293,25 @@
     spotDept: 'ALL',
     spotRecall: false,
     spotRevealed: {},
+    spotFocusId: '',
     quizIdx: 0,
     quizPicked: null
   };
+
+  function focusSpotCase(id) {
+    const found = SPOT_CASES.find(c => c.id === id);
+    if (!found) return;
+    ui.spotMode = 'atlas';
+    ui.spotDept = found.dept;
+    ui.spotRecall = false;
+    ui.spotFocusId = found.id;
+  }
+
+  function getSpotSummary() {
+    const st = readSpotStore();
+    const mastered = SPOT_CASES.filter(c => st.mastered[c.id]).length;
+    return { mastered, total: SPOT_CASES.length, quizCorrect: st.quizCorrect, quizTotal: st.quizTotal };
+  }
 
   /* ── VIEW #5: ATLAS VISUAL SPOT-DIAGNOSIS ─────────────────────────────── */
   function renderSpotAtlasView() {
@@ -223,6 +322,7 @@
     const pct = Math.round((masteredCnt / SPOT_CASES.length) * 100);
 
     const quizCase = list[ui.quizIdx % Math.max(1, list.length)] || SPOT_CASES[0];
+    const shuffledOpts = getShuffledSpotOpts(quizCase);
 
     return `<div class="coass-card">
       <div class="coass-card-head">
@@ -253,7 +353,8 @@
           ${list.map(c => {
             const show = !ui.spotRecall || Boolean(ui.spotRevealed[c.id]);
             const isM = Boolean(store.mastered[c.id]);
-            return `<article class="coass-spot-card ${isM ? 'is-mastered' : ''}">
+            const isFocused = ui.spotFocusId === c.id;
+            return `<article class="coass-spot-card ${isM ? 'is-mastered' : ''} ${isFocused ? 'is-focused' : ''}">
               <div class="coass-spot-art">${renderCaseSvg(c.svg)}</div>
               <div class="coass-spot-body">
                 <div class="coass-study-badges">
@@ -285,12 +386,12 @@
                 <div>${esc(quizCase.clue)}</div>
               </div>
               <div class="coass-spot-opts">
-                ${quizCase.opts.map(opt => {
+                ${shuffledOpts.map((opt, idx) => {
                   const picked = ui.quizPicked !== null;
                   const isCorrect = opt === quizCase.dx;
                   const isChosen = opt === ui.quizPicked;
                   const cls = picked ? (isCorrect ? 'is-ok' : (isChosen ? 'is-bad' : '')) : '';
-                  return `<button type="button" class="coass-spot-opt ${cls}" data-coass-act="spot-answer" data-opt="${esc(opt)}" ${picked ? 'disabled' : ''}>${esc(opt)}</button>`;
+                  return `<button type="button" class="coass-spot-opt ${cls}" data-coass-act="spot-answer" data-opt="${esc(opt)}" ${picked ? 'disabled' : ''}>${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
                 }).join('')}
               </div>
               ${ui.quizPicked !== null ? `
@@ -374,7 +475,7 @@
                     <span class="coass-check-text">${esc(s.task)}</span>
                   </span>
                 </label>
-                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="plan-go-ukmppd" data-dept="${esc(s.dept)}" title="Buka latihan UKMPPD">Mulai ›</button>
+                <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="plan-go-ukmppd" data-dept="${esc(s.dept)}" title="Buka latihan UKMPPD ${esc(s.dept)}">Mulai ›</button>
               </div>`;
             }).join('')}
           </div>
@@ -406,7 +507,7 @@
   /* ── ACTION / INPUT HANDLERS ────────────────────────────────────────── */
   function handleAction(act, btn, rerender, openView) {
     if (act === 'spot-mode') { ui.spotMode = btn.dataset.mode === 'quiz' ? 'quiz' : 'atlas'; ui.quizPicked = null; rerender(); return true; }
-    if (act === 'spot-dept') { ui.spotDept = btn.dataset.dept || 'ALL'; ui.quizIdx = 0; ui.quizPicked = null; rerender(); return true; }
+    if (act === 'spot-dept') { ui.spotDept = btn.dataset.dept || 'ALL'; ui.spotFocusId = ''; ui.quizIdx = 0; ui.quizPicked = null; rerender(); return true; }
     if (act === 'spot-recall') { ui.spotRecall = !ui.spotRecall; ui.spotRevealed = {}; rerender(); return true; }
     if (act === 'spot-reveal') { const id = btn.dataset.id; if (id) ui.spotRevealed[id] = true; rerender(); return true; }
     if (act === 'spot-master') {
@@ -443,26 +544,39 @@
       return true;
     }
     if (act === 'plan-go-ukmppd') {
+      const dept = btn.dataset.dept || 'ALL';
+      if (dept && dept !== 'ALL' && window.CLINED_COASS_LEARNING?.openUkmppdForDept) {
+        window.CLINED_COASS_LEARNING.openUkmppdForDept(dept, rerender);
+      } else {
+        window.CLINED_COASS_LEARNING?.openUkmppdLobby?.();
+      }
       if (typeof openView === 'function') openView('ukmppd');
       return true;
     }
     return false;
   }
 
-  function handleInput(el, rerender) {
+  function handleInput(el, rerender, evType) {
     if (el?.dataset?.coassPlanInp) {
+      if (evType === 'change' && el.type === 'number') return false;
       const key = el.dataset.coassPlanInp;
       const st = readPlannerStore();
-      st[key] = el.type === 'number' ? Number(el.value) || st[key] : el.value;
+      const nextVal = el.type === 'number' ? Number(el.value) || st[key] : el.value;
+      if (st[key] === nextVal) return false;
+      st[key] = nextVal;
       savePlannerStore(st);
       rerender();
       return true;
     }
     if (el?.dataset?.coassPlanChk) {
+      // Checkboxes fire both 'input' and 'change' in modern browsers — handle once on 'change'
+      if (evType === 'input') return false;
       const iso = el.dataset.coassPlanChk;
       const st = readPlannerStore();
       st.checkedDays = st.checkedDays || {};
-      st.checkedDays[iso] = Boolean(el.checked);
+      const nextVal = Boolean(el.checked);
+      if (Boolean(st.checkedDays[iso]) === nextVal) return false;
+      st.checkedDays[iso] = nextVal;
       savePlannerStore(st);
       rerender();
       return true;
@@ -473,6 +587,10 @@
   window.CLINED_COASS_VP = {
     SPOT_CASES,
     PLANNER_DEPTS,
+    normalizePlannerDept,
+    getShuffledSpotOpts,
+    focusSpotCase,
+    getSpotSummary,
     computeUkmppdReadiness,
     renderSpotAtlasView,
     renderUkmppdPlannerView,

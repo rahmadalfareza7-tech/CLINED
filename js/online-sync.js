@@ -2595,6 +2595,7 @@
     isSafeKey: safe,
     reconcileLocal: reconcileLocalCrossState,
     markDirty: () => scheduleDirtySync(true),
+    schedulePush: () => scheduleDirtySync(true),
     pushXp: xpVal => {
       const n = Math.round(Number(xpVal) || 0);
       if (n <= 0) return;

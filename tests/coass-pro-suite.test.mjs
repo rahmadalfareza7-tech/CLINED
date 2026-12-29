@@ -134,7 +134,7 @@ test('Co-Ass Pro Suite #5 & #7: 24 Visual Spot-Diagnosis Cases + UKMPPD Study Pl
     focusMode: 'both'
   });
   assert.equal(readiness.cbtAcc, 50);
-  assert.equal(readiness.ranked[0].dept, 'Neurologi');
+  assert.equal(readiness.ranked[0].dept, 'Ilmu Penyakit Saraf');
   assert.equal(readiness.schedule.length, 7);
   assert.match(readiness.phase.name, /Fase Intensif/);
 });
@@ -261,3 +261,99 @@ test('ECG Mastery Guide covers 8 chapters (incl. Ganong/Harrison electrophysiolo
   assert.equal(savedAfterQuiz.quizTotal, 1);
   assert.equal(savedAfterQuiz.quizCorrect, 1);
 });
+
+test('v433 Co-Ass Audit Fix: Planner dept isolation + real ukProg.items, shuffled Spot-Dx/ECG quizzes, in-place ECG slider, 34 IV drugs/57 Y-Site rules, pediatric IWL, safe copy & 14-source Global Search', () => {
+  // 1. UKMPPD Planner reads REAL clined_coass_ukmppd_prog_v1.items AND never misroutes Ilmu Anak/Bedah/Mata into IPD!
+  const { win: vpWin, store: vpStore } = loadScripts(['js/coass-skdi-2026.js', 'js/coass-visual-planner.js']);
+  const vp = vpWin.CLINED_COASS_VP;
+  vpStore.set('clined_coass_ukmppd_prog_v1', JSON.stringify({
+    items: {
+      q1: { ok: false, dept: 'Ilmu Kesehatan Anak' },
+      q2: { ok: false, dept: 'Ilmu Kesehatan Anak' },
+      q3: { ok: true, dept: 'Ilmu Penyakit Bedah' },
+      q4: { ok: true, dept: 'Ilmu Kesehatan Mata' },
+      q5: { ok: true, dept: 'Ilmu Penyakit Dalam' },
+      q6: { ok: true, dept: 'Neurologi' },
+      q7: { ok: true, dept: 'Dermatovenereologi' },
+      q8: { ok: true, dept: 'Kardiologi' }
+    }
+  }));
+  const readiness = vp.computeUkmppdReadiness({ examDate: '2027-03-01', hoursPerDay: 3, questionsPerDay: 40, focusMode: 'both' });
+  assert.equal(readiness.totalDone, 8);
+  assert.equal(readiness.totalRight, 6);
+  const ipd = readiness.ranked.find(r => r.dept === 'Ilmu Penyakit Dalam');
+  const anak = readiness.ranked.find(r => r.dept === 'Ilmu Kesehatan Anak');
+  const bedah = readiness.ranked.find(r => r.dept === 'Ilmu Penyakit Bedah');
+  const mata = readiness.ranked.find(r => r.dept === 'Ilmu Kesehatan Mata');
+  const saraf = readiness.ranked.find(r => r.dept === 'Ilmu Penyakit Saraf');
+  const kulit = readiness.ranked.find(r => r.dept === 'Ilmu Kesehatan Kulit dan Kelamin');
+  const kardio = readiness.ranked.find(r => r.dept === 'Kardiologi');
+  assert.equal(ipd.total, 1, 'IPD must only count IPD questions, not Ilmu Anak/Bedah/Mata!');
+  assert.equal(anak.total, 2);
+  assert.equal(anak.acc, 0);
+  assert.equal(bedah.total, 1);
+  assert.equal(mata.total, 1);
+  assert.equal(saraf.total, 1, 'Neurologi alias must normalize to Ilmu Penyakit Saraf');
+  assert.equal(kulit.total, 1, 'Dermatovenereologi alias must normalize to Ilmu Kesehatan Kulit dan Kelamin');
+  assert.equal(kardio.total, 1, 'Kardiologi must map cleanly');
+  assert.equal(readiness.ranked[0].dept, 'Ilmu Kesehatan Anak', 'Weakest stase (0% Anak) must rank #1');
+
+  // 2. Spot-Dx deterministic shuffle distributes correct answers across A/B/C/D (never 24/24 at idx 0!)
+  const spotPos = new Set(vp.SPOT_CASES.map(c => vp.getShuffledSpotOpts(c).indexOf(c.dx)));
+  assert.ok(spotPos.size >= 3, `Spot-Dx correct positions must span multiple options, got: ${[...spotPos]}`);
+
+  // 3. ECG Drill deterministic shuffle + in-place rrSmall slider (must NOT call rerender!)
+  const { win: ecgWin } = loadScripts(['js/coass-ecg-guide.js']);
+  const ecg = ecgWin.CLINED_COASS_ECG_GUIDE;
+  const ecgPos = new Set(ecg.DRILL_QS.map(q => ecg.getShuffledDrillOpts(q).findIndex(x => x.origIdx === q.ans)));
+  assert.ok(ecgPos.size >= 3, `ECG Drill correct positions must span multiple options, got: ${[...ecgPos]}`);
+  let ecgRerenders = 0;
+  const fakeBadge = { className: '', textContent: '' };
+  const fakeDiag = { innerHTML: '' };
+  const fakeLbl = { textContent: '' };
+  const fakeRes = { innerHTML: '' };
+  const fakeSlider = {
+    dataset: { coassEcgInp: 'rrSmall' },
+    value: '15',
+    closest: () => ({
+      querySelector: sel => sel.includes('badge') ? fakeBadge : (sel.includes('diagram') ? fakeDiag : (sel.includes('label') ? fakeLbl : fakeRes))
+    })
+  };
+  ecg.handleInput(fakeSlider, () => { ecgRerenders += 1; });
+  assert.equal(ecgRerenders, 0, 'Dragging rrSmall slider must patch DOM in-place without calling rerender()');
+  assert.match(fakeBadge.textContent, /100 bpm/);
+  assert.match(fakeLbl.textContent, /3 Kotak Besar \(15 Kotak Kecil\)/);
+
+  // 4. Ward Tools: 34 IV drugs, 57 Y-Site rules (including ICU vasopressors & Meylon), pediatric ageYears parsing, log edit/del & Skills CSV/PDF export
+  const { win: wardWin } = loadScripts(['js/coass-ward-tools.js']);
+  const ward = wardWin.CLINED_COASS_WARD;
+  assert.equal(ward.IV_DRUGS.length, 34);
+  assert.ok(ward.YSITE_RULES.length >= 50);
+  assert.equal(ward.checkYSite('nahco3', 'ne').tone, 'red');
+  assert.equal(ward.checkYSite('furo', 'mida').tone, 'red');
+  assert.equal(ward.checkYSite('ceftri', 'genta').tone, 'red');
+  assert.equal(ward.checkYSite('ne', 'dobu').tone, 'green');
+  assert.ok(ward.parseAgeYears('8 bln / L', true) < 1, 'Pediatric age in months must parse to fractional years');
+  assert.equal(ward.parseAgeYears('12 th / P', true), 12);
+  const wardHtml = ward.renderWardVisiteView();
+  assert.match(wardHtml, /data-coass-act="ward-edit-log"/);
+  assert.match(wardHtml, /data-coass-act="ward-del-log"/);
+  assert.match(wardHtml, /wa\.me\/\?text=/);
+  const skillsHtml = ward.renderSkillsLogView();
+  assert.match(skillsHtml, /data-coass-act="skills-export-csv"/);
+  assert.match(skillsHtml, /data-coass-act="skills-print"/);
+
+  // 5. Global Search 14 sources, iOS-safe CLINED_COASS_COPY, Study Pulse EKG/Spot-Dx, & 0 !important CSS
+  const appJs = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  const coassCss = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.match(appJs, /window\.CLINED_COASS_COPY = copyTextSafe/);
+  assert.match(appJs, /execCommand\('copy'\)/);
+  for (const kind of ["kind === 'iv'", "kind === 'calc'", "kind === 'ecg'", "kind === 'spot'", "kind === 'skill'", "kind === 'ausc'", "kind === 'normval'"]) {
+    assert.ok(appJs.includes(kind), `coass-app.js Global Search must support ${kind}`);
+  }
+  assert.match(appJs, /EKG Bab · Pola/);
+  assert.match(appJs, /Spot-Dx · Drill/);
+  assert.equal((coassCss.match(/!important/g) || []).length, 0, 'css/coass.css must remain at 0 !important');
+  assert.match(coassCss, /\.coass-spot-quiz-q/);
+});
+
