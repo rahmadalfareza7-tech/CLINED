@@ -34,19 +34,19 @@
       title: 'Kardiologi 1',
       subtitle: 'EKG Dasar · SKA (STEMI/NSTEMI/UAP) · Gagal Jantung · Takiaritmia · Bradiaritmia & AV Blok · ACLS · Syok Kardiogenik',
       skdi: 'SKDI 3B – 4A',
-      slides: 56,
-      drills: 10,
-      sizeLabel: '10,1 MB',
+      slides: 72,
+      drills: 17,
+      sizeLabel: '11,9 MB',
       pdfUrl: 'assets/coass/slides/ipd-01-kardiologi-1.pdf',
       downloadName: 'IPD-01_Kardiologi_1_CLINED_Master_Deck.pdf',
       thumb: 'assets/coass/slides/thumb/ipd-01.jpg',
       guidelines: ['PERKI 2024', 'ESC 2024', 'AHA/ACC 2025'],
-      topics: ['EKG Dasar & Axis', 'SKA / STEMI', 'ADHF & HF', 'AFib / SVT / VT / VF', 'AV Blok 1–3', 'ACLS & Syok'],
+      topics: ['EKG Dasar & Axis', 'SKA / STEMI & Komplikasi', 'ADHF & HF', 'AFib / SVT / WPW / VT / VF', 'AV Blok 1–3', 'ACLS & Syok'],
       quickJumps: [
         { label: 'Cover', page: 1 },
         { label: 'Materi Inti', page: 3 },
-        { label: 'Drill Soal 1', page: 17 },
-        { label: 'Cheat Sheet H-1', page: 56 }
+        { label: 'Drill Soal 1', page: 18 },
+        { label: 'Cheat Sheet H-1', page: 72 }
       ],
       kw: 'kardiologi 1 jantung ekg ska stemi nstemi uap monaco gagal jantung adhf hfref aritmia afib svt vt vf torsades av blok bradiaritmia acls rosc syok kardiogenik perki esc aha'
     },
@@ -58,19 +58,19 @@
       title: 'Kardiologi 2',
       subtitle: 'Kelainan Katup · PJB · Endokarditis · Perikarditis & Miokarditis · Demam Rematik & PJR · Kardiomiopati · Hipertensi & Krisis HT · Vaskular & Ulkus Tungkai',
       skdi: 'SKDI 1 – 4A',
-      slides: 43,
-      drills: 10,
-      sizeLabel: '7,0 MB',
+      slides: 65,
+      drills: 18,
+      sizeLabel: '9,3 MB',
       pdfUrl: 'assets/coass/slides/ipd-02-kardiologi-2.pdf',
       downloadName: 'IPD-02_Kardiologi_2_CLINED_Master_Deck.pdf',
       thumb: 'assets/coass/slides/thumb/ipd-02.jpg',
       guidelines: ['ESC 2023–2025', 'AHA/ACC 2025', 'INASH'],
-      topics: ['Katup & Murmur', 'PJB (TOF/ASD/VSD)', 'IE / Perikarditis', 'Demam Rematik', 'Hipertensi & Krisis', 'Diseksi, PAD, DVT & Ulkus'],
+      topics: ['Katup & Murmur', 'PJB & Tet Spell', 'IE / Perikarditis / Tamponade', 'Demam Rematik', 'Hipertensi & Sekunder', 'Diseksi, PAD, DVT & Ulkus'],
       quickJumps: [
         { label: 'Cover', page: 1 },
         { label: 'Materi Inti', page: 3 },
-        { label: 'Drill Soal 1', page: 8 },
-        { label: 'Cheat Sheet H-1', page: 43 }
+        { label: 'Drill Soal 1', page: 10 },
+        { label: 'Cheat Sheet H-1', page: 64 }
       ],
       kw: 'kardiologi 2 katup murmur stenosis regurgitasi pjb asd vsd pda tof tga endokarditis duke perikarditis miokarditis demam rematik jones pjr kardiomiopati hipertensi krisis urgensi emergensi diseksi aorta aaa pad ali cli buerger raynaud dvt wells varises cvi ulkus tungkai'
     },
@@ -82,9 +82,9 @@
       title: 'Pulmonologi / Respirologi',
       subtitle: 'Spirometri & AGD · Asma (GINA 2025) · PPOK (GOLD 2026) · TB & TB-RO (BPaLM) · Pneumonia, H5N1 & COVID-19 · Bronkiektasis · Efusi Pleura · Pneumotoraks · Emboli · Abses · Pneumokoniosis · Ca Paru',
       skdi: 'SKDI 2 – 4A',
-      slides: 40,
-      drills: 10,
-      sizeLabel: '5,7 MB',
+      slides: 67,
+      drills: 17,
+      sizeLabel: '8,9 MB',
       pdfUrl: 'assets/coass/slides/ipd-03-pulmonologi.pdf',
       downloadName: 'IPD-03_Pulmonologi_CLINED_Master_Deck.pdf',
       thumb: 'assets/coass/slides/thumb/ipd-03.jpg',
@@ -93,15 +93,38 @@
       quickJumps: [
         { label: 'Cover', page: 1 },
         { label: 'Materi Inti', page: 3 },
-        { label: 'Mulai Drill (10 Soal)', page: 20 },
-        { label: 'Cheat Sheet H-1', page: 40 }
+        { label: 'Mulai Drill (17 Soal)', page: 32 },
+        { label: 'Cheat Sheet H-1', page: 66 }
       ],
       kw: 'pulmonologi respirologi paru spirometri agd asma gina 2025 ppok gold 2026 pink puffer blue bloater tb tbc tcm oat dih tb-ro bpalm tb-hiv pneumonia curb65 cap h5n1 covid bronkiektasis sputum 3 lapis honeycomb signet ring efusi pleura light criteria wsd triangle of safety pneumotoraks tension atelektasis emboli paru ctpa wells s1q3t3 abses paru klindamisin aspirasi benda asing pneumokoniosis silikosis asbestosis bisinosis ca paru tumor mediastinum timoma 4t numpul'
+    },
+    {
+      id: 'ipd-04',
+      code: 'IPD-04',
+      cat: 'IPD',
+      dept: 'Ilmu Penyakit Dalam',
+      title: 'Gastroenterohepatologi (GEH) 1',
+      subtitle: 'Rongga Mulut & Parotis · Akalasia & Boerhaave · Dispepsia & Gastritis · Ulkus Peptikum & H. pylori 2024 · GERD & Barrett · IBS Rome IV · IBD (UC vs Crohn) · Diare WHO & Disentri · Botulisme · Ca Kolorektal',
+      skdi: 'SKDI 1 – 4A',
+      slides: 66,
+      drills: 17,
+      sizeLabel: '8,2 MB',
+      pdfUrl: 'assets/coass/slides/ipd-04-geh-1.pdf',
+      downloadName: 'IPD-04_Gastroenterohepatologi_1_CLINED_Master_Deck.pdf',
+      thumb: 'assets/coass/slides/thumb/ipd-04.jpg',
+      guidelines: ['Konsensus PGI 2024', 'ACG 2024', 'Rome IV', 'WHO Diarrhoea'],
+      topics: ['Mulut & Esofagus', 'Dispepsia & Gastritis', 'Ulkus & H. pylori 2024', 'GERD & Barrett', 'IBS & IBD (UC vs Crohn)', 'Diare, Disentri & Kolera', 'Botulisme & Ca Kolorektal'],
+      quickJumps: [
+        { label: 'Cover', page: 1 },
+        { label: 'Materi Inti', page: 3 },
+        { label: 'Mulai Drill (17 Soal)', page: 31 },
+        { label: 'Cheat Sheet H-1', page: 65 }
+      ],
+      kw: 'gastroenterohepatologi geh 1 gastro saluran cerna kandidiasis oral leukoplakia parotitis mumps angina ludwig akalasia bird beak mallory weiss boerhaave dispepsia gastritis eps pds ulkus peptikum gaster duodenum forrest h pylori bqt vonoprazan gerd gerdq los angeles barrett ibs rome iv ibd kolitis ulseratif lead pipe pseudopolip p-anca crohn cobblestone string sign asca diare who rencana a b c alergi susu sapi intoleransi laktosa clinitest celiac disentri shigella amoeba entamoeba histolytica charcot leyden e coli etec ehec hus kolera vibrio keracunan makanan botulisme polip divertikulitis ca kolorektal apple core perforasi pneumoperitoneum'
     }
   ];
 
   const ROADMAP_UPCOMING = [
-    { code: 'IPD-04', cat: 'IPD', title: 'Gastroenterohepatologi (GEH) 1', topics: 'GERD, Ulkus Peptikum, Dispepsia, IBD, IBS, Diare & Konstipasi' },
     { code: 'IPD-05', cat: 'IPD', title: 'Gastroenterohepatologi (GEH) 2', topics: 'Hepatitis A–E, Sirosis, Asites/SBP, Kolelitiasis, Pankreatitis & SCBA/SCBB' },
     { code: 'IPD-06', cat: 'IPD', title: 'Endokrinologi & Metabolik 1', topics: 'DM Tipe 1/2 (PERKENI/ADA), KAD, HHS, Hipoglikemia & Sindrom Metabolik' },
     { code: 'IPD-07', cat: 'IPD', title: 'Endokrinologi & Metabolik 2', topics: 'Hipertiroid/Badai Tiroid, Hipotiroid, Cushing, Addison, Feokromositoma & Dislipidemia' },

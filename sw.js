@@ -1,4 +1,4 @@
-const SW_VERSION = 'v436-slide-master-ukmppd';
+const SW_VERSION = 'v437-slide-master-bimbel-penuh';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 450;

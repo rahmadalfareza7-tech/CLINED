@@ -200,10 +200,10 @@
         'js/coass-ward-tools.js?v=2',
         'js/coass-visual-planner.js?v=3',
         'js/coass-ecg-guide.js?v=6',
-        'js/coass-slide-decks.js?v=1',
+        'js/coass-slide-decks.js?v=2',
         'js/coass-learning.js?v=15',
         'js/coass-clinical.js?v=24',
-        'js/coass-app.js?v=57'
+        'js/coass-app.js?v=58'
       ]
     },
     admin: {
