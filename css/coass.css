@@ -8560,6 +8560,425 @@ button.coass-pulse-stat:hover {
   box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
 }
 
+/* ── 16-Stase Competency Radar Chart (Grafik Poligon / Spider Web) ──────── */
+.coass-shell .coass-radar-card {
+  background: var(--card, #ffffff);
+  border: 2px solid var(--line, #dbe4de);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.05);
+}
+
+.coass-shell .coass-radar-card.is-embedded {
+  margin-bottom: 12px;
+}
+
+.coass-shell .coass-radar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.coass-shell .coass-radar-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text, #182429);
+}
+
+.coass-shell .coass-radar-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted, #5c6f78);
+  line-height: 1.4;
+}
+
+.coass-shell .coass-radar-modes {
+  margin-bottom: 6px;
+}
+
+.coass-shell .coass-radar-hint {
+  font-size: 11.5px;
+  color: var(--muted, #5c6f78);
+  margin-bottom: 10px;
+}
+
+.coass-shell .coass-radar-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(240px, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.coass-shell .coass-radar-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface, #f8faf9);
+  border: 1.5px solid var(--line, #e2e8f0);
+  border-radius: 14px;
+  padding: 6px;
+}
+
+.coass-shell .coass-radar-svg {
+  width: 100%;
+  max-width: 490px;
+  height: auto;
+  display: block;
+  overflow: visible;
+  user-select: none;
+}
+
+.coass-shell .coass-radar-ring {
+  fill: none;
+  stroke: rgba(100, 116, 139, 0.22);
+  stroke-width: 1.1;
+}
+
+.coass-shell .coass-radar-ring.is-outer {
+  stroke: rgba(100, 116, 139, 0.38);
+  stroke-width: 1.4;
+}
+
+.coass-shell .coass-radar-pass-ring {
+  fill: none;
+  stroke: rgba(245, 158, 11, 0.72);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+
+.coass-shell .coass-radar-spoke {
+  stroke: rgba(100, 116, 139, 0.18);
+  stroke-width: 1;
+}
+
+.coass-shell .coass-radar-tick {
+  font-size: 9px;
+  font-weight: 800;
+  fill: var(--muted, #64748b);
+  opacity: 0.78;
+}
+
+.coass-shell .coass-radar-area {
+  fill: rgba(88, 204, 2, 0.24);
+  stroke: #46a302;
+  stroke-width: 2.3;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.coass-shell .coass-radar-svg.is-tone-sky .coass-radar-area {
+  fill: rgba(28, 176, 246, 0.24);
+  stroke: #0284c7;
+}
+
+.coass-shell .coass-radar-svg.is-tone-violet .coass-radar-area {
+  fill: rgba(168, 85, 247, 0.22);
+  stroke: #7c3aed;
+}
+
+.coass-shell .coass-radar-svg.is-tone-amber .coass-radar-area {
+  fill: rgba(245, 158, 11, 0.24);
+  stroke: #d97706;
+}
+
+.coass-shell .coass-radar-axis-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.coass-shell .coass-radar-dot {
+  fill: #46a302;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  transition: r 0.15s ease, fill 0.15s ease;
+}
+
+.coass-shell .coass-radar-svg.is-tone-sky .coass-radar-dot { fill: #0284c7; }
+.coass-shell .coass-radar-svg.is-tone-violet .coass-radar-dot { fill: #7c3aed; }
+.coass-shell .coass-radar-svg.is-tone-amber .coass-radar-dot { fill: #d97706; }
+.coass-shell .coass-radar-dot.is-zero { fill: #94a3b8; }
+
+.coass-shell .coass-radar-dot-halo {
+  fill: rgba(28, 176, 246, 0.22);
+  stroke: #0284c7;
+  stroke-width: 1.5;
+}
+
+.coass-shell .coass-radar-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  fill: var(--text, #1e293b);
+  transition: fill 0.15s ease;
+}
+
+.coass-shell .coass-radar-axis-hit.is-major .coass-radar-lbl {
+  font-weight: 900;
+}
+
+.coass-shell .coass-radar-lbl-val {
+  font-weight: 700;
+  fill: var(--muted, #64748b);
+}
+
+.coass-shell .coass-radar-axis-hit.is-selected .coass-radar-lbl,
+.coass-shell .coass-radar-axis-hit:hover .coass-radar-lbl {
+  fill: #0284c7;
+}
+
+.coass-shell .coass-radar-axis-hit.is-selected .coass-radar-lbl-val {
+  fill: #0284c7;
+  font-weight: 900;
+}
+
+.coass-shell .coass-radar-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.coass-shell .coass-radar-detail {
+  background: var(--surface, #f8faf9);
+  border: 1.5px solid var(--line, #dbe4de);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.coass-shell .coass-radar-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.coass-shell .coass-radar-detail-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text, #182429);
+  line-height: 1.25;
+}
+
+.coass-shell .coass-radar-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.coass-shell .coass-radar-score-big {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--muted, #64748b);
+  white-space: nowrap;
+}
+
+.coass-shell .coass-radar-score-big.is-mid { color: #d97706; }
+.coass-shell .coass-radar-score-big.is-pass { color: #16a34a; }
+
+.coass-shell .coass-radar-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.coass-shell .coass-radar-bar-row {
+  display: grid;
+  grid-template-columns: 108px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted, #475569);
+}
+
+.coass-shell .coass-radar-bar-row b {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text, #182429);
+  white-space: nowrap;
+}
+
+.coass-shell .coass-radar-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+  display: block;
+}
+
+.coass-shell .coass-radar-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #58cc02;
+}
+
+.coass-shell .coass-radar-bar-fill.is-sky { background: #1cb0f6; }
+.coass-shell .coass-radar-bar-fill.is-violet { background: #9333ea; }
+.coass-shell .coass-radar-bar-fill.is-green { background: #16a34a; }
+.coass-shell .coass-radar-bar-fill.is-amber { background: #f59e0b; }
+
+.coass-shell .coass-radar-actions {
+  gap: 6px;
+}
+
+.coass-shell .coass-radar-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.coass-shell .coass-radar-sum-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: var(--card, #ffffff);
+  color: var(--text, #182429);
+  font: inherit;
+}
+
+.coass-shell button.coass-radar-sum-item {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.coass-shell button.coass-radar-sum-item:hover {
+  border-color: var(--sky, #1cb0f6);
+  transform: translateY(-1px);
+}
+
+.coass-shell .coass-radar-sum-item small {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.coass-shell .coass-radar-sum-item b {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.coass-shell .coass-radar-sum-item.is-strong b { color: #15803d; }
+.coass-shell .coass-radar-sum-item.is-weak b { color: #b45309; }
+
+.coass-shell .coass-radar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line, #dbe4de);
+}
+
+.coass-shell .coass-radar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #dbe4de);
+  background: var(--surface, #f8faf9);
+  color: var(--text, #1e293b);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.coass-shell .coass-radar-chip span {
+  font-weight: 700;
+  color: var(--muted, #64748b);
+}
+
+.coass-shell .coass-radar-chip.is-pass {
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.coass-shell .coass-radar-chip.is-selected {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.coass-shell .coass-radar-chip.is-selected span {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Dark theme overrides for Radar Chart */
+:root.dark .coass-shell .coass-radar-card,
+:root.dark .coass-shell .coass-radar-sum-item {
+  background: #141d1a;
+  border-color: #273731;
+  color: #edf5f1;
+}
+
+:root.dark .coass-shell .coass-radar-canvas,
+:root.dark .coass-shell .coass-radar-detail,
+:root.dark .coass-shell .coass-radar-chip {
+  background: #101815;
+  border-color: #263630;
+  color: #e2e8f0;
+}
+
+:root.dark .coass-shell .coass-radar-ring { stroke: rgba(148, 163, 184, 0.22); }
+:root.dark .coass-shell .coass-radar-ring.is-outer { stroke: rgba(148, 163, 184, 0.4); }
+:root.dark .coass-shell .coass-radar-spoke { stroke: rgba(148, 163, 184, 0.18); }
+:root.dark .coass-shell .coass-radar-lbl { fill: #e2e8f0; }
+:root.dark .coass-shell .coass-radar-lbl-val,
+:root.dark .coass-shell .coass-radar-tick { fill: #94a3b8; }
+:root.dark .coass-shell .coass-radar-dot { stroke: #101815; }
+:root.dark .coass-shell .coass-radar-axis-hit.is-selected .coass-radar-lbl,
+:root.dark .coass-shell .coass-radar-axis-hit:hover .coass-radar-lbl,
+:root.dark .coass-shell .coass-radar-axis-hit.is-selected .coass-radar-lbl-val { fill: #38bdf8; }
+:root.dark .coass-shell .coass-radar-area { fill: rgba(88, 204, 2, 0.28); stroke: #7ce829; }
+:root.dark .coass-shell .coass-radar-svg.is-tone-sky .coass-radar-area { fill: rgba(56, 189, 248, 0.28); stroke: #38bdf8; }
+:root.dark .coass-shell .coass-radar-svg.is-tone-violet .coass-radar-area { fill: rgba(192, 132, 252, 0.26); stroke: #c084fc; }
+:root.dark .coass-shell .coass-radar-svg.is-tone-amber .coass-radar-area { fill: rgba(251, 191, 36, 0.26); stroke: #fbbf24; }
+:root.dark .coass-shell .coass-radar-sum-item.is-strong b { color: #4ade80; }
+:root.dark .coass-shell .coass-radar-sum-item.is-weak b { color: #fbbf24; }
+:root.dark .coass-shell .coass-radar-chip.is-selected {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+@media (max-width: 780px) {
+  .coass-shell .coass-radar-layout {
+    grid-template-columns: 1fr;
+  }
+  .coass-shell .coass-radar-card {
+    padding: 12px;
+  }
+  .coass-shell .coass-radar-bar-row {
+    grid-template-columns: 96px 1fr auto;
+  }
+  .coass-shell .coass-radar-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+
 
 
 

@@ -997,6 +997,8 @@
         <div class="coass-prog-track" style="margin-top:6px"><div class="coass-prog-fill" style="width:${pct}%"></div></div>
       </div>
 
+      ${window.CLINED_COASS_VP?.renderStaseRadarCard?.(ctx, { embedded: true }) || ''}
+
       ${prepHtml}
 
       ${editMeta ? `<form class="coass-list-item" data-coass-submit="rotation-save" style="margin-bottom:12px">

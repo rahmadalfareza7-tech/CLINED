@@ -287,6 +287,384 @@
     return { totalDone, totalRight, cbtAcc, osceAvg, osceCount: osceHist.length, daysLeft, phase, ranked, schedule, cbtPassLikely };
   }
 
+  /* ── DATA #8: RADAR KOMPETENSI 16 STASE (SEMUA STASE SELAIN RUHUL ISLAM, KUD & KUK) ── */
+  const RADAR_EXCLUDED_DEPTS = [
+    'Kepaniteraan Umum Dasar',
+    'Ruhul Islam',
+    'Kepaniteraan Umum Komprehensif'
+  ];
+  const RADAR_EXCLUDED_SET = new Set(RADAR_EXCLUDED_DEPTS);
+
+  const RADAR_STASES = [
+    { dept: 'Ilmu Penyakit Dalam', short: 'IPD', sks: 4, type: 'Mayor' },
+    { dept: 'Ilmu Penyakit Saraf', short: 'Saraf', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Kedokteran Jiwa', short: 'Jiwa', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Kesehatan Anak', short: 'Anak', sks: 4, type: 'Mayor' },
+    { dept: 'Ilmu Kesehatan Kulit dan Kelamin', short: 'Kulit/DV', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Radiologi', short: 'Radiologi', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Penyakit Bedah', short: 'Bedah', sks: 4, type: 'Mayor' },
+    { dept: 'Ilmu Kesehatan Mata', short: 'Mata', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Kes Telinga Hidung & Tenggorokan', short: 'THT-KL', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Obstetri dan Ginekologi', short: 'Obgyn', sks: 4, type: 'Mayor' },
+    { dept: 'Ilmu Anestesi', short: 'Anestesi', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Kedokteran Forensik', short: 'Forensik', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Kesehatan Masyarakat', short: 'IKM', sks: 2, type: 'Minor' },
+    { dept: 'Ilmu Kedokteran Keluarga', short: 'KedKel', sks: 2, type: 'Minor' },
+    { dept: 'Elektif', short: 'Elektif', sks: 2, type: 'Pendukung' },
+    { dept: 'Tugas Akhir', short: 'Tugas Akhir', sks: 2, type: 'Akademik' }
+  ];
+
+  const RADAR_MODES = [
+    { id: 'composite', label: 'Komposit', hint: 'Gabungan UKMPPD CBT, Materi & Drill, serta SKDI & Rotasi', tone: 'green' },
+    { id: 'cbt', label: 'UKMPPD CBT', hint: 'Akurasi jawaban Bank Soal UKMPPD per stase (target ≥66%)', tone: 'sky' },
+    { id: 'materi', label: 'Materi & Drill', hint: 'Penguasaan Panduan Kasus, Guideline Resmi & Flash-Drill', tone: 'violet' },
+    { id: 'skdi', label: 'SKDI & Stase', hint: 'Logbook Penyakit SKDI 2026 & status rotasi stase', tone: 'amber' }
+  ];
+
+  function normalizeRadarStase(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    const rawLow = s.toLowerCase();
+    if (/\b(ruhul\s*islam|kud|kuk|panum|kepaniteraan umum dasar|kepaniteraan umum komprehensif)\b/.test(rawLow)) return null;
+    const norm = window.CLINED_COASS_SKDI_2026?.normalizeDept ? window.CLINED_COASS_SKDI_2026.normalizeDept(s) : s;
+    if (RADAR_EXCLUDED_SET.has(norm) || RADAR_EXCLUDED_SET.has(s)) return null;
+    const exact = RADAR_STASES.find(st => st.dept.toLowerCase() === norm.toLowerCase() || st.dept.toLowerCase() === rawLow);
+    if (exact) return exact.dept;
+    const low = `${rawLow} ${String(norm || '').toLowerCase()}`;
+    if (/\b(elektif)\b/.test(low)) return 'Elektif';
+    if (/\b(tugas akhir|ta|skripsi|karya tulis)\b/.test(low)) return 'Tugas Akhir';
+    if (/\b(kardio|jantung|cardio|respirasi|pulmo|paru|patologi klinik|mikroskopi|ipd|penyakit dalam|interna)\b/.test(low)) return 'Ilmu Penyakit Dalam';
+    const planner = normalizePlannerDept(s);
+    if (planner === 'Kardiologi' || planner === 'Respirasi / Pulmonologi' || planner === 'Patologi Klinik') return 'Ilmu Penyakit Dalam';
+    if (planner && RADAR_STASES.some(st => st.dept === planner)) return planner;
+    return null;
+  }
+
+  function computeStaseRadar(ctx = {}) {
+    const mode = RADAR_MODES.some(m => m.id === ui.radarMode) ? ui.radarMode : 'composite';
+
+    // 1. UKMPPD CBT accuracy per stase
+    let ukProg = {};
+    try { ukProg = JSON.parse(localStorage.getItem('clined_coass_ukmppd_prog_v1') || '{}') || {}; } catch {}
+    const cbtByDept = {};
+    const qLookup = new Map();
+    try {
+      const qs = window.CLINED_COASS_LEARNING?.getAllUkmppdQuestions?.() || [];
+      for (const q of qs) qLookup.set(String(q.id), q.dept || '');
+    } catch {}
+    const ukItems = (ukProg && typeof ukProg.items === 'object' && ukProg.items) ? ukProg.items : {};
+    const ukAnswered = (ukProg && typeof ukProg.answered === 'object' && ukProg.answered) ? ukProg.answered : {};
+    const mergedUk = { ...ukAnswered, ...ukItems };
+    for (const [qid, item] of Object.entries(mergedUk)) {
+      if (!item || typeof item !== 'object') continue;
+      const isBool = typeof item.ok === 'boolean' || typeof item.correct === 'boolean';
+      if (!isBool) continue;
+      const rawDept = item.dept || item.stase || qLookup.get(String(qid)) || '';
+      const dept = normalizeRadarStase(rawDept);
+      if (!dept) continue;
+      if (!cbtByDept[dept]) cbtByDept[dept] = { total: 0, right: 0 };
+      cbtByDept[dept].total += 1;
+      if (item.ok === true || item.correct === true) cbtByDept[dept].right += 1;
+    }
+
+    // 2. Study Mastery (Cases + Guidelines) & Flash-Drill per stase
+    let studyMastery = { cases: {}, gl: {} };
+    try {
+      const raw = JSON.parse(localStorage.getItem('clined_coass_study_mastery_v1') || '{}');
+      studyMastery = {
+        cases: raw && typeof raw.cases === 'object' && raw.cases ? raw.cases : {},
+        gl: raw && typeof raw.gl === 'object' && raw.gl ? raw.gl : {}
+      };
+    } catch {}
+    let drillItems = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem('clined_coass_drill_prog_v1') || '{}');
+      drillItems = raw && typeof raw.items === 'object' && raw.items ? raw.items : {};
+    } catch {}
+
+    const matByDept = {};
+    for (const st of RADAR_STASES) {
+      matByDept[st.dept] = { casesDone: 0, casesTotal: 0, glDone: 0, glTotal: 0, drillDone: 0, drillTotal: 0 };
+    }
+    for (const t of (window.CLINED_COASS_CLINICAL?.TOPICS || [])) {
+      const d = normalizeRadarStase(t.department || t.dept);
+      if (!d || !matByDept[d]) continue;
+      matByDept[d].casesTotal += 1;
+      if (studyMastery.cases[t.id]) matByDept[d].casesDone += 1;
+    }
+    for (const g of (window.CLINED_COASS_GUIDELINES?.ITEMS || [])) {
+      const d = normalizeRadarStase(g.dept);
+      if (!d || !matByDept[d]) continue;
+      matByDept[d].glTotal += 1;
+      if (studyMastery.gl[g.id]) matByDept[d].glDone += 1;
+    }
+    for (const dr of (window.CLINED_COASS_ROTATION?.FLASH_DRILLS || [])) {
+      const d = normalizeRadarStase(dr.dept);
+      if (!d || !matByDept[d]) continue;
+      matByDept[d].drillTotal += 1;
+      if (drillItems[dr.id]?.level === 'hafal') matByDept[d].drillDone += 1;
+    }
+
+    // 3. SKDI 2026 Logbook & Rotation status per stase
+    const skdiTotalByDept = {};
+    const skdiDoneByDept = {};
+    const skillDeptByCode = new Map();
+    for (const sk of (window.CLINED_COASS_SKDI_2026?.ALL_SKILLS || [])) {
+      const d = normalizeRadarStase(sk.dept);
+      if (!d) continue;
+      skdiTotalByDept[d] = (skdiTotalByDept[d] || 0) + 1;
+      if (sk.code) skillDeptByCode.set(String(sk.code), d);
+    }
+    const skdiLogs = Array.isArray(ctx.skdiLogs) ? ctx.skdiLogs : [];
+    for (const log of skdiLogs) {
+      if (!log || log.deleted_at) continue;
+      const code = String(log.skdi_code || log.skill_code || '').trim();
+      const d = normalizeRadarStase(log.department || log.dept || (code ? skillDeptByCode.get(code) : ''));
+      if (!d) continue;
+      if (!skdiDoneByDept[d]) skdiDoneByDept[d] = new Set();
+      skdiDoneByDept[d].add(code || String(log.id || log.title || Math.random()));
+    }
+
+    const rotByDept = {};
+    for (const r of (Array.isArray(ctx.coassRotations) ? ctx.coassRotations : [])) {
+      const d = normalizeRadarStase(r.department);
+      if (!d) continue;
+      if (!rotByDept[d] || String(r.updated_at || '') >= String(rotByDept[d].updated_at || '')) {
+        rotByDept[d] = r;
+      }
+    }
+    const activeRoomDept = normalizeRadarStase(ctx.activeRoom?.department || '');
+
+    const axes = RADAR_STASES.map(st => {
+      const cbt = cbtByDept[st.dept] || { total: 0, right: 0 };
+      const cbtPct = cbt.total > 0 ? Math.round((cbt.right / cbt.total) * 100) : null;
+      const mat = matByDept[st.dept];
+      const matTotal = mat.casesTotal + mat.glTotal + mat.drillTotal;
+      const matDone = mat.casesDone + mat.glDone + mat.drillDone;
+      const materiPct = matTotal > 0 ? Math.round((matDone / matTotal) * 100) : 0;
+
+      const skdiTotal = skdiTotalByDept[st.dept] || 0;
+      const skdiDone = skdiDoneByDept[st.dept] ? skdiDoneByDept[st.dept].size : 0;
+      const skdiLogPct = skdiTotal > 0 ? Math.min(100, Math.round((skdiDone / skdiTotal) * 100)) : 0;
+      const rotStatus = rotByDept[st.dept]?.status || (activeRoomDept === st.dept ? 'active' : 'upcoming');
+      const rotFloor = rotStatus === 'completed' ? 85 : (rotStatus === 'active' ? 40 : 0);
+      const skdiPct = Math.min(100, Math.max(skdiLogPct, rotFloor));
+
+      const compositePct = cbtPct !== null
+        ? Math.round(cbtPct * 0.45 + materiPct * 0.30 + skdiPct * 0.25)
+        : Math.round(materiPct * 0.55 + skdiPct * 0.45);
+
+      const value = mode === 'cbt'
+        ? (cbtPct !== null ? cbtPct : 0)
+        : (mode === 'materi' ? materiPct : (mode === 'skdi' ? skdiPct : compositePct));
+
+      return {
+        dept: st.dept,
+        short: st.short,
+        sks: st.sks,
+        type: st.type,
+        cbtRight: cbt.right,
+        cbtTotal: cbt.total,
+        cbtPct,
+        casesDone: mat.casesDone,
+        casesTotal: mat.casesTotal,
+        glDone: mat.glDone,
+        glTotal: mat.glTotal,
+        drillDone: mat.drillDone,
+        drillTotal: mat.drillTotal,
+        materiPct,
+        skdiDone,
+        skdiTotal,
+        rotStatus,
+        skdiPct,
+        compositePct,
+        value
+      };
+    });
+
+    const avgScore = Math.round(axes.reduce((s, a) => s + a.value, 0) / axes.length);
+    const activeCount = axes.filter(a => a.value > 0).length;
+    const sortedDesc = [...axes].sort((a, b) => b.value - a.value || b.cbtTotal - a.cbtTotal);
+    const sortedAsc = [...axes].sort((a, b) => a.value - b.value || a.cbtTotal - b.cbtTotal);
+    return {
+      mode,
+      axes,
+      avgScore,
+      activeCount,
+      strongest: sortedDesc[0],
+      weakest: sortedAsc[0],
+      activeRoomDept
+    };
+  }
+
+  function renderStaseRadarSvg(data, selectedDept) {
+    const axes = data.axes || [];
+    const n = axes.length;
+    const cx = 280;
+    const cy = 228;
+    const maxR = 144;
+    const minVisualR = 8;
+    const labelR = 172;
+    const angleFor = idx => (-Math.PI / 2) + (idx * 2 * Math.PI / n);
+    const pt = (idx, r) => {
+      const a = angleFor(idx);
+      return [+(cx + r * Math.cos(a)).toFixed(1), +(cy + r * Math.sin(a)).toFixed(1)];
+    };
+    const polyPts = r => axes.map((_, i) => pt(i, r).join(',')).join(' ');
+
+    const rings = [25, 50, 75, 100].map(pct => {
+      const r = (maxR * pct) / 100;
+      const outerCls = pct === 100 ? ' is-outer' : '';
+      return `<polygon class="coass-radar-ring${outerCls}" points="${polyPts(r)}"/>`;
+    }).join('');
+
+    const showPassRing = data.mode === 'cbt' || data.mode === 'composite';
+    const passRing = showPassRing
+      ? `<polygon class="coass-radar-pass-ring" points="${polyPts((maxR * 66) / 100)}"/>`
+      : '';
+
+    const spokes = axes.map((_, i) => {
+      const [x, y] = pt(i, maxR);
+      return `<line class="coass-radar-spoke" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
+    }).join('');
+
+    const ticks = [25, 50, 75, 100].map(pct => {
+      const y = +(cy - (maxR * pct) / 100 + 3).toFixed(1);
+      return `<text class="coass-radar-tick" x="${cx + 5}" y="${y}">${pct}%</text>`;
+    }).join('');
+
+    const dataPts = axes.map((a, i) => {
+      const r = a.value > 0 ? Math.max(minVisualR, (maxR * a.value) / 100) : minVisualR;
+      return pt(i, r);
+    });
+    const dataPoly = dataPts.map(p => p.join(',')).join(' ');
+    const modeObj = RADAR_MODES.find(m => m.id === data.mode) || RADAR_MODES[0];
+
+    const dotsAndLabels = axes.map((a, i) => {
+      const [dx, dy] = dataPts[i];
+      const ang = angleFor(i);
+      const cos = Math.cos(ang);
+      const sin = Math.sin(ang);
+      const lx = +(cx + labelR * cos).toFixed(1);
+      const ly = +(cy + labelR * sin).toFixed(1);
+      const anchor = Math.abs(cos) < 0.14 ? 'middle' : (cos > 0 ? 'start' : 'end');
+      const yShift = sin < -0.85 ? -4 : (sin > 0.85 ? 10 : 3);
+      const isSel = a.dept === selectedDept;
+      const isMajor = a.type === 'Mayor';
+      return `<g class="coass-radar-axis-hit ${isSel ? 'is-selected' : ''} ${isMajor ? 'is-major' : ''}" data-coass-act="radar-select-stase" data-dept="${esc(a.dept)}" role="button" tabindex="0" aria-label="${esc(a.dept)} ${a.value}%">
+        ${isSel ? `<circle class="coass-radar-dot-halo" cx="${dx}" cy="${dy}" r="9"/>` : ''}
+        <circle class="coass-radar-dot ${a.value >= 66 ? 'is-pass' : (a.value > 0 ? 'is-mid' : 'is-zero')}" cx="${dx}" cy="${dy}" r="${isSel ? '5.2' : '3.8'}"/>
+        <text class="coass-radar-lbl" x="${lx}" y="${+(ly + yShift).toFixed(1)}" text-anchor="${anchor}">${esc(a.short)} <tspan class="coass-radar-lbl-val">${a.value}%</tspan></text>
+      </g>`;
+    }).join('');
+
+    return `<svg class="coass-radar-svg is-tone-${esc(modeObj.tone)}" viewBox="0 0 560 456" role="img" aria-label="Grafik radar kompetensi 16 stase Co-Ass tanpa Ruhul Islam, KUD, dan KUK">
+      ${rings}
+      ${passRing}
+      ${spokes}
+      ${ticks}
+      <polygon class="coass-radar-area" points="${dataPoly}"/>
+      ${dotsAndLabels}
+    </svg>`;
+  }
+
+  function renderStaseRadarCard(ctx = {}, opts = {}) {
+    const data = computeStaseRadar(ctx);
+    const defaultDept = (ui.radarSelectedDept && RADAR_STASES.some(s => s.dept === ui.radarSelectedDept))
+      ? ui.radarSelectedDept
+      : (data.activeRoomDept || data.weakest?.dept || RADAR_STASES[0].dept);
+    const sel = data.axes.find(a => a.dept === defaultDept) || data.axes[0];
+    const modeObj = RADAR_MODES.find(m => m.id === data.mode) || RADAR_MODES[0];
+    const rotLbl = sel.rotStatus === 'completed' ? 'Lulus' : (sel.rotStatus === 'active' ? 'Berjalan' : 'Belum');
+    const rotCls = sel.rotStatus === 'completed' ? 'coass-badge-green' : (sel.rotStatus === 'active' ? 'coass-badge-blue' : 'coass-badge-slate');
+    const wrapCls = opts.embedded ? 'coass-list-item coass-radar-card is-embedded' : 'coass-radar-card';
+
+    return `<section class="${wrapCls}" aria-label="Grafik Radar Kompetensi 16 Stase">
+      <div class="coass-radar-head">
+        <div>
+          <b>${duo('analytics-chart', 18, 'coass-ico')} Radar Kompetensi 16 Stase</b>
+          <small>Grafik poligon seluruh stase klinik &amp; akademik (kecuali Ruhul Islam, KUD &amp; KUK) — ketuk titik stase untuk detail.</small>
+        </div>
+        <span class="coass-badge ${data.avgScore >= 66 ? 'coass-badge-green' : (data.avgScore > 0 ? 'coass-badge-amber' : 'coass-badge-slate')}">Rata-rata ${data.avgScore}%</span>
+      </div>
+
+      <div class="coass-pill-row coass-radar-modes">
+        ${RADAR_MODES.map(m => `<button type="button" class="coass-pill-btn ${data.mode === m.id ? 'active' : ''}" data-coass-act="radar-mode" data-mode="${esc(m.id)}">${esc(m.label)}</button>`).join('')}
+      </div>
+      <div class="coass-radar-hint">${esc(modeObj.hint)}${(data.mode === 'cbt' || data.mode === 'composite') ? ' · Garis putus-putus = batas lulus 66%.' : ''}</div>
+
+      <div class="coass-radar-layout">
+        <div class="coass-radar-canvas">
+          ${renderStaseRadarSvg(data, sel.dept)}
+        </div>
+
+        <div class="coass-radar-side">
+          <div class="coass-radar-detail">
+            <div class="coass-radar-detail-head">
+              <div>
+                <div class="coass-radar-detail-title">${esc(sel.dept)}</div>
+                <div class="coass-radar-detail-meta">
+                  <span class="coass-badge">${esc(sel.type)} · ${sel.sks} SKS</span>
+                  <span class="coass-badge ${rotCls}">Rotasi: ${rotLbl}</span>
+                </div>
+              </div>
+              <div class="coass-radar-score-big ${sel.value >= 66 ? 'is-pass' : (sel.value > 0 ? 'is-mid' : '')}">${sel.value}%</div>
+            </div>
+
+            <div class="coass-radar-bars">
+              <div class="coass-radar-bar-row">
+                <span>UKMPPD CBT</span>
+                <span class="coass-radar-bar-track"><span class="coass-radar-bar-fill is-sky" style="width:${sel.cbtPct !== null ? sel.cbtPct : 0}%"></span></span>
+                <b>${sel.cbtPct !== null ? `${sel.cbtPct}% (${sel.cbtRight}/${sel.cbtTotal})` : 'Belum'}</b>
+              </div>
+              <div class="coass-radar-bar-row">
+                <span>Kasus &amp; Guideline</span>
+                <span class="coass-radar-bar-track"><span class="coass-radar-bar-fill is-violet" style="width:${(sel.casesTotal + sel.glTotal) ? Math.round(((sel.casesDone + sel.glDone) / (sel.casesTotal + sel.glTotal)) * 100) : 0}%"></span></span>
+                <b>${sel.casesDone + sel.glDone}/${sel.casesTotal + sel.glTotal}</b>
+              </div>
+              <div class="coass-radar-bar-row">
+                <span>Flash-Drill</span>
+                <span class="coass-radar-bar-track"><span class="coass-radar-bar-fill is-green" style="width:${sel.drillTotal ? Math.round((sel.drillDone / sel.drillTotal) * 100) : 0}%"></span></span>
+                <b>${sel.drillDone}/${sel.drillTotal}</b>
+              </div>
+              <div class="coass-radar-bar-row">
+                <span>Logbook SKDI</span>
+                <span class="coass-radar-bar-track"><span class="coass-radar-bar-fill is-amber" style="width:${sel.skdiPct}%"></span></span>
+                <b>${sel.skdiDone}/${sel.skdiTotal}</b>
+              </div>
+            </div>
+
+            <div class="coass-row-actions coass-radar-actions">
+              <button type="button" class="coass-btn coass-btn-sm" data-coass-act="coass-jump-stase" data-target="ukmppd" data-dept="${esc(sel.dept)}">Soal UKMPPD ›</button>
+              <button type="button" class="coass-btn coass-btn-blue coass-btn-sm" data-coass-act="coass-jump-stase" data-target="mod09" data-dept="${esc(sel.dept)}">Kasus ›</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="coass-jump-stase" data-target="drill" data-dept="${esc(sel.dept)}">Flash-Drill ›</button>
+              <button type="button" class="coass-btn coass-btn-ghost coass-btn-sm" data-coass-act="coass-jump-stase" data-target="guidelines" data-dept="${esc(sel.dept)}">Guideline ›</button>
+            </div>
+          </div>
+
+          <div class="coass-radar-summary">
+            <button type="button" class="coass-radar-sum-item is-strong" data-coass-act="radar-select-stase" data-dept="${esc(data.strongest.dept)}">
+              <small>Terkuat</small>
+              <b>${esc(data.strongest.short)} · ${data.strongest.value}%</b>
+            </button>
+            <button type="button" class="coass-radar-sum-item is-weak" data-coass-act="radar-select-stase" data-dept="${esc(data.weakest.dept)}">
+              <small>Perlu Fokus</small>
+              <b>${esc(data.weakest.short)} · ${data.weakest.value}%</b>
+            </button>
+            <div class="coass-radar-sum-item">
+              <small>Stase Aktif</small>
+              <b>${data.activeCount}/16 Stase</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="coass-radar-chips" aria-label="Pilih stase di grafik radar">
+        ${data.axes.map(a => `<button type="button" class="coass-radar-chip ${a.dept === sel.dept ? 'is-selected' : ''} ${a.value >= 66 ? 'is-pass' : ''}" data-coass-act="radar-select-stase" data-dept="${esc(a.dept)}">${esc(a.short)} <span>${a.value}%</span></button>`).join('')}
+      </div>
+    </section>`;
+  }
+
   /* ── UI STATE ───────────────────────────────────────────────────────── */
   const ui = {
     spotMode: 'atlas', // 'atlas' | 'quiz'
@@ -295,7 +673,9 @@
     spotRevealed: {},
     spotFocusId: '',
     quizIdx: 0,
-    quizPicked: null
+    quizPicked: null,
+    radarMode: 'composite', // 'composite' | 'cbt' | 'materi' | 'skdi'
+    radarSelectedDept: ''
   };
 
   function focusSpotCase(id) {
@@ -411,7 +791,7 @@
   }
 
   /* ── VIEW #7: UKMPPD STUDY PLANNER OTOMATIS (H-90 s.d. H-1) ────────────── */
-  function renderUkmppdPlannerView() {
+  function renderUkmppdPlannerView(ctx = {}) {
     const plan = readPlannerStore();
     const r = computeUkmppdReadiness(plan);
     const doneTodayCount = r.schedule.filter(s => plan.checkedDays?.[s.iso]).length;
@@ -457,6 +837,8 @@
           <span>${esc(r.phase.desc)}</span>
         </div>
       </div>
+
+      ${renderStaseRadarCard(ctx, { embedded: true })}
 
       <div class="coass-grid-2 coass-osce-grid">
         <div class="coass-list-item coass-check-panel">
@@ -543,6 +925,22 @@
       rerender();
       return true;
     }
+    if (act === 'radar-mode') {
+      const mode = btn.dataset.mode || 'composite';
+      if (RADAR_MODES.some(m => m.id === mode)) {
+        ui.radarMode = mode;
+        rerender();
+      }
+      return true;
+    }
+    if (act === 'radar-select-stase') {
+      const dept = normalizeRadarStase(btn.dataset.dept || '');
+      if (dept) {
+        ui.radarSelectedDept = dept;
+        rerender();
+      }
+      return true;
+    }
     if (act === 'plan-go-ukmppd') {
       const dept = btn.dataset.dept || 'ALL';
       if (dept && dept !== 'ALL' && window.CLINED_COASS_LEARNING?.openUkmppdForDept) {
@@ -587,11 +985,18 @@
   window.CLINED_COASS_VP = {
     SPOT_CASES,
     PLANNER_DEPTS,
+    RADAR_STASES,
+    RADAR_EXCLUDED_DEPTS,
+    RADAR_MODES,
     normalizePlannerDept,
+    normalizeRadarStase,
     getShuffledSpotOpts,
     focusSpotCase,
     getSpotSummary,
     computeUkmppdReadiness,
+    computeStaseRadar,
+    renderStaseRadarSvg,
+    renderStaseRadarCard,
     renderSpotAtlasView,
     renderUkmppdPlannerView,
     handleAction,

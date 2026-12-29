@@ -1548,7 +1548,7 @@
       // Tab 2: Belajar & Soal (1 Hero + 7 cards — balanced grid)
       { tab: 'belajar', view: 'ukmppd', featured: true, cta: 'Mulai Latihan ›', badge: '2.542 Soal · Tryout', title: 'Bank Soal UKMPPD per Stase', desc: 'Mode Belajar & Tryout CBT berwaktu, 217 soal bergambar, bookmark ragu & analitik kelemahan', icon: 'medal-badge', tint: 'green', kw: 'ukmppd bank soal cbt tryout vignette latihan bergambar stase bookmark timer' },
       { tab: 'belajar', view: 'ecg-guide', title: 'Belajar EKG dari Nol', desc: '8 bab (incl. fisiologi Ganong & Harrison), 12-lead RS, Sinus vs Asinus, HR/Aksis & 24 pola', icon: 'coass-ecg-guide', tint: 'rose', kw: 'belajar ekg ecg dasar basic fisiologi kelistrikan potensial aksi fase 0 1 2 3 4 kanal ion if ih ina ica ganong sherwood harrison kertas 12 lead sadapan sinus asinus non sinus aritmia pause junctional idioventricular kotak kecil besar kalibrasi gelombang p qrs t pr qt aksis hr irama afib aflutter svt vt vf av blok rbbb lbbb wpw stemi perikarditis hiperkalemia hipokalemia' },
-      { tab: 'belajar', view: 'ukmppd-planner', title: 'Planner UKMPPD H-90', desc: 'Jadwal otomatis berbasis stase terlemah & prediksi lulus CBT ≥66%', icon: 'coass-study-plan', tint: 'green', kw: 'ukmppd study planner jadwal belajar otomatis h-90 passing grade cbt osce target soal kelemahan' },
+      { tab: 'belajar', view: 'ukmppd-planner', title: 'Planner UKMPPD H-90', desc: 'Radar 16 stase, jadwal otomatis berbasis stase terlemah & prediksi lulus CBT ≥66%', icon: 'coass-study-plan', tint: 'green', kw: 'ukmppd study planner grafik hexagonal radar spider 16 stase jadwal belajar otomatis h-90 passing grade cbt osce target soal kelemahan' },
       { tab: 'belajar', view: 'spot-atlas', title: 'Atlas Visual Spot-Dx', desc: '24 ilustrasi khas Kulit, Funduskopi, Otoskopi & Mikroskopi PK + Kuis', icon: 'coass-spot-atlas', tint: 'violet', kw: 'atlas visual spot diagnosis kulit efloresensi psoriasis zoster tinea mata funduskopi papiledema glaukoma crao tht otoskopi oma omsk mikroskopi pk silinder malaria aml' },
       { tab: 'belajar', view: 'guidelines', title: 'Guideline & PDF Resmi', desc: `${totalGuidelines} pedoman nasional & internasional · 19 stase`, icon: 'materials-books', tint: 'sky', kw: 'guideline konsensus pdf kdigo aha esc idai papdi pogi pedoman' },
       { tab: 'belajar', view: 'mod09', title: 'Panduan Kasus & KIE', desc: `${totalTopics} kasus klinis 19 stase · Active Recall & 13 KIE Visual`, icon: 'cbt-stethoscope', tint: 'violet', kw: 'panduan kasus klinis penyakit obat kie edukasi pasien protap active recall stroke kejang demam gout' },
@@ -1560,7 +1560,7 @@
       { tab: 'stase', view: 'skills-log', title: 'Keterampilan SKDI & Alat', desc: '36 prosedur 4A (Obs/Asst/Mandiri) + cetak PDF/CSV & ukuran alat', icon: 'coass-skills-kit', tint: 'rose', kw: 'keterampilan klinis prosedur skdi 4a hecting jahit luka kateter foley ngt abocath ett lma ukuran benang angkat jahitan ekspor csv pdf' },
       { tab: 'stase', view: 'tasks', title: 'Tugas & PR Stase', desc: 'Checklist Minggu 1–4, referat & berkas ujian', icon: 'check-circle', tint: 'sky', kw: 'tugas pr stase checklist minggu referat lapkas jurding berkas ujian' },
       { tab: 'stase', view: 'aplus', title: 'Buku Aplusan RS', desc: 'Panduan Day-1, profil DPJP, jadwal poli & PJJ', icon: 'coass-aplusan', tint: 'amber', kw: 'aplusan rs day 1 dpjp profil poli pjj orientasi' },
-      { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Roadmap rotasi stase & Starter Pack H-7', icon: 'coass-roadmap-19', tint: 'violet', kw: 'peta stase roadmap 19 stase 48 sks jadwal rotasi ujian' },
+      { tab: 'stase', view: 'roadmap', title: 'Peta 19 Stase (48 SKS)', desc: 'Radar 16 stase, roadmap rotasi & Starter Pack H-7', icon: 'coass-roadmap-19', tint: 'violet', kw: 'peta stase roadmap grafik hexagonal radar 16 stase 19 stase 48 sks jadwal rotasi ujian' },
 
       // Tab 4: Latihan OSCE & Klinik (1 Hero + 6 cards — 2x3 symmetrical)
       { tab: 'osce', view: 'mod11', featured: true, cta: 'Mulai Simulasi ›', badge: '22 Stasiun · Circuit', title: 'Simulasi OSCE & Circuit 15 Mnt', desc: '22 stasiun OSCE, Mode Circuit beruntun (4/6/10 stasiun), bel menit-12 & rapor otomatis', icon: 'coass-osce-station', tint: 'sky', kw: 'osce simulasi circuit wawancara 15 menit timer status mental psikiatri rubrik riwayat' },
@@ -1804,9 +1804,11 @@
       const tabItems = allItems.filter(it => it.tab === activeTabId);
       const heroItem = tabItems.find(it => it.featured);
       const gridItems = tabItems.filter(it => !it.featured);
+      const radarCtx = { skdiLogs: state.skdiLogs, coassRotations: state.coassRotations, activeRoom: room };
       workspaceHtml = `<section class="coass-home-section" aria-label="${esc(activeTabObj.label)}">
         <div class="coass-home-tab-hint"><span>${esc(activeTabObj.hint)}</span></div>
         ${activeTabId === 'belajar' ? renderStudyPulseCard() : ''}
+        ${(activeTabId === 'belajar' || activeTabId === 'stase') ? (vpUI()?.renderStaseRadarCard?.(radarCtx) || '') : ''}
         ${heroItem ? renderHomeMenuCard(heroItem) : ''}
         <div class="coass-home-grid">
           ${gridItems.map(renderHomeMenuCard).join('')}
@@ -1814,9 +1816,9 @@
         ${activeTabId === 'jaga' ? `<div class="coass-home-quickbar">
           <span class="coass-home-quickbar-lbl">Akses cepat:</span>
           <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="ukmppd">Bank Soal UKMPPD ›</button>
+          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="ukmppd-planner">Radar 16 Stase ›</button>
           <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="drill">Flash-Drill 115 ›</button>
           <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="mod08">Logbook SKDI ›</button>
-          <button type="button" class="coass-home-qchip" data-coass-act="go" data-view="guidelines">Guideline Resmi ›</button>
         </div>` : ''}
       </section>`;
     }
@@ -2058,7 +2060,8 @@
       poliRoster: state.poliRoster,
       poliConflicts: state.poliConflicts,
       clinicalPearls: state.clinicalPearls,
-      coassRotations: state.coassRotations
+      coassRotations: state.coassRotations,
+      skdiLogs: state.skdiLogs
     };
 
     const syncCls = !state.syncStatus.online
@@ -2097,7 +2100,7 @@
       else if (state.view === 'spot-atlas') modHtml = vpUI()?.renderSpotAtlasView?.() || '';
       else if (state.view === 'ukmppd-planner') {
         lrnUI()?.ensureBankLoaded?.(render);
-        modHtml = vpUI()?.renderUkmppdPlannerView?.() || '';
+        modHtml = vpUI()?.renderUkmppdPlannerView?.(ctx) || '';
       }
       else if (state.view === 'ecg-guide') modHtml = ecgGuideUI()?.renderView?.() || '';
       else if (state.view === 'auscultation') modHtml = auscUI()?.renderPanel?.() || '';

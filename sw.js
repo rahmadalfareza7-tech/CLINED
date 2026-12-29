@@ -1,4 +1,4 @@
-const SW_VERSION = 'v433-coass-audit-fix';
+const SW_VERSION = 'v434-coass-radar-16';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 450;

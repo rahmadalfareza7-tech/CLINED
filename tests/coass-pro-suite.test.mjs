@@ -357,3 +357,98 @@ test('v433 Co-Ass Audit Fix: Planner dept isolation + real ukProg.items, shuffle
   assert.match(coassCss, /\.coass-spot-quiz-q/);
 });
 
+test('Co-Ass v434: 16-Stase Competency Radar Chart covers all stases except Ruhul Islam, KUD, and KUK', () => {
+  const { win, store } = loadScripts([
+    'js/coass-data.js',
+    'js/coass-skdi-2026.js',
+    'js/coass-data-clinical.js',
+    'js/coass-guidelines-data.js',
+    'js/coass-rotation.js',
+    'js/coass-visual-planner.js'
+  ]);
+  const vp = win.CLINED_COASS_VP;
+  const meta = win.CLINED_COASS_DATA.STASE_META;
+
+  // 1. Exact 16 stases = all 19 official stases MINUS Ruhul Islam, KUD, and KUK
+  assert.equal(vp.RADAR_STASES.length, 16);
+  const excluded = new Set(['Kepaniteraan Umum Dasar', 'Ruhul Islam', 'Kepaniteraan Umum Komprehensif']);
+  const expected = meta.filter(s => !excluded.has(s.dept)).map(s => s.dept);
+  assert.deepEqual(vp.RADAR_STASES.map(s => s.dept), expected);
+  assert.equal(vp.normalizeRadarStase('Ruhul Islam'), null);
+  assert.equal(vp.normalizeRadarStase('KUD'), null);
+  assert.equal(vp.normalizeRadarStase('Kepaniteraan Umum Dasar'), null);
+  assert.equal(vp.normalizeRadarStase('KUK'), null);
+  assert.equal(vp.normalizeRadarStase('Kepaniteraan Umum Komprehensif'), null);
+  assert.equal(vp.normalizeRadarStase('Neurologi'), 'Ilmu Penyakit Saraf');
+  assert.equal(vp.normalizeRadarStase('Kardiologi'), 'Ilmu Penyakit Dalam');
+  assert.equal(vp.normalizeRadarStase('TA'), 'Tugas Akhir');
+  assert.equal(vp.normalizeRadarStase('Elektif'), 'Elektif');
+
+  // 2. Live multi-source scoring (UKMPPD CBT + Cases/Guidelines + Flash-Drill + SKDI + Rotations)
+  store.set('clined_coass_ukmppd_prog_v1', JSON.stringify({
+    items: {
+      q1: { ok: true, dept: 'Ilmu Penyakit Dalam' },
+      q2: { ok: true, dept: 'Kardiologi' },
+      q3: { ok: false, dept: 'Ilmu Kesehatan Anak' },
+      q4: { ok: true, dept: 'Ruhul Islam' },
+      q5: { ok: true, dept: 'Kepaniteraan Umum Dasar' }
+    }
+  }));
+  const sampleTopic = win.CLINED_COASS_CLINICAL.TOPICS.find(t => t.department === 'Elektif');
+  store.set('clined_coass_study_mastery_v1', JSON.stringify({
+    cases: sampleTopic ? { [sampleTopic.id]: 1 } : {},
+    gl: {}
+  }));
+  const radar = vp.computeStaseRadar({
+    coassRotations: [
+      { department: 'Ilmu Penyakit Dalam', status: 'completed', updated_at: '2026-12-01' },
+      { department: 'Tugas Akhir', status: 'active', updated_at: '2026-12-02' }
+    ],
+    skdiLogs: [
+      { id: 'l1', department: 'Ilmu Penyakit Dalam', skdi_code: 'IPD-1' }
+    ]
+  });
+  assert.equal(radar.axes.length, 16);
+  const ipd = radar.axes.find(a => a.dept === 'Ilmu Penyakit Dalam');
+  const anak = radar.axes.find(a => a.dept === 'Ilmu Kesehatan Anak');
+  const ta = radar.axes.find(a => a.dept === 'Tugas Akhir');
+  const elektif = radar.axes.find(a => a.dept === 'Elektif');
+  assert.equal(ipd.cbtTotal, 2);
+  assert.equal(ipd.cbtPct, 100);
+  assert.equal(ipd.rotStatus, 'completed');
+  assert.ok(ipd.compositePct >= 66, 'Completed IPD with 100% CBT should score strongly');
+  assert.equal(anak.cbtTotal, 1);
+  assert.equal(anak.cbtPct, 0);
+  assert.equal(ta.rotStatus, 'active');
+  assert.ok(ta.skdiPct >= 40);
+  assert.ok(elektif.casesDone >= 1);
+
+  // 3. Mode switching & stase selection actions + Strict-CSP SVG render
+  let renders = 0;
+  vp.handleAction('radar-mode', { dataset: { mode: 'cbt' } }, () => { renders++; });
+  vp.handleAction('radar-select-stase', { dataset: { dept: 'Tugas Akhir' } }, () => { renders++; });
+  assert.equal(renders, 2);
+  const html = vp.renderStaseRadarCard({
+    coassRotations: [{ department: 'Tugas Akhir', status: 'active' }],
+    skdiLogs: []
+  });
+  assert.match(html, /<svg class="coass-radar-svg is-tone-sky"/);
+  assert.match(html, /class="coass-radar-pass-ring"/);
+  assert.match(html, /data-dept="Tugas Akhir"/);
+  assert.doesNotMatch(html, /data-dept="Ruhul Islam"/);
+  assert.doesNotMatch(html, /data-dept="Kepaniteraan Umum Dasar"/);
+  assert.doesNotMatch(html, /data-dept="Kepaniteraan Umum Komprehensif"/);
+  assert.doesNotMatch(html, /\sonclick=/i);
+  assert.equal((html.match(/class="coass-radar-axis-hit/g) || []).length, 16);
+
+  // 4. Mounted in Home (coass-app.js), Roadmap (coass-learning.js), Planner & 0 !important CSS
+  const appJs = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
+  const learnJs = fs.readFileSync(path.join(ROOT, 'js/coass-learning.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'css/coass.css'), 'utf8');
+  assert.match(appJs, /renderStaseRadarCard/);
+  assert.match(learnJs, /renderStaseRadarCard/);
+  assert.match(css, /\.coass-radar-svg/);
+  assert.equal((css.match(/!important/g) || []).length, 0);
+});
+
+
