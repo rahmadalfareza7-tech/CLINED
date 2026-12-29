@@ -1,0 +1,25 @@
+# Exclude internal scripts, tests, backups, and unreferenced seed bank dumps from Vercel static output
+tests/
+scripts/
+tools/backup-db.mjs
+tools/seed-flashcard-decks.mjs
+tools/optimize-textbook-pdfs.mjs
+tools/validate-banks.mjs
+json/
+seed-data/
+storage/
+data/
+deploy.sh
+local-server.mjs
+seed-question-banks.mjs
+manifest.json
+endo-*.json
+ginjal-*.json
+kardio-*.json
+kedkel-*.json
+kedkom-*.json
+muskulo-*.json
+README.md
+*.bak
+.env
+.env.*

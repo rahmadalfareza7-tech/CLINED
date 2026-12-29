@@ -1,4 +1,4 @@
-const SW_VERSION = 'v429-ecg-duolingo-illustrations';
+const SW_VERSION = 'v430-web-hardening';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 260;
@@ -7,6 +7,7 @@ const CORE = [
   './app.html',
   './index.html',
   './legal.html',
+  './404.html',
   './css/landing.css',
   './css/legal.css',
   './css/polish.css',
@@ -25,6 +26,7 @@ const CORE = [
   './css/cbt-tryout.css',
   './css/exam-toolkit.css',
   './css/uab-river.css',
+  './css/coass-pill.css',
   './css/coass.css',
   './js/error-monitor.js',
   './js/online-guard.js',

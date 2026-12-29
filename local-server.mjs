@@ -24,15 +24,62 @@ try {
 }
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.wav':'audio/wav','.ogg':'audio/ogg','.woff2':'font/woff2','.woff':'font/woff','.webmanifest':'application/manifest+json'};
 const compressibleExt = new Set(['.html','.js','.mjs','.css','.json','.txt','.xml','.svg','.webmanifest']);
-const privateFiles = new Set(['server.mjs','package.json','package-lock.json','dockerfile','readme.md','.env','.env.example','deploy.sh']);
+const privateFiles = new Set(['server.mjs','local-server.mjs','seed-question-banks.mjs','vercel.json','package.json','package-lock.json','dockerfile','readme.md','.env','.env.example','deploy.sh','manifest.json']);
+const privateDirs = ['data/','seed-data/','banks/','lib/','api/','storage/','db/','tools/','scripts/','tests/','json/','node_modules/'];
+const friendlyRedirects = new Map([
+  ['/coass', '/app.html?mode=coass'],
+  ['/login', '/app.html'],
+  ['/daftar', '/app.html'],
+  ['/privasi', '/legal.html#privasi'],
+  ['/privacy', '/legal.html#privasi'],
+  ['/syarat', '/legal.html#syarat'],
+  ['/terms', '/legal.html#syarat'],
+  ['/disclaimer', '/legal.html#disclaimer']
+]);
+
+let cached404 = null;
+async function send404(req, res) {
+  securityHeaders(res);
+  if (cached404 === null) {
+    try { cached404 = await readFile(resolve(root, '404.html')); }
+    catch { cached404 = Buffer.from('<!doctype html><html lang="id"><meta charset="utf-8"><title>404 — CLINED</title><body style="font-family:system-ui;text-align:center;padding:48px"><h1>404 · Halaman tidak ditemukan</h1><p><a href="/">Kembali ke Beranda CLINED</a></p></body></html>'); }
+  }
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': cached404.length });
+  return res.end(req.method === 'HEAD' ? undefined : cached404);
+}
+
+function isBlockedStaticPath(rel) {
+  const lower = String(rel || '').toLowerCase();
+  if (!lower || lower.includes('..') || lower.includes('\\') || lower.includes('\0')) return true;
+  if (lower.split('/').some(seg => seg.startsWith('.'))) return true;
+  if (privateFiles.has(lower)) return true;
+  if (privateDirs.some(dir => lower.startsWith(dir))) return true;
+  // Block any root-level seed bank *.json dumps and backup files
+  if (!lower.includes('/') && lower.endsWith('.json')) return true;
+  if (lower.endsWith('.bak') || lower.endsWith('.sql') || lower.endsWith('.sh')) return true;
+  return false;
+}
 
 async function staticFile(req,res){
   if(!['GET','HEAD'].includes(req.method))return res.writeHead(405).end();
-  const wanted=decodeURIComponent(new URL(req.url,`http://${req.headers.host||'localhost'}`).pathname);
+  let wanted;
+  try {
+    wanted = decodeURIComponent(new URL(req.url,`http://${req.headers.host||'localhost'}`).pathname);
+  } catch {
+    securityHeaders(res);
+    return res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bad Request');
+  }
+  const cleanPath = wanted.length > 1 ? wanted.replace(/\/+$/, '') : wanted;
+  const redir = friendlyRedirects.get(cleanPath.toLowerCase());
+  if (redir) {
+    securityHeaders(res);
+    res.writeHead(302, { Location: redir, 'Cache-Control': 'no-cache' });
+    return res.end();
+  }
   let rel=wanted==='/'?'index.html':wanted==='/app'?'app.html':wanted.replace(/^\/+/, '');
-  if(rel.includes('..')||rel.startsWith('.')||privateFiles.has(rel.toLowerCase())||rel.startsWith('data/')||rel.startsWith('seed-data/')||rel.startsWith('banks/')||rel.startsWith('lib/')||rel.startsWith('api/')||rel.startsWith('storage/')||rel.endsWith('.bak'))return res.writeHead(404).end();
+  if(rel.startsWith('storage/')||isBlockedStaticPath(rel))return send404(req,res);
   let file=resolve(root,rel);
-  if(!file.startsWith(root+sep))return res.writeHead(404).end();
+  if(!file.startsWith(root+sep))return send404(req,res);
   const ext=extname(file).toLowerCase();
   const isVersionedDist=(rel.startsWith('dist/')||rel.startsWith('vendor/')) && ['.js','.mjs','.css'].includes(ext);
   const isLongStatic=rel.startsWith('assets/')||['.png','.jpg','.jpeg','.webp','.woff2','.woff','.svg'].includes(ext);
@@ -65,11 +112,16 @@ async function staticFile(req,res){
     res.writeHead(200,{'Content-Type':mime[ext]||'application/octet-stream','Cache-Control':cacheCtl,'Content-Length':content.length});
     res.end(req.method==='GET'?content:undefined);
   }
-  catch{res.writeHead(404).end();}
+  catch{return send404(req,res);}
 }
 
 const server = createServer(async(req,res)=>{
-  if(new URL(req.url,'http://x').pathname.startsWith('/api/'))return handleRequest(req,res);
+  let pathname = '/';
+  try { pathname = new URL(req.url,'http://x').pathname; } catch {
+    securityHeaders(res);
+    return res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bad Request');
+  }
+  if(pathname.startsWith('/api/'))return handleRequest(req,res);
   return staticFile(req,res);
 });
 server.keepAliveTimeout = 65_000;

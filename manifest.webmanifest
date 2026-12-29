@@ -1,7 +1,7 @@
 {
   "name": "CLINED — Clinical Education",
   "short_name": "CLINED",
-  "description": "Platform belajar online mahasiswa kedokteran: latihan soal UAB & UPI, flashcard, materi blok, dan mini games klinis.",
+  "description": "Platform belajar online mahasiswa kedokteran dari Preklinik (UAB, UPI, flashcard, materi blok, mini games) hingga Mode Co-Ass (UKMPPD, Buku Saku Resep 4A, OSCE Circuit, Auskultasi, & Jaga IGD).",
   "start_url": "./app.html",
   "display": "standalone",
   "orientation": "any",
@@ -11,5 +11,21 @@
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mode Co-Ass & Jaga IGD",
+      "short_name": "Co-Ass",
+      "description": "Buka langsung Buku Saku Resep 4A, Kalkulator Jaga, OSCE & UKMPPD",
+      "url": "./app.html?mode=coass",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Latihan Soal UAB & UPI",
+      "short_name": "Preklinik",
+      "description": "Buka jalur 20 blok UAB, flashcard UPI, dan CBT Tryout",
+      "url": "./app.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

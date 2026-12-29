@@ -85,7 +85,7 @@ export function buildBundledHtml(appHtml, { cssHash, jsHash }) {
   });
 
   let jsInjected = false;
-  const jsTag = `<script src="dist/clined-core.min.js?v=${jsHash}"></script>`;
+  const jsTag = `<script src="dist/clined-core.min.js?v=${jsHash}" defer></script>`;
   out = out.replace(/^[ \t]*<script\b[^>]*src=["'](?:\.\/)?js\/[^"']+["'][^>]*><\/script>\r?\n?/gim, () => {
     if (!jsInjected) {
       jsInjected = true;

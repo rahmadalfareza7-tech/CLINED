@@ -388,4 +388,7 @@ h2{font-size:clamp(27px,6.6vw,44px)}
 .legal-foot-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:12px;font-weight:800;color:var(--muted)}
 .legal-foot-links a{color:var(--blue-d);text-decoration:none}
 .legal-foot-links a:hover{text-decoration:underline}
+.skip-link{position:fixed;left:12px;top:-64px;z-index:200;padding:10px 16px;border-radius:12px;background:var(--green,#58cc02);color:#fff;font-size:13px;font-weight:800;text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:12px;outline:3px solid var(--blue,#1cb0f6);outline-offset:2px}
+
 

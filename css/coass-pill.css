@@ -1,0 +1,120 @@
+/* CLINED · Lightweight Pre-Boot Header Co-Ass Mode Switcher Pill & Accessible Skip-Link
+   Loaded eagerly in app.html (~2 KB) so the 135 KB css/coass.css only loads lazily when Mode Co-Ass opens.
+   Clean cascade without override flags. */
+
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -64px;
+  z-index: 2147483200;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--brand, #58cc02);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 3px solid var(--sky, #1cb0f6);
+  outline-offset: 2px;
+}
+
+.header .coass-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 2px solid var(--line, #dbe4de);
+  border-bottom-width: 3px;
+  background: var(--card, #ffffff);
+  color: var(--text, #1c282e);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s var(--ease-ui, ease), border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.header .coass-mode-pill:hover {
+  border-color: var(--sky, #1cb0f6);
+  background: var(--surface, #edf2ee);
+}
+
+.header .coass-mode-pill:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.header .coass-mode-pill.is-coass {
+  background: var(--sky, #1cb0f6);
+  border-color: var(--sky-dark, #1690cb);
+  border-bottom-width: 4px;
+  color: #ffffff;
+}
+
+.header .coass-mode-pill.is-locked {
+  opacity: 0.72;
+  background: var(--surface, #edf2ee);
+  border-style: dashed;
+  border-color: var(--line, #cbd5e1);
+  color: var(--muted, #64748b);
+  cursor: not-allowed;
+}
+
+.header .coass-mode-pill.is-locked:hover {
+  border-color: var(--line, #cbd5e1);
+  background: var(--surface, #edf2ee);
+}
+
+.header .coass-mode-pill.is-locked:active {
+  transform: none;
+  border-bottom-width: 3px;
+}
+
+.header .coass-mode-pill .coass-mode-ico {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
+.header .coass-mode-pill .coass-lock-ico {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
+@media (max-width: 460px) {
+  .header .coass-mode-pill {
+    height: 33px;
+    padding: 0 8px;
+    font-size: 11px;
+    border-radius: 10px;
+    gap: 4px;
+  }
+  .header .coass-mode-pill .coass-mode-ico {
+    width: 15px;
+    height: 15px;
+  }
+  .header .coass-mode-pill .coass-mode-arrows {
+    display: none;
+  }
+  .header .coass-mode-pill.is-locked .coass-mode-arrows {
+    display: inline;
+  }
+}

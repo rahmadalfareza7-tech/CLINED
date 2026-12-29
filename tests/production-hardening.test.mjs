@@ -180,4 +180,54 @@ test('VPS OOM & pool hardening: pg pool timeouts, error listener, bounded caches
   assert.match(deploySh, /--max-memory-restart 450M/);
 });
 
+test('Web hardening v421: local-server blocklist, HSTS, .vercelignore, branded 404, OG 1200x630, Co-Ass landing/shortcuts & deferred bundle', () => {
+  const localSrv = readRel('local-server.mjs');
+  const httpMjs = readRel('lib/http.mjs');
+  const vercelJson = readRel('vercel.json');
+  const vercelIgnore = readRel('.vercelignore');
+  const html404 = readRel('404.html');
+  const idxHtml = readRel('index.html');
+  const appHtml = readRel('app.html');
+  const manifest = JSON.parse(readRel('manifest.webmanifest'));
+  const pillCss = readRel('css/coass-pill.css');
+  const bundler = readRel('tools/build-bundles.mjs');
+
+  // 1. Server static exposure hardening + URIError guard + friendly redirects + branded 404
+  assert.match(localSrv, /'db\/'/);
+  assert.match(localSrv, /'tools\/'/);
+  assert.match(localSrv, /'scripts\/'/);
+  assert.match(localSrv, /'tests\/'/);
+  assert.match(localSrv, /'local-server\.mjs'/);
+  assert.match(localSrv, /lower\.endsWith\('\.json'\)/);
+  assert.match(localSrv, /try\s*\{\s*wanted\s*=\s*decodeURIComponent/);
+  assert.match(localSrv, /'\/coass',\s*'\/app\.html\?mode=coass'/);
+  assert.match(localSrv, /send404\(req,\s*res\)/);
+
+  // 2. HSTS + .vercelignore + strict-CSP 404.html
+  assert.match(httpMjs, /Strict-Transport-Security/);
+  assert.match(vercelJson, /Strict-Transport-Security/);
+  assert.match(vercelIgnore, /local-server\.mjs/);
+  assert.match(vercelIgnore, /ginjal-\*\.json/);
+  assert.equal([...html404.matchAll(/<script\b[^>]*>/gi)].length, 0, '404.html must have zero inline scripts');
+  assert.equal([...html404.matchAll(/<style\b[^>]*>/gi)].length, 0, '404.html must have zero inline styles');
+  assert.match(html404, /ERROR 404/);
+
+  // 3. OG 1200x630 banner, Twitter Card, skip-links, Co-Ass landing showcase & PWA shortcuts
+  assert.ok(fs.existsSync(new URL('../assets/og-banner.png', import.meta.url)), 'assets/og-banner.png must exist');
+  assert.match(idxHtml, /og-banner\.png/);
+  assert.match(idxHtml, /twitter:card" content="summary_large_image"/);
+  assert.match(idxHtml, /class="skip-link"/);
+  assert.match(idxHtml, /Mode Co-Ass: pendamping Jaga IGD/);
+  assert.match(appHtml, /og-banner\.png/);
+  assert.match(appHtml, /class="skip-link"/);
+  assert.ok(Array.isArray(manifest.shortcuts) && manifest.shortcuts.some(s => s.url === './app.html?mode=coass'));
+
+  // 4. Core bundle deduplication & deferred script loading
+  assert.equal((pillCss.match(/!important/g) || []).length, 0, 'css/coass-pill.css must contain 0 !important');
+  assert.match(appHtml, /css\/coass-pill\.css\?v=1/);
+  assert.doesNotMatch(appHtml, /href="css\/coass\.css/, 'app.html must not eagerly duplicate 135 KB css/coass.css');
+  assert.match(bundler, /dist\/clined-core\.min\.js\?v=\$\{jsHash\}" defer/);
+});
+
+
 
