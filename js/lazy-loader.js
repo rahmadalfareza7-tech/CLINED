@@ -1,17 +1,35 @@
-/* CLINED Lazy Module Loader: defers heavy secondary features (Resep, MedCalc, Admin) until needed. */
+/* CLINED Lazy Module Loader: resilient 1-file pre-bundled + multi-retry loader for all secondary features. */
 (() => {
   'use strict';
   const pending = new Map();
   const loaded = new Set();
+  const loadedScripts = new Set();
+  const loadedStyles = new Set();
+
+  function getPrebuiltLazyMap() {
+    try {
+      const meta = document.querySelector('meta[name="clined-lazy-bundles"]');
+      if (!meta || !meta.content) return {};
+      const parsed = JSON.parse(meta.content);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
 
   function loadStyle(href, appendEnd) {
+    if (loadedStyles.has(href)) return Promise.resolve();
     return new Promise(resolve => {
-      if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) return resolve();
+      if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
+        loadedStyles.add(href);
+        return resolve();
+      }
       let done = false;
-      const finish = () => {
+      const finish = (ok = true) => {
         if (done) return;
         done = true;
         clearTimeout(timer);
+        if (ok) loadedStyles.add(href);
         resolve();
       };
       // iOS/iPadOS WebKit PWA kadang tidak memicu link.onload saat cache SW aktif;
@@ -20,24 +38,114 @@
       const l = document.createElement('link');
       l.rel = 'stylesheet';
       l.href = href;
-      l.onload = finish;
-      l.onerror = finish;
+      l.onload = () => finish(true);
+      l.onerror = () => {
+        try { l.remove(); } catch {}
+        // Retry once with bare path (hits SW CORE / ignoreSearch cache)
+        const bare = String(href).split('?')[0];
+        if (bare && bare !== href) {
+          const l2 = document.createElement('link');
+          l2.rel = 'stylesheet';
+          l2.href = bare;
+          l2.onload = () => finish(true);
+          l2.onerror = () => finish(false);
+          const a2 = appendEnd ? null : document.getElementById('clinedDesignSystemCss');
+          if (a2 && a2.parentNode) a2.parentNode.insertBefore(l2, a2);
+          else document.head.appendChild(l2);
+        } else {
+          finish(false);
+        }
+      };
       const anchor = appendEnd ? null : document.getElementById('clinedDesignSystemCss');
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(l, anchor);
       else document.head.appendChild(l);
     });
   }
 
-  function loadScript(src) {
+  function loadScriptOnce(url, timeoutMs = 15000) {
     return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) return resolve();
       const s = document.createElement('script');
-      s.src = src;
+      let settled = false;
+      const cleanup = () => { clearTimeout(timer); s.onload = null; s.onerror = null; };
+      const fail = reason => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        try { s.remove(); } catch {}
+        reject(new Error(reason));
+      };
+      const timer = setTimeout(() => fail(`Waktu habis saat memuat ${url}`), timeoutMs);
+      s.src = url;
       s.async = false;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error(`Gagal memuat modul ${src}`));
+      s.onload = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve();
+      };
+      s.onerror = () => fail(`Gagal memuat modul ${url}`);
       document.body.appendChild(s);
     });
+  }
+
+  async function loadScript(src) {
+    if (loadedScripts.has(src)) return;
+    const sep = src.includes('?') ? '&' : '?';
+    const bare = src.split('?')[0];
+    const attempts = [
+      { url: src, delay: 0, timeout: 14000 },
+      { url: `${src}${sep}_r=1`, delay: 350, timeout: 14000 },
+      { url: `${src}${sep}_r=2`, delay: 850, timeout: 16000 }
+    ];
+    if (bare && bare !== src) attempts.push({ url: bare, delay: 1100, timeout: 12000 });
+    let lastErr = null;
+    for (const att of attempts) {
+      if (att.delay > 0) await new Promise(r => setTimeout(r, att.delay));
+      try {
+        await loadScriptOnce(att.url, att.timeout);
+        loadedScripts.add(src);
+        return;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error(`Gagal memuat modul ${src}`);
+  }
+
+  function warmupScriptsParallel(urls) {
+    if (typeof fetch !== 'function' || !Array.isArray(urls) || urls.length < 2) return Promise.resolve();
+    return Promise.allSettled(
+      urls.slice(0, 20).map(u => fetch(u, { credentials: 'same-origin', cache: 'default' }).catch(() => null))
+    );
+  }
+
+  function isBundleReadyInWindow(name) {
+    const map = {
+      coass: () => Boolean(window.CLINED_COASS && typeof window.CLINED_COASS.open === 'function'),
+      igd: () => Boolean(window.CLINED_IGD && !window.CLINED_IGD._isStub),
+      rujukLangka: () => Boolean(window.CLINED_RUJUK_LANGKA && !window.CLINED_RUJUK_LANGKA._isStub),
+      blokLysis: () => Boolean(window.CLINED_BLOK_LYSIS && !window.CLINED_BLOK_LYSIS._isStub),
+      cbtTryout: () => Boolean(window.CLINED_CBT_TRYOUT && !window.CLINED_CBT_TRYOUT._isStub),
+      medcalc: () => Boolean(window.CLINED_MEDCALC && !window.CLINED_MEDCALC._isStub),
+      resep: () => Boolean(window.CLINED_RESEP && !window.CLINED_RESEP._isStub),
+      ringkasanKedkel: () => Boolean(window.CLINED_KEDKEL_SUMMARY && !window.CLINED_KEDKEL_SUMMARY._isStub),
+      admin: () => Boolean(window.CLINED_ADMIN_PEOPLE && !window.CLINED_ADMIN_PEOPLE._isStub)
+    };
+    return map[name] ? map[name]() : true;
+  }
+
+  async function hardRefreshApp() {
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k).catch(() => {})));
+      }
+    } catch {}
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration?.();
+      await reg?.update?.();
+    } catch {}
+    location.reload();
   }
 
   const BUNDLES = {
@@ -104,13 +212,41 @@
   };
 
   function load(name) {
-    if (loaded.has(name)) return Promise.resolve();
+    if (loaded.has(name) && isBundleReadyInWindow(name)) return Promise.resolve();
     if (pending.has(name)) return pending.get(name);
     const b = BUNDLES[name];
     if (!b) return Promise.resolve();
     const p = (async () => {
       await Promise.all((b.styles || []).map(href => loadStyle(href, !!b.appendEnd)));
-      for (const src of (b.scripts || [])) await loadScript(src);
+      const prebuiltUrl = getPrebuiltLazyMap()[name];
+      let loadedViaPrebuilt = false;
+      if (prebuiltUrl) {
+        try {
+          await loadScript(prebuiltUrl);
+          if (isBundleReadyInWindow(name)) {
+            loadedViaPrebuilt = true;
+            for (const s of (b.scripts || [])) loadedScripts.add(s);
+          } else {
+            loadedScripts.delete(prebuiltUrl);
+          }
+        } catch {
+          loadedScripts.delete(prebuiltUrl);
+        }
+      }
+      if (!loadedViaPrebuilt) {
+        const list = b.scripts || [];
+        // Warm all scripts in parallel into HTTP/SW cache so sequential execution finishes rapidly
+        warmupScriptsParallel(list.filter(s => !loadedScripts.has(s))).catch(() => {});
+        for (const src of list) await loadScript(src);
+        if (!isBundleReadyInWindow(name)) {
+          // One clean final pass if a proxy returned empty/HTML on an earlier script
+          for (const src of list) loadedScripts.delete(src);
+          for (const src of list) await loadScript(src);
+        }
+      }
+      if (!isBundleReadyInWindow(name)) {
+        throw new Error(`Modul ${name} belum siap setelah pemuatan ulang`);
+      }
       loaded.add(name);
     })().catch(err => {
       pending.delete(name);
@@ -149,11 +285,13 @@
           <div style="font-weight:900;font-size:1.1rem">Gagal memuat Meja Jaga IGD</div>
           <div style="font-size:.84rem;color:#cbd5e1;max-width:360px">${msg.replace(/[<>&]/g, '')}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-            <button type="button" id="igdRetryLoadBtn" style="padding:10px 18px;border-radius:12px;border:0;background:#10b981;color:#fff;font-weight:900;cursor:pointer">Muat Ulang</button>
+            <button type="button" id="igdRetryLoadBtn" style="padding:10px 18px;border-radius:12px;border:0;background:#10b981;color:#fff;font-weight:900;cursor:pointer">Coba Lagi</button>
+            <button type="button" id="igdRefreshAppBtn" style="padding:10px 18px;border-radius:12px;border:1.5px solid #475569;background:#1e293b;color:#f8fafc;font-weight:800;cursor:pointer">Segarkan Aplikasi</button>
             <button type="button" id="igdFailHomeBtn" style="padding:10px 18px;border-radius:12px;border:1.5px solid #334155;background:#0f172a;color:#e2e8f0;font-weight:800;cursor:pointer">‹ Beranda CLINED</button>
           </div>
         </div>`;
         host.querySelector('#igdRetryLoadBtn')?.addEventListener('click', () => window.CLINED_IGD.open());
+        host.querySelector('#igdRefreshAppBtn')?.addEventListener('click', () => hardRefreshApp());
         host.querySelector('#igdFailHomeBtn')?.addEventListener('click', () => window.show?.('home', { force: true }));
       }
     } catch {}
@@ -188,11 +326,13 @@
           <div style="font-weight:900;font-size:1.1rem;color:#991b1b">Gagal memuat Rujuk Langka</div>
           <div style="font-size:.84rem;color:#475569;max-width:360px">${msg.replace(/[<>&]/g, '')}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-            <button type="button" id="rlRetryLoadBtn" style="padding:10px 18px;border-radius:12px;border:0;background:#46c45a;color:#fff;font-weight:900;cursor:pointer">Muat Ulang</button>
+            <button type="button" id="rlRetryLoadBtn" style="padding:10px 18px;border-radius:12px;border:0;background:#46c45a;color:#fff;font-weight:900;cursor:pointer">Coba Lagi</button>
+            <button type="button" id="rlRefreshAppBtn" style="padding:10px 18px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:800;cursor:pointer">Segarkan Aplikasi</button>
             <button type="button" id="rlFailBackBtn" style="padding:10px 18px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;color:#334155;font-weight:800;cursor:pointer">‹ Mini Games</button>
           </div>
         </div>`;
         host.querySelector('#rlRetryLoadBtn')?.addEventListener('click', () => window.CLINED_RUJUK_LANGKA.open());
+        host.querySelector('#rlRefreshAppBtn')?.addEventListener('click', () => hardRefreshApp());
         host.querySelector('#rlFailBackBtn')?.addEventListener('click', () => window.show?.('miniGamesPage', { force: true }));
       }
     } catch {}
@@ -227,11 +367,13 @@
           <div style="font-weight:900;font-size:1.1rem">Gagal memuat Blok Lysis</div>
           <div style="font-size:.84rem;color:#cbd5e1;max-width:360px">${msg.replace(/[<>&]/g, '')}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px">
-            <button type="button" id="blRetryLoadBtn" style="padding:10px 18px;border-radius:12px;border:0;background:#38bdf8;color:#0f172a;font-weight:900;cursor:pointer">Muat Ulang</button>
+            <button type="button" id="blRetryLoadBtn" style="padding:10px 18px;border-radius:12px;border:0;background:#38bdf8;color:#0f172a;font-weight:900;cursor:pointer">Coba Lagi</button>
+            <button type="button" id="blRefreshAppBtn" style="padding:10px 18px;border-radius:12px;border:1.5px solid #64748b;background:#0f172a;color:#f8fafc;font-weight:800;cursor:pointer">Segarkan Aplikasi</button>
             <button type="button" id="blFailBackBtn" style="padding:10px 18px;border-radius:12px;border:1.5px solid #475569;background:#1e293b;color:#e2e8f0;font-weight:800;cursor:pointer">‹ Mini Games</button>
           </div>
         </div>`;
         host.querySelector('#blRetryLoadBtn')?.addEventListener('click', () => window.CLINED_BLOK_LYSIS.open());
+        host.querySelector('#blRefreshAppBtn')?.addEventListener('click', () => hardRefreshApp());
         host.querySelector('#blFailBackBtn')?.addEventListener('click', () => window.show?.('miniGamesPage', { force: true }));
       }
     } catch {}
@@ -275,6 +417,7 @@
   // Stubs so callers work seamlessly before or after bundle loads
   if (!window.CLINED_IGD) {
     window.CLINED_IGD = {
+      _isStub: true,
       open: () => {
         showIgdLoadingUI();
         return load('igd')
@@ -288,6 +431,7 @@
   }
   if (!window.CLINED_RUJUK_LANGKA) {
     window.CLINED_RUJUK_LANGKA = {
+      _isStub: true,
       open: () => {
         showRujukLangkaLoadingUI();
         return load('rujukLangka')
@@ -301,6 +445,7 @@
   }
   if (!window.CLINED_BLOK_LYSIS) {
     window.CLINED_BLOK_LYSIS = {
+      _isStub: true,
       open: () => {
         showBlokLysisLoadingUI();
         return load('blokLysis')
@@ -314,6 +459,7 @@
   }
   if (!window.CLINED_CBT_TRYOUT) {
     window.CLINED_CBT_TRYOUT = {
+      _isStub: true,
       open: () => {
         try {
           const page = document.getElementById('cbtTryoutPage');
@@ -328,28 +474,42 @@
         } catch {}
         return load('cbtTryout')
           .then(() => window.CLINED_CBT_TRYOUT?.open?.())
-          .catch(e => window.showToast?.(e?.message || 'Gagal memuat Simulasi CBT.', true));
+          .catch(e => {
+            const host = document.getElementById('cbtTryoutHost');
+            if (host && !host.querySelector('.cbt-root')) {
+              const msg = String(e?.message || 'Koneksi tidak stabil saat memuat Simulasi CBT.').replace(/[<>&]/g, '');
+              host.innerHTML = `<div class="card" style="text-align:center;padding:28px 18px"><img class="duo-ico duo-ico-xl" src="assets/icons/duo/warning-triangle.svg" alt="" width="42" height="42" style="margin:0 auto 8px;display:block"><b>Gagal memuat Simulasi CBT</b><div style="font-size:12.5px;color:var(--muted);margin:6px 0 14px">${msg}</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" id="cbtRetryBtn">Coba Lagi</button><button type="button" class="btn ghost" id="cbtRefreshBtn">Segarkan Aplikasi</button><button type="button" class="btn ghost" id="cbtHomeBtn">‹ Beranda</button></div></div>`;
+              host.querySelector('#cbtRetryBtn')?.addEventListener('click', () => window.CLINED_CBT_TRYOUT?.open?.());
+              host.querySelector('#cbtRefreshBtn')?.addEventListener('click', () => hardRefreshApp());
+              host.querySelector('#cbtHomeBtn')?.addEventListener('click', () => window.show?.('home', { force: true }));
+            }
+            window.showToast?.(e?.message || 'Gagal memuat Simulasi CBT.', true);
+          });
       }
     };
   }
   if (!window.CLINED_MEDCALC) {
     window.CLINED_MEDCALC = {
+      _isStub: true,
       open: (tab = 'peds') => load('medcalc').then(() => window.CLINED_MEDCALC?.open?.(tab)).catch(e => window.showToast?.(e.message, true)),
       close: () => {}
     };
   }
   if (!window.CLINED_RESEP) {
     window.CLINED_RESEP = {
+      _isStub: true,
       open: () => load('resep').then(() => window.CLINED_RESEP?.open?.()).catch(e => window.showToast?.(e.message, true))
     };
   }
   if (!window.CLINED_KEDKEL_SUMMARY) {
     window.CLINED_KEDKEL_SUMMARY = {
+      _isStub: true,
       open: no => load('ringkasanKedkel').then(() => window.CLINED_KEDKEL_SUMMARY?.open?.(no)).catch(e => window.showToast?.(e.message, true))
     };
   }
   if (!window.CLINED_ADMIN_PEOPLE) {
     window.CLINED_ADMIN_PEOPLE = {
+      _isStub: true,
       mount: (host, opts) => load('admin').then(() => window.CLINED_ADMIN_PEOPLE?.mount?.(host, opts)).catch(() => {})
     };
   }
@@ -937,7 +1097,20 @@
       } catch (err) {
         const host = document.getElementById('coassHost');
         if (host) {
-          host.innerHTML = `<div class="coass-card-dark" style="text-align:center;padding:28px 18px"><div style="font-weight:900">Gagal memuat Mode Co-Ass</div><div style="font-size:12.5px;color:#fca5a5;margin-top:6px">${String(err?.message || 'Periksa koneksi').replace(/[<>&]/g, '')}</div></div>`;
+          const msg = String(err?.message || 'Koneksi terputus saat memuat Mode Co-Ass.').replace(/[<>&]/g, '');
+          host.innerHTML = `<div class="coass-card" style="text-align:center;padding:30px 18px;max-width:440px;margin:20px auto">
+            <img class="duo-ico duo-ico-xl" src="assets/icons/duo/warning-triangle.svg" alt="" width="44" height="44" style="margin:0 auto 10px;display:block">
+            <div style="font-weight:900;font-size:17px">Gagal memuat Mode Co-Ass</div>
+            <div style="font-size:12.5px;color:var(--muted);margin:6px auto 16px;max-width:340px">${msg}</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button type="button" class="btn primary" id="coassRetryLoadBtn">Coba Lagi</button>
+              <button type="button" class="btn ghost" id="coassRefreshAppBtn">Segarkan Aplikasi</button>
+              <button type="button" class="btn ghost" id="coassFailHomeBtn">‹ Beranda</button>
+            </div>
+          </div>`;
+          host.querySelector('#coassRetryLoadBtn')?.addEventListener('click', () => openCoassMode({ ...opts, silent: true }));
+          host.querySelector('#coassRefreshAppBtn')?.addEventListener('click', () => hardRefreshApp());
+          host.querySelector('#coassFailHomeBtn')?.addEventListener('click', () => window.show?.('home', { force: true }));
         }
       }
     };
@@ -949,6 +1122,60 @@
     // Pre-start loading the coass bundle in parallel while the 3D ID card flips
     load('coass').catch(() => {});
     await playModeFlipTransition('coass', doSwitch);
+  }
+
+  let idlePrewarmDone = false;
+  function collectPrewarmUrls() {
+    const urls = [];
+    const seen = new Set();
+    const add = u => {
+      if (!u || typeof u !== 'string' || seen.has(u)) return;
+      seen.add(u);
+      urls.push(u);
+    };
+    const isAdmin = Boolean(window.authCurrentUser?.()?.role === 'admin');
+    const prebuilt = getPrebuiltLazyMap();
+    const priority = ['coass', 'igd', 'cbtTryout', 'medcalc', 'resep', 'ringkasanKedkel', 'rujukLangka', 'blokLysis'];
+    if (isAdmin) priority.push('admin');
+    for (const key of priority) {
+      if (prebuilt[key]) {
+        add(prebuilt[key]);
+      } else if (Array.isArray(BUNDLES[key]?.scripts) && BUNDLES[key].scripts.length <= 4) {
+        for (const s of BUNDLES[key].scripts) add(s);
+      }
+      for (const css of (BUNDLES[key]?.styles || [])) add(css);
+    }
+    return urls;
+  }
+
+  function scheduleIdlePrewarm() {
+    if (idlePrewarmDone) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    try {
+      if (navigator.connection?.saveData) return;
+    } catch {}
+    idlePrewarmDone = true;
+    const run = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const urls = collectPrewarmUrls();
+      if (!urls.length) return;
+      const ctrl = navigator.serviceWorker?.controller;
+      if (ctrl && typeof ctrl.postMessage === 'function') {
+        try { ctrl.postMessage({ type: 'WARM_LAZY_BUNDLES', urls }); } catch {}
+        return;
+      }
+      // Fallback before SW takes control: warm only the top pre-built single-file bundles quietly
+      const prebuilt = getPrebuiltLazyMap();
+      const top = ['coass', 'igd', 'cbtTryout'].map(k => prebuilt[k]).filter(Boolean);
+      if (top.length) warmupScriptsParallel(top).catch(() => {});
+    };
+    setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(run, { timeout: 6000 });
+      } else {
+        run();
+      }
+    }, 3500);
   }
 
   function wireCoassModeButton() {
@@ -1009,6 +1236,7 @@
     wireCoassModeButton();
     maybeAutoOpenCoass();
     requestAnimationFrame(() => { SECONDARY_STYLES.forEach(loadStyle); });
+    scheduleIdlePrewarm();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -1018,6 +1246,7 @@
     syncCoassModeLockUI();
     refreshCoassAccess(true);
     maybeAutoOpenCoass();
+    scheduleIdlePrewarm();
   });
   window.addEventListener('clined:sync-applied', () => {
     syncMiniGamesHub();
@@ -1064,5 +1293,5 @@
     }
   });
 
-  window.CLINED_LAZY = { load, isLoaded: n => loaded.has(n) };
+  window.CLINED_LAZY = { load, isLoaded: n => loaded.has(n), hardRefreshApp, scheduleIdlePrewarm };
 })();

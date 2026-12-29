@@ -229,5 +229,77 @@ test('Web hardening v421: local-server blocklist, HSTS, .vercelignore, branded 4
   assert.match(bundler, /dist\/clined-core\.min\.js\?v=\$\{jsHash\}" defer/);
 });
 
+test('v431 zero-fail lazy module loader, single-file dist bundles, 502-proof SW & recovery UI', () => {
+  const lazyJs = readRel('js/lazy-loader.js');
+  const swJs = readRel('sw.js');
+  const updJs = readRel('js/update-notice.js');
+  const bundler = readRel('tools/build-bundles.mjs');
+
+  // 1. Version parity
+  assert.match(swJs, /const SW_VERSION = 'v431-zero-fail-loader'/);
+  assert.match(updJs, /const APP_SW_VERSION = 'v431-zero-fail-loader'/);
+
+  // 2. Single-file lazy bundle emission in build-bundles.mjs (Strict-CSP <meta>, no inline script)
+  assert.match(bundler, /function extractLazyBundles\(/);
+  assert.match(bundler, /meta name="clined-lazy-bundles"/);
+  assert.match(bundler, /lazy-\$\{name\}\.min\.js/);
+
+  // 3. Self-healing script loader: DOM cleanup on fail/timeout, 4x retry with bare-URL fallback, stub verification
+  assert.match(lazyJs, /function loadScriptOnce\(/);
+  assert.match(lazyJs, /try \{ s\.remove\(\); \} catch \{\}/);
+  assert.match(lazyJs, /_r=1/);
+  assert.match(lazyJs, /_r=2/);
+  assert.match(lazyJs, /function isBundleReadyInWindow\(/);
+  assert.match(lazyJs, /_isStub:\s*true/);
+  assert.match(lazyJs, /warmupScriptsParallel\(/);
+  assert.match(lazyJs, /async function hardRefreshApp\(/);
+
+  // 4. Zero dead-end error screens across Co-Ass, IGD, Rujuk Langka, Blok Lysis, and CBT Tryout
+  for (const id of [
+    'coassRetryLoadBtn', 'coassRefreshAppBtn', 'coassFailHomeBtn',
+    'igdRetryLoadBtn', 'igdRefreshAppBtn', 'igdFailHomeBtn',
+    'rlRetryLoadBtn', 'rlRefreshAppBtn', 'rlFailBackBtn',
+    'blRetryLoadBtn', 'blRefreshAppBtn', 'blFailBackBtn',
+    'cbtRetryBtn', 'cbtRefreshBtn', 'cbtHomeBtn'
+  ]) {
+    assert.ok(lazyJs.includes(id), `lazy-loader.js must include recovery button #${id}`);
+  }
+  assert.doesNotMatch(lazyJs, /\bonclick=/i, 'lazy-loader.js must remain Strict-CSP compliant (no inline onclick)');
+
+  // 5. Silent background idle pre-warm via Service Worker
+  assert.match(lazyJs, /function scheduleIdlePrewarm\(/);
+  assert.match(lazyJs, /type:\s*'WARM_LAZY_BUNDLES'/);
+
+  // 6. Service Worker 502/HTML guard, retry, ignoreSearch fallback, and complete CORE lazy coverage
+  assert.match(swJs, /function isValidCodeResponse\(/);
+  assert.match(swJs, /text\/html/);
+  assert.match(swJs, /WARM_LAZY_BUNDLES/);
+  assert.match(swJs, /fetchLiveWithRetry/);
+  assert.match(swJs, /ignoreSearch:\s*true/);
+  for (const asset of [
+    './js/coass-app.js',
+    './js/med-calc.js',
+    './js/resep.js',
+    './js/kedkel-summary.js',
+    './js/admin-people.js',
+    './js/question-editor.js'
+  ]) {
+    assert.ok(swJs.includes(`'${asset}'`), `sw.js CORE must pre-cache ${asset}`);
+  }
+
+  // 7. Built dist artifacts (when present) must include all 9 pre-built lazy bundles and meta tag
+  const manifestPath = new URL('../dist/bundle-manifest.json', import.meta.url);
+  if (fs.existsSync(manifestPath)) {
+    const bm = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    assert.ok(bm.lazy && typeof bm.lazy === 'object', 'bundle-manifest.json must record lazy bundles');
+    for (const key of ['coass', 'igd', 'rujukLangka', 'blokLysis', 'cbtTryout', 'medcalc', 'resep', 'ringkasanKedkel', 'admin']) {
+      assert.ok(bm.lazy[key]?.file, `bundle-manifest.json must include dist lazy bundle for ${key}`);
+      assert.ok(fs.existsSync(new URL(`../${bm.lazy[key].file}`, import.meta.url)), `dist file ${bm.lazy[key].file} must exist`);
+    }
+    const bundleHtml = readRel('dist/app.bundle.html');
+    assert.match(bundleHtml, /<meta name="clined-lazy-bundles" content='/);
+  }
+});
+
 
 

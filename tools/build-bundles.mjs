@@ -72,8 +72,30 @@ export function compactJs(code) {
   return out.join('\n');
 }
 
+/** Extract BUNDLES map from js/lazy-loader.js so lazy feature bundles stay single-source-of-truth. */
+export function extractLazyBundles(lazyJs) {
+  const m = String(lazyJs || '').match(/const\s+BUNDLES\s*=\s*(\{[\s\S]*?\n\s*\});/);
+  if (!m) return {};
+  try {
+    const out = {};
+    const body = m[1];
+    for (const bm of body.matchAll(/(\w+)\s*:\s*\{([\s\S]*?)\n\s*\}/g)) {
+      const name = bm[1];
+      const block = bm[2];
+      const scM = block.match(/scripts\s*:\s*\[([\s\S]*?)\]/);
+      const scripts = scM
+        ? [...scM[1].matchAll(/['"]([^'"]+)['"]/g)].map(x => x[1].split('?')[0].replace(/^\.\//, '')).filter(s => s.startsWith('js/'))
+        : [];
+      if (scripts.length) out[name] = scripts;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 /** Replace local css/* link tags and local js/* script tags with 1 bundled CSS + 1 bundled JS tag. */
-export function buildBundledHtml(appHtml, { cssHash, jsHash }) {
+export function buildBundledHtml(appHtml, { cssHash, jsHash, lazyHashes = null }) {
   let cssInjected = false;
   const cssTag = `<link id="clinedDesignSystemCss" rel="stylesheet" href="dist/clined-core.min.css?v=${cssHash}">`;
   let out = appHtml.replace(/^[ \t]*<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](?:\.\/)?css\/[^"']+["'][^>]*>\r?\n?/gim, () => {
@@ -83,6 +105,12 @@ export function buildBundledHtml(appHtml, { cssHash, jsHash }) {
     }
     return '';
   });
+
+  if (lazyHashes && Object.keys(lazyHashes).length) {
+    const safeJson = JSON.stringify(lazyHashes).replace(/'/g, '&#39;');
+    const metaTag = `<meta name="clined-lazy-bundles" content='${safeJson}'>\n`;
+    out = out.replace(/<\/head>/i, `${metaTag}</head>`);
+  }
 
   let jsInjected = false;
   const jsTag = `<script src="dist/clined-core.min.js?v=${jsHash}" defer></script>`;
@@ -141,7 +169,45 @@ export function buildBundles({ root = ROOT, dist = DIST, verifySyntax = true } =
     execFileSync(process.execPath, ['--check', jsPath], { stdio: 'pipe' });
   }
 
-  const bundledHtml = buildBundledHtml(appHtml, { cssHash, jsHash });
+  // Build single-file pre-bundled JS for every lazy feature (eliminates 18-request waterfalls on mobile/iOS PWA!)
+  const lazyManifest = {};
+  const lazyHashes = {};
+  const lazyLoaderPath = path.join(root, 'js/lazy-loader.js');
+  if (fs.existsSync(lazyLoaderPath)) {
+    const lazyDefs = extractLazyBundles(fs.readFileSync(lazyLoaderPath, 'utf8'));
+    for (const [name, relList] of Object.entries(lazyDefs)) {
+      let lRawBytes = 0;
+      const lChunks = [];
+      let allExist = true;
+      for (const rel of relList) {
+        const fp = path.join(root, rel);
+        if (!fs.existsSync(fp)) { allExist = false; break; }
+        const raw = fs.readFileSync(fp, 'utf8');
+        lRawBytes += Buffer.byteLength(raw, 'utf8');
+        lChunks.push(`;/* ${rel} */\n${compactJs(raw)};`);
+      }
+      if (!allExist || !lChunks.length) continue;
+      const lBuf = Buffer.from(lChunks.join('\n'), 'utf8');
+      const lHash = sha256(lBuf);
+      const outRel = `dist/lazy-${name}.min.js`;
+      const outPath = path.join(dist, `lazy-${name}.min.js`);
+      fs.writeFileSync(outPath, lBuf);
+      if (verifySyntax) {
+        execFileSync(process.execPath, ['--check', outPath], { stdio: 'pipe' });
+      }
+      lazyHashes[name] = `${outRel}?v=${lHash}`;
+      lazyManifest[name] = {
+        file: outRel,
+        inputs: relList.length,
+        rawBytes: lRawBytes,
+        minifiedBytes: lBuf.length,
+        gzipBytes: gzipSize(lBuf),
+        sha256: lHash
+      };
+    }
+  }
+
+  const bundledHtml = buildBundledHtml(appHtml, { cssHash, jsHash, lazyHashes });
   fs.writeFileSync(path.join(dist, 'app.bundle.html'), bundledHtml, 'utf8');
 
   const manifest = {
@@ -166,7 +232,8 @@ export function buildBundles({ root = ROOT, dist = DIST, verifySyntax = true } =
       gzipBytes: gzipSize(jsBuf),
       savingPct: jsRawBytes > 0 ? Math.round((1 - jsBuf.length / jsRawBytes) * 1000) / 10 : 0,
       sha256: jsHash
-    }
+    },
+    lazy: lazyManifest
   };
 
   fs.writeFileSync(path.join(dist, 'bundle-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
@@ -178,5 +245,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const kb = n => `${(n / 1024).toFixed(1)} KB`;
   console.log(`✓ CSS bundle (${m.css.inputs} files → 1): ${kb(m.css.rawBytes)} → ${kb(m.css.minifiedBytes)} min (${kb(m.css.gzipBytes)} gzip, -${m.css.savingPct}%) [${m.css.sha256}]`);
   console.log(`✓ JS  bundle (${m.js.inputs} files → 1): ${kb(m.js.rawBytes)} → ${kb(m.js.minifiedBytes)} min (${kb(m.js.gzipBytes)} gzip, -${m.js.savingPct}%) [${m.js.sha256}]`);
-  console.log(`✓ Bundled HTML written to ${m.html} (59 core requests → 2)`);
+  console.log(`✓ Lazy bundles built: ${Object.keys(m.lazy || {}).length} features (${Object.entries(m.lazy || {}).map(([k, v]) => `${k}:${v.inputs}→1`).join(', ')})`);
+  console.log(`✓ Bundled HTML written to ${m.html}`);
 }

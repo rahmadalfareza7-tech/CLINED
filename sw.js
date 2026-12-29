@@ -1,7 +1,7 @@
-const SW_VERSION = 'v430-web-hardening';
+const SW_VERSION = 'v431-zero-fail-loader';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
-const MAX_ASSET_ENTRIES = 260;
+const MAX_ASSET_ENTRIES = 450;
 
 const CORE = [
   './app.html',
@@ -20,6 +20,9 @@ const CORE = [
   './css/latihan-materi.css',
   './css/style.css',
   './css/motion.css',
+  './css/med-calc.css',
+  './css/kedkel-summary.css',
+  './css/admin-people.css',
   './css/meja-jaga-igd.css',
   './css/rujuk-langka.css',
   './css/blok-lysis.css',
@@ -43,6 +46,15 @@ const CORE = [
   './js/content-manager.js',
   './js/auth-gate.js',
   './js/lazy-loader.js',
+  './js/med-calc.js',
+  './js/resep-data.js',
+  './js/resep-core.js',
+  './js/resep-editor.js',
+  './js/resep.js',
+  './js/kedkel-summary-data.js',
+  './js/kedkel-summary.js',
+  './js/admin-people.js',
+  './js/question-editor.js',
   './js/meja-jaga-igd-data.js',
   './js/meja-jaga-igd-gen.js',
   './js/meja-jaga-igd.js',
@@ -231,6 +243,14 @@ async function warmCoassOfflineMedia() {
   } catch {}
 }
 
+function isValidCodeResponse(res, pathname) {
+  if (!res || !res.ok) return false;
+  const ct = String(res.headers?.get?.('content-type') || '').toLowerCase();
+  if (/\.(?:js|mjs)$/i.test(pathname) && ct.includes('text/html')) return false;
+  if (/\.css$/i.test(pathname) && ct.includes('text/html')) return false;
+  return true;
+}
+
 self.addEventListener('message', e => {
   if (e.data === 'SKIP_WAITING' || e.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
@@ -244,10 +264,11 @@ self.addEventListener('message', e => {
     e.waitUntil(warmCoassOfflineMedia());
     return;
   }
-  if (e.data?.type === 'WARM_COASS_OFFLINE' && Array.isArray(e.data.urls)) {
-    const urls = e.data.urls.slice(0, 32).filter(u => typeof u === 'string' && u.length < 220);
+  if ((e.data?.type === 'WARM_COASS_OFFLINE' || e.data?.type === 'WARM_LAZY_BUNDLES') && Array.isArray(e.data.urls)) {
+    const urls = e.data.urls.slice(0, 48).filter(u => typeof u === 'string' && u.length < 220);
     e.waitUntil((async () => {
       try {
+        if (typeof self.navigator !== 'undefined' && self.navigator.onLine === false) return;
         const assetCache = await caches.open(ASSET_CACHE);
         const shellCache = await caches.open(CACHE);
         const hasShell = await shellCache.match('./app.html');
@@ -258,9 +279,11 @@ self.addEventListener('message', e => {
         for (const u of urls) {
           try {
             const req = new Request(u, { credentials: 'same-origin' });
-            if (await assetCache.match(req)) continue;
-            const res = await fetchWithTimeout(req, { cache: 'default' }, 8000);
-            if (res && res.ok) await assetCache.put(req, res);
+            const existing = await assetCache.match(req);
+            const pathOnly = new URL(req.url).pathname;
+            if (existing && isValidCodeResponse(existing, pathOnly)) continue;
+            const res = await fetchWithTimeout(req, { cache: 'default' }, 10000);
+            if (isValidCodeResponse(res, pathOnly)) await assetCache.put(req, res);
           } catch {}
         }
       } catch {}
@@ -300,22 +323,33 @@ self.addEventListener('fetch', e => {
   const isCodeAsset = /\.(?:css|js|mjs)$/i.test(url.pathname);
   const hasVersionQuery = isCodeAsset && url.searchParams.has('v');
 
-  // Versioned code assets (?v=...): cache-first in persistent ASSET_CACHE!
-  // On app update, only files whose ?v= actually changed hit the network —
-  // all unchanged CSS/JS load instantaneously (0ms) after reload.
+  // Versioned code assets (?v=...): cache-first in persistent ASSET_CACHE with 502/HTML guard & automatic retry!
   if (hasVersionQuery && url.pathname !== '/sw.js') {
     e.respondWith(
       caches.open(ASSET_CACHE).then(async c => {
         const hit = await c.match(req);
-        if (hit) return hit;
+        if (hit) {
+          if (isValidCodeResponse(hit, url.pathname)) return hit;
+          await c.delete(req).catch(() => {});
+        }
         try {
-          const timeoutMs = url.pathname.startsWith('/vendor/') ? 20000 : 10000;
-          const res = await fetchWithTimeout(req, { cache: 'default' }, timeoutMs);
-          if (res.ok) c.put(req, res.clone()).catch(() => {});
+          const timeoutMs = url.pathname.startsWith('/vendor/') ? 20000 : 12000;
+          let res = await fetchLiveWithRetry(req, { cache: 'default' }, timeoutMs, 10000);
+          if (!isValidCodeResponse(res, url.pathname)) {
+            await new Promise(r => setTimeout(r, 300));
+            res = await fetchWithTimeout(req, { cache: 'no-cache' }, 10000);
+          }
+          if (isValidCodeResponse(res, url.pathname)) {
+            c.put(req, res.clone()).catch(() => {});
+            return res;
+          }
+          const stale = await caches.match(req, { ignoreSearch: true });
+          if (stale && isValidCodeResponse(stale, url.pathname)) return stale;
           return res;
         } catch {
           const fallback = await caches.match(req, { ignoreSearch: true });
-          return fallback || new Response('Koneksi internet diperlukan.', { status: 503 });
+          if (fallback && isValidCodeResponse(fallback, url.pathname)) return fallback;
+          return new Response('Koneksi internet diperlukan.', { status: 503 });
         }
       })
     );
@@ -326,20 +360,23 @@ self.addEventListener('fetch', e => {
   const liveAsset = isHtmlNav || isCodeAsset || /\.webmanifest$/i.test(url.pathname) || url.pathname === '/sw.js';
   if (liveAsset) {
     e.respondWith(
-      (isHtmlNav
-        ? fetchLiveWithRetry(req, { cache: 'no-cache' }, 10000, 8000)
-        : fetchWithTimeout(req, { cache: 'no-cache' }, 8000)
-      ).then(res => {
-        if (res.ok && url.pathname !== '/sw.js') {
+      fetchLiveWithRetry(req, { cache: 'no-cache' }, 10000, 8000).then(async res => {
+        const valid = isCodeAsset ? isValidCodeResponse(res, url.pathname) : Boolean(res && res.ok);
+        if (valid && url.pathname !== '/sw.js') {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          return res;
+        }
+        if (isCodeAsset && !valid) {
+          const stale = await caches.match(req, { ignoreSearch: true });
+          if (stale && isValidCodeResponse(stale, url.pathname)) return stale;
         }
         return res;
       }).catch(async () => {
         const exact = await caches.match(req);
-        if (exact) return exact;
+        if (exact && (!isCodeAsset || isValidCodeResponse(exact, url.pathname))) return exact;
         const ignored = await caches.match(req, { ignoreSearch: true });
-        if (ignored) return ignored;
+        if (ignored && (!isCodeAsset || isValidCodeResponse(ignored, url.pathname))) return ignored;
         if (isHtmlNav) {
           const shell = await caches.match('./app.html');
           if (shell && (url.pathname === '/' || url.pathname === '/app.html')) return shell;
