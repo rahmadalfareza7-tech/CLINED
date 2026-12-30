@@ -451,18 +451,18 @@ test('Co-Ass v434: 16-Stase Competency Radar Chart covers all stases except Ruhu
   assert.equal((css.match(/!important/g) || []).length, 0);
 });
 
-test('v438 Slide Master UKMPPD: 5 Mode Bimbel Penuh 16:9 Master Decks (IPD-01..05, 65-72p each), roadmap, sync persistence & valid PDF/thumb assets', () => {
+test('v439 Slide Master UKMPPD: 19 Mode Bimbel Penuh v2 16:9 Master Decks (IPD 12/12, Bedah/Anestesi 5/5, IKA 2/4 · 81-89p each), roadmap, sync persistence & valid PDF/thumb assets', () => {
   const { win, store } = loadScripts(['js/coass-slide-decks.js']);
   const sd = win.CLINED_COASS_SLIDES;
   assert.ok(sd, 'CLINED_COASS_SLIDES must register on window');
-  assert.equal(sd.READY_DECKS.length, 5);
+  assert.equal(sd.READY_DECKS.length, 19);
   assert.equal(sd.READY_DECKS.length + sd.ROADMAP_UPCOMING.length, 40);
 
   // Every ready deck must reference an existing PDF and JPEG thumbnail on disk
   for (const d of sd.READY_DECKS) {
     assert.ok(fs.existsSync(path.join(ROOT, d.pdfUrl)), `Missing PDF: ${d.pdfUrl}`);
     assert.ok(fs.existsSync(path.join(ROOT, d.thumb)), `Missing thumbnail: ${d.thumb}`);
-    assert.ok(d.slides >= 65, `${d.code} must follow Mode Bimbel Penuh (>=65 slides)`);
+    assert.ok(d.slides >= 81, `${d.code} must follow Full Bimbel Depth v2 (>=81 slides)`);
     assert.ok(d.quickJumps.length >= 4);
   }
 
@@ -470,21 +470,22 @@ test('v438 Slide Master UKMPPD: 5 Mode Bimbel Penuh 16:9 Master Decks (IPD-01..0
   const html = sd.renderView();
   assert.match(html, /Slide Master UKMPPD/);
   assert.match(html, /IPD-01/);
-  assert.match(html, /IPD-02/);
-  assert.match(html, /IPD-03/);
-  assert.match(html, /IPD-04/);
-  assert.match(html, /IPD-05/);
+  assert.match(html, /IPD-12/);
+  assert.match(html, /BDH-01/);
+  assert.match(html, /ANE-01/);
+  assert.match(html, /IKA-01/);
+  assert.match(html, /IKA-02/);
   assert.doesNotMatch(html, /\son(?:click|change|input)=/i);
 
   // Bookmark & category filter actions persist to clined_coass_slides_v1
   let renders = 0;
-  sd.handleAction('sd-bookmark', { dataset: { id: 'ipd-05' } }, () => { renders++; });
+  sd.handleAction('sd-bookmark', { dataset: { id: 'ika-02' } }, () => { renders++; });
   assert.equal(renders, 1);
   const saved = JSON.parse(store.get('clined_coass_slides_v1') || '{}');
-  assert.equal(saved.progress['ipd-05'].bookmarked, true);
+  assert.equal(saved.progress['ika-02'].bookmarked, true);
 
   sd.handleAction('sd-toggle-roadmap', { dataset: {} }, () => { renders++; });
-  assert.match(sd.renderView(), /IPD-06/);
+  assert.match(sd.renderView(), /IKA-03/);
 
   // Wired into coass-app.js, lazy-loader.js, online-sync.js, sw.js & local-server.mjs (.pdf Range)
   const appJs = fs.readFileSync(path.join(ROOT, 'js/coass-app.js'), 'utf8');
