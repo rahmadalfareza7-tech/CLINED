@@ -183,7 +183,7 @@
     },
     coass: {
       appendEnd: true,
-      styles: ['css/coass.css?v=54'],
+      styles: ['css/coass.css?v=55'],
       scripts: [
         'js/coass-data.js?v=9',
         'js/coass-skdi-2026.js?v=2',

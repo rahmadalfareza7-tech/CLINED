@@ -9153,8 +9153,8 @@ button.coass-pulse-stat:hover {
 
 .coass-shell .coass-sd-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .coass-shell .coass-sd-card {
@@ -9251,8 +9251,8 @@ button.coass-pulse-stat:hover {
 .coass-shell .coass-sd-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 13px 14px 14px;
+  gap: 10px;
+  padding: 15px 16px 16px;
   flex: 1;
 }
 
@@ -9281,7 +9281,7 @@ button.coass-pulse-stat:hover {
 
 .coass-shell .coass-sd-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 900;
   color: #0f172a;
   line-height: 1.25;
@@ -9289,8 +9289,8 @@ button.coass-pulse-stat:hover {
 
 .coass-shell .coass-sd-sub {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.42;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: #475569;
   font-weight: 600;
   flex: 1;
@@ -9359,8 +9359,8 @@ button.coass-pulse-stat:hover {
 
 .coass-shell .coass-sd-roadmap-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 10px;
 }
 
