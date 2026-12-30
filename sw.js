@@ -1,4 +1,4 @@
-const SW_VERSION = 'v440-slide-master-2col-layout';
+const SW_VERSION = 'v441-slide-master-geh1-cover';
 const CACHE = 'clined-web-' + SW_VERSION;
 const ASSET_CACHE = 'clined-assets-v2';
 const MAX_ASSET_ENTRIES = 450;
